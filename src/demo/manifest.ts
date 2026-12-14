@@ -1,0 +1,49 @@
+// Every id the demo builder creates is recorded here, so "Remove demo" can delete exactly that.
+import { kvs } from '@forge/kvs';
+import type { DemoState } from '../shared/types';
+
+export interface DemoManifest {
+  version: 1;
+  suffix: string; // appended to scheme/workflow names when an old copy exists
+  ownerAccountId?: string;
+  sup?: { projectId: string; serviceDeskId: string; created: boolean; requestTypeId?: string; issueTypeId?: string; requestTypeCreated?: boolean };
+  lp?: { projectId: string; created: boolean; printJobTypeId: string; labelUpdateTypeId: string };
+  workflows?: { print: string; update: string };
+  workflowIds: string[];
+  statusesCreated: string[];
+  issueTypesCreated: string[];
+  issueTypeSchemeId?: string;
+  workflowSchemeId?: string;
+  assets?: { workspaceId: string; schemaId: string; created: boolean; typeIds: Record<string, string>; objectIds: string[] };
+  masterData: 'assets' | 'sql';
+  issues: string[]; // print jobs and other issues we created
+  requests: string[]; // supplier-change requests we created
+  sqlSeeded: boolean;
+}
+
+const KEY = 'demo:manifest';
+const STATE_KEY = 'demo:state';
+
+export function emptyManifest(): DemoManifest {
+  return { version: 1, suffix: '', workflowIds: [], statusesCreated: [], issueTypesCreated: [], masterData: 'sql', issues: [], requests: [], sqlSeeded: false };
+}
+
+export async function loadManifest(): Promise<DemoManifest | null> {
+  return ((await kvs.get(KEY)) as DemoManifest | undefined) ?? null;
+}
+
+export async function saveManifest(m: DemoManifest): Promise<void> {
+  await kvs.set(KEY, m);
+}
+
+export async function clearManifest(): Promise<void> {
+  await kvs.delete(KEY);
+}
+
+export async function loadDemoState(): Promise<DemoState> {
+  return ((await kvs.get(STATE_KEY)) as DemoState | undefined) ?? { status: 'none', steps: [], links: [] };
+}
+
+export async function saveDemoState(s: DemoState): Promise<void> {
+  await kvs.set(STATE_KEY, s);
+}

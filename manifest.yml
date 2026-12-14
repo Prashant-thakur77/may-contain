@@ -1,0 +1,273 @@
+app:
+  id: ari:cloud:ecosystem::app/499bee4f-5bd8-4660-b637-a9b307814232
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  rovo:
+    tag: maycont
+    description: Holds label print jobs when a supplier change adds an allergen
+    keywords:
+      - allergen
+      - label
+      - supplier
+
+modules:
+  jira:issuePanel:
+    - key: mc-answer
+      resource: ui
+      resolver:
+        function: resolver
+      title: May Contain
+      icon: resource:ui;icon.svg
+    - key: mc-change
+      resource: ui
+      resolver:
+        function: resolver
+      title: Supplier change
+      icon: resource:ui;icon.svg
+  jira:issueContext:
+    - key: mc-glance
+      resource: ui
+      resolver:
+        function: resolver
+      title: Allergen hold
+      label: Allergen hold
+      description: Open supplier-change questions on this print job
+  jira:globalPage:
+    - key: mc-app
+      resource: ui
+      resolver:
+        function: resolver
+      title: May Contain
+      icon: resource:ui;icon.svg
+      layout: blank
+      pages:
+        - title: Start
+          route: start
+        - title: Labels on hold
+          route: holds
+        - title: Scan a packet
+          route: scan
+        - title: Results
+          route: results
+  jira:adminPage:
+    - key: mc-setup
+      resource: ui
+      resolver:
+        function: resolver
+      title: May Contain setup
+      useAsConfig: true
+    - key: mc-start
+      resource: ui
+      resolver:
+        function: resolver
+      title: Build the demo
+      useAsGetStarted: true
+  jira:workflowValidator:
+    - key: mc-print-gate
+      name: May Contain - no open allergen question
+      description: Blocks the transition while a supplier-change question is open on the print job.
+      expression: "issue.properties['maycontain.hold'] == null || issue.properties['maycontain.hold'].open == 0 ? true : issue.properties['maycontain.hold'].message"
+      errorMessage: "Held by May Contain: a supplier change added an allergen. Open the May Contain panel on this print job."
+      projectTypes:
+        - company-managed
+        - team-managed
+  trigger:
+    - key: mc-on-issue
+      function: onIssue
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+    - key: mc-on-install
+      function: onInstall
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  consumer:
+    - key: mc-change-consumer
+      queue: mc-change
+      function: processChange
+    - key: mc-demo-consumer
+      queue: mc-demo
+      function: buildDemo
+    - key: mc-migrate-consumer
+      queue: mc-migrate
+      function: migrate
+  scheduledTrigger:
+    - key: mc-escalate
+      function: escalate
+      interval: fiveMinute
+    - key: mc-sync
+      function: syncAssets
+      interval: hour
+  webtrigger:
+    - key: mc-dev
+      function: devTools
+  llm:
+    - key: mc-llm
+      model:
+        - claude
+  sql:
+    - key: main
+      engine: mysql
+  objectStore:
+    - key: photos
+      storageClass: standard
+  rovo:agent:
+    - key: mc-agent
+      name: May Contain
+      description: Explains which labels are on hold, why, and who must answer.
+      prompt: resource:agent-res;prompts/agent.md
+      conversationStarters:
+        - What's on hold and why?
+        - Which products use Calder's roasted soy nuts?
+        - Check this ingredient list for allergens
+      actions:
+        - mc-list-holds
+        - mc-explain-hold
+        - mc-products-using
+        - mc-check-list
+      skills:
+        - mc-allergen-check
+  action:
+    - key: mc-list-holds
+      name: List labels on hold
+      function: actListHolds
+      actionVerb: GET
+      description: List print jobs held by an open allergen question, with the evidence and the person who must answer.
+      inputs:
+        product:
+          title: Product
+          type: string
+          required: false
+          description: Optional product name or GTIN to filter by
+    - key: mc-explain-hold
+      name: Explain a hold
+      function: actExplain
+      actionVerb: GET
+      description: Evidence, the rule that fired and the owner for one held print job.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Print job key such as LP-1
+    - key: mc-products-using
+      name: Products using an ingredient
+      function: actUsing
+      actionVerb: GET
+      description: Products, label versions and print jobs that use an ingredient.
+      inputs:
+        ingredient:
+          title: Ingredient
+          type: string
+          required: true
+          description: Ingredient name or supplier item code
+    - key: mc-check-list
+      name: Check an ingredient list
+      function: actCheck
+      actionVerb: GET
+      description: Run the May Contain allergen rules on an ingredient list and return each hit with its rule and source.
+      inputs:
+        text:
+          title: Ingredient list
+          type: string
+          required: true
+          description: The full ingredient text
+        market:
+          title: Market
+          type: string
+          required: false
+          description: US, EU, UK, CA or ANZ (default US)
+  rovo:skill:
+    - key: mc-allergen-check
+      source:
+        dir: skills/allergen-check
+      dependencies:
+        tools:
+          - mc-check-list
+          - mc-explain-hold
+  rovo:mcp:
+    - key: mc-mcp
+      name: May Contain
+      tools:
+        - mc-check-list
+        - mc-list-holds
+        - mc-explain-hold
+        - mc-products-using
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: onIssue
+      handler: index.onIssue
+    - key: onInstall
+      handler: index.onInstall
+    - key: processChange
+      handler: index.processChange
+      timeoutSeconds: 900
+    - key: buildDemo
+      handler: index.buildDemo
+      timeoutSeconds: 900
+    - key: migrate
+      handler: index.migrate
+      timeoutSeconds: 900
+    - key: escalate
+      handler: index.escalate
+      timeoutSeconds: 300
+    - key: syncAssets
+      handler: index.syncAssets
+      timeoutSeconds: 900
+    - key: devTools
+      handler: index.devTools
+    - key: actListHolds
+      handler: index.actListHolds
+    - key: actExplain
+      handler: index.actExplain
+    - key: actUsing
+      handler: index.actUsing
+    - key: actCheck
+      handler: index.actCheck
+
+resources:
+  - key: ui
+    path: static/ui/build
+  - key: agent-res
+    path: resource/agent
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - manage:jira-project
+    - manage:jira-webhook
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - read:requesttype:jira-service-management
+    - write:requesttype:jira-service-management
+    - read:servicedesk:jira-service-management
+    - read:cmdb-object:jira
+    - write:cmdb-object:jira
+    - delete:cmdb-object:jira
+    - read:cmdb-schema:jira
+    - write:cmdb-schema:jira
+    - delete:cmdb-schema:jira
+    - read:cmdb-type:jira
+    - write:cmdb-type:jira
+    - read:cmdb-attribute:jira
+    - write:cmdb-attribute:jira
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:graph:user:atlassian
+    - storage:app
+  content:
+    scripts:
+      - 'unsafe-eval'
+      - 'blob:'
+    styles:
+      - 'unsafe-inline'
