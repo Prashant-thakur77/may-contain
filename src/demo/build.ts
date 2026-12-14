@@ -1,0 +1,305 @@
+// "Build the Hartwell Bakehouse demo" and "Remove demo". Runs in the mc-demo consumer and reports each
+// step to KVS (polled) and Realtime. Every created id is recorded in the demo manifest first.
+import { analyze } from '@may-contain/rules';
+import { SUPPLIERS, INGREDIENTS, PRODUCTS, printedIngredients } from '../shared/catalog';
+import type { DemoState, DemoStepState } from '../shared/types';
+import * as repo from '../db/repo';
+import { migrate } from '../db/sql';
+import { jira, jiraStatus, enc } from '../jira/client';
+import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
+import * as assets from '../assets/client';
+import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, type DemoManifest } from './manifest';
+import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, LP_KEY, SUP_KEY } from './jiraSetup';
+import { getSettings, saveSettings } from '../settings';
+import { publish, DEMO_CHANNEL } from '../realtime';
+import { siteUrl } from '../pipeline/process';
+
+export const STEPS: { id: string; label: string }[] = [
+  { id: 'service', label: 'Service project "Supplier changes"' },
+  { id: 'requesttype', label: 'Request type "Supplier change"' },
+  { id: 'schema', label: 'Master data schema' },
+  { id: 'suppliers', label: '8 suppliers' },
+  { id: 'ingredients', label: '30 ingredients' },
+  { id: 'recipes', label: '12 recipes and 12 products' },
+  { id: 'labels', label: '12 label versions' },
+  { id: 'project', label: 'Print-job project "Label print" with its workflow' },
+  { id: 'validator', label: '"Send to print" guard' },
+  { id: 'jobs', label: '7 print jobs scheduled this week' },
+  { id: 'owners', label: 'You as label owner and backup owner' },
+  { id: 'sync', label: 'Fast copy for impact checks' },
+];
+
+class Progress {
+  state: DemoState;
+  constructor(status: DemoState['status']) {
+    this.state = { status, steps: STEPS.map((s) => ({ ...s, state: 'todo' as DemoStepState })), links: [] };
+  }
+  async set(id: string, state: DemoStepState, detail?: string) {
+    const step = this.state.steps.find((s) => s.id === id);
+    if (step) {
+      step.state = state;
+      if (detail !== undefined) step.detail = detail;
+    }
+    await saveDemoState(this.state);
+    await publish(DEMO_CHANNEL, 'demo', [id]);
+  }
+}
+
+const rulesJson = (text: string) => {
+  const a = analyze(text);
+  return { allergens: JSON.stringify(a.allergens), unknowns: JSON.stringify(a.unknowns.map((u) => u.term)) };
+};
+
+export async function buildDemo(ownerAccountId: string): Promise<void> {
+  const p = new Progress('building');
+  await saveDemoState(p.state);
+  const m: DemoManifest = (await loadManifest()) ?? emptyManifest();
+  m.ownerAccountId = ownerAccountId;
+  const save = () => saveManifest(m);
+  let current = 'service';
+  try {
+    await migrate();
+    // 1 + 2 Jira Service Management
+    await p.set('service', 'doing');
+    await ensureServiceProject(m, ownerAccountId);
+    await save();
+    await p.set('service', 'done', m.sup?.created ? `Created ${SUP_KEY}` : `Reusing ${SUP_KEY}`);
+    current = 'requesttype';
+    await p.set('requesttype', 'doing');
+    try {
+      await ensureRequestType(m);
+      await save();
+      await p.set('requesttype', 'done', 'Add it to a portal group to show it to suppliers (Project settings → Request types).');
+    } catch (e: any) {
+      await p.set('requesttype', 'skipped', 'Not created (needs a service desk admin); in-app sends still work.');
+    }
+
+    // 3 Master data: Assets when available, else SQL only
+    current = 'schema';
+    await p.set('schema', 'doing');
+    const assetIds = await buildAssets(m).catch((e) => {
+      console.warn('Assets unavailable, using app storage', String(e));
+      return null;
+    });
+    m.masterData = assetIds ? 'assets' : 'sql';
+    await save();
+    await p.set('schema', 'done', assetIds ? 'Jira Assets schema "May Contain"' : 'App storage (Assets not available on this site)');
+
+    current = 'suppliers';
+    await p.set('suppliers', 'doing');
+    for (const s of SUPPLIERS) await repo.upsertSupplier({ id: s.id, name: s.name, code: s.code, qa_email: s.qaEmail, assets_id: assetIds?.[s.id] });
+    await p.set('suppliers', 'done');
+    current = 'ingredients';
+    await p.set('ingredients', 'doing');
+    for (const i of INGREDIENTS) {
+      const r = rulesJson(i.label);
+      await repo.upsertIngredient({ id: i.id, supplier_id: i.supplierId, name: i.name, item_code: i.itemCode, label_text: i.label, statement: i.statement, allergens_json: r.allergens, unknowns_json: r.unknowns, assets_id: assetIds?.[i.id] });
+    }
+    await p.set('ingredients', 'done');
+    current = 'recipes';
+    await p.set('recipes', 'doing');
+    for (const pr of PRODUCTS) {
+      const recipeId = `rcp-${pr.id.slice(4)}`;
+      await repo.upsertRecipe({ id: recipeId, name: `${pr.name} recipe`, version: pr.labelVersion, assets_id: assetIds?.[recipeId] });
+      await repo.replaceRecipeLines(recipeId, pr.recipe.map((ing, ord) => ({ ingredient_id: ing, pct: Math.round((100 / pr.recipe.length) * 1000) / 1000, ord })));
+      await repo.upsertProduct({ id: pr.id, name: pr.name, gtin: pr.gtin, line: pr.line, recipe_id: recipeId, markets: 'US', assets_id: assetIds?.[pr.id] });
+    }
+    await p.set('recipes', 'done');
+    current = 'labels';
+    await p.set('labels', 'doing');
+    for (const pr of PRODUCTS) {
+      const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
+      await repo.upsertLabel({ id: lid, product_id: pr.id, version: pr.labelVersion, ingredients_text: printedIngredients(pr), contains_line: pr.contains, pal_line: pr.pal ?? '', owner_account: pr.ownerIsUser ? ownerAccountId : null, status: 'current', issue_key: null, assets_id: assetIds?.[lid] });
+    }
+    await p.set('labels', 'done');
+
+    // 4 Label print project, workflow and validator
+    current = 'project';
+    await p.set('project', 'doing');
+    await ensureLabelPrintProject(m, ownerAccountId);
+    await save();
+    await p.set('project', 'done', m.lp?.created ? `Created ${LP_KEY}` : `Reusing ${LP_KEY}`);
+    current = 'validator';
+    await p.set('validator', 'doing');
+    const enforced = m.workflows ? await validatorAttached(m.workflows.print) : false;
+    await p.set('validator', enforced ? 'done' : 'skipped', enforced ? 'Send to print is blocked while a question is open' : 'Holds are advisory on this project');
+
+    // 5 Print jobs
+    current = 'jobs';
+    await p.set('jobs', 'doing');
+    const existing = new Set((await repo.allPrintJobs()).map((j) => j.product_id));
+    for (const pr of PRODUCTS.filter((x) => x.printJob)) {
+      if (existing.has(pr.id)) continue;
+      const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
+      const created = await jira('POST', '/rest/api/3/issue', {
+        fields: {
+          project: { id: m.lp!.projectId },
+          issuetype: { id: m.lp!.printJobTypeId },
+          summary: `Print run: ${pr.name} (label v${pr.labelVersion})`,
+          description: adf(`Product: ${pr.name}, GTIN ${pr.gtin}, line ${pr.line}.`, `Label v${pr.labelVersion}: ${printedIngredients(pr)} ${pr.contains}`),
+        },
+      });
+      m.issues.push(created.key);
+      await save();
+      await repo.upsertPrintJob({ issue_key: created.key, issue_id: String(created.id), label_version_id: lid, product_id: pr.id, status: 'Draft' });
+      if (await transitionTo(created.key, 'Ready')) await repo.setPrintJob(created.key, { status: 'Ready' });
+      await syncHoldProperty(created.key);
+    }
+    await p.set('jobs', 'done');
+
+    // 6 Ownership: the person who clicked owns Harvest Crunch and backs up every line
+    current = 'owners';
+    await p.set('owners', 'doing');
+    const s = await getSettings();
+    const lines = [...new Set(PRODUCTS.map((x) => x.line))];
+    await saveSettings({ ...s, backupOwners: { ...Object.fromEntries(lines.map((l) => [l, ownerAccountId])), ...s.backupOwners }, defaultBackup: s.defaultBackup || ownerAccountId });
+    await p.set('owners', 'done');
+
+    current = 'sync';
+    await p.set('sync', 'doing');
+    m.sqlSeeded = true;
+    await save();
+    await p.set('sync', 'done', `${(await repo.allProducts()).length} products ready for impact checks`);
+
+    const site = await siteUrl();
+    p.state.status = 'ready';
+    p.state.links = [
+      { label: 'Label print board', url: `${site}/jira/core/projects/${LP_KEY}/board` },
+      { label: 'Supplier changes queue', url: `${site}/jira/servicedesk/projects/${SUP_KEY}/queues` },
+      ...(m.assets ? [{ label: 'Assets schema', url: `${site}/jira/assets/object-schema/${m.assets.schemaId}` }] : []),
+    ];
+    await saveDemoState(p.state);
+    await publish(DEMO_CHANNEL, 'demo', ['ready']);
+  } catch (e: any) {
+    console.error('demo build failed', e);
+    await save();
+    p.state.status = 'error';
+    p.state.error = friendly(e);
+    await p.set(current, 'error', friendly(e));
+  }
+}
+
+function friendly(e: any): string {
+  const msg = String(e?.message ?? e);
+  if (/40[13]/.test(msg)) return `Jira refused a setup call (${msg.slice(0, 160)}). Ask a Jira admin to click Build demo.`;
+  return msg.slice(0, 300);
+}
+
+/** Assets: schema, 5 object types and 74 objects. Returns local id → Assets object id. */
+async function buildAssets(m: DemoManifest): Promise<Record<string, string> | null> {
+  const wid = await assets.workspaceId();
+  if (!wid) return null;
+  if (!m.assets) {
+    let key = 'MAYC';
+    for (let n = 2; await assets.findSchema(wid, key); n++) key = `MAYC${n}`;
+    const schemaId = await assets.createSchema(wid, key === 'MAYC' ? 'May Contain' : `May Contain ${key.slice(4)}`, key);
+    m.assets = { workspaceId: wid, schemaId, created: true, typeIds: {}, objectIds: [] };
+    await saveManifest(m);
+  }
+  const a = m.assets;
+  const types: [string, string][] = [
+    ['Supplier', 'Ingredient suppliers'],
+    ['Ingredient', 'Supplier items with their full ingredient statement'],
+    ['Recipe', 'Recipes with ordered ingredient lines'],
+    ['Product', 'Finished products and their barcodes'],
+    ['Label version', 'Printed label text, Contains line and owner'],
+  ];
+  for (const [name, desc] of types) if (!a.typeIds[name]) a.typeIds[name] = await assets.createType(wid, a.schemaId, name, desc);
+  await saveManifest(m);
+  const attrsFor = async (type: string, list: { name: string; text?: 'text' | 'int' | 'url' | 'textarea'; refTypeId?: string }[]) => {
+    const have = await assets.attributeIds(wid, a.typeIds[type]);
+    for (const at of list) if (!have[at.name]) have[at.name] = await assets.createAttribute(wid, a.typeIds[type], at);
+    return have;
+  };
+  const supA = await attrsFor('Supplier', [{ name: 'Code' }, { name: 'QA contact email' }, { name: 'Country' }]);
+  const ingA = await attrsFor('Ingredient', [{ name: 'Supplier item code' }, { name: 'Supplier', refTypeId: a.typeIds.Supplier }, { name: 'Ingredient statement', text: 'textarea' }, { name: 'Allergens' }, { name: 'Unknown parts' }]);
+  const recA = await attrsFor('Recipe', [{ name: 'Version', text: 'int' }, { name: 'Lines', text: 'textarea' }]);
+  const prdA = await attrsFor('Product', [{ name: 'GTIN' }, { name: 'Product line' }, { name: 'Recipe', refTypeId: a.typeIds.Recipe }, { name: 'Markets' }]);
+  const lblA = await attrsFor('Label version', [{ name: 'Product', refTypeId: a.typeIds.Product }, { name: 'Version', text: 'int' }, { name: 'Printed ingredient list', text: 'textarea' }, { name: 'Printed Contains line' }, { name: 'Status' }]);
+
+  const ids: Record<string, string> = {};
+  const existing = await assets.aql(wid, `objectSchemaId = ${a.schemaId}`, 200).catch(() => []);
+  const byLabel = new Map(existing.map((o: any) => [`${o.objectType?.name}:${o.label}`, String(o.id)]));
+  const make = async (type: string, local: string, values: Record<string, string | undefined>, attrs: Record<string, string>) => {
+    const found = byLabel.get(`${type}:${values.Name}`);
+    if (found) return (ids[local] = found);
+    const o = await assets.createObject(wid, a.typeIds[type], values, attrs);
+    a.objectIds.push(o.id);
+    return (ids[local] = o.id);
+  };
+  for (const s of SUPPLIERS) await make('Supplier', s.id, { Name: s.name, Code: s.code, 'QA contact email': s.qaEmail, Country: s.country }, supA);
+  for (const i of INGREDIENTS) {
+    const r = analyze(i.label);
+    await make('Ingredient', i.id, { Name: `${i.name} (${i.itemCode})`, 'Supplier item code': i.itemCode, Supplier: ids[i.supplierId], 'Ingredient statement': i.statement, Allergens: r.allergens.join(', '), 'Unknown parts': r.unknowns.map((u) => u.term).join(', ') }, ingA);
+  }
+  for (const pr of PRODUCTS) {
+    const rid = `rcp-${pr.id.slice(4)}`;
+    await make('Recipe', rid, { Name: `${pr.name} recipe`, Version: String(pr.labelVersion), Lines: JSON.stringify(pr.recipe.map((ing, ord) => ({ ingredient: ids[ing], order: ord + 1 }))) }, recA);
+    await make('Product', pr.id, { Name: pr.name, GTIN: pr.gtin, 'Product line': pr.line, Recipe: ids[rid], Markets: 'US' }, prdA);
+    const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
+    await make('Label version', lid, { Name: `${pr.name} v${pr.labelVersion}`, Product: ids[pr.id], Version: String(pr.labelVersion), 'Printed ingredient list': printedIngredients(pr), 'Printed Contains line': pr.contains, Status: 'current' }, lblA);
+  }
+  await saveManifest(m);
+  return ids;
+}
+
+// ---------- removal ----------
+
+export async function removeDemo(): Promise<DemoState> {
+  const m = await loadManifest();
+  const state: DemoState = { status: 'removing', steps: [], links: [], leftovers: [] };
+  await saveDemoState(state);
+  if (!m) {
+    await repo.clearDemoTables().catch(() => undefined);
+    const done: DemoState = { status: 'none', steps: [], links: [] };
+    await saveDemoState(done);
+    return done;
+  }
+  const left: string[] = [];
+  const attempt = async (label: string, fn: () => Promise<{ status: number; body?: any } | void>) => {
+    try {
+      const r = await fn();
+      if (r && r.status >= 300 && r.status !== 404) left.push(`${label} (${r.status}: ${JSON.stringify(r.body).slice(0, 120)})`);
+    } catch (e: any) {
+      left.push(`${label} (${String(e?.message ?? e).slice(0, 120)})`);
+    }
+  };
+  // Jira: projects first (they hold the issues), then schemes, workflows, statuses and issue types
+  if (m.lp?.created) await attempt(`Project ${LP_KEY}`, () => jiraStatus('DELETE', `/rest/api/3/project/${LP_KEY}?enableUndo=false`));
+  else for (const k of m.issues) await attempt(`Issue ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}?deleteSubtasks=true`));
+  if (m.sup?.created) await attempt(`Project ${SUP_KEY}`, () => jiraStatus('DELETE', `/rest/api/3/project/${SUP_KEY}?enableUndo=false`));
+  else {
+    for (const k of m.requests) await attempt(`Request ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}`));
+    if (m.sup?.requestTypeCreated && m.sup.requestTypeId) await attempt('Request type Supplier change', () => jiraStatus('DELETE', `/rest/servicedeskapi/servicedesk/${m.sup!.serviceDeskId}/requesttype/${m.sup!.requestTypeId}`, undefined, 'app', { 'X-ExperimentalApi': 'opt-in' }));
+  }
+  if (m.workflowSchemeId) await attempt('Workflow scheme', () => retry(() => jiraStatus('DELETE', `/rest/api/3/workflowscheme/${m.workflowSchemeId}`)));
+  if (m.issueTypeSchemeId) await attempt('Issue type scheme', () => retry(() => jiraStatus('DELETE', `/rest/api/3/issuetypescheme/${m.issueTypeSchemeId}`)));
+  for (const id of m.workflowIds) await attempt(`Workflow ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/workflow/${id}`)));
+  if (m.statusesCreated.length) await attempt('Statuses', () => retry(() => jiraStatus('DELETE', `/rest/api/3/statuses?${m.statusesCreated.map((s) => `id=${s}`).join('&')}`)));
+  for (const id of m.issueTypesCreated) await attempt(`Issue type ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/issuetype/${id}`)));
+  // Deleting the schema removes its object types and objects with it
+  if (m.assets?.created) await attempt('Assets schema', () => jiraStatus('DELETE', `/jsm/assets/workspace/${m.assets!.workspaceId}/v1/objectschema/${m.assets!.schemaId}`));
+  // App data: master data and holds. The audit trail (answers, change events) is kept by design.
+  await attempt('App data', async () => repo.clearDemoTables());
+  const s = await getSettings();
+  if (m.ownerAccountId) {
+    const backups = Object.fromEntries(Object.entries(s.backupOwners).filter(([, v]) => v !== m.ownerAccountId));
+    await saveSettings({ ...s, backupOwners: backups, defaultBackup: s.defaultBackup === m.ownerAccountId ? '' : s.defaultBackup });
+  }
+  await clearManifest();
+  const done: DemoState = { status: 'none', steps: [], links: [], leftovers: left };
+  await saveDemoState(done);
+  await publish(DEMO_CHANNEL, 'demo', ['removed']);
+  return done;
+}
+
+async function retry(fn: () => Promise<{ status: number; body?: any }>, times = 4): Promise<{ status: number; body?: any }> {
+  let last = await fn();
+  for (let i = 1; i < times && last.status >= 400 && last.status !== 404; i++) {
+    await new Promise((r) => setTimeout(r, 1500 * i));
+    last = await fn();
+  }
+  return last;
+}
+
+export { loadDemoState };

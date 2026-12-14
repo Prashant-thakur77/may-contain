@@ -1,0 +1,231 @@
+// Bridge resolvers for every Custom UI surface (docs/api.md). Each returns {ok, data} or {ok:false, error}.
+import Resolver from '@forge/resolver';
+import { Queue } from '@forge/events';
+import { analyze, scoreLabels, splitLabel, parseContainsLine, RULES_VERSION, LEGACY_RULES_SHA1 } from '@may-contain/rules';
+import * as repo from '../db/repo';
+import { migrate } from '../db/sql';
+import { jira } from '../jira/client';
+import { holdDetail, listHolds, answerHistory, changePanel, enforced, OPEN_STATES } from '../views';
+import { answerHold, completeLabelUpdate, reopenHold, sendSupplierChange, fixField, confirmExtraction, retryChange, UserError } from '../answers';
+import { loadDemoState, saveDemoState, loadManifest } from '../demo/manifest';
+import { removeDemo, STEPS } from '../demo/build';
+import { appIds } from '../demo/jiraSetup';
+import { siteUrl, cloudId } from '../pipeline/process';
+import { getSettings, saveSettings } from '../settings';
+import { person, isJiraAdmin, issueStatus } from '../jira/holds';
+import { tokenFor, HOLDS_CHANNEL, DEMO_CHANNEL } from '../realtime';
+import { SAMPLE_NOTES } from '../shared/catalog';
+import { RESULTS } from './results';
+import { selfTests } from './selftest';
+import type { Settings } from '../shared/types';
+
+const resolver = new Resolver();
+
+type Ctx = { accountId: string; cloudId?: string; extension?: any; moduleKey?: string };
+
+function define(name: string, fn: (payload: any, ctx: Ctx) => Promise<unknown>) {
+  resolver.define(name, async (req: any) => {
+    const ctx: Ctx = { accountId: req.context?.accountId, cloudId: req.context?.cloudId, extension: req.context?.extension, moduleKey: req.context?.moduleKey };
+    try {
+      if (ctx.cloudId) await cloudId(ctx.cloudId);
+      return { ok: true, data: await fn(req.payload ?? {}, ctx) };
+    } catch (e: any) {
+      if (e instanceof UserError) return { ok: false, error: { code: e.code, message: e.message } };
+      console.error(`resolver ${name} failed`, e);
+      return { ok: false, error: { code: 'internal', message: String(e?.message ?? e).slice(0, 300) } };
+    }
+  });
+}
+
+async function appUrls() {
+  const { appId, envId } = appIds();
+  const site = await siteUrl();
+  const base = `${site}/jira/apps/${appId}/${envId}`;
+  return { holds: `${base}/holds`, scan: `${base}/scan`, results: `${base}/results`, settings: `${site}/jira/settings/apps/${appId}/${envId}`, start: `${base}/start` };
+}
+
+// ---------- start / demo ----------
+
+define('getStart', async (_p, ctx) => {
+  await migrate();
+  const m = await loadManifest();
+  return {
+    demo: await currentDemoState(),
+    canAdmin: await isJiraAdmin(ctx.accountId),
+    user: await person(ctx.accountId),
+    samples: SAMPLE_NOTES.map((s) => ({ id: s.id, title: s.title, from: s.from, text: s.text, expect: s.expect })),
+    masterData: m?.masterData ?? 'sql',
+    siteUrl: await siteUrl(),
+    appUrls: await appUrls(),
+  };
+});
+
+async function currentDemoState() {
+  const s = await loadDemoState();
+  if (s.status === 'none' && (await loadManifest())?.sqlSeeded) return { status: 'ready' as const, steps: [], links: [] };
+  return s;
+}
+
+define('buildDemo', async (_p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Building the demo creates projects and a workflow. Ask a Jira admin to click this.');
+  const state = { status: 'building' as const, steps: STEPS.map((s) => ({ ...s, state: 'todo' as const })), links: [] };
+  await saveDemoState(state);
+  await new Queue({ key: 'mc-demo' }).push({ body: { action: 'build', accountId: ctx.accountId } });
+  return state;
+});
+define('getDemoState', async () => currentDemoState());
+define('removeDemo', async (_p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Removing the demo deletes projects. Ask a Jira admin to click this.');
+  await saveDemoState({ status: 'removing', steps: [], links: [] });
+  await new Queue({ key: 'mc-demo' }).push({ body: { action: 'remove', accountId: ctx.accountId } });
+  return { status: 'removing', steps: [], links: [] };
+});
+define('sendSupplierChange', async (p, ctx) => sendSupplierChange(ctx.accountId, p));
+
+// ---------- holds page ----------
+
+define('listHolds', async (p) => listHolds(p));
+define('getRealtimeToken', async (p) => {
+  const channel = p?.channel === DEMO_CHANNEL ? DEMO_CHANNEL : HOLDS_CHANNEL;
+  return { channel, token: await tokenFor(channel) };
+});
+
+// ---------- answer panel ----------
+
+define('getAnswerPanel', async (p, ctx) => {
+  const issueKey: string = p.issueKey ?? ctx.extension?.issue?.key;
+  const site = await siteUrl();
+  const job = await repo.printJob(issueKey);
+  const urls = await appUrls();
+  if (!job) {
+    return { job: { issueKey, status: await issueStatus(issueKey).catch(() => ''), product: '', gtin: '', labelVersion: 0 }, label: { ingredients: '', containsLine: '', palLine: '' }, holds: [], history: [], scanUrl: urls.scan, canAnswer: false, enforced: await enforced() };
+  }
+  const label = await repo.labelById(job.label_version_id);
+  const prod = await repo.product(job.product_id);
+  const holds = await repo.holdsForIssue(issueKey);
+  const visible = holds.filter((h) => OPEN_STATES.includes(h.state) || h.answered_at);
+  const details = await Promise.all(visible.map((h) => holdDetail(h, site)));
+  const canAnswer = holds.some((h) => h.owner_account === ctx.accountId || h.backup_account === ctx.accountId) || (await isJiraAdmin(ctx.accountId));
+  return {
+    job: { issueKey, status: await issueStatus(issueKey).catch(() => job.status), product: prod?.name ?? '', gtin: prod?.gtin ?? '', labelVersion: label?.version ?? 0 },
+    label: { ingredients: label?.ingredients_text ?? '', containsLine: label?.contains_line ?? '', palLine: label?.pal_line ?? '' },
+    holds: details,
+    history: await answerHistory(holds.map((h) => h.id)),
+    scanUrl: `${urls.scan}?gtin=${prod?.gtin ?? ''}&job=${issueKey}`,
+    canAnswer,
+    enforced: await enforced(),
+  };
+});
+define('answerHold', async (p, ctx) => answerHold(ctx.accountId, p));
+define('completeLabelUpdate', async (p, ctx) => completeLabelUpdate(ctx.accountId, p.holdId));
+define('reopenHold', async (p, ctx) => reopenHold(ctx.accountId, p.holdId, p.reason));
+
+// ---------- change panel ----------
+
+define('getChangePanel', async (p, ctx) => changePanel(p.issueKey ?? ctx.extension?.issue?.key));
+define('confirmExtraction', async (p, ctx) => confirmExtraction(ctx.accountId, p.changeId));
+define('fixField', async (p, ctx) => {
+  await fixField(ctx.accountId, p);
+  const ch = await repo.change(p.changeId);
+  return changePanel(ch!.request_key);
+});
+define('retryChange', async (p) => retryChange(p.changeId));
+
+// ---------- glance ----------
+
+define('getGlance', async (p, ctx) => {
+  const issueKey: string = p.issueKey ?? ctx.extension?.issue?.key;
+  const urls = await appUrls();
+  const job = await repo.printJob(issueKey);
+  if (!job) return { status: 'none', text: 'Not a May Contain print job', scanUrl: urls.scan };
+  const prod = await repo.product(job.product_id);
+  const scanUrl = `${urls.scan}?gtin=${prod?.gtin ?? ''}&job=${issueKey}`;
+  const open = (await repo.holdsForIssue(issueKey)).filter((h) => OPEN_STATES.includes(h.state));
+  if (!open.length) return { status: 'clear', text: 'No open allergen questions', scanUrl };
+  const d = await holdDetail(open[0]);
+  const names = [...new Set(await Promise.all(open.map(async (h) => (await holdDetail(h)).allergenLabel)))].join(', ');
+  return { status: 'held', text: `Allergen hold: ${names} · ask ${(d.backup ?? d.owner).displayName}`, scanUrl };
+});
+
+// ---------- packet check ----------
+
+define('lookupGtin', async (p) => {
+  const gtin = String(p.gtin ?? '').replace(/\D/g, '');
+  const prod = (await repo.productByGtin(gtin)) ?? (gtin.length === 12 ? await repo.productByGtin('0' + gtin) : null);
+  if (!prod) return null;
+  const label = await repo.currentLabel(prod.id);
+  const open = (await repo.openHolds()).filter((h) => h.product_id === prod.id && h.kind === 'allergen');
+  const latest = open[0] ? repo.safeJson<any>(open[0].evidence_json, {}) : null;
+  const recipe = await repo.recipeIngredients(prod.recipe_id);
+  const recipeText = latest?.recipeAfter ?? 'INGREDIENTS: ' + recipe.map((i) => i.label_text).join(', ') + '.';
+  return {
+    product: prod.name,
+    gtin: prod.gtin,
+    line: prod.line,
+    labelVersion: label?.version ?? 0,
+    printedIngredients: label?.ingredients_text ?? '',
+    printedContains: label?.contains_line ?? '',
+    recipeText,
+    declared: parseContainsLine(label?.contains_line ?? ''),
+    openChanges: open.map((h) => ({ allergen: h.allergen, requestKey: repo.safeJson<any>(h.evidence_json, {}).requestKey ?? '', issueKey: h.issue_key })),
+  };
+});
+define('savePacketCheck', async (p, ctx) => {
+  const prod = p.gtin ? await repo.productByGtin(String(p.gtin)) : null;
+  const label = prod ? await repo.currentLabel(prod.id) : null;
+  const id = await repo.insertPacketCheck({ gtin: String(p.gtin ?? ''), issue_key: p.issueKey ?? null, label_version_id: label?.id ?? null, ocr_text: String(p.ocrText ?? ''), result_json: JSON.stringify(p.result ?? {}), photo_key: p.photoKey ?? null, account: ctx.accountId });
+  if (p.issueKey) {
+    const missing = (p.result?.missing ?? p.result?.notDeclared ?? []).join?.(', ');
+    await jira('POST', `/rest/api/3/issue/${p.issueKey}/comment`, { body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: `Packet check by ${(await person(ctx.accountId)).displayName}: ${missing ? `not declared on the packet: ${missing}` : 'see May Contain packet check'}${p.photoKey ? ' (photo saved for 30 days)' : ''}.` }] }] } }).catch(() => undefined);
+  }
+  return { id };
+});
+
+// ---------- results ----------
+
+define('getResults', async () => ({ ...RESULTS, rulesVersion: RULES_VERSION, legacySha1: LEGACY_RULES_SHA1 }));
+define('rerunOnSite', async () => {
+  const s = await getSettings();
+  const labels = await repo.allCurrentLabels();
+  const usable = labels.filter((l) => l.contains_line && l.ingredients_text).map((l) => ({ ingredients: splitLabel(l.ingredients_text).ingredients || l.ingredients_text, containsLine: l.contains_line }));
+  const score = scoreLabels(usable, { declareRefinedOils: s.declareRefinedOils });
+  return { ...score, labels: usable.length, skipped: labels.length - usable.length };
+});
+
+// ---------- settings ----------
+
+define('getSettings', async () => {
+  const s = await getSettings();
+  const ids = [...new Set([s.defaultBackup, ...Object.values(s.backupOwners)].filter(Boolean))];
+  const names: Record<string, string> = {};
+  for (const id of ids) names[id] = (await person(id)).displayName;
+  return { ...s, names };
+});
+define('saveSettings', async (p: Settings, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Only a Jira admin can change May Contain settings.');
+  const saved = await saveSettings(p);
+  await repo.insertAudit('settings', ctx.accountId, saved);
+  return saved;
+});
+define('listSynonyms', async () => {
+  const rows = await repo.synonyms();
+  return Promise.all(rows.map(async (r) => ({ id: r.id, allergen: r.allergen, term: r.term, addedBy: (await person(r.added_by)).displayName, addedAt: r.added_at })));
+});
+define('addSynonym', async (p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Only a Jira admin can change the synonym table.');
+  const term = String(p.term ?? '').trim();
+  if (!term || term.length > 100) throw new UserError('bad_term', 'Enter a term of 1 to 100 characters.');
+  const id = await repo.addSynonym(String(p.allergen), term, ctx.accountId);
+  await repo.insertAudit('synonym_add', ctx.accountId, { id, allergen: p.allergen, term });
+  return { id };
+});
+define('removeSynonym', async (p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Only a Jira admin can change the synonym table.');
+  await repo.removeSynonym(String(p.id));
+  await repo.insertAudit('synonym_remove', ctx.accountId, { id: p.id });
+  return { ok: true };
+});
+define('runSelfTests', async (_p, ctx) => selfTests(ctx.accountId));
+define('checkText', async (p) => analyze(String(p.text ?? ''), { market: (await getSettings()).market }));
+
+export const handler = resolver.getDefinitions();

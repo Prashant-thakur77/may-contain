@@ -1,0 +1,130 @@
+// Jira side effects of a hold: issue property (read by the validator), status, comments,
+// notifications, the Label update work item and the reply to the supplier.
+import { jira, jiraStatus, enc } from './client';
+import { openHolds, holdsForIssue, safeJson } from '../db/repo';
+import { allergenLabel } from '../pipeline/evaluate';
+
+const userCache = new Map<string, { accountId: string; displayName: string; avatarUrl?: string }>();
+
+export async function person(accountId: string | null | undefined) {
+  if (!accountId) return { accountId: '', displayName: 'Nobody yet' };
+  if (userCache.has(accountId)) return userCache.get(accountId)!;
+  try {
+    const u = await jira('GET', `/rest/api/3/user?accountId=${enc(accountId)}`);
+    const p = { accountId, displayName: u.displayName as string, avatarUrl: u.avatarUrls?.['48x48'] as string | undefined };
+    userCache.set(accountId, p);
+    return p;
+  } catch {
+    return { accountId, displayName: 'Unknown user' };
+  }
+}
+
+export function adf(...paragraphs: string[]) {
+  return { type: 'doc', version: 1, content: paragraphs.filter(Boolean).map((p) => ({ type: 'paragraph', content: [{ type: 'text', text: p }] })) };
+}
+
+export function adfToText(node: any): string {
+  if (!node) return '';
+  if (typeof node === 'string') return node;
+  if (node.type === 'text') return node.text ?? '';
+  if (node.type === 'hardBreak') return '\n';
+  const inner = (node.content ?? []).map(adfToText).join('');
+  if (['paragraph', 'heading', 'listItem', 'blockquote', 'codeBlock', 'tableRow'].includes(node.type)) return inner + '\n';
+  if (node.type === 'tableCell' || node.type === 'tableHeader') return inner.trim() + ' | ';
+  return inner;
+}
+
+const OPEN_STATES = ['open', 'awaiting_label', 'escalated'];
+
+/**
+ * Write `maycontain.hold` from the hold table. The validator reads `open` and returns `message`.
+ * Always called BEFORE notifications, so the gate is never stale.
+ */
+export async function syncHoldProperty(issueKey: string): Promise<{ open: number }> {
+  const holds = (await holdsForIssue(issueKey)).filter((h) => OPEN_STATES.includes(h.state));
+  const allergens = [...new Set(holds.map((h) => h.allergen))];
+  let message = '';
+  if (holds.length) {
+    const names = [...new Set(holds.map((h) => (h.kind === 'unknown' ? `an unknown part ("${safeJson<any>(h.evidence_json, {}).term ?? '?'}")` : allergenLabel(h.allergen, h.market))))].join(', ');
+    const owner = await person(holds[0].backup_account || holds[0].owner_account);
+    message = `May Contain: ${holds.length} open question${holds.length > 1 ? 's' : ''} on ${names}. Ask: ${owner.displayName}, in the May Contain panel on ${issueKey}.`;
+  }
+  await jira('PUT', `/rest/api/3/issue/${enc(issueKey)}/properties/maycontain.hold`, { open: holds.length, allergens, message, updated: new Date().toISOString() });
+  return { open: holds.length };
+}
+
+export async function transitionTo(issueKey: string, statusName: string, as: 'app' | 'user' = 'app'): Promise<boolean> {
+  const t = await jira('GET', `/rest/api/3/issue/${enc(issueKey)}/transitions`, undefined, { as });
+  const hit = (t.transitions ?? []).find((x: any) => x.to?.name?.toLowerCase() === statusName.toLowerCase());
+  if (!hit) return false;
+  const res = await jiraStatus('POST', `/rest/api/3/issue/${enc(issueKey)}/transitions`, { transition: { id: hit.id } }, as);
+  return res.status < 300;
+}
+
+export async function issueStatus(issueKey: string): Promise<string> {
+  const i = await jira('GET', `/rest/api/3/issue/${enc(issueKey)}?fields=status`);
+  return i.fields?.status?.name ?? '';
+}
+
+export async function comment(issueKey: string, ...paragraphs: string[]) {
+  await jira('POST', `/rest/api/3/issue/${enc(issueKey)}/comment`, { body: adf(...paragraphs) });
+}
+
+export async function notify(issueKey: string, accountIds: string[], subject: string, text: string) {
+  const users = accountIds.filter(Boolean).map((accountId) => ({ accountId }));
+  if (!users.length) return;
+  await jiraStatus('POST', `/rest/api/3/issue/${enc(issueKey)}/notify`, { subject, textBody: text, htmlBody: text.replace(/\n/g, '<br>'), to: { users } });
+}
+
+export async function assign(issueKey: string, accountId: string) {
+  if (!accountId) return;
+  await jiraStatus('PUT', `/rest/api/3/issue/${enc(issueKey)}/assignee`, { accountId });
+}
+
+export async function publicReply(requestKey: string, text: string): Promise<boolean> {
+  const r = await jiraStatus('POST', `/rest/servicedeskapi/request/${enc(requestKey)}/comment`, { body: text, public: true });
+  if (r.status < 300) return true;
+  await comment(requestKey, text); // non-JSM project: fall back to an ordinary comment
+  return false;
+}
+
+export async function createLabelUpdate(opts: { projectId: string; issueTypeId: string; printJobKey: string; product: string; containsLine: string; ingredients: string; reason: string; assignee?: string }): Promise<string> {
+  const created = await jira('POST', '/rest/api/3/issue', {
+    fields: {
+      project: { id: opts.projectId },
+      issuetype: { id: opts.issueTypeId },
+      summary: `Label update: ${opts.product}`,
+      description: adf(
+        `Print job ${opts.printJobKey} stays on hold until this item is done and the new label version is attached.`,
+        `New Contains line: ${opts.containsLine}`,
+        `Ingredient list: ${opts.ingredients}`,
+        `Why: ${opts.reason}`,
+      ),
+      ...(opts.assignee ? { assignee: { accountId: opts.assignee } } : {}),
+    },
+  });
+  await jiraStatus('POST', '/rest/api/3/issueLink', { type: { name: 'Blocks' }, inwardIssue: { key: opts.printJobKey }, outwardIssue: { key: created.key } });
+  return created.key as string;
+}
+
+export async function isDone(issueKey: string): Promise<boolean> {
+  const i = await jira('GET', `/rest/api/3/issue/${enc(issueKey)}?fields=status`);
+  return i.fields?.status?.statusCategory?.key === 'done';
+}
+
+export async function isJiraAdmin(accountId: string): Promise<boolean> {
+  try {
+    const r = await jira('GET', '/rest/api/3/mypermissions?permissions=ADMINISTER', undefined, { as: 'user', accountId });
+    return !!r.permissions?.ADMINISTER?.havePermission;
+  } catch {
+    return false;
+  }
+}
+
+export async function countOpenHolds(): Promise<number> {
+  return (await openHolds()).length;
+}
+
+export function issueUrl(siteUrl: string, key: string) {
+  return `${siteUrl}/browse/${key}`;
+}

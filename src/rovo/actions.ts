@@ -1,0 +1,65 @@
+// Read-only Rovo / MCP actions. They reuse the same read models as the panels, so answers match.
+import { analyze, ALLERGENS } from '@may-contain/rules';
+import * as repo from '../db/repo';
+import { listHolds, holdDetail, OPEN_STATES } from '../views';
+import { siteUrl } from '../pipeline/process';
+import { getSettings } from '../settings';
+
+const MARKETS = ['US', 'EU', 'UK', 'CA', 'ANZ'];
+
+export async function listHoldsAction(payload: any) {
+  const res = await listHolds({ product: payload?.product || undefined });
+  return {
+    count: res.holds.length,
+    enforced: res.enforced,
+    holds: res.holds.map((h) => ({ issue: h.issueKey, url: h.issueUrl, product: h.product, allergen: h.allergenLabel, owner: h.owner.displayName, why_owner: h.ownerReason, backup: h.backup?.displayName, age_minutes: h.ageMinutes, evidence: h.evidence.quote, supplier: h.supplier, request: h.requestKey, state: h.state })),
+    recent_passes: res.passes.map((p) => ({ request: p.requestKey, reason: p.reason })),
+    note: 'Only the named owner can answer a hold, in the May Contain panel on the print job.',
+  };
+}
+
+export async function explainAction(payload: any) {
+  const key = String(payload?.issueKey ?? '').trim().toUpperCase();
+  const holds = (await repo.holdsForIssue(key)).filter((h) => OPEN_STATES.includes(h.state));
+  if (!holds.length) return { issue: key, held: false, message: `${key} has no open May Contain question.` };
+  const site = await siteUrl();
+  const details = await Promise.all(holds.map((h) => holdDetail(h, site)));
+  return {
+    issue: key,
+    url: `${site}/browse/${key}`,
+    held: true,
+    questions: details.map((d) => ({ allergen: d.allergenLabel, question: d.question, supplier_quote: d.evidence.quote, request: d.requestKey, rules: d.ruleHits.map((r) => ({ rule: r.ruleId, matched: r.matchedText, source: r.citation?.label, source_url: r.citation?.url })), must_answer: (d.backup ?? d.owner).displayName, why_this_person: d.ownerReason, proposed_contains_line: d.proposedContainsLine, state: d.state })),
+    how_to_answer: `Open ${site}/browse/${key} and use the May Contain panel. Rovo cannot release holds.`,
+  };
+}
+
+export async function usingAction(payload: any) {
+  const q = String(payload?.ingredient ?? '').trim().toLowerCase();
+  const all = await repo.allIngredients();
+  const matches = all.filter((i) => i.item_code.toLowerCase() === q || i.name.toLowerCase().includes(q) || i.label_text.toLowerCase().includes(q) || `${i.supplier_name} ${i.name}`.toLowerCase().includes(q));
+  const site = await siteUrl();
+  const out = [];
+  for (const i of matches.slice(0, 10)) {
+    const products = await repo.productsUsing(i.id);
+    for (const p of products) {
+      const label = await repo.currentLabel(p.id);
+      const jobs = await repo.openPrintJobs(p.id);
+      out.push({ ingredient: `${i.name} (${i.item_code}, ${i.supplier_name})`, product: p.name, gtin: p.gtin, line: p.line, label_version: label?.version, contains_line: label?.contains_line, print_jobs: jobs.map((j) => ({ issue: j.issue_key, status: j.status, url: `${site}/browse/${j.issue_key}` })) });
+    }
+  }
+  return { query: payload?.ingredient, matches: out.length, products: out };
+}
+
+export async function checkAction(payload: any) {
+  const s = await getSettings();
+  const market = MARKETS.includes(String(payload?.market ?? '').toUpperCase()) ? (String(payload.market).toUpperCase() as any) : s.market;
+  const a = analyze(String(payload?.text ?? ''), { market, declareRefinedOils: s.declareRefinedOils });
+  return {
+    market,
+    allergens: a.allergens.map((id) => (ALLERGENS as any)[id]?.names?.[market] ?? id),
+    hits: a.hits.map((h) => ({ allergen: (ALLERGENS as any)[h.allergen]?.names?.[market] ?? h.allergen, matched: h.matched_text, rule_id: h.rule_id, source: h.citation.label, source_url: h.citation.url })),
+    unknowns: a.unknowns.map((u) => ({ words: u.term, status: 'needs a breakdown from the supplier' })),
+    notes: a.notes.map((n) => n.reason),
+    caution: 'This lists what the rules find in the text given. It is not a statement that a product is safe for a person.',
+  };
+}

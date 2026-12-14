@@ -239,32 +239,38 @@ resources:
 
 permissions:
   scopes:
-    - read:jira-work
-    - write:jira-work
-    - read:jira-user
-    - manage:jira-configuration
-    - manage:jira-project
-    - manage:jira-webhook
-    - read:servicedesk-request
-    - write:servicedesk-request
-    - manage:servicedesk-customer
-    - read:requesttype:jira-service-management
-    - write:requesttype:jira-service-management
-    - read:servicedesk:jira-service-management
-    - read:cmdb-object:jira
-    - write:cmdb-object:jira
-    - delete:cmdb-object:jira
-    - read:cmdb-schema:jira
-    - write:cmdb-schema:jira
-    - delete:cmdb-schema:jira
-    - read:cmdb-type:jira
-    - write:cmdb-type:jira
-    - read:cmdb-attribute:jira
-    - write:cmdb-attribute:jira
-    - read:graph:issue:jira
-    - read:graph:project:jira
-    - read:graph:user:atlassian
-    - storage:app
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work: {}
+    read:jira-user:
+      allowImpersonation: true
+    manage:jira-configuration: {}
+    manage:jira-project: {}
+    manage:jira-webhook: {}
+    read:servicedesk-request: {}
+    write:servicedesk-request: {}
+    manage:servicedesk-customer: {}
+    read:requesttype:jira-service-management: {}
+    write:requesttype:jira-service-management: {}
+    read:servicedesk:jira-service-management: {}
+    read:cmdb-object:jira: {}
+    write:cmdb-object:jira: {}
+    delete:cmdb-object:jira: {}
+    read:cmdb-schema:jira: {}
+    write:cmdb-schema:jira: {}
+    delete:cmdb-schema:jira: {}
+    read:cmdb-type:jira: {}
+    write:cmdb-type:jira: {}
+    read:cmdb-attribute:jira: {}
+    read:cmdb-config:jira: {}
+    write:cmdb-attribute:jira: {}
+    read:graph:issue:jira:
+      allowImpersonation: true
+    read:graph:project:jira:
+      allowImpersonation: true
+    read:graph:user:atlassian:
+      allowImpersonation: true
+    storage:app: {}
   content:
     scripts:
       - 'unsafe-eval'

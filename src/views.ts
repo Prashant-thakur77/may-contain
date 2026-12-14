@@ -1,0 +1,154 @@
+// Read models shared by the resolvers (panels, global page) and the Rovo / MCP actions,
+// so every surface tells the same story.
+import * as repo from './db/repo';
+import { fromSqlDate } from './db/sql';
+import { person } from './jira/holds';
+import { allergenLabel } from './pipeline/evaluate';
+import { siteUrl, type ChangeResult } from './pipeline/process';
+import { getSettings } from './settings';
+import { loadManifest } from './demo/manifest';
+import { validatorAttached } from './demo/jiraSetup';
+import type { HoldRow, HoldDetail, HoldList, PassRow, AnswerRow, ChangePanel, ClaimField, ImpactRow } from './shared/types';
+
+export const OPEN_STATES = ['open', 'awaiting_label', 'escalated'];
+
+const FIELD_LABELS: Record<string, string> = {
+  supplier: 'Supplier',
+  effective_date: 'Effective date',
+  item_code: 'Item code',
+  item_name: 'Item name',
+  old_ingredient: 'Old ingredient',
+  new_ingredient: 'New ingredient',
+  new_supplier: 'New supplier',
+  new_item_code: 'New item code',
+  new_sub_ingredients: 'New sub-ingredient',
+};
+
+export function fieldLabel(path: string): string {
+  const parts = path.split('.');
+  const name = parts[0] === 'changes' ? parts[2] : parts[0];
+  return FIELD_LABELS[name] ?? name;
+}
+
+let enforcedCache: { at: number; value: boolean } | null = null;
+export async function enforced(): Promise<boolean> {
+  if (enforcedCache && Date.now() - enforcedCache.at < 60000) return enforcedCache.value;
+  const m = await loadManifest();
+  const value = m?.workflows ? await validatorAttached(m.workflows.print).catch(() => false) : false;
+  enforcedCache = { at: Date.now(), value };
+  return value;
+}
+
+export async function holdRow(h: repo.HoldRowDb, site?: string): Promise<HoldRow> {
+  const s = site ?? (await siteUrl());
+  const ev = repo.safeJson<any>(h.evidence_json, {});
+  const p = await repo.product(h.product_id);
+  const unknown = h.kind === 'unknown';
+  const opened = fromSqlDate(h.opened_at);
+  const settings = await getSettings();
+  return {
+    id: h.id,
+    issueKey: h.issue_key,
+    issueUrl: `${s}/browse/${h.issue_key}`,
+    product: p?.name ?? h.product_id,
+    gtin: p?.gtin ?? '',
+    line: p?.line ?? '',
+    supplier: ev.supplier ?? '',
+    allergen: unknown ? '?' : h.allergen,
+    allergenLabel: unknown ? `Unknown: ${ev.term ?? 'needs a breakdown'}` : allergenLabel(h.allergen, h.market || settings.market),
+    kind: unknown ? 'unknown' : 'allergen',
+    state: h.state as HoldRow['state'],
+    openedAt: opened,
+    ageMinutes: Math.max(0, Math.round((Date.now() - Date.parse(opened)) / 60000)),
+    owner: await person(h.owner_account),
+    ownerReason: h.owner_reason,
+    backup: h.backup_account ? await person(h.backup_account) : undefined,
+    escalated: !!h.escalated_at,
+    evidence: { quote: ev.quote ?? '', oldIngredient: ev.oldIngredient, newIngredient: ev.newIngredient, supplier: ev.supplier, requestKey: ev.requestKey ?? '', hits: ev.hits ?? [] },
+    requestKey: ev.requestKey ?? '',
+    requestUrl: `${s}/browse/${ev.requestKey ?? ''}`,
+  };
+}
+
+export async function holdDetail(h: repo.HoldRowDb, site?: string): Promise<HoldDetail> {
+  const s = site ?? (await siteUrl());
+  const row = await holdRow(h, s);
+  const ev = repo.safeJson<any>(h.evidence_json, {});
+  const supplierName = ev.supplier || 'the supplier';
+  const question =
+    row.kind === 'unknown'
+      ? `Ask ${supplierName} for the sub-ingredients of "${ev.term}". Until then this print job stays on hold.`
+      : `${ev.summary ? `The supplier change (${ev.summary}) ` : 'A supplier change '}adds ${row.allergenLabel.toLowerCase()} to ${row.product}, and the printed label does not declare it. What should happen to this label?`;
+  let labelUpdate: HoldDetail['labelUpdate'];
+  if (h.label_update_key) labelUpdate = { issueKey: h.label_update_key, url: `${s}/browse/${h.label_update_key}`, done: h.state === 'answered' };
+  return {
+    ...row,
+    question,
+    ruleHits: ev.hits ?? [],
+    beforeIngredients: ev.recipeBefore ?? '',
+    afterIngredients: ev.recipeAfter ?? '',
+    proposedContainsLine: ev.proposedContainsLine ?? '',
+    proposedIngredients: ev.recipeAfter ?? '',
+    labelUpdate,
+  };
+}
+
+export async function listHolds(filters: { line?: string; supplier?: string; allergen?: string; includeAnswered?: boolean; product?: string } = {}): Promise<HoldList> {
+  const site = await siteUrl();
+  const rows = await Promise.all((await repo.openHolds()).map((h) => holdRow(h, site)));
+  const all = rows;
+  const pf = filters.product?.toLowerCase();
+  const holds = all.filter((r) => (!filters.line || r.line === filters.line) && (!filters.supplier || r.supplier === filters.supplier) && (!filters.allergen || r.allergen === filters.allergen) && (!pf || r.product.toLowerCase().includes(pf) || r.gtin === filters.product));
+  const passes: PassRow[] = [];
+  for (const c of await repo.recentChanges(20)) {
+    if (c.status !== 'passed') continue;
+    const res = repo.safeJson<ChangeResult | null>(c.result_json, null);
+    passes.push({ changeId: c.id, requestKey: c.request_key, requestUrl: `${site}/browse/${c.request_key}`, at: fromSqlDate(c.updated_at), reason: res?.passReason ?? 'No allergen change' });
+  }
+  return {
+    holds,
+    passes: passes.slice(0, 7),
+    filters: {
+      lines: [...new Set(all.map((r) => r.line).filter(Boolean))].sort(),
+      suppliers: [...new Set(all.map((r) => r.supplier).filter(Boolean))].sort(),
+      allergens: [...new Set(all.map((r) => r.allergen))].sort(),
+    },
+    enforced: await enforced(),
+  };
+}
+
+export async function answerHistory(holdIds: string[]): Promise<AnswerRow[]> {
+  const rows = await repo.answersForHolds(holdIds);
+  return Promise.all(rows.map(async (a) => ({ id: a.id, holdId: a.hold_id, account: await person(a.account), choice: a.choice as AnswerRow['choice'], reason: a.reason, newContainsLine: a.new_contains_line ?? undefined, createdAt: fromSqlDate(a.created_at) })));
+}
+
+export async function changePanel(issueKey: string): Promise<ChangePanel> {
+  const ch = await repo.changeByRequest(issueKey);
+  const site = await siteUrl();
+  if (!ch) return { changeId: null, requestKey: issueKey, status: 'none', note: '', fields: [], dropped: [], unclear: [], diff: { added: [], removed: [], unknown: [] }, impact: [], events: [] };
+  const res = repo.safeJson<ChangeResult | null>(ch.result_json, null);
+  const settings = await getSettings();
+  const edits = new Map((res?.edits ?? []).map((e) => [e.path, e]));
+  const fields: ClaimField[] = (res?.fields ?? []).map((f) => ({ path: f.path, label: fieldLabel(f.path), value: f.value, quote: f.quote, span: f.span, edited: edits.has(f.path) ? { by: edits.get(f.path)!.by, at: edits.get(f.path)!.at } : undefined }));
+  const impact: ImpactRow[] = (res?.impact ?? []).map((i) => ({ product: i.product, gtin: i.gtin, line: i.line, labelVersion: i.labelVersion, containsLine: i.containsLine, printJobs: i.printJobs.map((j) => ({ issueKey: j.issueKey, url: `${site}/browse/${j.issueKey}`, status: j.status, outcome: j.outcome })) }));
+  const evs = await repo.events(ch.id);
+  return {
+    changeId: ch.id,
+    requestKey: ch.request_key,
+    status: (ch.status as ChangePanel['status']) ?? 'queued',
+    stage: ch.stage,
+    note: ch.note_text,
+    fields,
+    dropped: res?.dropped ?? [],
+    unclear: res?.unclear ?? [],
+    diff: {
+      added: (res?.diff.added ?? []).map((a) => ({ allergen: a.allergen, allergenLabel: allergenLabel(a.allergen, settings.market), hits: a.hits })),
+      removed: (res?.diff.removed ?? []).map((a) => ({ allergen: a, allergenLabel: allergenLabel(a, settings.market) })),
+      unknown: res?.diff.unknown ?? [],
+    },
+    impact,
+    events: evs.map((e) => ({ stage: e.stage, at: e.at, summary: String(e.payload?.summary ?? e.stage) })),
+    llm: res?.extraction ? { model: res.extraction.model, ms: res.extraction.ms, fallback: res.extraction.fallback } : undefined,
+    confirmed: res?.confirmed,
+  };
+}

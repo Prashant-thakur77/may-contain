@@ -1,0 +1,333 @@
+// Data access for Forge SQL. All statements use bound parameters.
+// `answer`, `change_event` and `audit` only ever receive INSERTs (see test/audit.test.ts).
+import { query, exec, newId, toSqlDate, fromSqlDate } from './sql';
+
+// ---------- master data ----------
+
+export interface IngredientRow {
+  id: string;
+  supplier_id: string;
+  name: string;
+  item_code: string;
+  label_text: string;
+  statement: string;
+  supplier_name?: string;
+  supplier_code?: string;
+}
+
+export interface ProductRow {
+  id: string;
+  name: string;
+  gtin: string;
+  line: string;
+  recipe_id: string;
+  markets: string;
+}
+
+export interface LabelRow {
+  id: string;
+  product_id: string;
+  version: number;
+  ingredients_text: string;
+  contains_line: string;
+  pal_line: string;
+  owner_account: string | null;
+  status: string;
+  issue_key: string | null;
+}
+
+export interface PrintJobRow {
+  issue_key: string;
+  issue_id: string;
+  label_version_id: string;
+  product_id: string;
+  status: string;
+}
+
+export async function upsertSupplier(s: { id: string; name: string; code: string; qa_email: string; assets_id?: string | null }) {
+  await exec('INSERT INTO supplier (id, name, code, qa_email, assets_id) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), code = VALUES(code), qa_email = VALUES(qa_email), assets_id = VALUES(assets_id)', [s.id, s.name, s.code, s.qa_email, s.assets_id ?? null]);
+}
+
+export async function upsertIngredient(i: { id: string; supplier_id: string; name: string; item_code: string; label_text: string; statement: string; allergens_json: string; unknowns_json: string; assets_id?: string | null }) {
+  await exec(
+    'INSERT INTO ingredient (id, supplier_id, name, item_code, label_text, statement, allergens_json, unknowns_json, assets_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE supplier_id = VALUES(supplier_id), name = VALUES(name), item_code = VALUES(item_code), label_text = VALUES(label_text), statement = VALUES(statement), allergens_json = VALUES(allergens_json), unknowns_json = VALUES(unknowns_json), assets_id = VALUES(assets_id)',
+    [i.id, i.supplier_id, i.name, i.item_code, i.label_text, i.statement, i.allergens_json, i.unknowns_json, i.assets_id ?? null],
+  );
+}
+
+export async function upsertRecipe(r: { id: string; name: string; version: number; assets_id?: string | null }) {
+  await exec('INSERT INTO recipe (id, name, version, assets_id) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), version = VALUES(version), assets_id = VALUES(assets_id)', [r.id, r.name, r.version, r.assets_id ?? null]);
+}
+
+export async function replaceRecipeLines(recipeId: string, lines: { ingredient_id: string; pct: number; ord: number }[]) {
+  await exec('DELETE FROM recipe_line WHERE recipe_id = ?', [recipeId]);
+  for (const l of lines) await exec('INSERT INTO recipe_line (recipe_id, ingredient_id, pct, ord) VALUES (?, ?, ?, ?)', [recipeId, l.ingredient_id, l.pct, l.ord]);
+}
+
+export async function upsertProduct(p: ProductRow & { assets_id?: string | null }) {
+  await exec('INSERT INTO product (id, name, gtin, line, recipe_id, markets, assets_id) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), gtin = VALUES(gtin), line = VALUES(line), recipe_id = VALUES(recipe_id), markets = VALUES(markets), assets_id = VALUES(assets_id)', [p.id, p.name, p.gtin, p.line, p.recipe_id, p.markets, p.assets_id ?? null]);
+}
+
+export async function upsertLabel(l: LabelRow & { assets_id?: string | null }) {
+  await exec(
+    'INSERT INTO label_version (id, product_id, version, ingredients_text, contains_line, pal_line, owner_account, status, issue_key, assets_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE ingredients_text = VALUES(ingredients_text), contains_line = VALUES(contains_line), pal_line = VALUES(pal_line), owner_account = VALUES(owner_account), status = VALUES(status), issue_key = VALUES(issue_key), assets_id = VALUES(assets_id)',
+    [l.id, l.product_id, l.version, l.ingredients_text, l.contains_line, l.pal_line, l.owner_account, l.status, l.issue_key, l.assets_id ?? null, toSqlDate()],
+  );
+}
+
+export async function setLabelStatus(id: string, status: string) {
+  await exec('UPDATE label_version SET status = ? WHERE id = ?', [status, id]);
+}
+
+export async function upsertPrintJob(j: PrintJobRow) {
+  await exec('INSERT INTO print_job (issue_key, issue_id, label_version_id, product_id, status) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE issue_id = VALUES(issue_id), label_version_id = VALUES(label_version_id), product_id = VALUES(product_id), status = VALUES(status)', [j.issue_key, j.issue_id, j.label_version_id, j.product_id, j.status]);
+}
+
+export async function setPrintJob(issueKey: string, fields: { status?: string; label_version_id?: string }) {
+  if (fields.status) await exec('UPDATE print_job SET status = ? WHERE issue_key = ?', [fields.status, issueKey]);
+  if (fields.label_version_id) await exec('UPDATE print_job SET label_version_id = ? WHERE issue_key = ?', [fields.label_version_id, issueKey]);
+}
+
+const ING_SELECT = 'SELECT i.id, i.supplier_id, i.name, i.item_code, i.label_text, i.statement, s.name AS supplier_name, s.code AS supplier_code FROM ingredient i LEFT JOIN supplier s ON s.id = i.supplier_id';
+
+export async function allIngredients(): Promise<IngredientRow[]> {
+  return query<IngredientRow>(ING_SELECT);
+}
+
+export async function ingredientByCode(code: string): Promise<IngredientRow | null> {
+  const rows = await query<IngredientRow>(`${ING_SELECT} WHERE UPPER(i.item_code) = UPPER(?)`, [code]);
+  return rows[0] ?? null;
+}
+
+export async function ingredient(id: string): Promise<IngredientRow | null> {
+  return (await query<IngredientRow>(`${ING_SELECT} WHERE i.id = ?`, [id]))[0] ?? null;
+}
+
+export async function allSuppliers() {
+  return query<{ id: string; name: string; code: string; qa_email: string }>('SELECT id, name, code, qa_email FROM supplier');
+}
+
+/** Products whose current recipe uses the ingredient. */
+export async function productsUsing(ingredientId: string): Promise<ProductRow[]> {
+  return query<ProductRow>('SELECT p.id, p.name, p.gtin, p.line, p.recipe_id, p.markets FROM recipe_line rl JOIN product p ON p.recipe_id = rl.recipe_id WHERE rl.ingredient_id = ? ORDER BY p.name', [ingredientId]);
+}
+
+export async function recipeIngredients(recipeId: string): Promise<IngredientRow[]> {
+  return query<IngredientRow>(`${ING_SELECT} JOIN recipe_line rl ON rl.ingredient_id = i.id WHERE rl.recipe_id = ? ORDER BY rl.ord`, [recipeId]);
+}
+
+export async function product(id: string): Promise<ProductRow | null> {
+  return (await query<ProductRow>('SELECT id, name, gtin, line, recipe_id, markets FROM product WHERE id = ?', [id]))[0] ?? null;
+}
+
+export async function productByGtin(gtin: string): Promise<ProductRow | null> {
+  return (await query<ProductRow>('SELECT id, name, gtin, line, recipe_id, markets FROM product WHERE gtin = ?', [gtin]))[0] ?? null;
+}
+
+export async function allProducts(): Promise<ProductRow[]> {
+  return query<ProductRow>('SELECT id, name, gtin, line, recipe_id, markets FROM product ORDER BY name');
+}
+
+export async function currentLabel(productId: string): Promise<LabelRow | null> {
+  return (await query<LabelRow>("SELECT * FROM label_version WHERE product_id = ? AND status = 'current' ORDER BY version DESC LIMIT 1", [productId]))[0] ?? null;
+}
+
+export async function labelById(id: string): Promise<LabelRow | null> {
+  return (await query<LabelRow>('SELECT * FROM label_version WHERE id = ?', [id]))[0] ?? null;
+}
+
+export async function allCurrentLabels(): Promise<LabelRow[]> {
+  return query<LabelRow>("SELECT * FROM label_version WHERE status = 'current'");
+}
+
+export async function openPrintJobs(productId: string): Promise<PrintJobRow[]> {
+  return query<PrintJobRow>("SELECT * FROM print_job WHERE product_id = ? AND status IN ('Draft', 'Ready', 'On hold')", [productId]);
+}
+
+export async function printJob(issueKey: string): Promise<PrintJobRow | null> {
+  return (await query<PrintJobRow>('SELECT * FROM print_job WHERE issue_key = ?', [issueKey]))[0] ?? null;
+}
+
+export async function allPrintJobs(): Promise<PrintJobRow[]> {
+  return query<PrintJobRow>('SELECT * FROM print_job');
+}
+
+// ---------- changes and events ----------
+
+export interface ChangeRow {
+  id: string;
+  request_key: string;
+  idem_key: string;
+  note_text: string;
+  status: string;
+  stage: string;
+  claim_json: string | null;
+  result_json: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function insertChange(c: { id: string; request_key: string; idem_key: string; note_text: string; created_by: string | null }): Promise<boolean> {
+  try {
+    await exec("INSERT INTO supplier_change (id, request_key, idem_key, note_text, status, stage, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, 'queued', 'intake', ?, ?, ?)", [c.id, c.request_key, c.idem_key, c.note_text, c.created_by, toSqlDate(), toSqlDate()]);
+    return true;
+  } catch (e: any) {
+    if (/duplicate/i.test(String(e?.message ?? e)) || /DUP/i.test(String(e?.code ?? ''))) return false;
+    throw e;
+  }
+}
+
+export async function changeByIdem(idem: string): Promise<ChangeRow | null> {
+  return (await query<ChangeRow>('SELECT * FROM supplier_change WHERE idem_key = ?', [idem]))[0] ?? null;
+}
+
+export async function change(id: string): Promise<ChangeRow | null> {
+  return (await query<ChangeRow>('SELECT * FROM supplier_change WHERE id = ?', [id]))[0] ?? null;
+}
+
+export async function changeByRequest(requestKey: string): Promise<ChangeRow | null> {
+  return (await query<ChangeRow>('SELECT * FROM supplier_change WHERE request_key = ? ORDER BY created_at DESC LIMIT 1', [requestKey]))[0] ?? null;
+}
+
+export async function recentChanges(limit = 20): Promise<ChangeRow[]> {
+  return query<ChangeRow>(`SELECT * FROM supplier_change ORDER BY created_at DESC LIMIT ${Math.max(1, Math.min(100, Math.floor(limit)))}`);
+}
+
+export async function updateChange(id: string, fields: { status?: string; stage?: string; claim_json?: string; result_json?: string; request_key?: string; note_text?: string }) {
+  const sets: string[] = [];
+  const params: any[] = [];
+  for (const [k, v] of Object.entries(fields)) {
+    if (v === undefined) continue;
+    sets.push(`${k} = ?`);
+    params.push(v);
+  }
+  sets.push('updated_at = ?');
+  params.push(toSqlDate(), id);
+  await exec(`UPDATE supplier_change SET ${sets.join(', ')} WHERE id = ?`, params);
+}
+
+export async function addEvent(changeId: string, requestKey: string, stage: string, payload: unknown) {
+  await exec('INSERT INTO change_event (id, change_id, request_key, stage, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)', [newId('ev'), changeId, requestKey, stage, JSON.stringify(payload).slice(0, 500000), toSqlDate()]);
+}
+
+export async function events(changeId: string) {
+  const rows = await query<{ stage: string; payload_json: string; created_at: string }>('SELECT stage, payload_json, created_at FROM change_event WHERE change_id = ? ORDER BY created_at, id', [changeId]);
+  return rows.map((r) => ({ stage: r.stage, at: fromSqlDate(r.created_at), payload: safeJson(r.payload_json) }));
+}
+
+// ---------- holds and answers ----------
+
+export interface HoldRowDb {
+  id: string;
+  change_id: string;
+  issue_key: string;
+  product_id: string;
+  allergen: string;
+  kind: string;
+  market: string;
+  evidence_json: string;
+  owner_account: string;
+  owner_reason: string;
+  backup_account: string | null;
+  state: string;
+  label_update_key: string | null;
+  opened_at: string;
+  escalated_at: string | null;
+  answered_at: string | null;
+}
+
+export async function insertHold(h: Omit<HoldRowDb, 'opened_at' | 'escalated_at' | 'answered_at' | 'backup_account' | 'label_update_key'>): Promise<boolean> {
+  try {
+    await exec('INSERT INTO hold (id, change_id, issue_key, product_id, allergen, kind, market, evidence_json, owner_account, owner_reason, state, opened_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [h.id, h.change_id, h.issue_key, h.product_id, h.allergen, h.kind, h.market, h.evidence_json, h.owner_account, h.owner_reason, h.state, toSqlDate()]);
+    return true;
+  } catch (e: any) {
+    if (/duplicate/i.test(String(e?.message ?? e))) return false; // idempotent: same change + job + allergen
+    throw e;
+  }
+}
+
+export async function hold(id: string): Promise<HoldRowDb | null> {
+  return (await query<HoldRowDb>('SELECT * FROM hold WHERE id = ?', [id]))[0] ?? null;
+}
+
+export async function holdsForIssue(issueKey: string): Promise<HoldRowDb[]> {
+  return query<HoldRowDb>('SELECT * FROM hold WHERE issue_key = ? ORDER BY opened_at DESC', [issueKey]);
+}
+
+export async function holdsForChange(changeId: string): Promise<HoldRowDb[]> {
+  return query<HoldRowDb>('SELECT * FROM hold WHERE change_id = ?', [changeId]);
+}
+
+export async function openHolds(): Promise<HoldRowDb[]> {
+  return query<HoldRowDb>("SELECT * FROM hold WHERE state IN ('open', 'awaiting_label', 'escalated') ORDER BY opened_at DESC");
+}
+
+export async function holdsByLabelUpdate(issueKey: string): Promise<HoldRowDb[]> {
+  return query<HoldRowDb>('SELECT * FROM hold WHERE label_update_key = ?', [issueKey]);
+}
+
+export async function updateHold(id: string, fields: { state?: string; label_update_key?: string; backup_account?: string; escalated?: boolean; answered?: boolean; reopened?: boolean }) {
+  if (fields.state) await exec('UPDATE hold SET state = ? WHERE id = ?', [fields.state, id]);
+  if (fields.label_update_key) await exec('UPDATE hold SET label_update_key = ? WHERE id = ?', [fields.label_update_key, id]);
+  if (fields.backup_account) await exec('UPDATE hold SET backup_account = ? WHERE id = ?', [fields.backup_account, id]);
+  if (fields.escalated) await exec('UPDATE hold SET escalated_at = ? WHERE id = ?', [toSqlDate(), id]);
+  if (fields.answered) await exec('UPDATE hold SET answered_at = ? WHERE id = ?', [toSqlDate(), id]);
+  if (fields.reopened) await exec('UPDATE hold SET answered_at = NULL WHERE id = ?', [id]);
+}
+
+export async function insertAnswer(a: { hold_id: string; account: string; choice: string; reason: string; new_contains_line?: string | null }) {
+  const id = newId('ans');
+  await exec('INSERT INTO answer (id, hold_id, account, choice, reason, new_contains_line, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, a.hold_id, a.account, a.choice, a.reason, a.new_contains_line ?? null, toSqlDate()]);
+  return id;
+}
+
+export async function answersForHolds(holdIds: string[]) {
+  if (!holdIds.length) return [];
+  const marks = holdIds.map(() => '?').join(', ');
+  return query<{ id: string; hold_id: string; account: string; choice: string; reason: string; new_contains_line: string | null; created_at: string }>(`SELECT * FROM answer WHERE hold_id IN (${marks}) ORDER BY created_at DESC`, holdIds);
+}
+
+export async function insertAudit(kind: string, account: string, payload: unknown) {
+  await exec('INSERT INTO audit (id, kind, account, payload_json, created_at) VALUES (?, ?, ?, ?, ?)', [newId('aud'), kind, account, JSON.stringify(payload), toSqlDate()]);
+}
+
+export async function insertPacketCheck(p: { gtin: string; issue_key?: string | null; label_version_id?: string | null; ocr_text: string; result_json: string; photo_key?: string | null; account: string }) {
+  const id = newId('pc');
+  await exec('INSERT INTO packet_check (id, gtin, issue_key, label_version_id, ocr_text, result_json, photo_key, account, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [id, p.gtin, p.issue_key ?? null, p.label_version_id ?? null, p.ocr_text.slice(0, 60000), p.result_json, p.photo_key ?? null, p.account, toSqlDate()]);
+  return id;
+}
+
+// ---------- synonyms ----------
+
+export async function synonyms() {
+  return query<{ id: string; allergen: string; term: string; added_by: string; added_at: string }>('SELECT id, allergen, term, added_by, added_at FROM synonym WHERE removed = 0 ORDER BY added_at');
+}
+
+export async function addSynonym(allergen: string, term: string, account: string) {
+  const id = newId('syn');
+  await exec('INSERT INTO synonym (id, allergen, term, added_by, added_at, removed) VALUES (?, ?, ?, ?, ?, 0)', [id, allergen, term, account, toSqlDate()]);
+  return id;
+}
+
+export async function removeSynonym(id: string) {
+  await exec('UPDATE synonym SET removed = 1 WHERE id = ?', [id]);
+}
+
+// ---------- demo removal ----------
+
+export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check'];
+
+/** Remove demo master data and its derived rows. The audit trail (answer, change_event, audit) is kept. */
+export async function clearDemoTables() {
+  for (const t of DEMO_TABLES) await exec(`DELETE FROM ${t}`);
+}
+
+export function safeJson<T = any>(s: string | null | undefined, fallback: T = null as T): T {
+  if (!s) return fallback;
+  try {
+    return JSON.parse(s) as T;
+  } catch {
+    return fallback;
+  }
+}

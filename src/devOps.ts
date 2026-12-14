@@ -34,3 +34,31 @@ registerDevOp('extract', async ({ model, ids, pattern }) => {
   }
   return out;
 });
+
+import api from '@forge/api';
+registerDevOp('twg', async ({ accountId, query, variables, operationName }) => {
+  const res = await api.asUser(accountId).requestTeamworkGraph(query, variables ?? {}, operationName);
+  return { status: res.status, body: await res.text() };
+});
+
+import { Queue } from '@forge/events';
+import { loadDemoState } from './demo/manifest';
+import { sendSupplierChange, answerHold, completeLabelUpdate } from './answers';
+import { listHolds, changePanel } from './views';
+import { escalateHolds } from './jobs';
+import * as repo from './db/repo';
+registerDevOp('markSpikeCreated', async () => {
+  const m = await loadManifest();
+  if (m?.sup) { m.sup.created = true; m.sup.requestTypeCreated = true; await saveManifest(m); }
+  return m;
+});
+registerDevOp('build', async ({ accountId }) => new Queue({ key: 'mc-demo' }).push({ body: { action: 'build', accountId } }));
+registerDevOp('remove', async () => new Queue({ key: 'mc-demo' }).push({ body: { action: 'remove' } }));
+registerDevOp('demoState', async () => loadDemoState());
+registerDevOp('send', async ({ accountId, sampleId, text }) => sendSupplierChange(accountId, { sampleId, text }));
+registerDevOp('holds', async () => listHolds({}));
+registerDevOp('change', async ({ key }) => changePanel(key));
+registerDevOp('answer', async ({ accountId, ...rest }) => answerHold(accountId, rest));
+registerDevOp('complete', async ({ accountId, holdId }) => completeLabelUpdate(accountId, holdId));
+registerDevOp('escalate', async ({ now }) => escalateHolds(now ?? Date.now()));
+registerDevOp('holdsFor', async ({ key }) => repo.holdsForIssue(key));

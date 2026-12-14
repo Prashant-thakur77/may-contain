@@ -1,0 +1,288 @@
+// The change pipeline (stages 2–8). Runs in the mc-change queue consumer (900 s).
+// Every stage writes a change_event row so the change panel can replay what happened.
+import { Queue } from '@forge/events';
+import { kvs } from '@forge/kvs';
+import * as repo from '../db/repo';
+import { newId } from '../db/sql';
+import { extract } from '../llm/extract';
+import { ChangeClaim } from '../llm/schema';
+import { verifyClaim, norm } from './verify';
+import { resolveChanges, applyChange, evaluateProduct, allergenLabel, type Resolved } from './evaluate';
+import { ruleOptions, getSettings } from '../settings';
+import { syncHoldProperty, transitionTo, comment, notify, assign, person, adfToText } from '../jira/holds';
+import { jira, enc } from '../jira/client';
+import { pickOwner } from '../graph/teamwork';
+import { publish, HOLDS_CHANNEL } from '../realtime';
+import type { Evidence, RuleHit } from '../shared/types';
+
+export const changeQueue = () => new Queue({ key: 'mc-change' });
+
+async function sha256(s: string): Promise<string> {
+  const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Idempotency: the same normalised note is processed once while its earlier run still has open holds. */
+export async function idemKeyFor(note: string): Promise<string> {
+  const base = (await sha256(norm(note))).slice(0, 40);
+  let n = 0;
+  for (;;) {
+    const key = n ? `${base}:${n}` : base;
+    const prior = await repo.changeByIdem(key);
+    if (!prior) return key;
+    const holds = await repo.holdsForChange(prior.id);
+    const stillOpen = holds.some((h) => ['open', 'awaiting_label', 'escalated'].includes(h.state));
+    const recent = Date.now() - Date.parse(String(prior.created_at).replace(' ', 'T') + 'Z') < 10 * 60000;
+    if (stillOpen || recent) return key; // duplicate of a live change
+    n++;
+  }
+}
+
+/** Stage 1 (both doors): record the change and enqueue it. Returns the existing change for duplicates. */
+export async function intake(requestKey: string, note: string, createdBy: string | null): Promise<{ changeId: string; duplicate: boolean }> {
+  const idem = await idemKeyFor(note);
+  const existing = await repo.changeByIdem(idem);
+  if (existing) return { changeId: existing.id, duplicate: true };
+  const id = newId('chg');
+  const inserted = await repo.insertChange({ id, request_key: requestKey, idem_key: idem, note_text: note, created_by: createdBy });
+  if (!inserted) {
+    const again = await repo.changeByIdem(idem);
+    return { changeId: again!.id, duplicate: true };
+  }
+  await repo.addEvent(id, requestKey, 'intake', { summary: `Received ${requestKey}`, by: createdBy });
+  await changeQueue().push({ body: { changeId: id } });
+  return { changeId: id, duplicate: false };
+}
+
+/** Read the note text from a request: description plus text attachments. */
+export async function noteFromIssue(issueKey: string): Promise<string> {
+  const issue = await jira('GET', `/rest/api/3/issue/${enc(issueKey)}?fields=summary,description,attachment`);
+  const parts = [issue.fields?.summary ?? '', adfToText(issue.fields?.description)];
+  for (const a of issue.fields?.attachment ?? []) {
+    if (/^text\//.test(a.mimeType) && a.size < 200000) {
+      try {
+        parts.push(await jira('GET', `/rest/api/3/attachment/content/${a.id}`));
+      } catch {
+        parts.push(`[Couldn't read the attachment ${a.filename}]`);
+      }
+    } else if (a.mimeType === 'application/pdf') {
+      parts.push(`[PDF attached: ${a.filename}. Paste its text in the change panel if it holds the change.]`);
+    }
+  }
+  return parts.filter(Boolean).join('\n').trim();
+}
+
+let cloudIdCache = '';
+export async function cloudId(fromContext?: string): Promise<string> {
+  if (fromContext) {
+    cloudIdCache = fromContext;
+    await kvs.set('site:cloudId', fromContext);
+  }
+  if (!cloudIdCache) cloudIdCache = ((await kvs.get('site:cloudId')) as string) ?? '';
+  return cloudIdCache;
+}
+
+export async function siteUrl(): Promise<string> {
+  const cached = (await kvs.get('site:url')) as string | undefined;
+  if (cached) return cached;
+  const info = await jira('GET', '/rest/api/3/serverInfo');
+  await kvs.set('site:url', info.baseUrl);
+  return info.baseUrl as string;
+}
+
+export interface ChangeResult {
+  extraction: { model: string; ms: number; fallback: boolean; error?: string };
+  fields: { path: string; value: string; quote: string; span: [number, number] }[];
+  dropped: { path: string; value: string; quote: string; why: string }[];
+  unclear: string[];
+  resolved: { changeIndex: number; ingredientId: string | null; ingredient: string | null; how: string; score?: number }[];
+  diff: { added: { allergen: string; hits: RuleHit[] }[]; removed: string[]; unknown: { term: string; reason: string }[] };
+  impact: {
+    productId: string;
+    product: string;
+    gtin: string;
+    line: string;
+    labelVersion: number;
+    containsLine: string;
+    printJobs: { issueKey: string; status: string; outcome: 'held' | 'passed' | 'already_declared' }[];
+  }[];
+  passReason?: string;
+  edits?: { path: string; value: string; by: string; at: string }[];
+  confirmed?: { by: string; at: string };
+}
+
+function toRuleHits(hits: any[], market: string): RuleHit[] {
+  return (hits ?? []).map((h) => ({ allergen: h.allergen, allergenLabel: allergenLabel(h.allergen, market), ruleId: h.rule_id, matchedText: h.matched_text, span: h.span, citation: h.citation, custom: h.custom }));
+}
+
+/** Stages 2–8 for one change. Safe to re-run: holds are keyed by change + job + allergen. */
+export async function processChange(changeId: string, ctx: { cloudId?: string } = {}): Promise<void> {
+  const ch = await repo.change(changeId);
+  if (!ch) return;
+  const key = ch.request_key;
+  const stage = async (s: string, payload: unknown) => {
+    await repo.updateChange(changeId, { stage: s, status: 'running' });
+    await repo.addEvent(changeId, key, s, payload);
+  };
+  try {
+    // 2 Text
+    let note = ch.note_text;
+    if (!note && key) note = await noteFromIssue(key);
+    await repo.updateChange(changeId, { note_text: note });
+    await stage('text', { summary: `${note.length} characters of note text` });
+
+    // 3 Extract (the only model step) — skipped when a person already fixed the fields
+    const prior = repo.safeJson<ChangeResult | null>(ch.result_json, null);
+    let claim: ChangeClaim;
+    let extraction: ChangeResult['extraction'];
+    if (ch.claim_json && prior?.edits?.length) {
+      claim = ChangeClaim.parse(JSON.parse(ch.claim_json));
+      extraction = prior.extraction;
+    } else {
+      const ex = await extract(note);
+      claim = ex.claim;
+      extraction = { model: ex.model, ms: ex.ms, fallback: ex.fallback, error: ex.error };
+      await stage('extract', { summary: ex.fallback ? `Model unavailable; read with the pattern reader (${ex.error ?? ''})` : `Read by ${ex.model} in ${ex.ms} ms`, changes: claim.changes.length });
+    }
+
+    // 4 Verify quotes
+    const checked = verifyClaim(claim, note);
+    await repo.updateChange(changeId, { claim_json: JSON.stringify(checked.claim) });
+    await stage('verify', { summary: `${checked.fields.length} fields quoted, ${checked.dropped.length} dropped`, dropped: checked.dropped });
+
+    // 5 Resolve
+    const ingredients = await repo.allIngredients();
+    const resolved: Resolved[] = resolveChanges(checked.claim, ingredients);
+    await stage('resolve', { summary: resolved.map((r) => (r.ingredient ? `${r.ingredient.item_code} ${r.ingredient.name} (${r.how})` : 'no ingredient matched')).join('; ') || 'nothing to resolve' });
+
+    // 6 + 7 Diff and impact
+    const opts = await ruleOptions();
+    const market = opts.market ?? 'US';
+    const settings = await getSettings();
+    const result: ChangeResult = {
+      extraction,
+      fields: checked.fields,
+      dropped: checked.dropped,
+      unclear: checked.claim.unclear,
+      resolved: resolved.map((r) => ({ changeIndex: r.changeIndex, ingredientId: r.ingredient?.id ?? null, ingredient: r.ingredient ? `${r.ingredient.name} (${r.ingredient.item_code})` : null, how: r.how, score: r.score })),
+      diff: { added: [], removed: [], unknown: [] },
+      impact: [],
+      edits: prior?.edits,
+      confirmed: prior?.confirmed,
+    };
+    const supplierName = checked.claim.supplier?.value ?? '';
+    const holdsOpened: string[] = [];
+    const passed: string[] = [];
+    let anyResolved = false;
+
+    for (const r of resolved) {
+      if (!r.ingredient) continue;
+      anyResolved = true;
+      const applied = applyChange(r.ingredient, r.change);
+      const products = await repo.productsUsing(r.ingredient.id);
+      for (const p of products) {
+        const label = await repo.currentLabel(p.id);
+        if (!label) continue;
+        const recipe = await repo.recipeIngredients(p.recipe_id);
+        const idx = recipe.findIndex((i) => i.id === r.ingredient!.id);
+        if (idx < 0) continue;
+        const v = evaluateProduct(recipe.map((i) => i.label_text), idx, applied, label, opts);
+        for (const a of v.newAllergens.concat(v.alreadyDeclared)) {
+          if (!result.diff.added.find((x) => x.allergen === a)) result.diff.added.push({ allergen: a, hits: toRuleHits(v.hitsByAllergen[a], market) });
+        }
+        for (const a of v.removedAllergens) if (!result.diff.removed.includes(a)) result.diff.removed.push(a);
+        for (const u of v.unknowns) if (!result.diff.unknown.find((x) => x.term === u.term)) result.diff.unknown.push({ term: u.term, reason: u.reason });
+
+        const jobs = await repo.openPrintJobs(p.id);
+        const holdAllergens: { allergen: string; kind: 'allergen' | 'unknown'; hits: RuleHit[]; term?: string }[] = [
+          ...v.newAllergens.map((a) => ({ allergen: a as string, kind: 'allergen' as const, hits: toRuleHits(v.hitsByAllergen[a], market) })),
+          ...v.unknowns.map((u) => ({ allergen: '?', kind: 'unknown' as const, hits: [] as RuleHit[], term: u.term })),
+        ];
+        if (r.how === 'fuzzy' && !result.confirmed) holdAllergens.push({ allergen: '?', kind: 'unknown', hits: [], term: `${r.ingredient.name} (please confirm this is the right item)` });
+        const impactRow: ChangeResult['impact'][number] = { productId: p.id, product: p.name, gtin: p.gtin, line: p.line, labelVersion: label.version, containsLine: label.contains_line, printJobs: [] };
+
+        for (const job of jobs) {
+          if (!holdAllergens.length) {
+            impactRow.printJobs.push({ issueKey: job.issue_key, status: job.status, outcome: v.alreadyDeclared.length ? 'already_declared' : 'passed' });
+            passed.push(job.issue_key);
+            continue;
+          }
+          // 8 Act: one owner, hold rows, property first, then status, comment, notification
+          const owner = await pickOwner({
+            labelOwner: label.owner_account,
+            labelVersion: label.version,
+            product: p.name,
+            line: p.line,
+            issueKeys: [job.issue_key, ...(label.issue_key ? [label.issue_key] : [])],
+            issueIds: [job.issue_id].filter(Boolean),
+            cloudId: await cloudId(ctx.cloudId),
+            impersonate: ch.created_by,
+            lineBackup: settings.backupOwners[p.line],
+            defaultBackup: settings.defaultBackup,
+          });
+          for (const h of holdAllergens) {
+            const evidence: Evidence & Record<string, unknown> = {
+              quote: applied.quote,
+              oldIngredient: r.change.old_ingredient?.value ?? r.ingredient.name,
+              newIngredient: r.change.new_ingredient?.value ?? r.change.new_sub_ingredients?.map((s) => s.value).join(', '),
+              supplier: supplierName || r.ingredient.supplier_name,
+              requestKey: key,
+              hits: h.hits,
+              term: h.term,
+              summary: applied.summary,
+              ingredientBefore: v.ingredientBefore,
+              ingredientAfter: v.ingredientAfter,
+              recipeBefore: v.recipeBefore,
+              recipeAfter: v.recipeAfter,
+              proposedContainsLine: v.proposedContainsLine,
+              declared: v.declared,
+              labelVersionId: label.id,
+              ingredientId: r.ingredient.id,
+              supplierEmail: r.ingredient.supplier_code,
+              candidates: owner.candidates?.slice(0, 5),
+            };
+            const id = newId('hold');
+            const created = await repo.insertHold({ id, change_id: changeId, issue_key: job.issue_key, product_id: p.id, allergen: h.allergen === '?' ? `?${norm(h.term ?? '').slice(0, 28)}` : h.allergen, kind: h.kind, market, evidence_json: JSON.stringify(evidence), owner_account: owner.accountId, owner_reason: owner.reason, state: 'open' });
+            if (created) holdsOpened.push(id);
+          }
+          await syncHoldProperty(job.issue_key); // the validator reads this: written before anything else
+          if (job.status !== 'On hold' && (await transitionTo(job.issue_key, 'On hold'))) await repo.setPrintJob(job.issue_key, { status: 'On hold' });
+          if (owner.accountId) await assign(job.issue_key, owner.accountId);
+          const who = await person(owner.accountId);
+          const what = holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))).join(', ');
+          await comment(job.issue_key, `May Contain put this print job on hold: ${what}.`, `Supplier note ${key}: "${applied.quote}"`, `Asking ${who.displayName}: ${owner.reason}. Answer in the May Contain panel on this job.`);
+          await notify(job.issue_key, [owner.accountId], `Allergen question on ${p.name} (${job.issue_key})`, `A supplier change adds ${what} to ${p.name}, and the printed label does not declare it.\nSupplier note ${key}: "${applied.quote}"\nYou were chosen because: ${owner.reason}.\nAnswer in the May Contain panel on ${job.issue_key}.`);
+          impactRow.printJobs.push({ issueKey: job.issue_key, status: 'On hold', outcome: 'held' });
+        }
+        result.impact.push(impactRow);
+      }
+    }
+
+    // Outcome
+    const held = holdsOpened.length > 0 || result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'held'));
+    if (!anyResolved && !checked.claim.changes.some((c) => c.kind === 'no_change')) {
+      await repo.updateChange(changeId, { status: 'needs_input', stage: 'resolve', result_json: JSON.stringify(result) });
+      await repo.addEvent(changeId, key, 'needs_input', { summary: 'No known ingredient matched. Fix the item code or ingredient in the change panel.' });
+      await comment(key, 'May Contain could not match this note to a known ingredient. A coordinator will confirm the item in the Supplier change panel.');
+      await publish(HOLDS_CHANNEL, 'change', [changeId]);
+      return;
+    }
+    if (!held) {
+      const r0 = resolved.find((r) => r.ingredient);
+      const summary = r0 ? applyChange(r0.ingredient!, r0.change).summary : 'no ingredient changes';
+      const addedDeclared = result.diff.added.map((a) => allergenLabel(a.allergen, market));
+      result.passReason = addedDeclared.length ? `Already declared: ${addedDeclared.join(', ')} (${summary})` : `No allergen change: ${summary}`;
+      for (const k of [...new Set(passed)]) await comment(k, `May Contain checked supplier note ${key}: ${result.passReason}. Nothing is held.`);
+      await comment(key, `Checked by May Contain: ${result.passReason}. No label print job was held.`);
+    }
+    await repo.updateChange(changeId, { status: held ? 'held' : 'passed', stage: 'act', result_json: JSON.stringify(result) });
+    await repo.addEvent(changeId, key, 'act', { summary: held ? `${holdsOpened.length} question(s) opened` : result.passReason, holds: holdsOpened });
+    await publish(HOLDS_CHANNEL, held ? 'hold-opened' : 'pass', held ? holdsOpened : [changeId]);
+  } catch (e: any) {
+    console.error('processChange failed', changeId, e);
+    await repo.updateChange(changeId, { status: 'error' });
+    await repo.addEvent(changeId, key, 'error', { summary: String(e?.message ?? e).slice(0, 500) });
+    await publish(HOLDS_CHANNEL, 'change', [changeId]);
+    throw e;
+  }
+}
