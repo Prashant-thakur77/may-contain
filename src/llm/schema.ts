@@ -6,8 +6,16 @@ export type Field = z.infer<typeof Field>;
 
 export const CHANGE_KINDS = ['substitute', 'add', 'remove', 'reformulate', 'new_supplier_same_item', 'no_change', 'other'] as const;
 
+// A kind outside the list ("relocation", "No change") is normalised, else read as "other": the rules decide
+// what the change means from its fields, so one odd label should not throw away an otherwise good reading.
+export const normaliseKind = (v: unknown): unknown => {
+  if (typeof v !== 'string') return v;
+  const k = v.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return (CHANGE_KINDS as readonly string[]).includes(k) ? k : 'other';
+};
+
 export const Change = z.object({
-  kind: z.enum(CHANGE_KINDS),
+  kind: z.preprocess(normaliseKind, z.enum(CHANGE_KINDS)),
   item_code: Field.optional().nullable(),
   item_name: Field.optional().nullable(),
   old_ingredient: Field.optional().nullable(),

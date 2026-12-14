@@ -89,3 +89,14 @@ describe('error text shown in the panel', () => {
     expect(redactIds(e)).toBe('Forge LLM token usage limit exceeded. This tenant (<site>) has reached its limit.');
   });
 });
+
+import { Change } from '../src/llm/schema';
+describe('change kind from the model', () => {
+  it('keeps listed kinds and normalises spacing and case', () => {
+    expect(Change.parse({ kind: 'substitute' }).kind).toBe('substitute');
+    expect(Change.parse({ kind: 'No change' }).kind).toBe('no_change');
+  });
+  it('reads an unlisted kind as other instead of failing the whole reading', () => {
+    expect(Change.parse({ kind: 'relocation' }).kind).toBe('other');
+  });
+});
