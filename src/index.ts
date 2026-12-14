@@ -40,7 +40,7 @@ export async function processChange(event: any, context: any) {
     await intake(key, note, event.body.by ?? null);
     return; // intake enqueues the change itself (or reports a duplicate)
   }
-  if (changeId) await runChange(changeId, { cloudId: cid(context) });
+  if (changeId) await runChange(changeId, { cloudId: cid(context), attempt: Number(event.body.attempt ?? 0) });
 }
 
 export async function buildDemo(event: any, context: any) {

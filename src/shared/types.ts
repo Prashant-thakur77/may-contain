@@ -150,6 +150,7 @@ export interface ChangePanel {
   confirmed?: { by: string; at: string };
   /** Why nothing was held, e.g. "No allergen change: cane sugar → cane sugar". */
   passReason?: string;
+  unscheduled?: { product: string; allergens: string[] }[];
   /** The note's sender, when the settings list trusted supplier domains. */
   sender?: { address: string; verified: boolean };
 }

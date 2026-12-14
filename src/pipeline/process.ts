@@ -120,6 +120,8 @@ export interface ChangeResult {
     printJobs: { issueKey: string; status: string; outcome: 'held' | 'passed' | 'already_declared' }[];
   }[];
   passReason?: string;
+  /** New allergens or unknown parts on products with no open print job: nothing to hold, but someone should know. */
+  unscheduled?: { product: string; allergens: string[] }[];
   sender?: { address: string; verified: boolean };
   edits?: { path: string; value: string; by: string; at: string }[];
   confirmed?: { by: string; at: string };
@@ -143,7 +145,13 @@ export async function checkSender(note: string): Promise<{ address: string; veri
 }
 
 /** Stages 2–8 for one change. Safe to re-run: holds are keyed by change + job + allergen. */
-export async function processChange(changeId: string, ctx: { cloudId?: string } = {}): Promise<void> {
+/** Model errors worth waiting for: the per-minute token limit is shared across the site, so a burst of notes hits it. */
+export const MODEL_RETRIES = 3;
+export function retryableModelError(error: string | undefined): boolean {
+  return !!error && /too many requests|rate.?limit|429|quota|token limit|overloaded|503|502|500|timed? ?out/i.test(error);
+}
+
+export async function processChange(changeId: string, ctx: { cloudId?: string; attempt?: number } = {}): Promise<void> {
   const ch = await repo.change(changeId);
   if (!ch) return;
   const key = ch.request_key;
@@ -169,6 +177,15 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
       extraction = prior.extraction;
     } else {
       const ex = await extract(note);
+      const attempt = ctx.attempt ?? 0;
+      if (ex.fallback && retryableModelError(ex.error) && attempt < MODEL_RETRIES) {
+        // Wait and ask the model again before settling for the pattern reader.
+        const delay = 30 * 2 ** attempt;
+        await repo.addEvent(changeId, key, 'extract', { summary: `Model busy (${ex.error}); trying again in ${delay} s` });
+        await repo.updateChange(changeId, { status: 'queued', stage: 'extract' });
+        await changeQueue().push({ body: { changeId, attempt: attempt + 1 }, delayInSeconds: delay });
+        return;
+      }
       claim = ex.claim;
       extraction = { model: ex.model, ms: ex.ms, fallback: ex.fallback, error: ex.error };
       await stage('extract', { summary: ex.fallback ? `Model unavailable; read with the pattern reader (${ex.error ?? ''})` : `Read by ${ex.model} in ${ex.ms} ms`, changes: claim.changes.length });
@@ -238,6 +255,12 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
         if (r.how === 'fuzzy' && !result.confirmed) holdAllergens.push({ allergen: '?', kind: 'unknown', hits: [], term: `${r.ingredient.name} (please confirm this is the right item)` });
         const impactRow: ChangeResult['impact'][number] = { productId: p.id, product: p.name, gtin: p.gtin, line: p.line, labelVersion: label.version, containsLine: label.contains_line, printJobs: [] };
 
+        if (!jobs.length && holdAllergens.length) {
+          const names = [...new Set(holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))))];
+          const row = (result.unscheduled ??= []).find((x) => x.product === p.name);
+          if (row) row.allergens = [...new Set([...row.allergens, ...names])];
+          else result.unscheduled.push({ product: p.name, allergens: names });
+        }
         for (const job of jobs) {
           if (!holdAllergens.length) {
             impactRow.printJobs.push({ issueKey: job.issue_key, status: job.status, outcome: v.alreadyDeclared.length ? 'already_declared' : 'passed' });
@@ -309,7 +332,11 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
       const r0 = resolved.find((r) => r.ingredient);
       const summary = r0 ? applyChange(r0.ingredient!, r0.change).summary : 'no ingredient changes';
       const addedDeclared = result.diff.added.map((a) => allergenLabel(a.allergen, market));
-      result.passReason = addedDeclared.length ? `Already declared: ${addedDeclared.join(', ')} (${summary})` : `No allergen change: ${summary}`;
+      result.passReason = result.unscheduled?.length
+        ? `No print job is scheduled for the affected products, so nothing is held. New on the label: ${result.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}`).join('; ')} (${summary}). Update these labels before their next print run`
+        : addedDeclared.length
+          ? `Already declared: ${addedDeclared.join(', ')} (${summary})`
+          : `No allergen change: ${summary}`;
       for (const k of [...new Set(passed)]) await comment(k, `May Contain checked supplier note ${key}: ${result.passReason}. Nothing is held.`);
       await comment(key, `Checked by May Contain: ${result.passReason}. No label print job was held.`);
     }

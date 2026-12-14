@@ -81,6 +81,10 @@ modules:
         - avi:jira:updated:issue
       filter:
         ignoreSelf: true
+        # Only the Supplier changes and Label print projects matter; the handler checks again. Fails open:
+        # an event whose project key cannot be read, or an expression error, is still delivered.
+        expression: "event.issue?.fields?.project?.key == null || event.issue.fields.project.key == 'SUP' || event.issue.fields.project.key == 'LP'"
+        onError: RECEIVE_AND_LOG
     - key: mc-on-install
       function: onInstall
       events:

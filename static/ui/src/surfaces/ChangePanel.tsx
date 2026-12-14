@@ -310,6 +310,13 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
         </section>
       ) : null}
 
+      {p.unscheduled?.length ? (
+        <Banner tone="warning" title="New on the label, but no print job to hold" role="status">
+          {p.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}`).join('; ')}. No print job is scheduled for these products this week, so
+          nothing is held. Update these labels before their next print run.
+        </Banner>
+      ) : null}
+
       {p.impact.length ? (
         <section className="mc-stack" aria-labelledby="mc-impact-h">
           <h2 id="mc-impact-h" className="mc-h4">
