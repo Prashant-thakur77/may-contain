@@ -1,0 +1,16 @@
+node_modules/
+.forge/
+dist/
+build/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+playwright-report/
+test-results/
+/may-contain-eval.zip
