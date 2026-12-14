@@ -13,7 +13,8 @@
     "test": "vitest run && npm test -w @may-contain/rules && npm test -w @may-contain/ui",
     "build:ui": "npm run build -w @may-contain/ui",
     "predeploy": "npm run build:ui",
-    "test:backend": "vitest run"
+    "test:backend": "vitest run",
+    "results": "node scripts/collect-results.mjs && node scripts/readme-numbers.mjs"
   },
   "devDependencies": {
     "@forge/cli": "^16.1.0",
