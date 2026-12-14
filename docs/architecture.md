@@ -51,7 +51,7 @@ flowchart TD
 | `jira:adminPage` | `mc-setup` | Settings: market, refined oils, escalation time, backup owners, trusted domains, synonyms, self-test (`useAsConfig`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-start` | "Get started" page: renders the Start view (`useAsGetStarted`) | `ui`, `resolver` |
 | `jira:workflowValidator` | `mc-print-gate` | Expression validator on "Send to print": passes when `maycontain.hold` is missing or `open == 0`, otherwise returns the property's `message` | expression only, no function |
-| `trigger` | `mc-on-issue` | `avi:jira:created:issue` (requests in project SUP) and `avi:jira:updated:issue` (a Label update moved to Done), `ignoreSelf: true` | `onIssue` → `src/triggers.ts` |
+| `trigger` | `mc-on-issue` | `avi:jira:created:issue` (requests in project SUP) and `avi:jira:updated:issue` (a Label update moved to Done), `ignoreSelf: true`, a filter expression that passes only SUP and LP issues (it fails open, and the handler checks the project again) | `onIssue` → `src/triggers.ts` |
 | `trigger` | `mc-on-install` | Install and upgrade: pushes a `mc-migrate` job | `onInstall` |
 | `consumer` | `mc-change-consumer` | Stages 2–8 for one change | `processChange`, 900 s |
 | `consumer` | `mc-demo-consumer` | Build or remove the demo | `buildDemo`, 900 s |
@@ -92,12 +92,12 @@ timeline.
 | --- | --- | --- | --- |
 | 1 Intake | `pipeline/process.ts` `intake()`; called by `answers.ts` `sendSupplierChange` and `triggers.ts` | Hashes the normalised note (SHA-256, first 40 hex) into an idempotency key. A note equal to one whose change still has open holds, or is under 10 minutes old, is a duplicate and is not queued again. Otherwise inserts the change and pushes `{changeId}` to `mc-change` | `supplier_change` row (`queued`); `change_event` `intake` |
 | 2 Text | `process.ts` `noteFromIssue`, `pipeline/pdf.ts` | Summary + description (ADF to text) + `text/*` attachments under 200 KB + the text layer of PDFs (up to 5 MB, first 20 pages). Scanned PDFs add a line asking the coordinator to paste the text | `supplier_change.note_text`; `change_event` `text` |
-| 3 Extract | `llm/extract.ts`, `llm/schema.ts` | Forge LLM `chat()` with a short literal prompt; output parsed with zod; one repair attempt; then the pattern reader. Skipped when a person has already fixed fields | `change_event` `extract` (model and time, or "Model unavailable; read with the pattern reader") |
+| 3 Extract | `llm/extract.ts`, `llm/schema.ts` | Forge LLM `chat()` with a short literal prompt; output parsed with zod; one repair attempt. When the model is busy (rate limit, token limit, timeout) the change goes back on the queue with a delay of 30, 60 and then 120 s, up to 3 times; after that, or for any other failure, the pattern reader. Skipped when a person has already fixed fields | `change_event` `extract` (model and time, or "Model unavailable; read with the pattern reader"); "Model busy (…); trying again in N s" while waiting |
 | 4 Verify quotes | `pipeline/verify.ts` | Every field's `quote` must be a substring of the note after normalising case, spaces, curly quotes and dashes, and its `value` must sit inside the quote. Failing fields are dropped. Spans map back to the original note for highlighting | `supplier_change.claim_json` (verified fields only); `change_event` `verify` with the dropped list |
 | 5 Resolve | `pipeline/evaluate.ts` `resolveChanges` | Exact item code → supplier + name → fuzzy token-sort ratio ≥ 0.9. A fuzzy match adds an unknown question, "please confirm this is the right item", on any run where the extraction has not been confirmed | `change_event` `resolve` |
 | 6 Diff | `evaluate.ts` `applyChange`, `evaluateProduct`; `packages/rules` | Applies the change to the ingredient's label text, runs the rules on the ingredient before and after and on the whole recipe, and compares with the printed Contains line (`parseContainsLine`). New and undeclared → hold; already declared → no hold; vague parts → unknown | `supplier_change.result_json` (`diff`); no separate event |
 | 7 Impact | `db/repo.ts` `productsUsing`, `currentLabel`, `openPrintJobs` | SQL walk: ingredient → recipe lines → products → current label version → print jobs in Draft, Ready or On hold | `result_json` (`impact`); no separate event |
-| 8 Act | `process.ts`, `graph/teamwork.ts` `pickOwner`, `jira/holds.ts` | Per held job: pick one owner, insert one `hold` row per allergen or unknown (unique on change + job + allergen), write `maycontain.hold` **first**, then transition to On hold, assign, comment, notify. With nothing held: comment the pass reason on each job and on the request | `hold` rows; `supplier_change.status` `held` / `passed` / `needs_input`; `change_event` `act` or `needs_input`; Realtime `hold-opened` or `pass` |
+| 8 Act | `process.ts`, `graph/teamwork.ts` `pickOwner`, `jira/holds.ts` | Per held job: pick one owner, insert one `hold` row per allergen or unknown (unique on change + job + allergen), write `maycontain.hold` **first**, then transition to On hold, assign, comment, notify. With nothing held: comment the pass reason on each job and on the request. If a new allergen reaches products that have no print job, the reason says so and the change panel shows "New on the label, but no print job to hold" | `hold` rows; `supplier_change.status` `held` / `passed` / `needs_input`; `change_event` `act` or `needs_input`; Realtime `hold-opened` or `pass` |
 
 If no ingredient matches at stage 5 (and the note is not a "no change" note), the change stops as
 `needs_input`, the request gets a comment, and nothing is held: the app cannot tell which jobs are
@@ -106,7 +106,8 @@ accepts words that appear in the note) and stages 5–8 run again.
 
 Any exception sets the change to `error`, appends an `error` event, publishes to Realtime and re-throws. The
 change panel then shows the failure and a Retry button (`retryChange`). Re-runs are safe because hold rows
-are unique per change, job and allergen.
+are unique per change, job and allergen, and each insert looks for an existing row first (Forge SQL can report a
+duplicate key only as "Unknown SQL execution error").
 
 ## The model's job and the rules engine's job
 
@@ -199,7 +200,8 @@ notification, so the validator never lags behind the hold table. Every answer, r
 
 | Failure | What happens | Where |
 | --- | --- | --- |
-| Model down, rate-limited or invalid output after one repair | Pattern reader takes over; the extract event and the change panel say so; stage 4 checks its output the same way | `src/llm/extract.ts` `extract()` |
+| Model busy (rate or token limit, timeout) | The change is queued again after 30, 60 and 120 s; the change panel shows "Model busy … trying again"; after the third try the pattern reader takes over | `retryableModelError` and `processChange` in `src/pipeline/process.ts` |
+| Model down or invalid output after one repair | Pattern reader takes over; the extract event and the change panel say so; stage 4 checks its output the same way | `src/llm/extract.ts` `extract()` |
 | A field the model invented | Dropped at stage 4 and listed under "not in the note" | `src/pipeline/verify.ts` |
 | Prompt injection in the note | The prompt treats the note as data; the model cannot write anything; quotes are checked; allergens come from rules | `SYSTEM_PROMPT`, stage 4, stage 6 |
 | No Assets workspace, or any Assets call fails during the build | Master data goes to SQL only (`masterData: 'sql'`); the build step says "App storage (Assets not available on this site)"; every feature works because impact reads SQL | `src/demo/build.ts` `buildAssets` |

@@ -13,7 +13,7 @@ npm install
 
 | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- |
-| Backend (vitest, Node) | `npm run test:backend` | 40 in 10 files | 15 Dec 2026: all pass |
+| Backend (vitest, Node) | `npm run test:backend` | 43 in 9 files | 15 Dec 2026: all pass |
 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,137 in 6 files | 15 Dec 2026: all pass |
 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 56 in 8 files | 15 Dec 2026: all pass |
 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 43 | 15 Dec 2026: all pass |
@@ -32,6 +32,14 @@ pipeline, re-record (`npx vite-node eval/eval4_record.ts`) and re-score (`npx vi
 CI (`.github/workflows/ci.yml`) runs the type check, `npm test`, golden parity, `scripts/readme-numbers.mjs --check`
 (every README number matches the results files) and `forge lint`. There are no ESLint or Prettier configs.
 
+## Against the development site
+
+| Script | What it does |
+| --- | --- |
+| `python3 eval/judge_path.py --account <id> [--build]` | The judge's two-minute path through the dev trigger: build, peanut hold, Send to print blocked, "may contain" refused, Label update releases the job, harmless pass, Rovo scoped to the caller. Prints PASS or FAIL per step. 15 Dec 2026 after a fresh install: 8 of 8 |
+| `python3 eval/soak.py --n 500 --account <id>` | 525 notes (25 exact repeats) through the full pipeline in a five-minute burst; writes `eval/results/soak.json` |
+| `npx vite-node eval/eval4_record.ts` then `npx vite-node eval/eval4_extraction.ts` | Records the model's reading of the 120 Eval 4 notes, then scores it offline |
+
 ## Backend: `test/*.test.ts`
 
 Config: `vitest.config.ts` (`test/**/*.test.ts`, Node). Forge modules are mocked where imported; nothing
@@ -41,11 +49,11 @@ calls Jira or a model.
 | --- | --- | --- |
 | `audit.test.ts` | 3 | No file under `src/` contains `UPDATE`, `DELETE FROM` or `TRUNCATE` for `answer`, `change_event` or `audit` |
 | `verify.test.ts` | 5 | Quote check: any exact substring passes and its span maps back to the original note (property test with fast-check); quotes not in the note and values outside their quote are rejected; case, spacing and curly quotes are ignored; unquoted fields are dropped from a claim |
-| `pipeline.test.ts` | 10 | The sample notes through the pure pipeline with the pattern reader: peanut holds exactly the two CAL-441 products; the proposed Contains line keeps the printed order; whey → milk, praline → tree nut, Worcestershire → fish; same-item supplier move and "no change" notes hold nothing; injected instructions are ignored; a model reply that obeys the injection loses its unquoted fields; market names |
+| `pipeline.test.ts` | 12 | The sample notes through the pure pipeline with the pattern reader: peanut holds exactly the two CAL-441 products; the proposed Contains line keeps the printed order; whey → milk, praline → tree nut, Worcestershire → fish; same-item supplier move and "no change" notes hold nothing; injected instructions are ignored; a model reply that obeys the injection loses its unquoted fields; market names; site ids are removed from platform error text |
 | `idempotency.test.ts` | 3 | Same key for notes that differ only in case and spacing; the earlier key is reused while its change has open holds; a fresh key once the earlier change is closed and old |
 | `owner.test.ts` | 3 | Owner scoring: approver > editor > commenter; inactive people drop below everyone; ties go to the most recent activity, with the explanation |
 | `pdf.test.ts` | 1 | Reads the text layer of a small generated PDF |
-| `complete.test.ts` | 8 | Breakdowns read from a later sentence ("The lemon paste contains sugar, lemon oil and egg white") are quoted spans and hold for egg; a given breakdown is left alone; a compound food with no breakdown is an open question; walnut replacing pecan holds even though tree nuts are declared; the same nut in another form holds nothing |
+| `complete.test.ts` | 10 | Breakdowns read from a later sentence ("The lemon paste contains sugar, lemon oil and egg white") are quoted spans and hold for egg; a given breakdown is left alone; a compound food with no breakdown is an open question; walnut replacing pecan holds even though tree nuts are declared; the same nut in another form holds nothing; a change the model marked "other" that names an ingredient is checked; an addition that names no item goes to the one item the rest of the note is about |
 | `film.test.ts` | 3 | Film data: 40 products with unique GTINs; every film label declares what the rules find today; the five film notes hold exactly nine film print jobs and no base demo product |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |
 

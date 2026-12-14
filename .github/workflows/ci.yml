@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit -p . && (cd static/ui && npx tsc --noEmit -p .)
+      - name: Backend, rules and UI unit tests
+        run: npm test
+      - name: Rules match the frozen Python rules on all 2,645 labels
+        run: npm run golden -w @may-contain/rules
+      - name: README numbers match the results files
+        run: node scripts/readme-numbers.mjs --check
+      - name: UI end to end with axe, and the packet check with a fake camera
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e -w @may-contain/ui
+          npm run test:scan -w @may-contain/ui
+      - name: Manifest lint
+        run: npx forge lint --non-interactive

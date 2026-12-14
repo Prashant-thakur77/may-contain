@@ -77,10 +77,11 @@ comparison over many notes is Eval 4 (`eval/extraction/`), not this spike: a web
 - Photo upload uses the bridge `objectStore.upload` with the `photoUploadUrls` resolver (SHA-256 checksum, 30-day expiry). It has not yet been run from a phone inside Jira.
 - If the camera or the upload is blocked, the page falls back to upload-a-photo, paste text and save-text-only.
 
-## S10: Fresh install on a second site (NOT RUN, platform limit)
+## S10: Fresh install (PASS on the development site; second site not run)
 
-- `forge site provision` creates one developer site per account at a time; a second needs the first deactivated, which would remove the development install the evaluations run against.
-- **Instead:** a full uninstall and reinstall on the development site, then Build demo and the judge's path (docs/testing.md). This checks the install-time work (migrations, request type, validator, fields, Assets schema) from an empty state.
+- `forge site provision` creates one developer site per account at a time, so a second site was not used.
+- **Instead, 15 Dec 2026:** Remove demo, `forge uninstall`, `forge install`, a new development trigger URL, then `python3 eval/judge_path.py --build`: build 69 s, peanut hold in 15.5 s, Send to print blocked with the owner's name, "may contain" refused, Label update releases the job, harmless note passes with a reason, Rovo lists holds only for the caller. 8 of 8 steps.
+- **Found and fixed on the way:** Jira deletes a large project in the background and answers 403 "You cannot delete this project" until it is gone. Remove demo now waits for each project to disappear, then deletes the schemes and workflows Jira generated for it (it keeps a list in the manifest), and keeps its record if anything is left so a second click finishes.
 - Still worth doing once before submission: install the production deployment on a second, clean site and run the same path.
 
 ## Release builds
