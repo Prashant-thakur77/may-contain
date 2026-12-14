@@ -357,11 +357,11 @@
     "source": "eval/eval6_packets/run.mjs · eval/results/eval6_packets*.json"
   },
   "soak": {
-    "title": "Soak: 11 supplier notes through the full pipeline",
+    "title": "Soak: 525 supplier notes through the full pipeline",
     "lede": "Synthetic supplier notes sent through the full pipeline on a development site (JSM request, queue, extraction, quote check, rules, holds).",
     "tables": [
       {
-        "caption": "Run 202612141859",
+        "caption": "Run 202612142113",
         "columns": [
           "Measure",
           "Value"
@@ -369,19 +369,27 @@
         "rows": [
           [
             "Notes sent",
-            "11"
+            "525"
           ],
           [
             "Held / passed / needs input",
-            "6 / 4 / 0"
+            "275 / 224 / 1"
           ],
           [
-            "Repeated notes caught as duplicates",
-            "0 / 1"
+            "Identical notes processed twice",
+            "0"
           ],
           [
             "Duplicate holds",
             "0"
+          ],
+          [
+            "Outcome different from the one expected",
+            "0 of 499"
+          ],
+          [
+            "Model busy, waited and retried / read by the pattern reader",
+            "198 / 5"
           ],
           [
             "Errors",
@@ -389,17 +397,19 @@
           ],
           [
             "Lost (never reached a final state)",
-            "2"
+            "0"
           ],
           [
             "Seconds from send to final stage, p50 / p95",
-            "13.8 / 17.7"
+            "10.9 / 221.3"
           ]
         ]
       }
     ],
     "notes": [
-      "Notifications were switched off for the run; every other side effect (status, property, fields, comments) ran as normal."
+      "Notifications were switched off for the run; every other side effect (status, property, fields, comments) ran as normal.",
+      "notes_processed_twice counts identical notes that created more than one change (from the database). A repeat pair can show both copies as duplicates when a send timed out after creating its request and was retried (send_retries).",
+      "The send phase is far faster than real supplier mail, so it hits the site-wide model token limit: those notes wait and retry the model (model_busy_retried) before falling back to the pattern reader (read_by_pattern_reader)."
     ],
     "source": "eval/soak.py · eval/results/soak.json"
   }

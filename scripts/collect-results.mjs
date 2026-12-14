@@ -96,8 +96,10 @@ if (soak) {
         rows: [
           ['Notes sent', String(soak.notes_sent)],
           ['Held / passed / needs input', `${soak.outcomes.held ?? 0} / ${soak.outcomes.passed ?? 0} / ${soak.outcomes.needs_input ?? 0}`],
-          ['Repeated notes caught as duplicates', frac(soak.repeat_pairs_with_exactly_one_duplicate ?? 0, soak.repeats_sent)],
+          ['Identical notes processed twice', String(soak.notes_processed_twice ?? '–')],
           ['Duplicate holds', String(soak.duplicate_holds)],
+          ['Outcome different from the one expected', `${soak.wrong_outcome} of ${(soak.outcomes.held ?? 0) + (soak.outcomes.passed ?? 0)}`],
+          ['Model busy, waited and retried / read by the pattern reader', `${soak.model_busy_retried ?? '–'} / ${soak.read_by_pattern_reader ?? '–'}`],
           ['Errors', String(soak.errors)],
           ['Lost (never reached a final state)', String(soak.lost)],
           ['Seconds from send to final stage, p50 / p95', `${num(t.p50)} / ${num(t.p95)}`],

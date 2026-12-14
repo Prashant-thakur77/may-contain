@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-12-14T21:21:15+00:00",
+  "what": "Synthetic supplier notes sent through the full pipeline on a development site (JSM request, queue, extraction, quote check, rules, holds).",
+  "run": "202612142113",
+  "seed": 1,
+  "workers": 4,
+  "notes_sent": 525,
+  "send_errors": 0,
+  "outcomes": {
+    "passed": 224,
+    "held": 275,
+    "duplicate": 25,
+    "needs_input": 1
+  },
+  "lost": 0,
+  "errors": 0,
+  "repeats_sent": 25,
+  "repeat_pairs_with_exactly_one_duplicate": 25,
+  "notes_processed_twice": 0,
+  "send_retries": 0,
+  "model_busy_retried": 198,
+  "read_by_pattern_reader": 5,
+  "duplicate_holds": 0,
+  "wrong_outcome": 0,
+  "wrong_outcome_examples": [],
+  "seconds_send_to_final_stage": {
+    "n": 500,
+    "p50": 10.9,
+    "p95": 221.3,
+    "max": 225.6,
+    "mean": 49.0,
+    "resolution": "1 s (SQL DATETIME)"
+  },
+  "send_phase_seconds": 315.9,
+  "notes": [
+    "Notifications were switched off for the run; every other side effect (status, property, fields, comments) ran as normal.",
+    "notes_processed_twice counts identical notes that created more than one change (from the database). A repeat pair can show both copies as duplicates when a send timed out after creating its request and was retried (send_retries).",
+    "The send phase is far faster than real supplier mail, so it hits the site-wide model token limit: those notes wait and retry the model (model_busy_retried) before falling back to the pattern reader (read_by_pattern_reader)."
+  ]
+}

@@ -80,6 +80,9 @@ if (soak) {
     soak_errors: String(soak.errors),
     soak_lost: String(soak.lost),
     soak_dup_holds: String(soak.duplicate_holds),
+    soak_twice: String(soak.notes_processed_twice ?? 0),
+    soak_wrong: String(soak.wrong_outcome),
+    soak_fallback: String(soak.read_by_pattern_reader ?? 0),
   });
 }
 for (const [f, mod] of [['eval/results/eval3_llm_baseline.json', 'eval3'], ['eval/results/eval4_extraction.json', 'eval4']]) {
