@@ -198,6 +198,12 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
           <h2 id="mc-note-h" className="mc-h4">
             The note
           </h2>
+          {p.sender && !p.sender.verified ? (
+            <p className="mc-p mc-small" data-testid="unverified-sender">
+              <Lozenge tone="warning">Unverified sender</Lozenge> {p.sender.address} is not on the trusted supplier domains list in Settings. The note was still
+              checked; confirm it with the supplier before acting on it.
+            </p>
+          ) : null}
           <HighlightedNote note={p.note} fields={p.fields} active={active} onActive={setActive} />
         </section>
       ) : null}
@@ -298,7 +304,7 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
             </dl>
           ) : (
             <p className="mc-p mc-subtle">
-              <Check size={14} /> {p.events.find((e) => e.stage === 'Rules')?.summary ?? 'No allergen difference'}.
+              <Check size={14} /> {p.passReason ?? p.events.find((e) => e.stage === 'Rules')?.summary ?? 'No allergen difference'}.
             </p>
           )}
         </section>

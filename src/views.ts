@@ -149,6 +149,8 @@ export async function changePanel(issueKey: string): Promise<ChangePanel> {
     impact,
     events: evs.map((e) => ({ stage: e.stage, at: e.at, summary: String(e.payload?.summary ?? e.stage) })),
     llm: res?.extraction ? { model: res.extraction.model, ms: res.extraction.ms, fallback: res.extraction.fallback } : undefined,
+    passReason: res?.passReason ?? undefined,
+    sender: res?.sender ?? undefined,
     confirmed: res?.confirmed,
   };
 }

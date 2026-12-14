@@ -118,12 +118,26 @@ export interface ChangeResult {
     printJobs: { issueKey: string; status: string; outcome: 'held' | 'passed' | 'already_declared' }[];
   }[];
   passReason?: string;
+  sender?: { address: string; verified: boolean };
   edits?: { path: string; value: string; by: string; at: string }[];
   confirmed?: { by: string; at: string };
 }
 
 function toRuleHits(hits: any[], market: string): RuleHit[] {
   return (hits ?? []).map((h) => ({ allergen: h.allergen, allergenLabel: allergenLabel(h.allergen, market), ruleId: h.rule_id, matchedText: h.matched_text, span: h.span, citation: h.citation, custom: h.custom }));
+}
+
+/**
+ * The note's sender against Settings → trusted supplier domains. Advisory only: an unverified sender
+ * still gets checked and held (a hold is the safe side), but the change panel says so.
+ */
+export async function checkSender(note: string): Promise<{ address: string; verified: boolean } | undefined> {
+  const { trustedSupplierDomains } = await getSettings();
+  if (!trustedSupplierDomains.length) return undefined;
+  const from = note.match(/^From:.*?([A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,}))/im);
+  if (!from) return undefined; // portal requests carry no From line; the reporter is a JSM customer
+  const domain = from[2].toLowerCase();
+  return { address: from[1], verified: trustedSupplierDomains.some((d) => domain === d || domain.endsWith(`.${d}`)) };
 }
 
 /** Stages 2–8 for one change. Safe to re-run: holds are keyed by change + job + allergen. */
@@ -141,6 +155,8 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
     if (!note && key) note = await noteFromIssue(key);
     await repo.updateChange(changeId, { note_text: note });
     await stage('text', { summary: `${note.length} characters of note text` });
+    const sender = await checkSender(note);
+    if (sender && !sender.verified) await repo.addEvent(changeId, key, 'sender', { summary: `Unverified sender: ${sender.address} is not on the trusted supplier domains list` });
 
     // 3 Extract (the only model step) — skipped when a person already fixed the fields
     const prior = repo.safeJson<ChangeResult | null>(ch.result_json, null);
@@ -172,6 +188,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
     const settings = await getSettings();
     const result: ChangeResult = {
       extraction,
+      sender,
       fields: checked.fields,
       dropped: checked.dropped,
       unclear: checked.claim.unclear,

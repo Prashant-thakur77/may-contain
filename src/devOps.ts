@@ -98,7 +98,7 @@ registerDevOp('escalate', async ({ now }) => escalateHolds(now ?? Date.now()));
 registerDevOp('holdsFor', async ({ key }) => repo.holdsForIssue(key));
 
 import { listHoldsAction, explainAction, usingAction, checkAction } from './rovo/actions';
-registerDevOp('rovo', async ({ action, payload }) => ({ list: listHoldsAction, explain: explainAction, using: usingAction, check: checkAction } as Record<string, (p: any) => Promise<unknown>>)[action](payload ?? {}));
+registerDevOp('rovo', async ({ action, payload, accountId }) => ({ list: listHoldsAction, explain: explainAction, using: usingAction, check: checkAction } as Record<string, (p: any, a?: string) => Promise<unknown>>)[action](payload ?? {}, accountId));
 
 import { tinyPdf } from './dev/tinyPdf';
 import { noteFromIssue } from './pipeline/process';

@@ -312,6 +312,17 @@ function SelfTests() {
         ) : (
           <p className="mc-p mc-muted">Checks Forge SQL, Assets, Teamwork Graph, the Send to print validator and the model.</p>
         )}
+        <details className="mc-stack" id="mc-validator-guide" data-testid="validator-guide">
+          <summary className="mc-p">Add the Send to print validator by hand</summary>
+          <p className="mc-p mc-small mc-muted">
+            The demo adds it for you. On your own print workflow, or if the check above says it is missing, a Jira admin can add it:
+          </p>
+          <ol className="mc-stack mc-small" style={{ margin: 0, paddingLeft: 18 }}>
+            <li>Open the print job project&apos;s workflow (Project settings → Workflows → Edit).</li>
+            <li>Select the transition into your &quot;Send to print&quot; status, then Rules → Add rule → Validate details.</li>
+            <li>Choose &quot;May Contain - no open allergen question&quot;, save, and publish the workflow.</li>
+          </ol>
+        </details>
       </div>
     </section>
   );

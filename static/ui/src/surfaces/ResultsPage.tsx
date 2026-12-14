@@ -230,6 +230,72 @@ function MissesByAllergen({ m, title }: { m: ScoreMetrics; title: string }) {
 }
 
 /** Any other results file: numbers in a table, whatever its shape. */
+interface EvalCardData {
+  title: string;
+  lede?: string;
+  tables: { caption: string; columns: string[]; rows: string[][] }[];
+  notes?: string[];
+  source?: string;
+}
+
+function isCard(v: unknown): v is EvalCardData {
+  return !!v && typeof v === 'object' && Array.isArray((v as EvalCardData).tables) && typeof (v as EvalCardData).title === 'string';
+}
+
+function EvalCard({ name, data }: { name: string; data: EvalCardData }) {
+  return (
+    <section className="mc-stack mc-stack--lg" aria-labelledby={`mc-eval-${name}`} data-testid={`file-${name}`}>
+      <div className="mc-stack">
+        <h2 id={`mc-eval-${name}`} className="mc-h2">
+          {data.title}
+        </h2>
+        {data.lede ? <p className="mc-p mc-muted">{data.lede}</p> : null}
+      </div>
+      {data.tables.map((t) => (
+        <div className="mc-table-wrap" key={t.caption}>
+          <table className="mc-table">
+            <caption>{t.caption}</caption>
+            <thead>
+              <tr>
+                {t.columns.map((c, i) => (
+                  <th key={c} scope="col" className={i ? 'mc-num' : undefined}>
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {t.rows.map((r) => (
+                <tr key={r.join('|')}>
+                  {r.map((cell, i) =>
+                    i === 0 ? (
+                      <th key={i} scope="row">
+                        {cell}
+                      </th>
+                    ) : (
+                      <td key={i} className="mc-num">
+                        {cell}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      {data.notes?.length ? (
+        <ul className="mc-stack mc-small" style={{ margin: 0, paddingLeft: 18 }}>
+          {data.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      ) : null}
+      {data.source ? <p className="mc-p mc-small mc-muted mc-mono">{data.source}</p> : null}
+    </section>
+  );
+}
+
 function GenericFile({ name, data }: { name: string; data: unknown }) {
   const rows: [string, string][] = [];
   const walk = (prefix: string, v: unknown, depth: number) => {
@@ -391,9 +457,7 @@ export function ResultsPage() {
         </section>
       ) : null}
 
-      {optional.map(([k, v]) => (
-        <GenericFile key={k} name={k} data={v} />
-      ))}
+      {optional.map(([k, v]) => (isCard(v) ? <EvalCard key={k} name={k} data={v} /> : <GenericFile key={k} name={k} data={v} />))}
 
       <Rerun />
 

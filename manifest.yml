@@ -268,10 +268,8 @@ permissions:
       allowImpersonation: true
     manage:jira-configuration: {}
     manage:jira-project: {}
-    manage:jira-webhook: {}
     read:servicedesk-request: {}
     write:servicedesk-request: {}
-    manage:servicedesk-customer: {}
     read:requesttype:jira-service-management: {}
     write:requesttype:jira-service-management: {}
     read:servicedesk:jira-service-management: {}

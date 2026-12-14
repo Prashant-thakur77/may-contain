@@ -182,7 +182,7 @@ export function HoldsPage() {
       </div>
       {data && !data.enforced ? (
         <Banner tone="warning" title="Holds are advisory on this project">
-          The Send to print validator is not on this project&apos;s workflow, so Jira will not block a held job. Add it from Settings to make holds binding.
+          The Send to print validator is not on this project&apos;s workflow, so Jira will not block a held job. A Jira admin can add it in three steps (Settings → Add the Send to print validator by hand).
         </Banner>
       ) : null}
       {r.error && !data ? <ErrorState error={r.error} onRetry={r.reload} /> : null}

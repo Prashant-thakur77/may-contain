@@ -1,1 +1,174 @@
-{}
+{
+  "replay": {
+    "title": "Recall replay: FDA undeclared-allergen recalls that name a supplier",
+    "lede": "36 recall events from openFDA (query fetched 2026-12-14). For each, a note saying what the recall reason says was run through the pipeline. Small numbers, so read the table, not a rate.",
+    "tables": [
+      {
+        "caption": "What the pipeline would do",
+        "columns": [
+          "Outcome",
+          "Events"
+        ],
+        "rows": [
+          [
+            "Events found",
+            "36"
+          ],
+          [
+            "A supplier note could be written from the reason",
+            "12"
+          ],
+          [
+            "Would hold (new allergen found)",
+            "12"
+          ],
+          [
+            "Would hold as unknown",
+            "0"
+          ],
+          [
+            "Would not hold",
+            "24"
+          ],
+          [
+            "… The reason names no ingredient",
+            "17"
+          ],
+          [
+            "… Supplier shipped a different product",
+            "2"
+          ],
+          [
+            "… Possible presence only (cross-contact)",
+            "5"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "Small numbers: 36 events. Read the table, not a rate.",
+      "6 of the held events share one reason text word for word (a supplier used a wheat product instead of whey in a cheese premix, 2014); they are probably one supplier incident affecting 6 firms. The records do not name the supplier.",
+      "12 events from November and December 2017 follow supplier recalls for undeclared milk in dark chocolate products; 9 of them name neither the supplied item nor the component, so no note is written for them.",
+      "Of the 12 notes, 4 contain the allergen word itself (the reason gives only \"milk\"), so the rules have an easy job there; the other 8 name a component (a wheat product, butterfat, soy lecithin).",
+      "A hold here means: IF a supplier note saying what the reason says had reached the pipeline, the label would have been held. Several causes are supplier errors (inadvertent substitution) for which no change note would have been sent at the time.",
+      "The notes are written in phrasings the pattern reader handles, so this measures the quote check, resolution, change application and rules, not free-text extraction (that is Eval 4)."
+    ],
+    "source": "eval/eval5_recalls.ts · eval/results/eval5_recalls.json"
+  },
+  "packet": {
+    "title": "Packet check on synthetic packet renders",
+    "lede": "SYNTHETIC renders of fictional packets, not real photos; the real-photo run (40 photos of real packets) is pending.",
+    "tables": [
+      {
+        "caption": "By condition (verdict: same as the transcription / no verdict shown / different / unsafe)",
+        "columns": [
+          "Condition",
+          "Images",
+          "Barcode read",
+          "Panel character error (median)",
+          "Passed the readability check",
+          "Verdict"
+        ],
+        "rows": [
+          [
+            "Curved",
+            "12",
+            "12 / 12",
+            "0.544",
+            "3 / 12",
+            "2 / 10 / 0 / 0"
+          ],
+          [
+            "Flat",
+            "12",
+            "12 / 12",
+            "0.078",
+            "12 / 12",
+            "12 / 0 / 0 / 0"
+          ],
+          [
+            "Flat + tiny font",
+            "4",
+            "4 / 4",
+            "0.052",
+            "4 / 4",
+            "4 / 0 / 0 / 0"
+          ],
+          [
+            "Low light",
+            "12",
+            "12 / 12",
+            "0.052",
+            "12 / 12",
+            "9 / 3 / 0 / 0"
+          ],
+          [
+            "Curved + glossy band",
+            "4",
+            "0 / 4",
+            "0.494",
+            "2 / 4",
+            "0 / 4 / 0 / 0"
+          ],
+          [
+            "All",
+            "44",
+            "40 / 44",
+            "0.118",
+            "33 / 44",
+            "27 / 17 / 0 / 0"
+          ]
+        ]
+      }
+    ],
+    "notes": [],
+    "source": "eval/eval6_packets/run.mjs · eval/results/eval6_packets*.json"
+  },
+  "soak": {
+    "title": "Soak: 11 supplier notes through the full pipeline",
+    "lede": "Synthetic supplier notes sent through the full pipeline on a development site (JSM request, queue, extraction, quote check, rules, holds).",
+    "tables": [
+      {
+        "caption": "Run 202612141859",
+        "columns": [
+          "Measure",
+          "Value"
+        ],
+        "rows": [
+          [
+            "Notes sent",
+            "11"
+          ],
+          [
+            "Held / passed / needs input",
+            "6 / 4 / 0"
+          ],
+          [
+            "Repeated notes caught as duplicates",
+            "0 / 1"
+          ],
+          [
+            "Duplicate holds",
+            "0"
+          ],
+          [
+            "Errors",
+            "0"
+          ],
+          [
+            "Lost (never reached a final state)",
+            "2"
+          ],
+          [
+            "Seconds from send to final stage, p50 / p95",
+            "13.8 / 17.7"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "Notifications were switched off for the run; every other side effect (status, property, fields, comments) ran as normal."
+    ],
+    "source": "eval/soak.py · eval/results/soak.json"
+  }
+}

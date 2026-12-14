@@ -4,11 +4,13 @@ import * as repo from '../db/repo';
 import { listHolds, holdDetail, OPEN_STATES } from '../views';
 import { siteUrl } from '../pipeline/process';
 import { getSettings } from '../settings';
+import { filterVisible, canBrowseIssue } from '../jira/access';
 
 const MARKETS = ['US', 'EU', 'UK', 'CA', 'ANZ'];
 
-export async function listHoldsAction(payload: any) {
-  const res = await listHolds({ product: payload?.product || undefined });
+export async function listHoldsAction(payload: any, accountId?: string) {
+  const all = await listHolds({ product: payload?.product || undefined });
+  const res = { ...all, holds: await filterVisible(accountId, all.holds, (h) => h.issueKey), passes: await filterVisible(accountId, all.passes, (x) => x.requestKey) };
   return {
     count: res.holds.length,
     enforced: res.enforced,
@@ -18,8 +20,9 @@ export async function listHoldsAction(payload: any) {
   };
 }
 
-export async function explainAction(payload: any) {
+export async function explainAction(payload: any, accountId?: string) {
   const key = String(payload?.issueKey ?? '').trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9_]*-\d+$/.test(key) || !(await canBrowseIssue(accountId, key))) return { issue: key, held: false, message: `You can't see ${key || 'that issue'} in Jira, or it doesn't exist.` };
   const holds = (await repo.holdsForIssue(key)).filter((h) => OPEN_STATES.includes(h.state));
   if (!holds.length) return { issue: key, held: false, message: `${key} has no open May Contain question.` };
   const site = await siteUrl();
@@ -33,7 +36,7 @@ export async function explainAction(payload: any) {
   };
 }
 
-export async function usingAction(payload: any) {
+export async function usingAction(payload: any, accountId?: string) {
   const q = String(payload?.ingredient ?? '').trim().toLowerCase();
   const all = await repo.allIngredients();
   const matches = all.filter((i) => i.item_code.toLowerCase() === q || i.name.toLowerCase().includes(q) || i.label_text.toLowerCase().includes(q) || `${i.supplier_name} ${i.name}`.toLowerCase().includes(q));
@@ -44,7 +47,8 @@ export async function usingAction(payload: any) {
     for (const p of products) {
       const label = await repo.currentLabel(p.id);
       const jobs = await repo.openPrintJobs(p.id);
-      out.push({ ingredient: `${i.name} (${i.item_code}, ${i.supplier_name})`, product: p.name, gtin: p.gtin, line: p.line, label_version: label?.version, contains_line: label?.contains_line, print_jobs: jobs.map((j) => ({ issue: j.issue_key, status: j.status, url: `${site}/browse/${j.issue_key}` })) });
+      const visibleJobs = await filterVisible(accountId, jobs, (j) => j.issue_key);
+      out.push({ ingredient: `${i.name} (${i.item_code}, ${i.supplier_name})`, product: p.name, gtin: p.gtin, line: p.line, label_version: label?.version, contains_line: label?.contains_line, print_jobs: visibleJobs.map((j) => ({ issue: j.issue_key, status: j.status, url: `${site}/browse/${j.issue_key}` })) });
     }
   }
   return { query: payload?.ingredient, matches: out.length, products: out };

@@ -148,6 +148,10 @@ export interface ChangePanel {
   events: { stage: string; at: string; summary: string }[];
   llm?: { model: string; ms: number; fallback?: boolean };
   confirmed?: { by: string; at: string };
+  /** Why nothing was held, e.g. "No allergen change: cane sugar → cane sugar". */
+  passReason?: string;
+  /** The note's sender, when the settings list trusted supplier domains. */
+  sender?: { address: string; verified: boolean };
 }
 
 export type DemoStepState = 'todo' | 'doing' | 'done' | 'skipped' | 'error';

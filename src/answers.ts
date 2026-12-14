@@ -10,6 +10,7 @@ import { intake, changeQueue, siteUrl, type ChangeResult } from './pipeline/proc
 import { getSettings } from './settings';
 import { publish, HOLDS_CHANNEL } from './realtime';
 import { holdDetail, OPEN_STATES } from './views';
+import { allergenLabel } from './pipeline/evaluate';
 import { SAMPLE_NOTES } from './shared/catalog';
 import type { AnswerChoice, AnswerResult } from './shared/types';
 
@@ -46,7 +47,7 @@ export async function answerHold(accountId: string, input: { holdId: string; cho
   const who = await person(accountId);
   const reason = (input.reason ?? '').trim();
   // One label update or one rejection covers every open question this change raised on this job
-  const siblings = (await repo.holdsForChange(h.change_id)).filter((x) => x.issue_key === h.issue_key && x.state === 'open' || x.id === h.id);
+  const siblings = (await repo.holdsForChange(h.change_id)).filter((x) => (x.issue_key === h.issue_key && ['open', 'escalated'].includes(x.state)) || x.id === h.id);
 
   if (input.choice === 'change_label') {
     const recipeAllergens = analyze(ev.recipeAfter ?? '', { market, declareRefinedOils: settings.declareRefinedOils }).allergens as AllergenId[];
@@ -59,7 +60,7 @@ export async function answerHold(accountId: string, input: { holdId: string; cho
     const declared = parseContainsLine(contains, market);
     const missing = recipeAllergens.filter((a) => !declared.includes(a));
     if (missing.length) {
-      return { refused: { reason: `The new Contains line must declare every allergen in the recipe. Missing: ${missing.join(', ')}.`, citation: MARKETS[market as keyof typeof MARKETS].law }, hold: await holdDetail(h) };
+      return { refused: { reason: `The new Contains line must declare every allergen in the recipe. Missing: ${missing.map((a) => allergenLabel(a, market)).join(', ')}.`, citation: MARKETS[market as keyof typeof MARKETS].law }, hold: await holdDetail(h) };
     }
     const m = await loadManifest();
     const p = await repo.product(h.product_id);

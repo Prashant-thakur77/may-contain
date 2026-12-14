@@ -239,7 +239,7 @@ function SendResult({ sent, nav, holdsUrl }: { sent: Sent; nav?: Nav; holdsUrl: 
       {p?.status === 'passed' ? (
         <p className="mc-p">
           <CheckCircle size={16} style={{ verticalAlign: -3, marginRight: 4, color: 'inherit' }} />
-          {p.events.find((e) => e.stage === 'Rules')?.summary ?? 'Passed'}. Nothing is held.
+          {p.passReason ?? p.events.find((e) => e.stage === 'Rules')?.summary ?? 'Passed'}. Nothing is held.
         </p>
       ) : null}
       {p?.status === 'needs_input' ? <p className="mc-p">{p.unclear[0] ?? 'The note needs more detail.'}</p> : null}

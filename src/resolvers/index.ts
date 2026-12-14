@@ -15,6 +15,7 @@ import { siteUrl, cloudId } from '../pipeline/process';
 import { getSettings, saveSettings } from '../settings';
 import { person, isJiraAdmin, issueStatus } from '../jira/holds';
 import { tokenFor, HOLDS_CHANNEL, DEMO_CHANNEL } from '../realtime';
+import { issueKeyOrThrow, requireBrowse, requireEditOrAdmin, filterVisible } from '../jira/access';
 import { SAMPLE_NOTES } from '../shared/catalog';
 import { RESULTS } from './results';
 import { selfTests } from './selftest';
@@ -36,6 +37,17 @@ function define(name: string, fn: (payload: any, ctx: Ctx) => Promise<unknown>) 
       return { ok: false, error: { code: 'internal', message: String(e?.message ?? e).slice(0, 300) } };
     }
   });
+}
+
+/** The issue the surface is on; a key passed in the payload must be one the user can see. */
+async function issueFor(p: any, ctx: Ctx): Promise<string> {
+  const own = ctx.extension?.issue?.key;
+  if (p?.issueKey && p.issueKey !== own) {
+    const k = issueKeyOrThrow(p.issueKey);
+    await requireBrowse(ctx.accountId, k);
+    return k;
+  }
+  return issueKeyOrThrow(own ?? p?.issueKey);
 }
 
 async function appUrls() {
@@ -85,7 +97,10 @@ define('sendSupplierChange', async (p, ctx) => sendSupplierChange(ctx.accountId,
 
 // ---------- holds page ----------
 
-define('listHolds', async (p) => listHolds(p));
+define('listHolds', async (p, ctx) => {
+  const res = await listHolds(p);
+  return { ...res, holds: await filterVisible(ctx.accountId, res.holds, (h) => h.issueKey), passes: await filterVisible(ctx.accountId, res.passes, (x) => x.requestKey) };
+});
 define('getRealtimeToken', async (p) => {
   const channel = p?.channel === DEMO_CHANNEL ? DEMO_CHANNEL : HOLDS_CHANNEL;
   return { channel, token: await tokenFor(channel) };
@@ -94,7 +109,7 @@ define('getRealtimeToken', async (p) => {
 // ---------- answer panel ----------
 
 define('getAnswerPanel', async (p, ctx) => {
-  const issueKey: string = p.issueKey ?? ctx.extension?.issue?.key;
+  const issueKey = await issueFor(p, ctx);
   const site = await siteUrl();
   const job = await repo.printJob(issueKey);
   const urls = await appUrls();
@@ -123,19 +138,31 @@ define('reopenHold', async (p, ctx) => reopenHold(ctx.accountId, p.holdId, p.rea
 
 // ---------- change panel ----------
 
-define('getChangePanel', async (p, ctx) => changePanel(p.issueKey ?? ctx.extension?.issue?.key));
-define('confirmExtraction', async (p, ctx) => confirmExtraction(ctx.accountId, p.changeId));
+define('getChangePanel', async (p, ctx) => changePanel(await issueFor(p, ctx)));
+async function requireChangeEditor(changeId: unknown, ctx: Ctx) {
+  const ch = await repo.change(String(changeId ?? ''));
+  if (!ch) throw new UserError('not_found', 'That supplier change is gone.');
+  await requireEditOrAdmin(ctx.accountId, ch.request_key);
+}
+define('confirmExtraction', async (p, ctx) => {
+  await requireChangeEditor(p.changeId, ctx);
+  return confirmExtraction(ctx.accountId, p.changeId);
+});
 define('fixField', async (p, ctx) => {
+  await requireChangeEditor(p.changeId, ctx);
   await fixField(ctx.accountId, p);
   const ch = await repo.change(p.changeId);
   return changePanel(ch!.request_key);
 });
-define('retryChange', async (p) => retryChange(p.changeId));
+define('retryChange', async (p, ctx) => {
+  await requireChangeEditor(p.changeId, ctx);
+  return retryChange(p.changeId);
+});
 
 // ---------- glance ----------
 
 define('getGlance', async (p, ctx) => {
-  const issueKey: string = p.issueKey ?? ctx.extension?.issue?.key;
+  const issueKey = await issueFor(p, ctx);
   const urls = await appUrls();
   const job = await repo.printJob(issueKey);
   if (!job) return { status: 'none', text: 'Not a May Contain print job', scanUrl: urls.scan };
@@ -172,12 +199,16 @@ define('lookupGtin', async (p) => {
   };
 });
 define('savePacketCheck', async (p, ctx) => {
+  if (p.issueKey) {
+    p.issueKey = issueKeyOrThrow(p.issueKey);
+    await requireBrowse(ctx.accountId, p.issueKey);
+  }
   const prod = p.gtin ? await repo.productByGtin(String(p.gtin)) : null;
   const label = prod ? await repo.currentLabel(prod.id) : null;
   const id = await repo.insertPacketCheck({ gtin: String(p.gtin ?? ''), issue_key: p.issueKey ?? null, label_version_id: label?.id ?? null, ocr_text: String(p.ocrText ?? ''), result_json: JSON.stringify(p.result ?? {}), photo_key: p.photoKey ?? null, account: ctx.accountId });
   if (p.issueKey) {
     const missing = (p.result?.missing ?? p.result?.notDeclared ?? []).join?.(', ');
-    await jira('POST', `/rest/api/3/issue/${p.issueKey}/comment`, { body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: `Packet check by ${(await person(ctx.accountId)).displayName}: ${missing ? `not declared on the packet: ${missing}` : 'see May Contain packet check'}${p.photoKey ? ' (photo saved for 30 days)' : ''}.` }] }] } }).catch(() => undefined);
+    await jira('POST', `/rest/api/3/issue/${encodeURIComponent(p.issueKey)}/comment`, { body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: `Packet check by ${(await person(ctx.accountId)).displayName}: ${missing ? `not declared on the packet: ${missing}` : 'see May Contain packet check'}${p.photoKey ? ' (photo saved for 30 days)' : ''}.` }] }] } }).catch(() => undefined);
   }
   return { id };
 });

@@ -13,17 +13,17 @@ describe('answer flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Change the label/ }));
     const line = screen.getByLabelText('New Contains line') as HTMLInputElement;
-    expect(line.value).toBe('CONTAINS: WHEAT, MILK, SOY, PEANUT.');
+    expect(line.value).toBe('Contains: Wheat, Milk, Soy, Peanut');
     fireEvent.change(line, { target: { value: 'CONTAINS: WHEAT, MILK, SOY.' } });
     fireEvent.change(screen.getByLabelText(/Precautionary line/), { target: { value: 'MAY CONTAIN PEANUTS.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Change the label' }));
 
     const refusal = await screen.findByTestId('refusal');
-    expect(refusal.textContent).toContain('“May contain” is for cross-contact; peanut is in the recipe, so it must be declared');
-    expect(refusal.textContent).toContain('FDA allergen labelling Q&A');
+    expect(refusal.textContent).toContain('Peanut is in the recipe but only covered by precautionary');
+    expect(refusal.textContent).toContain('Questions and Answers Regarding Food Allergens');
 
     fireEvent.click(screen.getByRole('button', { name: /Use the proposed line/ }));
-    expect((screen.getByLabelText('New Contains line') as HTMLInputElement).value).toBe('CONTAINS: WHEAT, MILK, SOY, PEANUT.');
+    expect((screen.getByLabelText('New Contains line') as HTMLInputElement).value).toBe('Contains: Wheat, Milk, Soy, Peanut');
     fireEvent.click(screen.getByRole('button', { name: 'Change the label' }));
 
     await screen.findByTestId('label-update');

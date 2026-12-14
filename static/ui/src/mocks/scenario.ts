@@ -1,6 +1,7 @@
 // What the mock pipeline "reads" from a supplier note, and what it means for each product.
 // The canned notes get hand-checked results; free text goes through a small keyword reader.
 // This is only for local previews and tests; the real pipeline lives in the Forge functions.
+import { formatContainsLine, parseContainsLine, type AllergenId } from '@may-contain/rules';
 
 import { INGREDIENTS, PRODUCTS, SUPPLIERS, printedIngredients, type DemoProduct } from '@shared/catalog';
 import type { Citation } from '@shared/types';
@@ -426,12 +427,12 @@ export function impactFor(spec: ChangeSpec, product: DemoProduct, containsNow: s
   };
 }
 
-export function proposeContains(now: string, added: string[], removed: string[], hits: SpecHit[]): string {
-  const body = now.replace(/^\s*CONTAINS:\s*/i, '').replace(/\.\s*$/, '');
-  const words = body.split(/\s*,\s*/).filter(Boolean);
-  const kept = words.filter((w) => !removed.some((r) => mentions(w, DECLARED_BY[r] ?? [])));
-  for (const a of added) kept.push(hits.find((h) => h.allergen === a)?.declareAs ?? DECLARE_WORD[a] ?? a.toUpperCase());
-  return `CONTAINS: ${kept.join(', ')}.`;
+/** The same proposal as the real backend: keep the printed order, drop what is gone, append what is new. */
+export function proposeContains(now: string, added: string[], removed: string[], _hits: SpecHit[]): string {
+  const kept = parseContainsLine(now, 'US').filter((a) => !removed.includes(a));
+  const ids = [...kept, ...(added as AllergenId[]).filter((a) => !kept.includes(a))];
+  const f = formatContainsLine(ids, 'US');
+  return f.line ?? f.note ?? '';
 }
 
 /** [start, end) of `needle` inside `hay`, searching from `from`, case-insensitive. */

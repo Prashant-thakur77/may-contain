@@ -1,5 +1,6 @@
-// Live updates. In Forge: Realtime (subscribeGlobal with a token from getRealtimeToken), and if that
-// fails, a poll every 10 s. In mock mode the mock backend publishes events in-process.
+// Live updates. In Forge: Realtime (subscribeGlobal with a token from getRealtimeToken) plus a safety
+// refetch every 30 s in case an event is missed; if subscribing fails, a poll every 10 s instead.
+// In mock mode the mock backend publishes events in-process.
 
 import { getRealtimeToken } from './api';
 import { isForge } from './env';
@@ -10,14 +11,15 @@ export interface HoldEvent {
 }
 
 export const POLL_MS = 10_000;
+export const SAFETY_POLL_MS = 30_000;
 
 export function subscribeHolds(onEvent: (e: HoldEvent) => void): () => void {
   let stopped = false;
   let cleanup: (() => void) | undefined;
 
-  const startPolling = () => {
-    const t = window.setInterval(() => onEvent({ type: 'poll', ids: [] }), POLL_MS);
-    cleanup = () => window.clearInterval(t);
+  const startPolling = (ms: number) => {
+    const t = window.setInterval(() => onEvent({ type: 'poll', ids: [] }), ms);
+    return () => window.clearInterval(t);
   };
 
   (async () => {
@@ -46,9 +48,13 @@ export function subscribeHolds(onEvent: (e: HoldEvent) => void): () => void {
         void sub.unsubscribe();
         return;
       }
-      cleanup = () => void sub.unsubscribe();
+      const stopSafety = startPolling(SAFETY_POLL_MS);
+      cleanup = () => {
+        stopSafety();
+        void sub.unsubscribe();
+      };
     } catch {
-      if (!stopped) startPolling();
+      if (!stopped) cleanup = startPolling(POLL_MS);
     }
   })();
 

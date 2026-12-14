@@ -4,6 +4,7 @@
 // URL params: ?seed=none|ready|peanut|busy|unknown|passes|answered-change|answered-not|error|advisory  ?admin=0
 
 import { INGREDIENTS, PRODUCTS, SAMPLE_NOTES, SUPPLIERS, printedIngredients } from '@shared/catalog';
+import { checkProposedLabelFix, parseContainsLine, type AllergenId } from '@may-contain/rules';
 import type {
   AnswerChoice,
   AnswerPanel,
@@ -751,29 +752,11 @@ function answer(p: { holdId: string; choice: AnswerChoice; reason?: string; cont
     const line = (p.containsLine ?? '').trim();
     const pal = (p.precautionary ?? '').trim();
     if (h.kind === 'allergen') {
-      const words = DECLARED_BY[h.allergen] ?? [h.allergen.toUpperCase()];
-      const name = h.allergenLabel.replace(/ \(.*\)/, '').toLowerCase();
-      if (!mentions(line, words)) {
-        const onlyPal = mentions(pal, words);
-        return {
-          refused: {
-            reason: onlyPal
-              ? `“May contain” is for cross-contact; ${name} is in the recipe, so it must be declared in the Contains line.`
-              : `The new Contains line must declare ${name}: the recipe now contains it.`,
-            citation: CITE.fdaQa,
-          },
-          hold: h,
-        };
-      }
-      if (mentions(pal, words)) {
-        return {
-          refused: {
-            reason: `Remove ${name} from the precautionary line: it is declared as an ingredient, and “may contain” must not name an allergen that is in the recipe.`,
-            citation: CITE.fdaQa,
-          },
-          hold: h,
-        };
-      }
+      // Same rule as the real backend (packages/rules), so the mock shows the real wording.
+      const job = s.jobs.find((j) => j.key === h.issueKey);
+      const recipeAllergens = [...new Set<AllergenId>([...parseContainsLine(job?.contains ?? '', 'US'), h.allergen as AllergenId])];
+      const check = checkProposedLabelFix({ recipeAllergens, proposedContains: line || null, proposedPrecautionary: pal || null }, 'US');
+      if (!check.ok) return { refused: { reason: check.reason, citation: check.citation ?? CITE.fdaQa }, hold: h };
     }
     s.seq += 1;
     h.state = 'awaiting_label';

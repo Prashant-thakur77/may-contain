@@ -36,14 +36,14 @@ test('build, send peanut, answer with the refusal, release; harmless change pass
   await page.getByLabel(/Precautionary line/).fill('MAY CONTAIN PEANUTS.');
   await page.getByRole('button', { name: 'Change the label', exact: true }).click();
   const refusal = page.getByTestId('refusal');
-  await expect(refusal).toContainText('May contain” is for cross-contact; peanut is in the recipe, so it must be declared');
+  await expect(refusal).toContainText('Peanut is in the recipe but only covered by precautionary');
   await expect(refusal.getByRole('link')).toContainText('FDA');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot(shot('3-refused'));
 
   // 4. Accept the proposed line: a Label update opens and the job stays held until it is done.
   await refusal.getByRole('button', { name: /Use the proposed line/ }).click();
-  await expect(page.getByLabel('New Contains line')).toHaveValue('CONTAINS: WHEAT, MILK, SOY, PEANUT.');
+  await expect(page.getByLabel('New Contains line')).toHaveValue('Contains: Wheat, Milk, Soy, Peanut');
   await page.getByRole('button', { name: 'Change the label', exact: true }).click();
   await expect(page.getByTestId('label-update')).toBeVisible();
   await expect(page.getByTestId('job-status')).toContainText(/on hold/i);
