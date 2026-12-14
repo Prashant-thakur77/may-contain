@@ -2,6 +2,7 @@
 // without Jira, SQL or the model, so tests can check what each sample note would hold.
 import { INGREDIENTS, PRODUCTS, SUPPLIERS } from '../src/shared/catalog';
 import { verifyClaim } from '../src/pipeline/verify';
+import { completeClaim } from '../src/pipeline/complete';
 import { resolveChanges, applyChange, evaluateProduct, type IngredientLike } from '../src/pipeline/evaluate';
 import type { ChangeClaim } from '../src/llm/schema';
 
@@ -18,7 +19,7 @@ export interface Outcome {
 }
 
 export function runPure(claim: ChangeClaim, note: string): { outcomes: Outcome[]; dropped: number; matched: string[] } {
-  const checked = verifyClaim(claim, note);
+  const checked = verifyClaim(completeClaim(claim, note).claim, note);
   const resolved = resolveChanges(checked.claim, ingredients);
   const outcomes: Outcome[] = [];
   const matched: string[] = [];

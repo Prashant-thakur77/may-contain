@@ -39,7 +39,7 @@ export async function extractWithModel(note: string, model?: string): Promise<Ex
   ];
   let lastError = '';
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res: any = await chat({ model: chosen, messages, max_completion_tokens: 1500 } as any);
+    const res: any = await chat({ model: chosen, messages, max_completion_tokens: 3000 } as any);
     const text = contentOf(res);
     try {
       const claim = ChangeClaim.parse(parseJson(text));
@@ -78,8 +78,6 @@ export function patternExtract(note: string): ChangeClaim {
   if (from) claim.supplier = f(from[1], from[0].replace(/\s*<[^>]*>\s*$/, ''));
   const date = note.match(/(?:effective(?: from)?|from|starting(?: with lots produced after)?)\s+(\d{1,2}\s+[A-Z][a-z]+\s+\d{4})/i);
   if (date) claim.effective_date = f(date[1], date[0]);
-  const code = note.match(/\b(?:item\s+)?([A-Z]{2,4}-\d{2,4})\b/);
-  const itemCode = code ? f(code[1], code[0]) : null;
 
   // Ingredient names may carry a bracketed breakdown, e.g. "praline (hazelnuts)" or "Worcestershire powder (anchovy)".
   const sub = note.match(/replac(?:e|es|ing)\s+([a-z][a-z' \-]{2,60}?(?:\s*\([^()\n]{1,80}\))?)\s+with\s+([a-z][a-z' \-]{2,60}?(?:\s*\([^()\n]{1,80}\))?)(?=[.,;]|\s+in\s|\s+for\s|$)/i);
@@ -87,6 +85,18 @@ export function patternExtract(note: string): ChangeClaim {
   const include = note.match(/\bwill include\s+([a-z][a-z \-]{2,60}?)(?=[.,;]|\s+for\s|$)/i);
   const breakdown = note.match(/(?:new (?:breakdown|statement|ingredient statement)(?: is)?)\s*:\s*([^\n]+?)\.?\s*(?:\n|$)/i);
   const moveTo = note.match(/supplied by (?:our partner )?([A-Z][A-Za-z.& ]+?) as item ([A-Z]{2,4}-\d{2,4})\s*([a-z ]*)/);
+
+  // The item code that goes with the change: the one in the same sentence, else the nearest one.
+  const codes = [...note.matchAll(/\b(?:item\s+)?([A-Z]{2,4}-\d{2,4})\b/g)];
+  const at = (sub ?? breakdown ?? add ?? include ?? moveTo)?.index;
+  let code = codes[0] ?? null;
+  if (at !== undefined && codes.length > 1) {
+    const start = Math.max(note.lastIndexOf('.', at), note.lastIndexOf('\n', at)) + 1;
+    const ends = [note.indexOf('.', at), note.indexOf('\n', at)].filter((x) => x >= 0);
+    const end = ends.length ? Math.min(...ends) : note.length;
+    code = codes.find((c) => c.index! >= start && c.index! < end) ?? codes.reduce((a, b) => (Math.abs(b.index! - at) < Math.abs(a.index! - at) ? b : a));
+  }
+  const itemCode = code ? f(code[1], code[0]) : null;
 
   if (sub) {
     claim.changes.push({ kind: 'substitute', item_code: itemCode, old_ingredient: f(sub[1], sub[0]), new_ingredient: f(sub[2], sub[0]), new_sub_ingredients: [] });

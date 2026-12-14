@@ -7,6 +7,7 @@ import { newId } from '../db/sql';
 import { extract } from '../llm/extract';
 import { ChangeClaim } from '../llm/schema';
 import { verifyClaim, norm } from './verify';
+import { completeClaim } from './complete';
 import { resolveChanges, applyChange, evaluateProduct, allergenLabel, type Resolved } from './evaluate';
 import { ruleOptions, getSettings } from '../settings';
 import { syncHoldProperty, transitionTo, comment, notify, assign, person, adfToText } from '../jira/holds';
@@ -172,6 +173,13 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
       await stage('extract', { summary: ex.fallback ? `Model unavailable; read with the pattern reader (${ex.error ?? ''})` : `Read by ${ex.model} in ${ex.ms} ms`, changes: claim.changes.length });
     }
 
+    // 3b Breakdown given in a later sentence
+    const completed = completeClaim(claim, note);
+    if (completed.filled.length) {
+      claim = completed.claim;
+      await repo.addEvent(changeId, key, 'complete', { summary: `Breakdown taken from the note: ${completed.filled.join('; ')}` });
+    }
+
     // 4 Verify quotes
     const checked = verifyClaim(claim, note);
     await repo.updateChange(changeId, { claim_json: JSON.stringify(checked.claim) });
@@ -264,6 +272,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
               recipeAfter: v.recipeAfter,
               proposedContainsLine: v.proposedContainsLine,
               declared: v.declared,
+              newSpecies: h.allergen === 'tree_nut' ? v.newSpecies : undefined,
               labelVersionId: label.id,
               ingredientId: r.ingredient.id,
               supplierEmail: r.ingredient.supplier_code,

@@ -45,3 +45,7 @@ rows:
     qualifiers: [soy, soya, wheat, corn, maize, milk, whey, casein, pea, rice, potato, yeast]
     cite: fare_label
     why: "Hydrolysed protein must name its source (soy, wheat, milk and others)."
+  - id: compound_food
+    terms: [margarine(s), shortening(s), fat spread(s), vegetable spread(s), egg replacer(s), egg substitute(s), milk replacer(s), creamer(s), compound coating(s), compound chocolate, chocolate coating(s), coating(s), filling(s), glaze(s), topping(s), cluster(s), crumble(s), inclusion(s)]
+    cite: fda_qa
+    why: "A made-up food (margarine, shortening, a filling, a coating) is several ingredients; without its breakdown any allergen can hide in it."

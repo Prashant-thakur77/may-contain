@@ -1,7 +1,7 @@
 // Built from data/*.yaml by scripts/gen-table.mjs. Edit the YAML, then run `npm run gen`.
 import type { RuleTable } from '../types.js';
 
-export const RULES_VERSION = 'e9a1145a';
+export const RULES_VERSION = '78cad951';
 
 export const TABLE: RuleTable = {
  "sources": {
@@ -4720,6 +4720,51 @@ export const TABLE: RuleTable = {
    ],
    "cite": "fare_label",
    "why": "Hydrolysed protein must name its source (soy, wheat, milk and others)."
+  },
+  {
+   "id": "compound_food",
+   "rule_id": "unknown.compound_food",
+   "terms": [
+    "margarines",
+    "margarine",
+    "shortenings",
+    "shortening",
+    "fat spreads",
+    "fat spread",
+    "vegetable spreads",
+    "vegetable spread",
+    "egg replacers",
+    "egg replacer",
+    "egg substitutes",
+    "egg substitute",
+    "milk replacers",
+    "milk replacer",
+    "creamers",
+    "creamer",
+    "compound coatings",
+    "compound coating",
+    "compound chocolate",
+    "chocolate coatings",
+    "chocolate coating",
+    "coatings",
+    "coating",
+    "fillings",
+    "filling",
+    "glazes",
+    "glaze",
+    "toppings",
+    "topping",
+    "clusters",
+    "cluster",
+    "crumbles",
+    "crumble",
+    "inclusions",
+    "inclusion"
+   ],
+   "patterns": [],
+   "qualifiers": [],
+   "cite": "fda_qa",
+   "why": "A made-up food (margarine, shortening, a filling, a coating) is several ingredients; without its breakdown any allergen can hide in it."
   }
  ],
  "refinedOils": {

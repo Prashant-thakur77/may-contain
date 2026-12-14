@@ -72,6 +72,17 @@ export function resolveChanges(claim: ChangeClaim, ingredients: IngredientLike[]
       const hit = fromSupplier.find((i) => norm(i.name) === norm(n) || norm(head(i.label_text)) === norm(n));
       if (hit) return { changeIndex, change, ingredient: hit, how: 'supplier_name' as MatchHow };
     }
+    // Every word of the note's name is in one catalog name from this supplier ("hulled sesame" → "Hulled
+    // sesame seeds"): a likely match, held for a person to confirm like any fuzzy match.
+    for (const n of names) {
+      const words = norm(n).split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+      if (!words.length || norm(n).length < 5) continue;
+      const hits = fromSupplier.filter((i) => {
+        const have = new Set(`${norm(i.name)} ${norm(head(i.label_text))}`.split(/[^a-z0-9]+/));
+        return words.every((w) => have.has(w) || have.has(`${w}s`) || (w.endsWith('s') && have.has(w.slice(0, -1))));
+      });
+      if (hits.length === 1) return { changeIndex, change, ingredient: hits[0], how: 'fuzzy' as MatchHow, score: 0.9 };
+    }
     let best: { ing: IngredientLike; score: number } | null = null;
     for (const n of names) {
       for (const i of fromSupplier.length ? fromSupplier : ingredients) {
@@ -180,6 +191,18 @@ export interface ProductVerdict {
   recipeAfter: string;
   proposedContainsLine: string;
   declared: AllergenId[];
+  /** Tree nut species this change adds that the printed Contains line does not name (US law names the nut). */
+  newSpecies?: string[];
+}
+
+const speciesOfRule = (ruleId: string): string | null => {
+  const m = ruleId.match(/^tree_nut\.name\.([a-z_]+)$/);
+  return m && m[1] !== 'tree_nut' ? m[1] : null;
+};
+
+/** Tree nut species named in a text, from the rule that matched (tree_nut.name.walnut → walnut). */
+export function nutSpecies(text: string, opts: AnalyzeOptions): Set<string> {
+  return new Set(analyze(text, opts).hits.map((h) => speciesOfRule(h.rule_id)).filter((x): x is string => !!x));
 }
 
 /** Stage 6 for one product: compare the recipe as it will be with what the printed label declares. */
@@ -198,9 +221,21 @@ export function evaluateProduct(recipeLabels: string[], changedIndex: number, ap
   const removedAllergens = beforeAll.allergens.filter((a) => !afterAll.allergens.includes(a) && declared.includes(a));
   const hitsByAllergen: Record<string, Hit[]> = {};
   for (const a of ingDiff.added) hitsByAllergen[a.allergen] = a.hits;
+  // Tree nuts are declared by species ("Contains: tree nuts (pecans)"). A new species under an already
+  // declared "tree nut" is still a new allergen on the label.
+  const containsText = label.contains_line.toLowerCase();
+  const newSpecies = [...nutSpecies(applied.after, opts)].filter((sp) => !nutSpecies(applied.before, opts).has(sp) && !containsText.includes(sp.replace(/_/g, ' ')));
+  if (newSpecies.length && !newAllergens.includes('tree_nut' as AllergenId)) {
+    newAllergens.push('tree_nut' as AllergenId);
+    const i = alreadyDeclared.indexOf('tree_nut' as AllergenId);
+    if (i >= 0) alreadyDeclared.splice(i, 1);
+    hitsByAllergen.tree_nut = analyze(applied.after, opts).hits.filter((h) => newSpecies.includes(speciesOfRule(h.rule_id) ?? ''));
+  }
   // Keep the printed order, drop what is gone, append what is new
   const ordered = [...declared.filter((a) => afterAll.allergens.includes(a)), ...afterAll.allergens.filter((a) => !declared.includes(a))];
   const proposed = formatContainsLine(ordered, opts.market ?? 'US');
+  const allSpecies = [...nutSpecies(recipeAfter, opts)].map((sp) => sp.replace(/_/g, ' '));
+  if (proposed.line && allSpecies.length) proposed.line = proposed.line.replace(/\bTree nuts\b/, `Tree nuts (${allSpecies.join(', ')})`);
   return {
     newAllergens,
     alreadyDeclared,
@@ -213,6 +248,7 @@ export function evaluateProduct(recipeLabels: string[], changedIndex: number, ap
     recipeAfter,
     proposedContainsLine: proposed.line ?? proposed.note ?? '',
     declared,
+    newSpecies: newSpecies.length ? newSpecies : undefined,
   };
 }
 

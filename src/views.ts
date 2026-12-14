@@ -78,7 +78,7 @@ export async function holdDetail(h: repo.HoldRowDb, site?: string): Promise<Hold
   const question =
     row.kind === 'unknown'
       ? `Ask ${supplierName} for the sub-ingredients of "${ev.term}". Until then this print job stays on hold.`
-      : `${ev.summary ? `The supplier change (${ev.summary}) ` : 'A supplier change '}adds ${row.allergenLabel.toLowerCase()} to ${row.product}, and the printed label does not declare it. What should happen to this label?`;
+      : `${ev.summary ? `The supplier change (${ev.summary}) ` : 'A supplier change '}adds ${row.allergenLabel.toLowerCase()}${ev.newSpecies?.length ? ` (${ev.newSpecies.map((x: string) => x.replace(/_/g, ' ')).join(', ')})` : ''} to ${row.product}, and the printed label does not declare it. What should happen to this label?`;
   let labelUpdate: HoldDetail['labelUpdate'];
   if (h.label_update_key) labelUpdate = { issueKey: h.label_update_key, url: `${s}/browse/${h.label_update_key}`, done: h.state === 'answered' };
   return {
