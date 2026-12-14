@@ -108,3 +108,6 @@ registerDevOp('pdfNote', async ({ key, line }) => {
   const res = await api.asApp().requestJira(assumeTrustedRoute(`/rest/api/3/issue/${key}/attachments`), { method: 'POST', headers: { 'X-Atlassian-Token': 'no-check' }, body: form } as any);
   return { attach: res.status, note: await noteFromIssue(key) };
 });
+
+import { kvs } from '@forge/kvs';
+registerDevOp('quiet', async ({ on }) => (on ? kvs.set('dev:quiet', true) : kvs.delete('dev:quiet')).then(() => ({ quiet: !!on })));

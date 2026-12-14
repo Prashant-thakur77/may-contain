@@ -1,5 +1,6 @@
 // Jira side effects of a hold: issue property (read by the validator), status, comments,
 // notifications, the Label update work item and the reply to the supplier.
+import { kvs } from '@forge/kvs';
 import { jira, jiraStatus, enc } from './client';
 import { openHolds, holdsForIssue, safeJson, printJob, labelById } from '../db/repo';
 import { setAppField } from './fields';
@@ -86,6 +87,8 @@ export async function comment(issueKey: string, ...paragraphs: string[]) {
 export async function notify(issueKey: string, accountIds: string[], subject: string, text: string) {
   const users = accountIds.filter(Boolean).map((accountId) => ({ accountId }));
   if (!users.length) return;
+  // Set only by the development soak test, so 500 synthetic holds don't email a real person.
+  if (await kvs.get('dev:quiet').catch(() => null)) return;
   await jiraStatus('POST', `/rest/api/3/issue/${enc(issueKey)}/notify`, { subject, textBody: text, htmlBody: text.replace(/\n/g, '<br>'), to: { users } });
 }
 
