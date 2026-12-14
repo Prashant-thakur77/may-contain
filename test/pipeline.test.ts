@@ -66,6 +66,14 @@ describe('sample notes through the pure pipeline (pattern reader)', () => {
   });
 });
 
+describe('pattern reader with bracketed ingredient names', () => {
+  it('keeps the bracketed breakdown so the rules can see it', () => {
+    const n = 'From: Pellow Chocolate Works QA <qa@pel.example>\nSubject: S\n\nEffective from 1 March 2027 we are replacing chocolate chunks with chocolate chunks with praline (hazelnuts) in item PEL-700.';
+    const r = runPure(patternExtract(n), n);
+    expect(r.outcomes.find((o) => o.product.startsWith('Choco Chunk'))!.newAllergens).toContain('tree_nut');
+  });
+});
+
 describe('allergenLabel', () => {
   it('uses market names', () => {
     expect(allergenLabel('peanut')).toBe('Peanut');

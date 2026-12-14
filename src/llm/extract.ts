@@ -81,7 +81,8 @@ export function patternExtract(note: string): ChangeClaim {
   const code = note.match(/\b(?:item\s+)?([A-Z]{2,4}-\d{2,4})\b/);
   const itemCode = code ? f(code[1], code[0]) : null;
 
-  const sub = note.match(/replac(?:e|es|ing)\s+([a-z][a-z \-]{2,60}?)\s+with\s+([a-z][a-z \-]{2,60}?)(?=[.,;]|\s+in\s|\s+for\s|$)/i);
+  // Ingredient names may carry a bracketed breakdown, e.g. "praline (hazelnuts)" or "Worcestershire powder (anchovy)".
+  const sub = note.match(/replac(?:e|es|ing)\s+([a-z][a-z' \-]{2,60}?(?:\s*\([^()\n]{1,80}\))?)\s+with\s+([a-z][a-z' \-]{2,60}?(?:\s*\([^()\n]{1,80}\))?)(?=[.,;]|\s+in\s|\s+for\s|$)/i);
   const add = note.match(/\badd(?:s|ing)?\s+([a-z][a-z \-]{2,60}?)\s+(?:to|into)\b/i);
   const include = note.match(/\bwill include\s+([a-z][a-z \-]{2,60}?)(?=[.,;]|\s+for\s|$)/i);
   const breakdown = note.match(/(?:new (?:breakdown|statement|ingredient statement)(?: is)?)\s*:\s*([^\n]+?)\.?\s*(?:\n|$)/i);
