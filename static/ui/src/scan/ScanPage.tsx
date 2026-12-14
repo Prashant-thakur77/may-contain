@@ -667,8 +667,15 @@ function VerdictSheet(props: {
       </ul>
     );
   } else if (v.kind === 'text-only') {
-    tone = v.missing.length ? 'bad' : v.declared ? 'good' : 'grey';
-    title = v.missing.length ? `Not declared: ${names(v.missing)}` : v.declared ? 'Printed list and CONTAINS line agree' : 'No CONTAINS line found';
+    // Never green: without a product match the packet was not compared with the recipe as it will be.
+    tone = v.missing.length ? 'bad' : 'grey';
+    title = v.missing.length
+      ? `Not declared: ${names(v.missing)}`
+      : v.declared
+        ? props.noBarcode
+          ? 'Not checked against the recipe: no barcode read'
+          : 'Printed list and CONTAINS line agree (text only)'
+        : 'No CONTAINS line found';
     body = (
       <>
         <p>
@@ -680,6 +687,9 @@ function VerdictSheet(props: {
             <strong>{allergenName(a)}</strong>: in the printed list, not in its CONTAINS line.
           </p>
         ))}
+        {props.noBarcode ? (
+          <p>The printed text agreeing with itself says nothing about a supplier change. Scan the barcode again or type it, to compare with the recipe.</p>
+        ) : null}
       </>
     );
   }

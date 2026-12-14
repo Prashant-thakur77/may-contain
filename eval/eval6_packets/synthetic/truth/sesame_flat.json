@@ -1,0 +1,10 @@
+{
+ "id": "sesame_flat",
+ "gtin": "2004011000330",
+ "ingredients": "INGREDIENTS: SESAME SEEDS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), HONEY, CANOLA OIL, SEA SALT.",
+ "contains": "CONTAINS: SESAME, WHEAT.",
+ "condition": "flat",
+ "variant": "standard",
+ "synthetic": true,
+ "notes": "SYNTHETIC render of the fictional Sesame Snaps back panel (ingredient type 11 pt on A5), not a photo."
+}

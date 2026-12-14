@@ -1,0 +1,10 @@
+{
+ "id": "cocoa_low_light",
+ "gtin": "2004011001214",
+ "ingredients": "INGREDIENTS: CRISP RICE (RICE FLOUR, SUGAR, SALT, BARLEY MALT), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), COCOA POWDER, NONFAT DRY MILK, HONEY, SEA SALT.",
+ "contains": "CONTAINS: MILK, SOY.",
+ "condition": "low_light",
+ "variant": "standard",
+ "synthetic": true,
+ "notes": "SYNTHETIC render of the fictional Cocoa Crunch Bars back panel (ingredient type 11 pt on A5), not a photo."
+}

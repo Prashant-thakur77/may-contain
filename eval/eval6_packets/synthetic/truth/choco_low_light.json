@@ -1,0 +1,10 @@
+{
+ "id": "choco_low_light",
+ "gtin": "2004011000552",
+ "ingredients": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), BUTTER (CREAM, SALT), CANE SUGAR, WHOLE EGGS, DARK BROWN SUGAR, BAKING SODA, SEA SALT, VANILLA EXTRACT.",
+ "contains": "CONTAINS: WHEAT, MILK, SOY, EGG.",
+ "condition": "low_light",
+ "variant": "standard",
+ "synthetic": true,
+ "notes": "SYNTHETIC render of the fictional Choco Chunk Cookies back panel (ingredient type 11 pt on A5), not a photo."
+}

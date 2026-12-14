@@ -1,0 +1,10 @@
+{
+ "id": "ginger_low_light",
+ "gtin": "2004011001320",
+ "ingredients": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, CANOLA OIL, WHOLE EGGS, GROUND GINGER, BAKING SODA, SEA SALT.",
+ "contains": "CONTAINS: WHEAT, EGG.",
+ "condition": "low_light",
+ "variant": "standard",
+ "synthetic": true,
+ "notes": "SYNTHETIC render of the fictional Ginger Snaps back panel (ingredient type 11 pt on A5), not a photo."
+}

@@ -1,0 +1,28 @@
+{
+ "endpoint": "https://api.fda.gov/food/enforcement.json",
+ "fetched_at": "2026-12-14T18:47:23.737Z",
+ "licence": "openFDA data: US government work, public domain (https://open.fda.gov/license/)",
+ "queries": {
+  "literal": {
+   "search": "reason_for_recall:(undeclared AND (supplier OR vendor))",
+   "records": 31,
+   "events": 14,
+   "files": [
+    "literal_count_event_id.json",
+    "literal_records_skip0000.json"
+   ]
+  },
+  "wildcard": {
+   "search": "reason_for_recall:(undeclared AND (supplier* OR vendor*))",
+   "records": 104,
+   "events": 36,
+   "files": [
+    "wildcard_count_event_id.json",
+    "wildcard_records_skip0000.json",
+    "wildcard_records_skip0100.json"
+   ]
+  }
+ },
+ "total_food_enforcement_records": 29673,
+ "last_updated": "2026-12-02"
+}

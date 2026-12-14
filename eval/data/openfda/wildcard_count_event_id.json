@@ -1,0 +1,160 @@
+{
+ "query": "reason_for_recall:(undeclared AND (supplier* OR vendor*))",
+ "fetched_at": "2026-12-14T18:47:23.737Z",
+ "url": "https://api.fda.gov/food/enforcement.json?search=reason_for_recall%3A%28undeclared+AND+%28supplier*+OR+vendor*%29%29&count=event_id&limit=1000",
+ "status": 200,
+ "response": {
+  "meta": {
+   "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+   "terms": "https://open.fda.gov/terms/",
+   "license": "https://open.fda.gov/license/",
+   "last_updated": "2026-12-02"
+  },
+  "results": [
+   {
+    "term": 74407,
+    "count": 19
+   },
+   {
+    "term": 70139,
+    "count": 6
+   },
+   {
+    "term": 67573,
+    "count": 5
+   },
+   {
+    "term": 67676,
+    "count": 5
+   },
+   {
+    "term": 67683,
+    "count": 5
+   },
+   {
+    "term": 78578,
+    "count": 5
+   },
+   {
+    "term": 76030,
+    "count": 4
+   },
+   {
+    "term": 76785,
+    "count": 4
+   },
+   {
+    "term": 65618,
+    "count": 3
+   },
+   {
+    "term": 67642,
+    "count": 3
+   },
+   {
+    "term": 67670,
+    "count": 3
+   },
+   {
+    "term": 74453,
+    "count": 3
+   },
+   {
+    "term": 78408,
+    "count": 3
+   },
+   {
+    "term": 78433,
+    "count": 3
+   },
+   {
+    "term": 78619,
+    "count": 3
+   },
+   {
+    "term": 95311,
+    "count": 3
+   },
+   {
+    "term": 67644,
+    "count": 2
+   },
+   {
+    "term": 72067,
+    "count": 2
+   },
+   {
+    "term": 78434,
+    "count": 2
+   },
+   {
+    "term": 78597,
+    "count": 2
+   },
+   {
+    "term": 78621,
+    "count": 2
+   },
+   {
+    "term": 86418,
+    "count": 2
+   },
+   {
+    "term": 87064,
+    "count": 2
+   },
+   {
+    "term": 62781,
+    "count": 1
+   },
+   {
+    "term": 74024,
+    "count": 1
+   },
+   {
+    "term": 74748,
+    "count": 1
+   },
+   {
+    "term": 75931,
+    "count": 1
+   },
+   {
+    "term": 77612,
+    "count": 1
+   },
+   {
+    "term": 78417,
+    "count": 1
+   },
+   {
+    "term": 78432,
+    "count": 1
+   },
+   {
+    "term": 78436,
+    "count": 1
+   },
+   {
+    "term": 78482,
+    "count": 1
+   },
+   {
+    "term": 78584,
+    "count": 1
+   },
+   {
+    "term": 79569,
+    "count": 1
+   },
+   {
+    "term": 87914,
+    "count": 1
+   },
+   {
+    "term": 97084,
+    "count": 1
+   }
+  ]
+ }
+}

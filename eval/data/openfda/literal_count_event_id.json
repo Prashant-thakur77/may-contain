@@ -1,0 +1,72 @@
+{
+ "query": "reason_for_recall:(undeclared AND (supplier OR vendor))",
+ "fetched_at": "2026-12-14T18:47:23.737Z",
+ "url": "https://api.fda.gov/food/enforcement.json?search=reason_for_recall%3A%28undeclared+AND+%28supplier+OR+vendor%29%29&count=event_id&limit=1000",
+ "status": 200,
+ "response": {
+  "meta": {
+   "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+   "terms": "https://open.fda.gov/terms/",
+   "license": "https://open.fda.gov/license/",
+   "last_updated": "2026-12-02"
+  },
+  "results": [
+   {
+    "term": 70139,
+    "count": 6
+   },
+   {
+    "term": 76030,
+    "count": 4
+   },
+   {
+    "term": 76785,
+    "count": 4
+   },
+   {
+    "term": 65618,
+    "count": 3
+   },
+   {
+    "term": 95311,
+    "count": 3
+   },
+   {
+    "term": 86418,
+    "count": 2
+   },
+   {
+    "term": 87064,
+    "count": 2
+   },
+   {
+    "term": 62781,
+    "count": 1
+   },
+   {
+    "term": 75931,
+    "count": 1
+   },
+   {
+    "term": 78417,
+    "count": 1
+   },
+   {
+    "term": 78436,
+    "count": 1
+   },
+   {
+    "term": 79569,
+    "count": 1
+   },
+   {
+    "term": 87914,
+    "count": 1
+   },
+   {
+    "term": 97084,
+    "count": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "id": "p07_curved",
+ "gtin": "0012345678905",
+ "barcode_in_frame": true,
+ "ingredients": "INGREDIENTS: WHOLE GRAIN OATS, SUGAR, CORN SYRUP, ALMONDS, SALT, SOY LECITHIN.",
+ "contains": "CONTAINS: ALMONDS, SOY.",
+ "may_contain": "MAY CONTAIN PEANUTS.",
+ "condition": "curved",
+ "variant": "glossy",
+ "notes": "Template only: replace every value with the transcription of a real packet."
+}

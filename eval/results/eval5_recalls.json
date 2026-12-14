@@ -1,0 +1,1037 @@
+{
+ "eval": "Eval 5: recall replay",
+ "source": {
+  "endpoint": "https://api.fda.gov/food/enforcement.json",
+  "fetched_at": "2026-12-14T18:47:23.737Z",
+  "openfda_last_updated": "2026-12-02",
+  "total_food_enforcement_records": 29673,
+  "licence": "openFDA data: US government work, public domain (https://open.fda.gov/license/)",
+  "query_used": "reason_for_recall:(undeclared AND (supplier* OR vendor*))",
+  "query_used_counts": {
+   "product_records": 104,
+   "events": 36
+  },
+  "literal_query": "reason_for_recall:(undeclared AND (supplier OR vendor))",
+  "literal_query_counts": {
+   "product_records": 31,
+   "events": 14
+  },
+  "query_note": "openFDA matches whole words, so the literal query misses \"suppliers\", \"supplier's\" and \"vendors\". The wildcard query returns the 36 events the plan expected and contains all 14 literal-query events. Product-level records are grouped into events by event_id.",
+  "raw_files": "eval/data/openfda/"
+ },
+ "method": {
+  "pipeline": "patternExtract (src/llm/extract.ts) -> verifyClaim (src/pipeline/verify.ts) -> resolveChanges / applyChange / evaluateProduct (src/pipeline/evaluate.ts) -> @may-contain/rules, market US",
+  "recipe": "One ingredient: the supplied ingredient the reason names (or a generic name when it names only the component), with the placeholder item code ING-001.",
+  "declared": "The recalled product's printed Contains line is unknown, so it is taken as empty: the undeclared allergen was not declared.",
+  "notes": "Written by hand from reason_for_recall only, in the phrasings the pattern reader handles (\"we are adding X to the Y\", \"we are replacing X with Y\"). A note is written only when the reason names the carrier ingredient or the component AND states the allergen as present. Nothing is invented for the other rows. The model extractor (@forge/llm) is not used here.",
+  "outcomes": {
+   "would_hold": "The undeclared allergen is among the allergens the change adds and the (empty) Contains line lacks.",
+   "would_hold_unknown": "The allergen is not found, but the change adds a vague term the rules hold as unknown.",
+   "would_not_hold": "No note can be written from the reason, or the pipeline does not flag the allergen."
+  },
+  "rules_version": "e9a1145a"
+ },
+ "counts": {
+  "query_used": {
+   "events": 36,
+   "note_written": 12,
+   "would_hold": 12,
+   "would_hold_unknown": 0,
+   "would_not_hold": 24,
+   "would_not_hold_by_reason": {
+    "no_ingredient_named": 17,
+    "supplier_mix_up": 2,
+    "possible_presence_only": 5
+   }
+  },
+  "literal_query_subset": {
+   "events": 14,
+   "note_written": 4,
+   "would_hold": 4,
+   "would_hold_unknown": 0,
+   "would_not_hold": 10,
+   "would_not_hold_by_reason": {
+    "no_ingredient_named": 6,
+    "supplier_mix_up": 2,
+    "possible_presence_only": 2
+   }
+  }
+ },
+ "caveats": [
+  "Small numbers: 36 events. Read the table, not a rate.",
+  "6 of the held events share one reason text word for word (a supplier used a wheat product instead of whey in a cheese premix, 2014); they are probably one supplier incident affecting 6 firms. The records do not name the supplier.",
+  "12 events from November and December 2017 follow supplier recalls for undeclared milk in dark chocolate products; 9 of them name neither the supplied item nor the component, so no note is written for them.",
+  "Of the 12 notes, 4 contain the allergen word itself (the reason gives only \"milk\"), so the rules have an easy job there; the other 8 name a component (a wheat product, butterfat, soy lecithin).",
+  "A hold here means: IF a supplier note saying what the reason says had reached the pipeline, the label would have been held. Several causes are supplier errors (inadvertent substitution) for which no change note would have been sent at the time.",
+  "The notes are written in phrasings the pattern reader handles, so this measures the quote check, resolution, change application and rules, not free-text extraction (that is Eval 4)."
+ ],
+ "rows": [
+  {
+   "event_id": "62781",
+   "recall_numbers": [
+    "F-1938-2012"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2012-08-22",
+   "firm": "Shah Distributors, Inc",
+   "product": "Crispy Just Baked Punjabi Cookies 800g, 14 cartons/case.",
+   "reason": "In response to firm's supplier recall in Canada and CFIA's allergy alert for undeclared milk in certain 800 g crispy just backed Punjabi cookies.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "supplier's recall in Canada of the finished cookies (the firm is a distributor)",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. The supplier recalled the finished product; no ingredient is named."
+  },
+  {
+   "event_id": "65618",
+   "recall_numbers": [
+    "F1798-2013",
+    "F-1799-2013",
+    "F-1797-2013"
+   ],
+   "product_records": 3,
+   "in_literal_query": true,
+   "report_date": "2013-08-21",
+   "firm": "Shoreline Fruit Inc",
+   "product": "Shoreline Fruit Dark Chocolate Covered Dried Balaton Cherries 25lbs",
+   "reason": "The firm was notified by their immediate supplier GKI, Inc that the Dark Chocolate Covered Dried Cherries contained some Dark Chocolate Strawberries. The strawberries contain sulfites which are not declared on the label. Shoreline Fruit, LLC has initiated a voluntary product recall of its Dark Choc…",
+   "undeclared": [
+    "Sulphur dioxide and sulphites"
+   ],
+   "cause": "supplier mixed dark chocolate strawberries (with sulfites) into dark chocolate cherries",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "supplier_mix_up",
+   "why": "Supplier mix-up (a different product was shipped): not a recipe change. A different product got into the pack; the recipe did not change. Sulfites are also not one of the nine US major allergens, so US rules would not flag them."
+  },
+  {
+   "event_id": "67644",
+   "recall_numbers": [
+    "F-1412-2014",
+    "F-1411-2014"
+   ],
+   "product_records": 2,
+   "in_literal_query": false,
+   "report_date": "2014-06-18",
+   "firm": "Fischer & Wieser Specialty Foods",
+   "product": "Harry & David; WILD 'N SPICY; JALAPENO TOMATO CHEESE DIP; NET WT 1 lb.; (453g);Medium; in…",
+   "reason": "Undeclared Wheat due to a supplier's inadvertent use of a wheat product instead of whey in preparing the cheese premix for the recalling firm.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier used a wheat product instead of whey in the cheese premix (inadvertent)",
+   "note": "Subject: Change to item ING-001 (cheese premix)\n\nWe are replacing whey with a wheat product in the cheese premix.",
+   "note_component_from": "component named",
+   "note_realistic": "No: an inadvertent supplier error, not a planned change. A note would exist only as a corrective notice after the fact.",
+   "extracted": {
+    "kind": "substitute",
+    "old": "whey",
+    "new": "a wheat product",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHEESE PREMIX (WHEY)",
+   "ingredient_after": "CHEESE PREMIX (A WHEAT PRODUCT)",
+   "new_allergens": [
+    "Wheat"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Wheat (from \"CHEESE PREMIX (A WHEAT PRODUCT)\")"
+  },
+  {
+   "event_id": "67573",
+   "recall_numbers": [
+    "F-2064-2014",
+    "F-2062-2014",
+    "F-2065-2014",
+    "F-2066-2014",
+    "F-2063-2014"
+   ],
+   "product_records": 5,
+   "in_literal_query": false,
+   "report_date": "2014-07-09",
+   "firm": "Jardine Foods Inc",
+   "product": "Mi Queso, Su Queso (Item#50440) ; Label: Jardine's 7J Ranch Mi Queso, Su Queso; Medium; N…",
+   "reason": "Undeclared wheat due to supplier's inadvertent use of a wheat product instead of whey in preparing the cheese premix for the recalling firm.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier used a wheat product instead of whey in the cheese premix (inadvertent)",
+   "note": "Subject: Change to item ING-001 (cheese premix)\n\nWe are replacing whey with a wheat product in the cheese premix.",
+   "note_component_from": "component named",
+   "note_realistic": "No: an inadvertent supplier error, not a planned change. A note would exist only as a corrective notice after the fact.",
+   "extracted": {
+    "kind": "substitute",
+    "old": "whey",
+    "new": "a wheat product",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHEESE PREMIX (WHEY)",
+   "ingredient_after": "CHEESE PREMIX (A WHEAT PRODUCT)",
+   "new_allergens": [
+    "Wheat"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Wheat (from \"CHEESE PREMIX (A WHEAT PRODUCT)\")"
+  },
+  {
+   "event_id": "67642",
+   "recall_numbers": [
+    "F-2340-2014",
+    "F-2342-2014",
+    "F-2341-2014"
+   ],
+   "product_records": 3,
+   "in_literal_query": false,
+   "report_date": "2014-08-27",
+   "firm": "Renfro Foods, Inc.",
+   "product": "XOCHITL(so cheel) Chipotle Queso Dip; ALL NATURAL NO TRANS FAT; HOT; NET WT. 11.5 OZ (326…",
+   "reason": "Undeclared wheat due to a supplier's inadvertent use of a wheat product instead of whey in preparing the cheese pre-mix for the recalling firm.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier used a wheat product instead of whey in the cheese premix (inadvertent)",
+   "note": "Subject: Change to item ING-001 (cheese premix)\n\nWe are replacing whey with a wheat product in the cheese premix.",
+   "note_component_from": "component named",
+   "note_realistic": "No: an inadvertent supplier error, not a planned change. A note would exist only as a corrective notice after the fact.",
+   "extracted": {
+    "kind": "substitute",
+    "old": "whey",
+    "new": "a wheat product",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHEESE PREMIX (WHEY)",
+   "ingredient_after": "CHEESE PREMIX (A WHEAT PRODUCT)",
+   "new_allergens": [
+    "Wheat"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Wheat (from \"CHEESE PREMIX (A WHEAT PRODUCT)\")"
+  },
+  {
+   "event_id": "67670",
+   "recall_numbers": [
+    "F-2371-2014",
+    "F-2370-2014",
+    "F-2372-2014"
+   ],
+   "product_records": 3,
+   "in_literal_query": false,
+   "report_date": "2014-09-03",
+   "firm": "Consolidated Mills, Inc",
+   "product": "DOS PADRES BRAND; CHIPOTLE QUESO; NET WT. 15.6 oz. (442g); Distributed by; CYCLONE ENTERP…",
+   "reason": "Undeclared Wheat due to a supplier's inadvertent use of a wheat product instead of whey in preparing the cheese premix for the recalling firm.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier used a wheat product instead of whey in the cheese premix (inadvertent)",
+   "note": "Subject: Change to item ING-001 (cheese premix)\n\nWe are replacing whey with a wheat product in the cheese premix.",
+   "note_component_from": "component named",
+   "note_realistic": "No: an inadvertent supplier error, not a planned change. A note would exist only as a corrective notice after the fact.",
+   "extracted": {
+    "kind": "substitute",
+    "old": "whey",
+    "new": "a wheat product",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHEESE PREMIX (WHEY)",
+   "ingredient_after": "CHEESE PREMIX (A WHEAT PRODUCT)",
+   "new_allergens": [
+    "Wheat"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Wheat (from \"CHEESE PREMIX (A WHEAT PRODUCT)\")"
+  },
+  {
+   "event_id": "67676",
+   "recall_numbers": [
+    "F-2377-2014",
+    "F-2373-2014",
+    "F-2374-2014",
+    "F-2376-2014",
+    "F-2375-2014"
+   ],
+   "product_records": 5,
+   "in_literal_query": false,
+   "report_date": "2014-09-03",
+   "firm": "Creative Foodworks, Inc",
+   "product": "CRAZY JERRY\"S DA BIG CHEESE; NET WT. 16 OZ. ( 1 LB.) 454g; Prepared for Crazy Jerry's Inc…",
+   "reason": "Undeclared Wheat due to a supplier's inadvertent use of a wheat product instead of whey in preparing the cheese pre-mix for the recalling firm.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier used a wheat product instead of whey in the cheese premix (inadvertent)",
+   "note": "Subject: Change to item ING-001 (cheese premix)\n\nWe are replacing whey with a wheat product in the cheese premix.",
+   "note_component_from": "component named",
+   "note_realistic": "No: an inadvertent supplier error, not a planned change. A note would exist only as a corrective notice after the fact.",
+   "extracted": {
+    "kind": "substitute",
+    "old": "whey",
+    "new": "a wheat product",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHEESE PREMIX (WHEY)",
+   "ingredient_after": "CHEESE PREMIX (A WHEAT PRODUCT)",
+   "new_allergens": [
+    "Wheat"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Wheat (from \"CHEESE PREMIX (A WHEAT PRODUCT)\")"
+  },
+  {
+   "event_id": "67683",
+   "recall_numbers": [
+    "F-2431-2014",
+    "F-2433-2014",
+    "F-2432-2014",
+    "F-2429-2014",
+    "F-2430-2014"
+   ],
+   "product_records": 5,
+   "in_literal_query": false,
+   "report_date": "2014-09-17",
+   "firm": "Durrset Amigos, Ltd.",
+   "product": "Roundy's Salsa Con Queso; NET WT; 16 OZ (1 LB) 454g; DISTRIBUTED BY Roundy's Milwakee, WI…",
+   "reason": "Undeclared Wheat due to a supplier's inadvertent use of a wheat product instead of whey in preparing the cheese premix for the recalling firm.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier used a wheat product instead of whey in the cheese premix (inadvertent)",
+   "note": "Subject: Change to item ING-001 (cheese premix)\n\nWe are replacing whey with a wheat product in the cheese premix.",
+   "note_component_from": "component named",
+   "note_realistic": "No: an inadvertent supplier error, not a planned change. A note would exist only as a corrective notice after the fact.",
+   "extracted": {
+    "kind": "substitute",
+    "old": "whey",
+    "new": "a wheat product",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHEESE PREMIX (WHEY)",
+   "ingredient_after": "CHEESE PREMIX (A WHEAT PRODUCT)",
+   "new_allergens": [
+    "Wheat"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Wheat (from \"CHEESE PREMIX (A WHEAT PRODUCT)\")"
+  },
+  {
+   "event_id": "70139",
+   "recall_numbers": [
+    "F-1371-2015",
+    "F-1376-2015",
+    "F-1375-2015",
+    "F-1373-2015",
+    "F-1374-2015",
+    "F-1372-2015"
+   ],
+   "product_records": 6,
+   "in_literal_query": true,
+   "report_date": "2015-03-11",
+   "firm": "Jardine Foods Inc",
+   "product": "D.L. Jardine's MESQUITE BARBECUE SAUCE NET WT. 18 OZ. (510g) Distributed in Australia and…",
+   "reason": "The recalling firm was notified by their supplier that ingredients used by the recalling firm contained undeclared peanuts.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "supplier said ingredients contained undeclared peanuts",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. \"ingredients used by the recalling firm\" are not named."
+  },
+  {
+   "event_id": "72067",
+   "recall_numbers": [
+    "F-0099-2016",
+    "F-0098-2016"
+   ],
+   "product_records": 2,
+   "in_literal_query": false,
+   "report_date": "2015-11-04",
+   "firm": "Goya Foods",
+   "product": "Kirby Spanish Barbecue Sauce Mojo Criollo (a) 24 ounce and (c) 1 Gallon; Packed For Kirby…",
+   "reason": "Goya was notified by one of its ingredient suppliers that one lot of cumin had potentially been produced with undeclared peanut protein.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "one lot of cumin potentially produced with peanut protein",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "possible_presence_only",
+   "why": "Possible presence only (may contain / potential / residue): cross-contact, not a recipe change. Cumin is named, but only as \"potentially been produced with\" peanut protein: contamination of one lot, not a recipe change."
+  },
+  {
+   "event_id": "74024",
+   "recall_numbers": [
+    "F-1435-2016"
+   ],
+   "product_records": 1,
+   "in_literal_query": false,
+   "report_date": "2016-06-15",
+   "firm": "Dough Masters Co Inc",
+   "product": "7-ELEVEN FRESH TO GO SUGAR COOKIE WITH M&M CHOCOLATE CANDY, 2 pieces, NET WT. 4 OZ. The a…",
+   "reason": "DOUGH MASTERS WHOLESALE BAKERY of Warren, MI. is recalling select 7-ELEVEN FRESH TO GO brand cookies because they may contain undeclared allergen peanuts resulting from a supplier's recall.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "may contain peanuts after a supplier's recall",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. No ingredient named, and only \"may contain\"."
+  },
+  {
+   "event_id": "74407",
+   "recall_numbers": [
+    "F-1729-2016",
+    "F1734-2016",
+    "F-1725-2016",
+    "F-1724-2016",
+    "F-1733-2016",
+    "F-1739-2016",
+    "F-1732-2016",
+    "F-1737-2016",
+    "F-1736-2016",
+    "F-1735-2016",
+    "F-1723-2016",
+    "F-1738-2016",
+    "F-1727-2016",
+    "F-1726-2016",
+    "F-1730-2016",
+    "F-1721-2016",
+    "F-1731-2016",
+    "F-1728-2016",
+    "F-1722-2016"
+   ],
+   "product_records": 19,
+   "in_literal_query": false,
+   "report_date": "2016-07-27",
+   "firm": "Kellogg Company",
+   "product": "Keebler Cookie Dough Minis, 150 ct., 2.5 oz.",
+   "reason": "Kellogg Company initiated a voluntary recall of multiple snack food items because of the potential for undeclared allergen peanut due to a supplier's recall of flour.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "potential for peanut after a supplier's recall of flour",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "possible_presence_only",
+   "why": "Possible presence only (may contain / potential / residue): cross-contact, not a recipe change. Flour is named, but only \"potential for\" peanut: a residue recall, not a recipe change."
+  },
+  {
+   "event_id": "74453",
+   "recall_numbers": [
+    "F-1851-2016",
+    "F-1850-2016",
+    "F-1852-2016"
+   ],
+   "product_records": 3,
+   "in_literal_query": false,
+   "report_date": "2016-08-10",
+   "firm": "Spartan Stores",
+   "product": "Strawberry Cheesecake, 5 oz.",
+   "reason": "SpartanNash Company initiated a voluntary recall of Cherry, Strawberry, and Blueberry Cheesecakes with a sell by date of 06/06/2016 to 06/21/2016, due to the potential for undeclared allergen peanut residue resulting from a supplier's recall of graham cracker crumbs.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "potential peanut residue after a supplier's recall of graham cracker crumbs",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "possible_presence_only",
+   "why": "Possible presence only (may contain / potential / residue): cross-contact, not a recipe change. Graham cracker crumbs are named, but the reason says \"potential ... residue\"."
+  },
+  {
+   "event_id": "74748",
+   "recall_numbers": [
+    "F-2193-2016"
+   ],
+   "product_records": 1,
+   "in_literal_query": false,
+   "report_date": "2016-10-05",
+   "firm": "Krispak Inc",
+   "product": "GFS Honey Roasted Peanuts, 38 oz PET (Polyethylene terephthalate) plastic jar marked with…",
+   "reason": "Krispak, Inc. of Grand Rapids, MI, is recalling a small quantity of Honey Roasted Peanuts packed under the GFS label because they may contain undeclared allergen tree nuts, pecans following a supplier's recall.",
+   "undeclared": [
+    "Tree nuts"
+   ],
+   "cause": "may contain pecans after a supplier's recall",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. No ingredient named, and only \"may contain\"."
+  },
+  {
+   "event_id": "75931",
+   "recall_numbers": [
+    "F-1222-2017"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2017-01-18",
+   "firm": "Linden Cookies, Inc",
+   "product": "Linden's brand Chocolate Chip Cookies: a) Chocolate Chippers Bite Size Cookies (Mini), NE…",
+   "reason": "The product contains undeclared milk from the bulk chocolate chips received from the supplier.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "bulk chocolate chips from the supplier contained milk",
+   "note": "Subject: Change to item ING-001 (chocolate chips)\n\nWe are adding milk to the chocolate chips.",
+   "note_component_from": "allergen word only",
+   "note_realistic": "Possible: a corrected specification for the chips would say this. The reason does not say why the chips contained milk.",
+   "extracted": {
+    "kind": "add",
+    "new": "milk",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "CHOCOLATE CHIPS",
+   "ingredient_after": "CHOCOLATE CHIPS (MILK)",
+   "new_allergens": [
+    "Milk"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Milk (from \"CHOCOLATE CHIPS (MILK)\")"
+  },
+  {
+   "event_id": "76030",
+   "recall_numbers": [
+    "F-1365-2017",
+    "F-1366-2017",
+    "F-1364-2017",
+    "F-1363-2017"
+   ],
+   "product_records": 4,
+   "in_literal_query": true,
+   "report_date": "2017-02-08",
+   "firm": "Rich Products Corp",
+   "product": "Signature SELECT Vanilla Ice Cream & White Cake ICE CREAM CAKE , NET WT 4 LB 13 OZ, KEEP…",
+   "reason": "The product may contain undeclared walnuts from intermediate layer cake supplier.",
+   "undeclared": [
+    "Tree nuts"
+   ],
+   "cause": "may contain walnuts from the layer cake supplier",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "possible_presence_only",
+   "why": "Possible presence only (may contain / potential / residue): cross-contact, not a recipe change. The layer cake is named, but only \"may contain\" walnuts."
+  },
+  {
+   "event_id": "77612",
+   "recall_numbers": [
+    "F-3353-2017"
+   ],
+   "product_records": 1,
+   "in_literal_query": false,
+   "report_date": "2017-08-16",
+   "firm": "McCain Foods Canada, Inc.",
+   "product": "MCCAIN ONION RING BATTERED PORTION PERFECT  60X4 oz",
+   "reason": "McCain Foods Canada, Inc. initiated a voluntary recall of their frozen MCCAIN ONION RING BATTERED PORTION PERFECT  60X4 oz following a supplier's recall of a raw ingredient due to undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "supplier's recall of a raw ingredient for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. \"a raw ingredient\" is not named."
+  },
+  {
+   "event_id": "76785",
+   "recall_numbers": [
+    "F-0100-2018",
+    "F-0098-2018",
+    "F-0097-2018",
+    "F-0099-2018"
+   ],
+   "product_records": 4,
+   "in_literal_query": true,
+   "report_date": "2017-11-08",
+   "firm": "Wegmans Food Markets, Inc.",
+   "product": "Wegmans Peanut Butter Killer Brownie, UPC Number 2-08185-00000. The product is sold pre-p…",
+   "reason": "The product may contain undeclared peanuts due to a product mix-up by the supplier.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "product mix-up by the supplier",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "supplier_mix_up",
+   "why": "Supplier mix-up (a different product was shipped): not a recipe change. A mix-up, not a recipe change; no ingredient named."
+  },
+  {
+   "event_id": "78408",
+   "recall_numbers": [
+    "F-0369-2018",
+    "F-0371-2018",
+    "F-0370-2018"
+   ],
+   "product_records": 3,
+   "in_literal_query": false,
+   "report_date": "2017-11-22",
+   "firm": "Meijer Distribution, Inc",
+   "product": "MEIJER BULK DARK CHOCOLATE ALMONDS 18 OZ, Clear plastic clam-shell,12 packages per case",
+   "reason": "Meijer initiated a voluntary recall of Meijer Bulk Dark Chocolate Almonds, Meijer Bulk Dark Chocolate Cashews, and Meijer Bulk Dark Chocolate Coffee Beans due to a supplier's recall for undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate almonds, cashews and coffee beans; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78417",
+   "recall_numbers": [
+    "F-0356-2018"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2017-11-22",
+   "firm": "DSD MERCHANDISER INC",
+   "product": "Dark Chocolate Almonds; Packaged in 11 oz. pre-packed plastic cups; UPC: 6-51433-66300-5…",
+   "reason": "Firm was notified by their supplier that Dark Chocolate Almonds were being recalled due to undeclared milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "the supplier recalled the dark chocolate almonds it supplied, for undeclared milk (the firm repacks them)",
+   "note": "Subject: Change to item ING-001 (dark chocolate almonds)\n\nWe are adding milk to the dark chocolate almonds.",
+   "note_component_from": "allergen word only",
+   "note_realistic": "Possible: the supplied item is the whole product (repacked), so a corrected item specification is the note.",
+   "extracted": {
+    "kind": "add",
+    "new": "milk",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "DARK CHOCOLATE ALMONDS",
+   "ingredient_after": "DARK CHOCOLATE ALMONDS (MILK)",
+   "new_allergens": [
+    "Milk"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Milk (from \"DARK CHOCOLATE ALMONDS (MILK)\")"
+  },
+  {
+   "event_id": "78432",
+   "recall_numbers": [
+    "F-0348-2018"
+   ],
+   "product_records": 1,
+   "in_literal_query": false,
+   "report_date": "2017-11-22",
+   "firm": "Ruckers Makin Batch Candies",
+   "product": "dark chocolate peanuts, 8.5 oz.",
+   "reason": "Rucker s Wholesale & Service Co . initiated a voluntary recall on 10/31/2017 of Uncle Buck's and Family Choice Dark Chocolate Peanuts following a supplier's recall due to undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate peanuts; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78434",
+   "recall_numbers": [
+    "F-0336-2018",
+    "F-0335-2018"
+   ],
+   "product_records": 2,
+   "in_literal_query": false,
+   "report_date": "2017-11-29",
+   "firm": "Shoreline Fruit, LLC",
+   "product": "Shoreline Fruit Dark Choc Covered Montmorency Cherries packaged in 25-pound corrugated box",
+   "reason": "Shoreline Fruit is voluntarily recalling select Shoreline Fruit bulk and Cherry Bay Orchards branded dark chocolate coated cherry products due to supplier's recall of undeclared allergen milk in dark chocolate.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "supplier's recall of undeclared milk in dark chocolate",
+   "note": "Subject: Change to item ING-001 (dark chocolate)\n\nWe are adding milk to the dark chocolate.",
+   "note_component_from": "allergen word only",
+   "note_realistic": "Possible: a corrected specification for the dark chocolate would say this.",
+   "extracted": {
+    "kind": "add",
+    "new": "milk",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "DARK CHOCOLATE",
+   "ingredient_after": "DARK CHOCOLATE (MILK)",
+   "new_allergens": [
+    "Milk"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Milk (from \"DARK CHOCOLATE (MILK)\")"
+  },
+  {
+   "event_id": "78436",
+   "recall_numbers": [
+    "F-0337-2018"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2017-11-29",
+   "firm": "Astor Chocolate Corp.",
+   "product": "Astor Chocolate Corporation Brand Dark Chocolate Covered Cranberries in Astor or Customer…",
+   "reason": "A supplier of Astor Chocolate Corporation has recalled an ingredient that the firm purchase and repackage as part of their snack packaging program due to undeclared MILK Allergen.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. \"an ingredient that the firm purchase and repackage\" is not named."
+  },
+  {
+   "event_id": "78433",
+   "recall_numbers": [
+    "F-0403-2018",
+    "F-0402-2018",
+    "F-0404-2018"
+   ],
+   "product_records": 3,
+   "in_literal_query": false,
+   "report_date": "2017-12-06",
+   "firm": "Ruckers Makin Batch Candies",
+   "product": "The Toothsome Chocolate Emporium Dark Chocolate Peanuts. The affected product is packaged…",
+   "reason": "RUCKER S MAKIN BATCH CANDIES (RMBC) initiated a voluntary recall of The Toothsome Chocolate Emporium Dark Chocolate Coffee Beans, Dark Chocolate Cranberries, and Dark Chocolate Peanuts following supplier's recall due to undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate coffee beans, cranberries and peanuts; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78584",
+   "recall_numbers": [
+    "F-0398-2018"
+   ],
+   "product_records": 1,
+   "in_literal_query": false,
+   "report_date": "2017-12-06",
+   "firm": "Pacific Rim Distribution Inc.",
+   "product": "Bean Boy Coffee Dark Chocolate Covered Espresso Beans",
+   "reason": "Pacific Rim Distribution Inc., dba Bean Boy Coffee is voluntarily recalling Dark Chocolate Covered Espresso Beans following a supplier's recall due to undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate covered espresso beans; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78621",
+   "recall_numbers": [
+    "F-0400-2018",
+    "F-0399-2018"
+   ],
+   "product_records": 2,
+   "in_literal_query": false,
+   "report_date": "2017-12-06",
+   "firm": "Steve's Gourmet Confections",
+   "product": "Dark Chocolate Almonds, 6 oz. and Bulk",
+   "reason": "S&M Products Inc. dba Steve's Gourmet Confections initiated a voluntary recall of Dark Chocolate Banana Chips and Dark Chocolate Almonds due to supplier's recall for undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate banana chips and almonds; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78619",
+   "recall_numbers": [
+    "F-0418-2018",
+    "F-0419-2018",
+    "F-0417-2018"
+   ],
+   "product_records": 3,
+   "in_literal_query": false,
+   "report_date": "2017-12-13",
+   "firm": "Detroit City Nut, LLC",
+   "product": "Dark Chocolate Peanuts, 16 oz.",
+   "reason": "Detroit City Nut LLC, initiated a voluntary recall of Dark Chocolate Almonds, Dark Chocolate Raisins, and Dark Chocolate Peanuts due to a supplier's recall for undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate almonds, raisins and peanuts; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78482",
+   "recall_numbers": [
+    "F-0456-2018"
+   ],
+   "product_records": 1,
+   "in_literal_query": false,
+   "report_date": "2017-12-20",
+   "firm": "NUTCO Inc. dba Germack Pistachio Co.",
+   "product": "Dark Chocolate Almond Bark 5oz &1lb Clear plastic tubs",
+   "reason": "Germack Roasting is voluntarily recalling its Dark Chocolate Almond Bark following a supplier's recall due to undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate almond bark; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "78578",
+   "recall_numbers": [
+    "F-0498-2018",
+    "F-0497-2018",
+    "F-0494-2018",
+    "F-0496-2018",
+    "F-0495-2018"
+   ],
+   "product_records": 5,
+   "in_literal_query": false,
+   "report_date": "2017-12-20",
+   "firm": "JLM Manufacturing LLC",
+   "product": "Dark Chocolate Almonds, Natural Dark Chocolate Almonds, 12/7 oz., and 12/12 oz.",
+   "reason": "JLM Manufacturing LLC is recalling multiple dark chocolate products due to a supplier's recall for undeclared ingredient butterfat, and undeclared allergen milk.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "supplier's recall for undeclared butterfat (milk)",
+   "note": "Subject: Change to item ING-001 (supplied ingredient)\n\nWe are adding butterfat to the supplied ingredient.",
+   "note_component_from": "component named",
+   "note_realistic": "Possible, but the reason does not name which supplied ingredient carried the butterfat; the recipe uses a generic name.",
+   "extracted": {
+    "kind": "add",
+    "new": "butterfat",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "SUPPLIED INGREDIENT",
+   "ingredient_after": "SUPPLIED INGREDIENT (BUTTERFAT)",
+   "new_allergens": [
+    "Milk"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Milk (from \"SUPPLIED INGREDIENT (BUTTERFAT)\")"
+  },
+  {
+   "event_id": "78597",
+   "recall_numbers": [
+    "F-0504-2018",
+    "F-0505-2018"
+   ],
+   "product_records": 2,
+   "in_literal_query": false,
+   "report_date": "2017-12-27",
+   "firm": "Rocky'S Historic Eastern Market",
+   "product": "DARK CHOCOLATE CHERRY, 16 oz., 25 pound bulk case",
+   "reason": "Rockys Historic Eastern Market initiated a voluntary recall of DARK CHOCOLATE CHERRY, and DARK CHOCOLATE CRANBERRY due to undeclared allergen milk following a supplier's recall.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "follows a supplier's recall for undeclared milk",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. Dark chocolate cherry and cranberry; the recalled supplier item is not named."
+  },
+  {
+   "event_id": "79569",
+   "recall_numbers": [
+    "F-1145-2018"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2018-05-02",
+   "firm": "Izzy's Ice Cream, LLC",
+   "product": "Izzy's Ice Cream, Maple Nut, One Pint (473 ml), UPC 51115-00106. Izzy's Ice Cream, 1100 2…",
+   "reason": "Izzy's is recalling Maple Nut ice cream after being notified by a supplier that they are recalling walnuts due to possible presence of undeclared peanut residue.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "supplier recalled walnuts for possible peanut residue",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "possible_presence_only",
+   "why": "Possible presence only (may contain / potential / residue): cross-contact, not a recipe change. Walnuts are named, but only \"possible presence of ... peanut residue\"."
+  },
+  {
+   "event_id": "86418",
+   "recall_numbers": [
+    "F-0003-2021",
+    "F-0002-2021"
+   ],
+   "product_records": 2,
+   "in_literal_query": true,
+   "report_date": "2020-10-07",
+   "firm": "Shatto Milk Co",
+   "product": "Shatto Milk Company, Brownie, Chocolate Brownie and Vanilla Ice Cream Sammich, Net Wt. 5…",
+   "reason": "The firm was informed by their supplier than an ingredient in the cookie portion of their ice cream sandwiches contain the undeclared major food allergen soy (soy lecithin)",
+   "undeclared": [
+    "Soy"
+   ],
+   "cause": "an ingredient in the cookie portion contained soy lecithin",
+   "note": "Subject: Change to item ING-001 (cookie portion ingredient)\n\nWe are adding soy lecithin to the cookie portion ingredient.",
+   "note_component_from": "component named",
+   "note_realistic": "Possible: adding soy lecithin is a typical formulation change. The reason does not name the cookie ingredient, so the recipe uses a generic name.",
+   "extracted": {
+    "kind": "add",
+    "new": "soy lecithin",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "COOKIE PORTION INGREDIENT",
+   "ingredient_after": "COOKIE PORTION INGREDIENT (SOY LECITHIN)",
+   "new_allergens": [
+    "Soy"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Soy (from \"COOKIE PORTION INGREDIENT (SOY LECITHIN)\")"
+  },
+  {
+   "event_id": "87064",
+   "recall_numbers": [
+    "F-0235-2021",
+    "F-0234-2021"
+   ],
+   "product_records": 2,
+   "in_literal_query": true,
+   "report_date": "2021-01-20",
+   "firm": "Divvies LLC",
+   "product": "\"Divvies Vegan and Nut Free Vanilla Cupcakes with Vanilla Frosting ***Net. Wt. 6 oz. \"",
+   "reason": "Cupcakes contain undeclared milk and egg due to supplier ingredient.",
+   "undeclared": [
+    "Milk",
+    "Egg"
+   ],
+   "cause": "undeclared milk and egg \"due to supplier ingredient\"",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. The supplier ingredient is not named."
+  },
+  {
+   "event_id": "87914",
+   "recall_numbers": [
+    "F-0847-2021"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2021-08-18",
+   "firm": "Slayer Forever, LLC dba BUBS Naturals",
+   "product": "BUBS Naturals MCT OIL Powder, Medium Chain Triglycerides from 100% virgin Coconut Oil. Di…",
+   "reason": "Firm was notified by supplier of Medium Chain Triglycerides (MCT) that it contained undeclared milk allergens.",
+   "undeclared": [
+    "Milk"
+   ],
+   "cause": "the MCT supplier said its MCT contained milk",
+   "note": "Subject: Change to item ING-001 (medium chain triglycerides)\n\nWe are adding milk to the medium chain triglycerides.",
+   "note_component_from": "allergen word only",
+   "note_realistic": "Possible: a corrected specification for the MCT would say this (MCT powders often use a milk-protein carrier, but the reason does not say so).",
+   "extracted": {
+    "kind": "add",
+    "new": "milk",
+    "item_code": "ING-001"
+   },
+   "dropped_fields": 0,
+   "ingredient_before": "MEDIUM CHAIN TRIGLYCERIDES",
+   "ingredient_after": "MEDIUM CHAIN TRIGLYCERIDES (MILK)",
+   "new_allergens": [
+    "Milk"
+   ],
+   "unknowns": [],
+   "outcome": "would_hold",
+   "why_code": null,
+   "why": "New allergen found: Milk (from \"MEDIUM CHAIN TRIGLYCERIDES (MILK)\")"
+  },
+  {
+   "event_id": "95311",
+   "recall_numbers": [
+    "F-0003-2025",
+    "F-0002-2025",
+    "F-0001-2025"
+   ],
+   "product_records": 3,
+   "in_literal_query": true,
+   "report_date": "2024-10-09",
+   "firm": "Grace Imports, Inc",
+   "product": "SPICY MURUKKU INGREDIENTS: Rice Flour, Edible Veg Oil (Refined Palmolein Oil), Salt, Salt…",
+   "reason": "Undeclared wheat. The firm was notified by their supplier that they failed to include the allergen \"wheat\" on the label.",
+   "undeclared": [
+    "Wheat"
+   ],
+   "cause": "supplier failed to put \"wheat\" on its label",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. A supplier labelling omission; the ingredient that contains wheat is not named."
+  },
+  {
+   "event_id": "97084",
+   "recall_numbers": [
+    "H-0037-2026"
+   ],
+   "product_records": 1,
+   "in_literal_query": true,
+   "report_date": "2025-10-08",
+   "firm": "Vitalabs, Inc.",
+   "product": "vitamins B12 dietary supplement Raspberry Flavored sold under the following brand names:…",
+   "reason": "Undeclared Peanuts. The firm was notified by their supplier, that the product may contain undeclared peanuts.",
+   "undeclared": [
+    "Peanut"
+   ],
+   "cause": "supplier said the product may contain peanuts",
+   "note": null,
+   "outcome": "would_not_hold",
+   "why_code": "no_ingredient_named",
+   "why": "The reason names no ingredient, so there is no change for a note to describe. No ingredient named, and only \"may contain\"."
+  }
+ ],
+ "integrity": {
+  "events_missing_from_table": [],
+  "table_entries_not_in_data": []
+ }
+}
