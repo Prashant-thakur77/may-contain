@@ -105,7 +105,23 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
   return (
     <div className="mc-stack mc-stack--lg">
       {err ? <Banner tone="danger" title="That did not work" role="alert">{err}</Banner> : null}
-      {demo.status === 'none' || demo.status === 'error' ? (
+      {demo.status === 'error' && demo.leftovers?.length ? (
+        <div className="mc-stack">
+          <Banner tone="warning" title="Removal not finished">
+            {demo.error}
+            <ul className="mc-p" style={{ margin: 0, paddingLeft: 18 }}>
+              {demo.leftovers.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          </Banner>
+          <span>
+            <button type="button" className="mc-btn" onClick={remove} disabled={busy || !data.canAdmin}>
+              <Trash /> Remove demo again
+            </button>
+          </span>
+        </div>
+      ) : demo.status === 'none' || demo.status === 'error' ? (
         <div className="mc-stack">
           {!data.canAdmin ? (
             <Banner tone="warning" title="Ask a Jira admin to click this">

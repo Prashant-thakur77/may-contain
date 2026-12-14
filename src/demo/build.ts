@@ -282,9 +282,20 @@ export async function removeDemo(): Promise<DemoState> {
   };
   // Jira: our fields off shared screens, projects (they hold the issues), then schemes, workflows, statuses and issue types
   if (m.screenFields?.length) await attempt('App fields on screens', () => removeFieldsFromScreens(m.screenFields!));
-  if (m.lp?.created) await attempt(`Project ${LP_KEY}`, () => jiraStatus('DELETE', `/rest/api/3/project/${LP_KEY}?enableUndo=false`));
+  // Jira generates per-project schemes for a new project and keeps them after the project is deleted: note them first.
+  const generated: Awaited<ReturnType<typeof generatedSchemes>> = [];
+  for (const [created, key, id] of [[m.lp?.created, LP_KEY, m.lp?.projectId], [m.sup?.created, SUP_KEY, m.sup?.projectId]] as const) {
+    if (created && id) generated.push(...(await generatedSchemes(String(id), key)));
+  }
+  // Deleting a large project runs in the background: further calls answer 403 until it is gone, so wait for it.
+  const dropProject = async (key: string) => {
+    const r = await jiraStatus('DELETE', `/rest/api/3/project/${key}?enableUndo=false`);
+    if (r.status < 300 || r.status === 404) return r;
+    return (await projectGone(key)) ? { status: 204 } : r;
+  };
+  if (m.lp?.created) await attempt(`Project ${LP_KEY}`, () => dropProject(LP_KEY));
   else for (const k of m.issues) await attempt(`Issue ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}?deleteSubtasks=true`));
-  if (m.sup?.created) await attempt(`Project ${SUP_KEY}`, () => jiraStatus('DELETE', `/rest/api/3/project/${SUP_KEY}?enableUndo=false`));
+  if (m.sup?.created) await attempt(`Project ${SUP_KEY}`, () => dropProject(SUP_KEY));
   else {
     for (const k of m.requests) await attempt(`Request ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}`));
     if (m.sup?.requestTypeCreated && m.sup.requestTypeId) await attempt('Request type Supplier change', () => jiraStatus('DELETE', `/rest/servicedeskapi/servicedesk/${m.sup!.serviceDeskId}/requesttype/${m.sup!.requestTypeId}`, undefined, 'app', { 'X-ExperimentalApi': 'opt-in' }));
@@ -294,6 +305,7 @@ export async function removeDemo(): Promise<DemoState> {
   for (const id of m.workflowIds) await attempt(`Workflow ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/workflow/${id}`)));
   if (m.statusesCreated.length) await attempt('Statuses', () => retry(() => jiraStatus('DELETE', `/rest/api/3/statuses?${m.statusesCreated.map((s) => `id=${s}`).join('&')}`)));
   for (const id of m.issueTypesCreated) await attempt(`Issue type ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/issuetype/${id}`)));
+  for (const g of generated) await attempt(`${g.name}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/${g.kind}/${g.id}`)));
   // Deleting the schema removes its object types and objects with it
   if (m.assets?.created) await attempt('Assets schema', () => jiraStatus('DELETE', `/jsm/assets/workspace/${m.assets!.workspaceId}/v1/objectschema/${m.assets!.schemaId}`));
   // App data: master data and holds. The audit trail (answers, change events) is kept by design.
@@ -303,18 +315,52 @@ export async function removeDemo(): Promise<DemoState> {
     const backups = Object.fromEntries(Object.entries(s.backupOwners).filter(([, v]) => v !== m.ownerAccountId));
     await saveSettings({ ...s, backupOwners: backups, defaultBackup: s.defaultBackup === m.ownerAccountId ? '' : s.defaultBackup });
   }
-  await clearManifest();
   await clearFilmState().catch(() => undefined);
+  if (left.length) {
+    // Keep the record, so "Remove demo" can be clicked again to finish.
+    await saveManifest(m);
+    const partial: DemoState = { status: 'error', steps: [], links: [], leftovers: left, error: 'Some demo items could not be removed yet. Click Remove demo again in a few minutes.' };
+    await saveDemoState(partial);
+    await publish(DEMO_CHANNEL, 'demo', ['removed']);
+    return partial;
+  }
+  await clearManifest();
   const done: DemoState = { status: 'none', steps: [], links: [], leftovers: left };
   await saveDemoState(done);
   await publish(DEMO_CHANNEL, 'demo', ['removed']);
   return done;
 }
 
-async function retry(fn: () => Promise<{ status: number; body?: any }>, times = 4): Promise<{ status: number; body?: any }> {
+/** Polls until the project is gone (404), for up to six minutes. */
+async function projectGone(key: string, ms = 6 * 60_000): Promise<boolean> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if ((await jiraStatus('GET', `/rest/api/3/project/${key}`)).status === 404) return true;
+    await new Promise((r) => setTimeout(r, 10_000));
+  }
+  return false;
+}
+
+/** The schemes Jira generated for a project the app created: named "<KEY>: …" and used by that project only. */
+async function generatedSchemes(projectId: string, key: string) {
+  const out: { kind: 'workflowscheme' | 'issuetypescheme' | 'issuetypescreenscheme' | 'workflow'; id: string; name: string }[] = [];
+  const looks = (name?: string) => !!name && name.startsWith(`${key}:`);
+  const wf = await jiraStatus('GET', `/rest/api/3/workflowscheme/project?projectId=${projectId}`);
+  for (const v of wf.body?.values ?? []) if (looks(v.workflowScheme?.name) && !v.workflowScheme?.defaultScheme) out.push({ kind: 'workflowscheme', id: String(v.workflowScheme.id), name: v.workflowScheme.name });
+  // Its generated workflows go after the scheme
+  const flows = await jiraStatus('GET', `/rest/api/3/workflows/search?queryString=${encodeURIComponent(`${key}:`)}&maxResults=50`);
+  for (const v of flows.body?.values ?? []) if (looks(v.name)) out.push({ kind: 'workflow', id: String(v.id), name: v.name });
+  const it = await jiraStatus('GET', `/rest/api/3/issuetypescheme/project?projectId=${projectId}`);
+  for (const v of it.body?.values ?? []) if (looks(v.issueTypeScheme?.name) && !v.issueTypeScheme?.isDefault) out.push({ kind: 'issuetypescheme', id: String(v.issueTypeScheme.id), name: v.issueTypeScheme.name });
+  const sc = await jiraStatus('GET', `/rest/api/3/issuetypescreenscheme/project?projectId=${projectId}`);
+  for (const v of sc.body?.values ?? []) if (looks(v.issueTypeScreenScheme?.name)) out.push({ kind: 'issuetypescreenscheme', id: String(v.issueTypeScreenScheme.id), name: v.issueTypeScreenScheme.name });
+  return out;
+}
+
+async function retry(fn: () => Promise<{ status: number; body?: any }>, times = 5): Promise<{ status: number; body?: any }> {
   let last = await fn();
   for (let i = 1; i < times && last.status >= 400 && last.status !== 404; i++) {
-    await new Promise((r) => setTimeout(r, 1500 * i));
+    await new Promise((r) => setTimeout(r, 3000 * i));
     last = await fn();
   }
   return last;
