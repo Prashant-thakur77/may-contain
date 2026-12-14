@@ -81,3 +81,11 @@ describe('allergenLabel', () => {
     expect(allergenLabel('?')).toBe('Unknown');
   });
 });
+
+import { redactIds } from '../src/llm/extract';
+describe('error text shown in the panel', () => {
+  it('drops site ids from platform errors', () => {
+    const e = 'Forge LLM token usage limit exceeded. This tenant (ari:cloud:jira:abc:workspace/def) has reached its limit.';
+    expect(redactIds(e)).toBe('Forge LLM token usage limit exceeded. This tenant (<site>) has reached its limit.');
+  });
+});

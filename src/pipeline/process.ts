@@ -5,7 +5,7 @@ import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import * as repo from '../db/repo';
 import { newId } from '../db/sql';
-import { extract } from '../llm/extract';
+import { extract, redactIds } from '../llm/extract';
 import { ChangeClaim } from '../llm/schema';
 import { verifyClaim, norm } from './verify';
 import { completeClaim } from './complete';
@@ -346,7 +346,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
   } catch (e: any) {
     console.error('processChange failed', changeId, e);
     await repo.updateChange(changeId, { status: 'error' });
-    await repo.addEvent(changeId, key, 'error', { summary: String(e?.message ?? e).slice(0, 500) });
+    await repo.addEvent(changeId, key, 'error', { summary: redactIds(String(e?.message ?? e)).slice(0, 500) });
     await publish(HOLDS_CHANNEL, 'change', [changeId]);
     throw e;
   }

@@ -54,12 +54,15 @@ export async function extractWithModel(note: string, model?: string): Promise<Ex
 }
 
 /** Extract, falling back to the pattern reader on any model failure. */
+/** Platform errors can name the site's internal ids; they are shown in the change panel, so drop them. */
+export const redactIds = (s: string) => s.replace(/ari:cloud:[^\s)]+/g, '<site>');
+
 export async function extract(note: string): Promise<ExtractResult> {
   const t0 = Date.now();
   try {
     return await extractWithModel(note);
   } catch (e: any) {
-    return { claim: patternExtract(note), model: 'pattern-reader', ms: Date.now() - t0, fallback: true, error: String(e?.message ?? e).slice(0, 300) };
+    return { claim: patternExtract(note), model: 'pattern-reader', ms: Date.now() - t0, fallback: true, error: redactIds(String(e?.message ?? e)).slice(0, 300) };
   }
 }
 

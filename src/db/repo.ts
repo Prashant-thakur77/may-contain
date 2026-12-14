@@ -174,6 +174,7 @@ export async function insertChange(c: { id: string; request_key: string; idem_ke
     return true;
   } catch (e: any) {
     if (/duplicate/i.test(String(e?.message ?? e)) || /DUP/i.test(String(e?.code ?? ''))) return false;
+    if (await changeByIdem(c.idem_key).catch(() => null)) return false;
     throw e;
   }
 }
@@ -237,12 +238,19 @@ export interface HoldRowDb {
   answered_at: string | null;
 }
 
+// Forge SQL may report a duplicate key only as "Unknown SQL execution error", so idempotent inserts check
+// for the row before inserting and again after a failed insert, instead of relying on the error text.
+async function holdExists(changeId: string, issueKey: string, allergen: string): Promise<boolean> {
+  return (await query('SELECT id FROM hold WHERE change_id = ? AND issue_key = ? AND allergen = ?', [changeId, issueKey, allergen])).length > 0;
+}
+
 export async function insertHold(h: Omit<HoldRowDb, 'opened_at' | 'escalated_at' | 'answered_at' | 'backup_account' | 'label_update_key'>): Promise<boolean> {
+  if (await holdExists(h.change_id, h.issue_key, h.allergen)) return false; // a retry of the same change
   try {
     await exec('INSERT INTO hold (id, change_id, issue_key, product_id, allergen, kind, market, evidence_json, owner_account, owner_reason, state, opened_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [h.id, h.change_id, h.issue_key, h.product_id, h.allergen, h.kind, h.market, h.evidence_json, h.owner_account, h.owner_reason, h.state, toSqlDate()]);
     return true;
   } catch (e: any) {
-    if (/duplicate/i.test(String(e?.message ?? e))) return false; // idempotent: same change + job + allergen
+    if (/duplicate/i.test(String(e?.message ?? e)) || (await holdExists(h.change_id, h.issue_key, h.allergen).catch(() => false))) return false; // idempotent: same change + job + allergen
     throw e;
   }
 }
