@@ -60,3 +60,26 @@ describe('compound foods and tree nut species', () => {
     expect(o.newAllergens).toEqual([]);
   });
 });
+
+describe('changes the reader could not fully place', () => {
+  it('an "other" change that names a new ingredient is checked, not passed', () => {
+    const note = 'BRN-110 WHOLE WHEAT FLOUR WILL NOW BE A BLEND WITH SOY FLOUR (15%) DUE TO MILL REPAIRS.';
+    const claim: ChangeClaim = { changes: [{ kind: 'other', item_code: f('BRN-110'), old_ingredient: f('WHOLE WHEAT FLOUR'), new_ingredient: f('BLEND WITH SOY FLOUR (15%)') }], unclear: [] };
+    const o = runPure(claim, note).outcomes.find((x) => x.product === 'Maple Pecan Bars')!;
+    expect(o.newAllergens).toEqual(['soy']);
+  });
+
+  it('an addition with no item goes to the one item the rest of the note is about', () => {
+    const note = 'Calder Ingredients QA: the hulled sesame will be roasted with peanuts, and we add peanut pieces 2% inside the hulled sesame.';
+    const claim: ChangeClaim = {
+      supplier: f('Calder Ingredients'),
+      changes: [
+        { kind: 'add', new_ingredient: f('peanut pieces') },
+        { kind: 'other', item_name: f('hulled sesame') },
+      ],
+      unclear: [],
+    };
+    const r = runPure(claim, note);
+    expect(r.outcomes.find((x) => x.product === 'Sesame Snaps')!.newAllergens).toContain('peanut');
+  });
+});

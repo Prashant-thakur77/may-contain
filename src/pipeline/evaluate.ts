@@ -58,6 +58,21 @@ function head(label: string): string {
 
 /** Stage 5: exact code → supplier + name → fuzzy (≥ 0.9, needs a person to confirm). */
 export function resolveChanges(claim: ChangeClaim, ingredients: IngredientLike[]): Resolved[] {
+  const resolved = resolveEach(claim, ingredients);
+  // A change that names no item ("we add peanut pieces"), in a note whose other changes all point at one
+  // item, is about that item. Held for a person to confirm the item, like any likely match.
+  const items = [...new Set(resolved.filter((r) => r.ingredient).map((r) => r.ingredient!.id))];
+  if (items.length !== 1) return resolved;
+  const only = resolved.find((r) => r.ingredient)!.ingredient!;
+  return resolved.map((r) => {
+    const c = r.change;
+    const namesNothing = !c.item_code?.value && !c.item_name?.value && !c.old_ingredient?.value;
+    const hasContent = !!c.new_ingredient?.value || !!(c.new_sub_ingredients ?? []).length;
+    return !r.ingredient && c.kind !== 'no_change' && namesNothing && hasContent ? { ...r, ingredient: only, how: 'fuzzy' as MatchHow, score: 0.9 } : r;
+  });
+}
+
+function resolveEach(claim: ChangeClaim, ingredients: IngredientLike[]): Resolved[] {
   const supplier = claim.supplier?.value ? norm(claim.supplier.value) : '';
   return claim.changes.map((change, changeIndex) => {
     if (change.kind === 'no_change') return { changeIndex, change, ingredient: null, how: 'none' as MatchHow };
@@ -159,6 +174,13 @@ export function applyChange(ing: IngredientLike, c: Change): Applied {
       const nu = c.new_ingredient?.value ?? ing.name;
       const same = !c.new_ingredient || norm(nu) === norm(ing.name) || norm(nu) === norm(head(before));
       return { before, after: same ? before : withSubs(nu, subs), summary: `${ing.name.toLowerCase()} → ${nu.toLowerCase()}`, quote };
+    }
+    case 'other': {
+      // The reader could not name the kind, but if the note names a new ingredient or a breakdown, that is
+      // what gets checked: an unnamed kind is not a reason to pass.
+      if (c.new_ingredient?.value) return applyChange(ing, { ...c, kind: c.old_ingredient?.value ? 'substitute' : 'add' });
+      if (subs.length) return applyChange(ing, { ...c, kind: 'reformulate' });
+      return { before, after: before, summary: 'no ingredient change', quote };
     }
     default:
       return { before, after: before, summary: 'no ingredient change', quote };
