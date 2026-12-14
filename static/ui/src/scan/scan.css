@@ -1,0 +1,311 @@
+/* Packet check. Atlassian design tokens with fallbacks, so it also looks right outside Jira. */
+.mc-scan {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 12px 96px;
+  color: var(--ds-text, #172b4d);
+  font-family: var(--ds-font-family-body, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.mc-scan h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.mc-scan-sub {
+  margin: 4px 0 12px;
+  color: var(--ds-text-subtle, #44546f);
+}
+.mc-scan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mc-scan-stage {
+  position: relative;
+  height: min(72vh, 720px);
+  min-height: 360px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+.mc-scan-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mc-scan-guide {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+  transition: border-color 150ms;
+}
+.mc-scan-guide.is-steady {
+  border-color: var(--ds-border-success, #22a06b);
+}
+.mc-scan-status {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(9, 30, 66, 0.78);
+  color: #fff;
+  font-size: 15px;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mc-scan-stage-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.mc-scan-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #172b4d;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.mc-scan-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 200ms;
+}
+.mc-scan-overlay.is-lost {
+  opacity: 0.45;
+}
+.mc-scan-overlay svg {
+  position: absolute;
+  inset: 0;
+}
+.mc-scan-word {
+  fill: none;
+  stroke: var(--ds-border-information, #1d7afc);
+  stroke-width: 1.5;
+}
+.mc-scan-contains {
+  fill: none;
+  stroke: var(--ds-border-information, #1d7afc);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.mc-scan-label {
+  position: absolute;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.mc-scan-label.is-bad {
+  background: var(--ds-background-danger-bold, #c9372c);
+  color: var(--ds-text-inverse, #fff);
+}
+.mc-scan-label.is-good {
+  background: var(--ds-background-success-bold, #1f845a);
+  color: var(--ds-text-inverse, #fff);
+}
+.mc-scan-photo {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: var(--ds-background-neutral, #f1f2f4);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.mc-scan-photo img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+.mc-scan-start {
+  margin-top: 16px;
+}
+.mc-scan-actions,
+.mc-scan-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.mc-scan-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border, #091e4224);
+  background: var(--ds-background-neutral, #f1f2f4);
+  color: var(--ds-text, #172b4d);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mc-scan-btn.is-primary {
+  background: var(--ds-background-brand-bold, #0c66e4);
+  border-color: transparent;
+  color: var(--ds-text-inverse, #fff);
+}
+.mc-scan-btn.is-danger {
+  background: var(--ds-background-danger-bold, #c9372c);
+  border-color: transparent;
+  color: var(--ds-text-inverse, #fff);
+}
+.mc-scan-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.mc-scan-btn:focus-visible,
+.mc-scan-chip:focus-visible,
+.mc-scan-link:focus-visible {
+  outline: 2px solid var(--ds-border-focused, #388bff);
+  outline-offset: 2px;
+}
+.mc-scan-link {
+  border: 0;
+  padding: 8px 0;
+  background: none;
+  color: var(--ds-link, #0c66e4);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mc-scan-note,
+.mc-scan-hint {
+  margin: 8px 0 0;
+  color: var(--ds-text-subtlest, #626f86);
+  font-size: 14px;
+}
+.mc-scan-paste {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mc-scan-paste textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border-input, #8590a2);
+  background: var(--ds-background-input, #fff);
+  color: var(--ds-text, #172b4d);
+  font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+}
+.mc-scan-card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--ds-background-neutral, #f1f2f4);
+}
+.mc-scan-card p {
+  margin: 0 0 10px;
+}
+/* With a verdict the camera stage shrinks so the packet (and its label) and the sheet both fit. */
+.mc-scan.has-verdict .mc-scan-stage {
+  height: min(50vh, 520px);
+  min-height: 280px;
+}
+.mc-scan.has-verdict .mc-scan-photo img {
+  max-height: 50vh;
+}
+/* The bottom sheet. */
+.mc-scan-sheet {
+  position: relative;
+  margin-top: 14px;
+  padding: 16px 18px 18px;
+  border-radius: 16px 16px 10px 10px;
+  border-top: 6px solid var(--ds-border, #091e4224);
+  background: var(--ds-surface-overlay, #fff);
+  box-shadow: 0 -4px 18px rgba(9, 30, 66, 0.16);
+}
+.mc-scan-sheet h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+.mc-scan-sheet p,
+.mc-scan-sheet ul {
+  margin: 0 0 10px;
+}
+.mc-scan-sheet.is-bad {
+  border-top-color: var(--ds-border-danger, #e2483d);
+}
+.mc-scan-sheet.is-bad h2 {
+  color: var(--ds-text-danger, #ae2e24);
+}
+.mc-scan-sheet.is-good {
+  border-top-color: var(--ds-border-success, #22a06b);
+}
+.mc-scan-sheet.is-good h2 {
+  color: var(--ds-text-success, #216e4e);
+}
+.mc-scan-sheet.is-grey {
+  border-top-color: var(--ds-border-bold, #758195);
+}
+.mc-scan-missing {
+  padding-left: 20px;
+  font-size: 17px;
+}
+.mc-scan-ref {
+  color: var(--ds-text-subtle, #44546f);
+}
+.mc-scan-soft {
+  color: var(--ds-text-subtle, #44546f);
+  font-size: 15px;
+}
+.mc-scan-details {
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.mc-scan-details summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+.mc-scan-meta {
+  color: var(--ds-text-subtlest, #626f86);
+}
+.mc-scan-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.mc-scan-check input {
+  width: 22px;
+  height: 22px;
+}
+.mc-scan-error {
+  color: var(--ds-text-danger, #ae2e24);
+}
+.mc-scan-ok {
+  color: var(--ds-text-success, #216e4e);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-scan-guide,
+  .mc-scan-overlay {
+    transition: none;
+  }
+}

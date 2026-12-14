@@ -1,9 +1,10 @@
 // Bridge resolvers for every Custom UI surface (docs/api.md). Each returns {ok, data} or {ok:false, error}.
 import Resolver from '@forge/resolver';
+import { objectStore } from '@forge/object-store';
 import { Queue } from '@forge/events';
 import { analyze, scoreLabels, splitLabel, parseContainsLine, RULES_VERSION, LEGACY_RULES_SHA1 } from '@may-contain/rules';
 import * as repo from '../db/repo';
-import { migrate } from '../db/sql';
+import { migrate, newId } from '../db/sql';
 import { jira } from '../jira/client';
 import { holdDetail, listHolds, answerHistory, changePanel, enforced, OPEN_STATES } from '../views';
 import { answerHold, completeLabelUpdate, reopenHold, sendSupplierChange, fixField, confirmExtraction, retryChange, UserError } from '../answers';
@@ -179,6 +180,22 @@ define('savePacketCheck', async (p, ctx) => {
     await jira('POST', `/rest/api/3/issue/${p.issueKey}/comment`, { body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: `Packet check by ${(await person(ctx.accountId)).displayName}: ${missing ? `not declared on the packet: ${missing}` : 'see May Contain packet check'}${p.photoKey ? ' (photo saved for 30 days)' : ''}.` }] }] } }).catch(() => undefined);
   }
   return { id };
+});
+
+// The bridge's objectStore.upload calls this directly and expects a raw map of presigned URL -> {key, checksum},
+// so it does not use the {ok, data} wrapper. Photos expire after 30 days (docs/data-handling.md).
+const PHOTO_TTL_SECONDS = 30 * 24 * 3600;
+const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
+resolver.define('photoUploadUrls', async (req: any) => {
+  const items: { length: number; checksum: string; checksumType: 'SHA256' }[] = (req.payload?.allObjectMetadata ?? []).slice(0, 1);
+  const out: Record<string, { key: string; checksum: string }> = {};
+  for (const m of items) {
+    if (!m || typeof m.checksum !== 'string' || !(m.length > 0) || m.length > PHOTO_MAX_BYTES) continue;
+    const key = `packet/${new Date().toISOString().slice(0, 10)}/${newId('ph')}.jpg`;
+    const r = await objectStore.createUploadUrl({ key, length: m.length, checksum: m.checksum, checksumType: m.checksumType ?? 'SHA256', ttlSeconds: PHOTO_TTL_SECONDS, overwrite: false });
+    if (r?.url) out[r.url] = { key, checksum: m.checksum };
+  }
+  return out;
 });
 
 // ---------- results ----------

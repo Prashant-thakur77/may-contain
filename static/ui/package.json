@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:scan": "playwright test -c tests/fixtures/scan/playwright.scan.config.ts",
+    "ocr:assets": "node scripts/copy-ocr-assets.mjs",
+    "sample-card": "node scripts/make-sample-card.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
