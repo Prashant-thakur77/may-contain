@@ -1,0 +1,114 @@
+{
+  "id": "n103",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "9714065f1c40dc5f50e29892b028d2d29b6af378",
+  "recorded_at": "2026-12-14T19:51:26.773Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3828,
+    "usage": {
+      "input_tokens": 714,
+      "output_tokens": 888,
+      "total_tokens": 1602
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "for product made from 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "TAR-350 Cheddar cheese powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note extends shelf life from 9 to 12 months and says 'No recipe change.' It does not describe any ingredient change, so no old or new ingredient is recorded."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "for product made from 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "TAR-350 Cheddar cheese powder"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note extends shelf life from 9 to 12 months and says 'No recipe change.' It does not describe any ingredient change, so no old or new ingredient is recorded."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "for product made from 1 March 2027",
+        "span": [
+          199,
+          233
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-350",
+        "quote": "TAR-350",
+        "span": [
+          63,
+          70
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Cheddar cheese powder",
+        "quote": "TAR-350 Cheddar cheese powder",
+        "span": [
+          137,
+          166
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

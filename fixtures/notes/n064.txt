@@ -1,0 +1,13 @@
+From: Kestrel Oils QA <qa@kestrel-oils.example>
+Subject: Kestrel updates for May
+
+Hello Hartwell,
+
+A few updates for May:
+
+1. KES-510 Sunflower oil: pack size goes from 20 L to 18 L bag-in-box. No ingredient change.
+2. KES-500: from 1 May 2027 we are replacing canola oil with canola and sesame oil blend (80/20).
+3. Our office will be closed on 31 May.
+
+Regards,
+Kestrel Oils QA

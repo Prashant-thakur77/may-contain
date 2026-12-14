@@ -1,0 +1,150 @@
+{
+  "id": "n062",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "649fe1b082d215740c23c97e99ae21c283c70590",
+  "recorded_at": "2026-12-14T19:56:23.130Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3938,
+    "usage": {
+      "input_tokens": 760,
+      "output_tokens": 866,
+      "total_tokens": 1626
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "01 March 2027",
+        "quote": "01 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "Seasoning 44"
+          },
+          "old_ingredient": {
+            "value": "yeast extract",
+            "quote": "yeast extract"
+          },
+          "new_ingredient": {
+            "value": "whey permeate",
+            "quote": "whey permeate"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say which supplier or site supplies the new component, so new_supplier is not given.",
+        "The note does not give a new item code for the changed item, so new_item_code is not given.",
+        "The note does not say what whey permeate is made of, so new_sub_ingredients is empty."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "01 March 2027",
+        "quote": "01 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "Seasoning 44"
+          },
+          "old_ingredient": {
+            "value": "yeast extract",
+            "quote": "yeast extract"
+          },
+          "new_ingredient": {
+            "value": "whey permeate",
+            "quote": "whey permeate"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say which supplier or site supplies the new component, so new_supplier is not given.",
+        "The note does not give a new item code for the changed item, so new_item_code is not given.",
+        "The note does not say what whey permeate is made of, so new_sub_ingredients is empty."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory",
+        "span": [
+          6,
+          37
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "01 March 2027",
+        "quote": "01 March 2027",
+        "span": [
+          355,
+          368
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644",
+        "span": [
+          296,
+          303
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "Seasoning 44",
+        "span": [
+          306,
+          318
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "yeast extract",
+        "quote": "yeast extract",
+        "span": [
+          321,
+          334
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "whey permeate",
+        "quote": "whey permeate",
+        "span": [
+          338,
+          351
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

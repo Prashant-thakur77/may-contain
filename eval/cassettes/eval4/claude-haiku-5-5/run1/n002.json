@@ -1,0 +1,134 @@
+{
+  "id": "n002",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "ef845fc86c62be051d1d8368c236cea15432f0fc",
+  "recorded_at": "2026-12-14T19:40:32.126Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4082,
+    "usage": {
+      "input_tokens": 719,
+      "output_tokens": 879,
+      "total_tokens": 1598
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "From: Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "8 February 2027",
+        "quote": "Effective 8 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "item OST-644"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "Seasoning 44 (item OST-644)"
+          },
+          "new_ingredient": {
+            "value": "whey powder",
+            "quote": "adding whey powder to Seasoning 44"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what whey powder is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or site for whey powder.",
+        "The note says the whey powder is added as a flow carrier, not that it replaces any existing ingredient, so no old ingredient is given."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "From: Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "8 February 2027",
+        "quote": "Effective 8 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "item OST-644"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "Seasoning 44 (item OST-644)"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "whey powder",
+            "quote": "adding whey powder to Seasoning 44"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what whey powder is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or site for whey powder.",
+        "The note says the whey powder is added as a flow carrier, not that it replaces any existing ingredient, so no old ingredient is given."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "From: Ostrander Seasonings Regulatory",
+        "span": [
+          0,
+          37
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "8 February 2027",
+        "quote": "Effective 8 February 2027",
+        "span": [
+          127,
+          152
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "item OST-644",
+        "span": [
+          196,
+          208
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "Seasoning 44 (item OST-644)",
+        "span": [
+          182,
+          209
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "whey powder",
+        "quote": "adding whey powder to Seasoning 44",
+        "span": [
+          160,
+          194
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

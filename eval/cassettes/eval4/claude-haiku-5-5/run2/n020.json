@@ -1,0 +1,134 @@
+{
+  "id": "n020",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "d947b9bc82cde8ae71201aed48ea21a5252f4e84",
+  "recorded_at": "2026-12-14T19:47:07.252Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3686,
+    "usage": {
+      "input_tokens": 697,
+      "output_tokens": 819,
+      "total_tokens": 1516
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "14 February 2027",
+        "quote": "From 14 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "item CAL-441"
+          },
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted almonds",
+            "quote": "with roasted almonds"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for CAL-441 is not written in the note.",
+        "The note does not say what the roasted almonds are made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or a new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "14 February 2027",
+        "quote": "From 14 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "item CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted almonds",
+            "quote": "with roasted almonds"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for CAL-441 is not written in the note.",
+        "The note does not say what the roasted almonds are made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or a new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "14 February 2027",
+        "quote": "From 14 February 2027",
+        "span": [
+          99,
+          120
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "item CAL-441",
+        "span": [
+          179,
+          191
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "roasted soy nuts",
+        "quote": "replacing roasted soy nuts",
+        "span": [
+          128,
+          154
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted almonds",
+        "quote": "with roasted almonds",
+        "span": [
+          155,
+          175
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

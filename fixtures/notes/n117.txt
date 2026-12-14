@@ -1,0 +1,9 @@
+HALSE SUGAR CO. - PRICE LIST valid from 1 April 2027
+
+Code     Product            Pack     Price/unit   Change
+HAL-200  Cane sugar         25 kg    $21.40       +2.0%
+HAL-210  Dark brown sugar   25 kg    $24.10       +1.5%
+HAL-230  Honey              300 kg   $1,245.00    0.0%
+HAL-240  Maple syrup        200 kg   $1,980.00    +4.0%
+
+Products and specifications unchanged. qa@halse-sugar.example

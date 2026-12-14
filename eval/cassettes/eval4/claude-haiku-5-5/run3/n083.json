@@ -1,0 +1,134 @@
+{
+  "id": "n083",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "d5a631edce1d27938f4882408c35465042a00a14",
+  "recorded_at": "2026-12-14T19:57:38.027Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5661,
+    "usage": {
+      "input_tokens": 765,
+      "output_tokens": 1302,
+      "total_tokens": 2067
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 May 2027",
+        "quote": "Effective 15 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "new_ingredient": {
+            "value": "natural smoke flavour",
+            "quote": "natural smoke flavour"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the old ingredient was, so old_ingredient is omitted. This is an addition, so no old ingredient may apply.",
+        "The note does not give a breakdown of the natural smoke flavour, so new_sub_ingredients is empty.",
+        "The note does not name a new supplier or new item code, so those fields are omitted."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 May 2027",
+        "quote": "Effective 15 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "natural smoke flavour",
+            "quote": "natural smoke flavour"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the old ingredient was, so old_ingredient is omitted. This is an addition, so no old ingredient may apply.",
+        "The note does not give a breakdown of the natural smoke flavour, so new_sub_ingredients is empty.",
+        "The note does not name a new supplier or new item code, so those fields are omitted."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          156,
+          176
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 May 2027",
+        "quote": "Effective 15 May 2027",
+        "span": [
+          252,
+          273
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          313,
+          333
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          313,
+          333
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "natural smoke flavour",
+        "quote": "natural smoke flavour",
+        "span": [
+          288,
+          309
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,196 @@
+{
+  "id": "n086",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "84f8c85ca4c0663ecf2c1b7cb2cb70f4cce6db44",
+  "recorded_at": "2026-12-14T19:44:43.547Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 9385,
+    "usage": {
+      "input_tokens": 1547,
+      "output_tokens": 931,
+      "total_tokens": 2478
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "13 September 2027",
+        "quote": "take effect on 13 September 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "new_ingredient": {
+            "value": "whey",
+            "quote": "we are adding whey as a carrier"
+          },
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "new_ingredient": {
+            "value": "shrimp powder",
+            "quote": "we are adding shrimp powder for a seafood twist"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "OST-644: the note does not say what whey is made of, so no sub-ingredients are listed.",
+        "OST-650: the note does not say what shrimp powder is made of, so no sub-ingredients are listed.",
+        "The note does not name any ingredient being replaced or removed for either change, and gives no new supplier or new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "13 September 2027",
+        "quote": "take effect on 13 September 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "whey",
+            "quote": "we are adding whey as a carrier"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "shrimp powder",
+            "quote": "we are adding shrimp powder for a seafood twist"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "OST-644: the note does not say what whey is made of, so no sub-ingredients are listed.",
+        "OST-650: the note does not say what shrimp powder is made of, so no sub-ingredients are listed.",
+        "The note does not name any ingredient being replaced or removed for either change, and gives no new supplier or new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory",
+        "span": [
+          6,
+          37
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "13 September 2027",
+        "quote": "take effect on 13 September 2027",
+        "span": [
+          135,
+          167
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          173,
+          193
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          173,
+          193
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "whey",
+        "quote": "we are adding whey as a carrier",
+        "span": [
+          196,
+          227
+        ]
+      },
+      {
+        "path": "changes.1.item_code",
+        "value": "OST-650",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          233,
+          257
+        ]
+      },
+      {
+        "path": "changes.1.item_name",
+        "value": "Caesar seasoning",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          233,
+          257
+        ]
+      },
+      {
+        "path": "changes.1.new_ingredient",
+        "value": "shrimp powder",
+        "quote": "we are adding shrimp powder for a seafood twist",
+        "span": [
+          260,
+          307
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

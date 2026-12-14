@@ -1,0 +1,168 @@
+{
+  "id": "n025",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "510307f54106f66d0f50d128da5ba68af029330c",
+  "recorded_at": "2026-12-14T19:47:26.390Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 9438,
+    "usage": {
+      "input_tokens": 1203,
+      "output_tokens": 806,
+      "total_tokens": 2009
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "10 February 2027",
+        "quote": "From 10 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-510",
+            "quote": "KES-510 oil blend"
+          },
+          "old_ingredient": {
+            "value": "sunflower oil",
+            "quote": "replacing sunflower oil"
+          },
+          "new_ingredient": {
+            "value": "sunflower and sesame oil blend",
+            "quote": "sunflower and sesame oil blend"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "sunflower",
+              "quote": "sunflower and sesame oil blend"
+            },
+            {
+              "value": "sesame oil",
+              "quote": "sunflower and sesame oil blend"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give an item name beyond the subject line, so item_name is left out.",
+        "The note does not give the proportions of sunflower oil and sesame oil in the blend."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "10 February 2027",
+        "quote": "From 10 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-510",
+            "quote": "KES-510 oil blend"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "sunflower oil",
+            "quote": "replacing sunflower oil"
+          },
+          "new_ingredient": {
+            "value": "sunflower and sesame oil blend",
+            "quote": "sunflower and sesame oil blend"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "sunflower",
+              "quote": "sunflower and sesame oil blend"
+            },
+            {
+              "value": "sesame oil",
+              "quote": "sunflower and sesame oil blend"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give an item name beyond the subject line, so item_name is left out.",
+        "The note does not give the proportions of sunflower oil and sesame oil in the blend."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "10 February 2027",
+        "quote": "From 10 February 2027",
+        "span": [
+          84,
+          105
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-510",
+        "quote": "KES-510 oil blend",
+        "span": [
+          57,
+          74
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "sunflower oil",
+        "quote": "replacing sunflower oil",
+        "span": [
+          113,
+          136
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sunflower and sesame oil blend",
+        "quote": "sunflower and sesame oil blend",
+        "span": [
+          142,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "sunflower",
+        "quote": "sunflower and sesame oil blend",
+        "span": [
+          142,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "sesame oil",
+        "quote": "sunflower and sesame oil blend",
+        "span": [
+          142,
+          172
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

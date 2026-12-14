@@ -1,0 +1,169 @@
+{
+  "id": "n088",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "84f888ddc5f1f42322f3c4b81a36815a003b6373",
+  "recorded_at": "2026-12-14T19:50:43.059Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3682,
+    "usage": {
+      "input_tokens": 692,
+      "output_tokens": 798,
+      "total_tokens": 1490
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": null,
+          "item_name": {
+            "value": "Honey",
+            "quote": "Honey"
+          },
+          "old_ingredient": {
+            "value": "honey",
+            "quote": "honey"
+          },
+          "new_ingredient": {
+            "value": "honey granules",
+            "quote": "honey granules"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "honey",
+              "quote": "honey, wheat maltodextrin"
+            },
+            {
+              "value": "wheat maltodextrin",
+              "quote": "honey, wheat maltodextrin"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No item code is given for the Honey item."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": null,
+          "item_name": {
+            "value": "Honey",
+            "quote": "Honey"
+          },
+          "old_ingredient": {
+            "value": "honey",
+            "quote": "honey"
+          },
+          "new_ingredient": {
+            "value": "honey granules",
+            "quote": "honey granules"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "honey",
+              "quote": "honey, wheat maltodextrin"
+            },
+            {
+              "value": "wheat maltodextrin",
+              "quote": "honey, wheat maltodextrin"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No item code is given for the Honey item."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co.",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 June 2027",
+        "quote": "1 June 2027",
+        "span": [
+          312,
+          323
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Honey",
+        "quote": "Honey",
+        "span": [
+          162,
+          167
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "honey",
+        "quote": "honey",
+        "span": [
+          162,
+          167
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "honey granules",
+        "quote": "honey granules",
+        "span": [
+          190,
+          204
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "honey",
+        "quote": "honey, wheat maltodextrin",
+        "span": [
+          209,
+          234
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "wheat maltodextrin",
+        "quote": "honey, wheat maltodextrin",
+        "span": [
+          209,
+          234
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

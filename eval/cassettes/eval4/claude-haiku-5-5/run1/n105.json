@@ -1,0 +1,85 @@
+{
+  "id": "n105",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "2fd3758edc3fe872caf7a93ccc6bca07a55a3246",
+  "recorded_at": "2026-12-14T19:45:32.095Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2487,
+    "usage": {
+      "input_tokens": 715,
+      "output_tokens": 468,
+      "total_tokens": 1183
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients Accounts"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "The note only changes the remittance advice email address. It does not describe any ingredient change.",
+        "No item code or item name is given.",
+        "The note says the bank details are unchanged, but it does not mention any ingredient."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients Accounts"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note only changes the remittance advice email address. It does not describe any ingredient change.",
+        "No item code or item name is given.",
+        "The note says the bank details are unchanged, but it does not mention any ingredient."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients Accounts",
+        "span": [
+          6,
+          33
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027",
+        "span": [
+          125,
+          145
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

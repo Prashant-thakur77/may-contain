@@ -1,0 +1,2262 @@
+{
+  "eval": "Eval 4: extraction accuracy (supplier note -> fields -> quote check -> hold decision)",
+  "generated_at": "2026-12-14T20:00:30.765Z",
+  "script": "eval/eval4_extraction.ts (replays eval/cassettes/eval4; recorder eval/eval4_record.ts)",
+  "counts": {
+    "notes": 120,
+    "by_kind": {
+      "clear": 60,
+      "messy": 30,
+      "harmless": 30
+    },
+    "dev": 40,
+    "test": 80,
+    "over_2000_chars": [
+      "n070",
+      "n085",
+      "n090",
+      "n095"
+    ]
+  },
+  "split_rule": "Stratified by kind. Within each kind, ids are sorted by sha1(id) as a hex string; the first third (rounded down) go to dev, the rest to test. Gives 20/40 clear, 10/20 messy, 10/20 harmless (dev/test).",
+  "labellers": 1,
+  "models": {
+    "haiku": "claude-haiku-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "haiku_runs": 3,
+    "sonnet_notes": 4
+  },
+  "recording": {
+    "cassettes": 364,
+    "first": "2026-12-14T19:40:31.795Z",
+    "last": "2026-12-14T19:59:30.806Z"
+  },
+  "definitions": {
+    "field_exact_match": "Per labelled field (supplier, item_code, old_ingredient, new_ingredient, effective_date) on the quote-checked claim, i.e. what reaches the panel. Equal after lower-casing, whitespace collapse and trailing punctuation; dates compared as ISO. A note where both label and prediction are empty counts as a match. The fields are read from the change whose item code equals the labelled code, else the first change that is not no_change.",
+    "lenient_match": "As exact, but one value containing the other also counts (e.g. \"Calder Ingredients QA\" for \"Calder Ingredients\").",
+    "exact_on_labelled": "Exact matches among notes where the label has a value.",
+    "quote_verified_pct": "Fields whose quote is in the note and whose value is inside its quote, over all fields the extractor produced (all paths, including sub-ingredients).",
+    "hallucinated_fields_reaching_panel": "Fields in the verified claim whose value is not a substring of the note after norm(). Must be 0 by construction.",
+    "decision": "The pure pipeline (resolve -> apply -> evaluate, as in src/pipeline/process.ts) on the verified claim, for every product that uses the item. Correct = same products held for the same allergens (? = unknown part) as expected_hold; for expected_hold [] the change must resolve and pass (needs_input is not a pass). A hold only to confirm a fuzzy item match counts as held for harmless_wrongly_held but is ignored when comparing allergens.",
+    "harmless_wrongly_held": "Harmless notes where at least one product was held (allergen, unknown, or fuzzy-match confirmation).",
+    "repeat_runs": "Three Haiku runs on the same notes. A labelled field disagrees if its normalised value differs between runs. A disagreement reached the hold decision if the same note also got different hold decisions across runs.",
+    "latency": "Model rows: the ms reported by the extractText op on the dev trigger (one model call, plus the repair call when the first reply does not validate). Pattern rows: local function time."
+  },
+  "per_extractor": {
+    "pattern": {
+      "test": {
+        "notes": 80,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 80,
+            "labelled": 80,
+            "match": 63,
+            "contains": 11,
+            "miss": 6,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 78.8,
+            "lenient_match_pct": 92.5,
+            "exact_on_labelled_pct": 78.8
+          },
+          "item_code": {
+            "notes": 80,
+            "labelled": 74,
+            "match": 47,
+            "contains": 0,
+            "miss": 27,
+            "extra": 0,
+            "both_null": 6,
+            "exact_match_pct": 66.3,
+            "lenient_match_pct": 66.3,
+            "exact_on_labelled_pct": 63.5
+          },
+          "old_ingredient": {
+            "notes": 80,
+            "labelled": 29,
+            "match": 18,
+            "contains": 0,
+            "miss": 11,
+            "extra": 1,
+            "both_null": 50,
+            "exact_match_pct": 85,
+            "lenient_match_pct": 85,
+            "exact_on_labelled_pct": 62.1
+          },
+          "new_ingredient": {
+            "notes": 80,
+            "labelled": 57,
+            "match": 39,
+            "contains": 2,
+            "miss": 16,
+            "extra": 2,
+            "both_null": 21,
+            "exact_match_pct": 75,
+            "lenient_match_pct": 77.5,
+            "exact_on_labelled_pct": 68.4
+          },
+          "effective_date": {
+            "notes": 80,
+            "labelled": 72,
+            "match": 64,
+            "contains": 0,
+            "miss": 8,
+            "extra": 0,
+            "both_null": 8,
+            "exact_match_pct": 90,
+            "lenient_match_pct": 90,
+            "exact_on_labelled_pct": 88.9
+          }
+        },
+        "all_fields_exact_match_pct": 79,
+        "notes_all_five_fields_exact": 38,
+        "fields_produced": 261,
+        "fields_quote_verified": 261,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 43,
+          "correct_pct": 53.8,
+          "notes_expected_to_hold": 49,
+          "correctly_held": 30,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 3,
+          "expected_hold_but_needs_input": 16,
+          "notes_expected_to_pass": 31,
+          "correctly_passed": 13,
+          "expected_pass_but_held": 2,
+          "expected_pass_but_needs_input": 16,
+          "harmless_notes": 20,
+          "harmless_wrongly_held": 2,
+          "harmless_wrongly_held_ids": [
+            "n106",
+            "n120"
+          ],
+          "harmless_needs_input": 14,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 0.01,
+          "p95": 0.04,
+          "n": 80,
+          "source": "local function time"
+        },
+        "tokens": null
+      },
+      "dev": {
+        "notes": 40,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 40,
+            "labelled": 40,
+            "match": 27,
+            "contains": 6,
+            "miss": 7,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 67.5,
+            "lenient_match_pct": 82.5,
+            "exact_on_labelled_pct": 67.5
+          },
+          "item_code": {
+            "notes": 40,
+            "labelled": 36,
+            "match": 25,
+            "contains": 0,
+            "miss": 11,
+            "extra": 0,
+            "both_null": 4,
+            "exact_match_pct": 72.5,
+            "lenient_match_pct": 72.5,
+            "exact_on_labelled_pct": 69.4
+          },
+          "old_ingredient": {
+            "notes": 40,
+            "labelled": 11,
+            "match": 9,
+            "contains": 0,
+            "miss": 2,
+            "extra": 0,
+            "both_null": 29,
+            "exact_match_pct": 95,
+            "lenient_match_pct": 95,
+            "exact_on_labelled_pct": 81.8
+          },
+          "new_ingredient": {
+            "notes": 40,
+            "labelled": 26,
+            "match": 21,
+            "contains": 0,
+            "miss": 5,
+            "extra": 0,
+            "both_null": 14,
+            "exact_match_pct": 87.5,
+            "lenient_match_pct": 87.5,
+            "exact_on_labelled_pct": 80.8
+          },
+          "effective_date": {
+            "notes": 40,
+            "labelled": 35,
+            "match": 27,
+            "contains": 0,
+            "miss": 8,
+            "extra": 0,
+            "both_null": 5,
+            "exact_match_pct": 80,
+            "lenient_match_pct": 80,
+            "exact_on_labelled_pct": 77.1
+          }
+        },
+        "all_fields_exact_match_pct": 80.5,
+        "notes_all_five_fields_exact": 22,
+        "fields_produced": 122,
+        "fields_quote_verified": 122,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 23,
+          "correct_pct": 57.5,
+          "notes_expected_to_hold": 25,
+          "correctly_held": 15,
+          "held_right_products_wrong_allergens": 1,
+          "expected_hold_but_passed": 2,
+          "expected_hold_but_needs_input": 7,
+          "notes_expected_to_pass": 15,
+          "correctly_passed": 8,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 7,
+          "harmless_notes": 10,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 6,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 0.01,
+          "p95": 0.05,
+          "n": 40,
+          "source": "local function time"
+        },
+        "tokens": null
+      },
+      "all": {
+        "notes": 120,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 120,
+            "labelled": 120,
+            "match": 90,
+            "contains": 17,
+            "miss": 13,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 75,
+            "lenient_match_pct": 89.2,
+            "exact_on_labelled_pct": 75
+          },
+          "item_code": {
+            "notes": 120,
+            "labelled": 110,
+            "match": 72,
+            "contains": 0,
+            "miss": 38,
+            "extra": 0,
+            "both_null": 10,
+            "exact_match_pct": 68.3,
+            "lenient_match_pct": 68.3,
+            "exact_on_labelled_pct": 65.5
+          },
+          "old_ingredient": {
+            "notes": 120,
+            "labelled": 40,
+            "match": 27,
+            "contains": 0,
+            "miss": 13,
+            "extra": 1,
+            "both_null": 79,
+            "exact_match_pct": 88.3,
+            "lenient_match_pct": 88.3,
+            "exact_on_labelled_pct": 67.5
+          },
+          "new_ingredient": {
+            "notes": 120,
+            "labelled": 83,
+            "match": 60,
+            "contains": 2,
+            "miss": 21,
+            "extra": 2,
+            "both_null": 35,
+            "exact_match_pct": 79.2,
+            "lenient_match_pct": 80.8,
+            "exact_on_labelled_pct": 72.3
+          },
+          "effective_date": {
+            "notes": 120,
+            "labelled": 107,
+            "match": 91,
+            "contains": 0,
+            "miss": 16,
+            "extra": 0,
+            "both_null": 13,
+            "exact_match_pct": 86.7,
+            "lenient_match_pct": 86.7,
+            "exact_on_labelled_pct": 85
+          }
+        },
+        "all_fields_exact_match_pct": 79.5,
+        "notes_all_five_fields_exact": 60,
+        "fields_produced": 383,
+        "fields_quote_verified": 383,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 66,
+          "correct_pct": 55,
+          "notes_expected_to_hold": 74,
+          "correctly_held": 45,
+          "held_right_products_wrong_allergens": 1,
+          "expected_hold_but_passed": 5,
+          "expected_hold_but_needs_input": 23,
+          "notes_expected_to_pass": 46,
+          "correctly_passed": 21,
+          "expected_pass_but_held": 2,
+          "expected_pass_but_needs_input": 23,
+          "harmless_notes": 30,
+          "harmless_wrongly_held": 2,
+          "harmless_wrongly_held_ids": [
+            "n106",
+            "n120"
+          ],
+          "harmless_needs_input": 20,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 0.01,
+          "p95": 0.05,
+          "n": 120,
+          "source": "local function time"
+        },
+        "tokens": null
+      }
+    },
+    "haiku_run1": {
+      "test": {
+        "notes": 80,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 80,
+            "labelled": 80,
+            "match": 79,
+            "contains": 1,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 98.8
+          },
+          "item_code": {
+            "notes": 80,
+            "labelled": 74,
+            "match": 73,
+            "contains": 0,
+            "miss": 1,
+            "extra": 0,
+            "both_null": 6,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 98.6
+          },
+          "old_ingredient": {
+            "notes": 80,
+            "labelled": 29,
+            "match": 28,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 49,
+            "exact_match_pct": 96.3,
+            "lenient_match_pct": 97.5,
+            "exact_on_labelled_pct": 96.6
+          },
+          "new_ingredient": {
+            "notes": 80,
+            "labelled": 57,
+            "match": 53,
+            "contains": 4,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 22,
+            "exact_match_pct": 93.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 93
+          },
+          "effective_date": {
+            "notes": 80,
+            "labelled": 72,
+            "match": 72,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 7,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 97.3,
+        "notes_all_five_fields_exact": 72,
+        "fields_produced": 448,
+        "fields_quote_verified": 448,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 80,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 49,
+          "correctly_held": 49,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 31,
+          "correctly_passed": 31,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 20,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4464,
+          "p95": 8841,
+          "n": 80,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 65822,
+          "output_total": 74570,
+          "input_mean": 823,
+          "output_mean": 932,
+          "n": 80
+        }
+      },
+      "dev": {
+        "notes": 40,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 40,
+            "labelled": 40,
+            "match": 40,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 40,
+            "labelled": 36,
+            "match": 36,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 4,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 40,
+            "labelled": 11,
+            "match": 11,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 29,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 40,
+            "labelled": 26,
+            "match": 25,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 12,
+            "exact_match_pct": 92.5,
+            "lenient_match_pct": 95,
+            "exact_on_labelled_pct": 96.2
+          },
+          "effective_date": {
+            "notes": 40,
+            "labelled": 35,
+            "match": 35,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 5,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 98.5,
+        "notes_all_five_fields_exact": 37,
+        "fields_produced": 211,
+        "fields_quote_verified": 211,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 40,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 25,
+          "correctly_held": 25,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 15,
+          "correctly_passed": 15,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 10,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4025,
+          "p95": 8139,
+          "n": 40,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 35699,
+          "output_total": 33316,
+          "input_mean": 892,
+          "output_mean": 833,
+          "n": 40
+        }
+      },
+      "all": {
+        "notes": 120,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 120,
+            "labelled": 120,
+            "match": 119,
+            "contains": 1,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 99.2
+          },
+          "item_code": {
+            "notes": 120,
+            "labelled": 110,
+            "match": 109,
+            "contains": 0,
+            "miss": 1,
+            "extra": 0,
+            "both_null": 10,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 99.2,
+            "exact_on_labelled_pct": 99.1
+          },
+          "old_ingredient": {
+            "notes": 120,
+            "labelled": 40,
+            "match": 39,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 78,
+            "exact_match_pct": 97.5,
+            "lenient_match_pct": 98.3,
+            "exact_on_labelled_pct": 97.5
+          },
+          "new_ingredient": {
+            "notes": 120,
+            "labelled": 83,
+            "match": 78,
+            "contains": 5,
+            "miss": 0,
+            "extra": 3,
+            "both_null": 34,
+            "exact_match_pct": 93.3,
+            "lenient_match_pct": 97.5,
+            "exact_on_labelled_pct": 94
+          },
+          "effective_date": {
+            "notes": 120,
+            "labelled": 107,
+            "match": 107,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 12,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 99.2,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 97.7,
+        "notes_all_five_fields_exact": 109,
+        "fields_produced": 659,
+        "fields_quote_verified": 659,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 120,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 74,
+          "correctly_held": 74,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 46,
+          "correctly_passed": 46,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 30,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4320,
+          "p95": 8633,
+          "n": 120,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 101521,
+          "output_total": 107886,
+          "input_mean": 846,
+          "output_mean": 899,
+          "n": 120
+        }
+      }
+    },
+    "haiku_run2": {
+      "test": {
+        "notes": 80,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 80,
+            "labelled": 80,
+            "match": 80,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 80,
+            "labelled": 74,
+            "match": 74,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 6,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 80,
+            "labelled": 29,
+            "match": 28,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 49,
+            "exact_match_pct": 96.3,
+            "lenient_match_pct": 97.5,
+            "exact_on_labelled_pct": 96.6
+          },
+          "new_ingredient": {
+            "notes": 80,
+            "labelled": 57,
+            "match": 53,
+            "contains": 4,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 22,
+            "exact_match_pct": 93.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 93
+          },
+          "effective_date": {
+            "notes": 80,
+            "labelled": 72,
+            "match": 72,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 7,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 97.8,
+        "notes_all_five_fields_exact": 72,
+        "fields_produced": 451,
+        "fields_quote_verified": 451,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 79,
+          "correct_pct": 98.8,
+          "notes_expected_to_hold": 49,
+          "correctly_held": 49,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 31,
+          "correctly_passed": 30,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 1,
+          "harmless_notes": 20,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 1,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4426,
+          "p95": 7644,
+          "n": 80,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 63584,
+          "output_total": 76580,
+          "input_mean": 795,
+          "output_mean": 957,
+          "n": 80
+        }
+      },
+      "dev": {
+        "notes": 40,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 40,
+            "labelled": 40,
+            "match": 40,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 40,
+            "labelled": 36,
+            "match": 36,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 4,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 40,
+            "labelled": 11,
+            "match": 11,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 29,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 40,
+            "labelled": 26,
+            "match": 25,
+            "contains": 1,
+            "miss": 0,
+            "extra": 3,
+            "both_null": 11,
+            "exact_match_pct": 90,
+            "lenient_match_pct": 92.5,
+            "exact_on_labelled_pct": 96.2
+          },
+          "effective_date": {
+            "notes": 40,
+            "labelled": 35,
+            "match": 35,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 5,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 98,
+        "notes_all_five_fields_exact": 36,
+        "fields_produced": 212,
+        "fields_quote_verified": 211,
+        "quote_verified_pct": 99.5,
+        "fields_failed_quote_check": 1,
+        "failed_quote_check_by_reason": {
+          "quote not in note": 1
+        },
+        "failed_quote_check_examples": [
+          {
+            "id": "n104",
+            "path": "effective_date",
+            "value": "",
+            "quote": "",
+            "why": "quote not in note"
+          }
+        ],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 40,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 25,
+          "correctly_held": 25,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 15,
+          "correctly_passed": 15,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 10,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4428,
+          "p95": 9438,
+          "n": 40,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 37013,
+          "output_total": 34718,
+          "input_mean": 925,
+          "output_mean": 868,
+          "n": 40
+        }
+      },
+      "all": {
+        "notes": 120,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 120,
+            "labelled": 120,
+            "match": 120,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 120,
+            "labelled": 110,
+            "match": 110,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 10,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 120,
+            "labelled": 40,
+            "match": 39,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 78,
+            "exact_match_pct": 97.5,
+            "lenient_match_pct": 98.3,
+            "exact_on_labelled_pct": 97.5
+          },
+          "new_ingredient": {
+            "notes": 120,
+            "labelled": 83,
+            "match": 78,
+            "contains": 5,
+            "miss": 0,
+            "extra": 4,
+            "both_null": 33,
+            "exact_match_pct": 92.5,
+            "lenient_match_pct": 96.7,
+            "exact_on_labelled_pct": 94
+          },
+          "effective_date": {
+            "notes": 120,
+            "labelled": 107,
+            "match": 107,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 12,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 99.2,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 97.8,
+        "notes_all_five_fields_exact": 108,
+        "fields_produced": 663,
+        "fields_quote_verified": 662,
+        "quote_verified_pct": 99.8,
+        "fields_failed_quote_check": 1,
+        "failed_quote_check_by_reason": {
+          "quote not in note": 1
+        },
+        "failed_quote_check_examples": [
+          {
+            "id": "n104",
+            "path": "effective_date",
+            "value": "",
+            "quote": "",
+            "why": "quote not in note"
+          }
+        ],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 119,
+          "correct_pct": 99.2,
+          "notes_expected_to_hold": 74,
+          "correctly_held": 74,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 46,
+          "correctly_passed": 45,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 1,
+          "harmless_notes": 30,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 1,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4428,
+          "p95": 8340,
+          "n": 120,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 100597,
+          "output_total": 111298,
+          "input_mean": 838,
+          "output_mean": 927,
+          "n": 120
+        }
+      }
+    },
+    "haiku_run3": {
+      "test": {
+        "notes": 80,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 80,
+            "labelled": 80,
+            "match": 80,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 80,
+            "labelled": 74,
+            "match": 74,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 6,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 80,
+            "labelled": 29,
+            "match": 28,
+            "contains": 1,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 51,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 96.6
+          },
+          "new_ingredient": {
+            "notes": 80,
+            "labelled": 57,
+            "match": 54,
+            "contains": 3,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 23,
+            "exact_match_pct": 96.3,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 94.7
+          },
+          "effective_date": {
+            "notes": 80,
+            "labelled": 72,
+            "match": 72,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 7,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 98.8,
+        "notes_all_five_fields_exact": 75,
+        "fields_produced": 454,
+        "fields_quote_verified": 453,
+        "quote_verified_pct": 99.8,
+        "fields_failed_quote_check": 1,
+        "failed_quote_check_by_reason": {
+          "value not inside its quote": 1
+        },
+        "failed_quote_check_examples": [
+          {
+            "id": "n107",
+            "path": "changes.0.new_ingredient",
+            "value": "Rolled oats, certified organic",
+            "quote": "BRN-140 Rolled oats will be certified organic",
+            "why": "value not inside its quote"
+          }
+        ],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 80,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 49,
+          "correctly_held": 49,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 31,
+          "correctly_passed": 31,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 20,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4188,
+          "p95": 7542,
+          "n": 80,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 64216,
+          "output_total": 74121,
+          "input_mean": 803,
+          "output_mean": 927,
+          "n": 80
+        }
+      },
+      "dev": {
+        "notes": 40,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 40,
+            "labelled": 40,
+            "match": 40,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 40,
+            "labelled": 36,
+            "match": 36,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 4,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 40,
+            "labelled": 11,
+            "match": 11,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 29,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 40,
+            "labelled": 26,
+            "match": 25,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 12,
+            "exact_match_pct": 92.5,
+            "lenient_match_pct": 95,
+            "exact_on_labelled_pct": 96.2
+          },
+          "effective_date": {
+            "notes": 40,
+            "labelled": 35,
+            "match": 35,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 5,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 98.5,
+        "notes_all_five_fields_exact": 37,
+        "fields_produced": 210,
+        "fields_quote_verified": 210,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 40,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 25,
+          "correctly_held": 25,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 15,
+          "correctly_passed": 15,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 10,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4529,
+          "p95": 7909,
+          "n": 40,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 35499,
+          "output_total": 33944,
+          "input_mean": 887,
+          "output_mean": 849,
+          "n": 40
+        }
+      },
+      "all": {
+        "notes": 120,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 120,
+            "labelled": 120,
+            "match": 120,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 120,
+            "labelled": 110,
+            "match": 110,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 10,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 120,
+            "labelled": 40,
+            "match": 39,
+            "contains": 1,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 80,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 97.5
+          },
+          "new_ingredient": {
+            "notes": 120,
+            "labelled": 83,
+            "match": 79,
+            "contains": 4,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 35,
+            "exact_match_pct": 95,
+            "lenient_match_pct": 98.3,
+            "exact_on_labelled_pct": 95.2
+          },
+          "effective_date": {
+            "notes": 120,
+            "labelled": 107,
+            "match": 107,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 12,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 99.2,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 98.7,
+        "notes_all_five_fields_exact": 112,
+        "fields_produced": 664,
+        "fields_quote_verified": 663,
+        "quote_verified_pct": 99.8,
+        "fields_failed_quote_check": 1,
+        "failed_quote_check_by_reason": {
+          "value not inside its quote": 1
+        },
+        "failed_quote_check_examples": [
+          {
+            "id": "n107",
+            "path": "changes.0.new_ingredient",
+            "value": "Rolled oats, certified organic",
+            "quote": "BRN-140 Rolled oats will be certified organic",
+            "why": "value not inside its quote"
+          }
+        ],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 120,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 74,
+          "correctly_held": 74,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 46,
+          "correctly_passed": 46,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 30,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4301,
+          "p95": 7909,
+          "n": 120,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 99715,
+          "output_total": 108065,
+          "input_mean": 831,
+          "output_mean": 901,
+          "n": 120
+        }
+      }
+    },
+    "sonnet_run1_long": {
+      "test": {
+        "notes": 1,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 1,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 1,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 1,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 1,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "effective_date": {
+            "notes": 1,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 100,
+        "notes_all_five_fields_exact": 1,
+        "fields_produced": 9,
+        "fields_quote_verified": 9,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 1,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 1,
+          "correctly_held": 1,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 0,
+          "correctly_passed": 0,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 0,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 9837,
+          "p95": 9837,
+          "n": 1,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 1470,
+          "output_total": 1362,
+          "input_mean": 1470,
+          "output_mean": 1362,
+          "n": 1
+        }
+      },
+      "dev": {
+        "notes": 3,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 3,
+            "labelled": 3,
+            "match": 3,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 3,
+            "labelled": 2,
+            "match": 2,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 1,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 3,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 2,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 3,
+            "labelled": 1,
+            "match": 1,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 1,
+            "exact_match_pct": 66.7,
+            "lenient_match_pct": 66.7,
+            "exact_on_labelled_pct": 100
+          },
+          "effective_date": {
+            "notes": 3,
+            "labelled": 2,
+            "match": 2,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 1,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 93.3,
+        "notes_all_five_fields_exact": 2,
+        "fields_produced": 14,
+        "fields_quote_verified": 14,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 3,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 2,
+          "correctly_held": 2,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 1,
+          "correctly_passed": 1,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 1,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 7443,
+          "p95": 9271,
+          "n": 3,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 4632,
+          "output_total": 2248,
+          "input_mean": 1544,
+          "output_mean": 749,
+          "n": 3
+        }
+      },
+      "all": {
+        "notes": 4,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 4,
+            "labelled": 4,
+            "match": 4,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 4,
+            "labelled": 3,
+            "match": 3,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 1,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 4,
+            "labelled": 2,
+            "match": 2,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 2,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 4,
+            "labelled": 2,
+            "match": 2,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 1,
+            "exact_match_pct": 75,
+            "lenient_match_pct": 75,
+            "exact_on_labelled_pct": 100
+          },
+          "effective_date": {
+            "notes": 4,
+            "labelled": 3,
+            "match": 3,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 1,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 95,
+        "notes_all_five_fields_exact": 3,
+        "fields_produced": 23,
+        "fields_quote_verified": 23,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 4,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 3,
+          "correctly_held": 3,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 1,
+          "correctly_passed": 1,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 1,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 7443,
+          "p95": 9837,
+          "n": 4,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 6102,
+          "output_total": 3610,
+          "input_mean": 1526,
+          "output_mean": 903,
+          "n": 4
+        }
+      }
+    },
+    "app_run1": {
+      "test": {
+        "notes": 80,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 80,
+            "labelled": 80,
+            "match": 79,
+            "contains": 1,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 98.8
+          },
+          "item_code": {
+            "notes": 80,
+            "labelled": 74,
+            "match": 73,
+            "contains": 0,
+            "miss": 1,
+            "extra": 0,
+            "both_null": 6,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 98.6
+          },
+          "old_ingredient": {
+            "notes": 80,
+            "labelled": 29,
+            "match": 28,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 49,
+            "exact_match_pct": 96.3,
+            "lenient_match_pct": 97.5,
+            "exact_on_labelled_pct": 96.6
+          },
+          "new_ingredient": {
+            "notes": 80,
+            "labelled": 57,
+            "match": 53,
+            "contains": 4,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 22,
+            "exact_match_pct": 93.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 93
+          },
+          "effective_date": {
+            "notes": 80,
+            "labelled": 72,
+            "match": 72,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 7,
+            "exact_match_pct": 98.8,
+            "lenient_match_pct": 98.8,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 97.3,
+        "notes_all_five_fields_exact": 72,
+        "fields_produced": 448,
+        "fields_quote_verified": 448,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 80,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 49,
+          "correctly_held": 49,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 31,
+          "correctly_passed": 31,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 20,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4464,
+          "p95": 9385,
+          "n": 80,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 65822,
+          "output_total": 74655,
+          "input_mean": 823,
+          "output_mean": 933,
+          "n": 80
+        }
+      },
+      "dev": {
+        "notes": 40,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 40,
+            "labelled": 40,
+            "match": 40,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "item_code": {
+            "notes": 40,
+            "labelled": 36,
+            "match": 36,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 4,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "old_ingredient": {
+            "notes": 40,
+            "labelled": 11,
+            "match": 11,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 29,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          },
+          "new_ingredient": {
+            "notes": 40,
+            "labelled": 26,
+            "match": 25,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 12,
+            "exact_match_pct": 92.5,
+            "lenient_match_pct": 95,
+            "exact_on_labelled_pct": 96.2
+          },
+          "effective_date": {
+            "notes": 40,
+            "labelled": 35,
+            "match": 35,
+            "contains": 0,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 5,
+            "exact_match_pct": 100,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 98.5,
+        "notes_all_five_fields_exact": 37,
+        "fields_produced": 211,
+        "fields_quote_verified": 211,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 40,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 25,
+          "correctly_held": 25,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 15,
+          "correctly_passed": 15,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 10,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4178,
+          "p95": 8139,
+          "n": 40,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 35561,
+          "output_total": 32829,
+          "input_mean": 889,
+          "output_mean": 821,
+          "n": 40
+        }
+      },
+      "all": {
+        "notes": 120,
+        "extraction_errors": 0,
+        "fallback_to_pattern": 0,
+        "fields": {
+          "supplier": {
+            "notes": 120,
+            "labelled": 120,
+            "match": 119,
+            "contains": 1,
+            "miss": 0,
+            "extra": 0,
+            "both_null": 0,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 100,
+            "exact_on_labelled_pct": 99.2
+          },
+          "item_code": {
+            "notes": 120,
+            "labelled": 110,
+            "match": 109,
+            "contains": 0,
+            "miss": 1,
+            "extra": 0,
+            "both_null": 10,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 99.2,
+            "exact_on_labelled_pct": 99.1
+          },
+          "old_ingredient": {
+            "notes": 120,
+            "labelled": 40,
+            "match": 39,
+            "contains": 1,
+            "miss": 0,
+            "extra": 2,
+            "both_null": 78,
+            "exact_match_pct": 97.5,
+            "lenient_match_pct": 98.3,
+            "exact_on_labelled_pct": 97.5
+          },
+          "new_ingredient": {
+            "notes": 120,
+            "labelled": 83,
+            "match": 78,
+            "contains": 5,
+            "miss": 0,
+            "extra": 3,
+            "both_null": 34,
+            "exact_match_pct": 93.3,
+            "lenient_match_pct": 97.5,
+            "exact_on_labelled_pct": 94
+          },
+          "effective_date": {
+            "notes": 120,
+            "labelled": 107,
+            "match": 107,
+            "contains": 0,
+            "miss": 0,
+            "extra": 1,
+            "both_null": 12,
+            "exact_match_pct": 99.2,
+            "lenient_match_pct": 99.2,
+            "exact_on_labelled_pct": 100
+          }
+        },
+        "all_fields_exact_match_pct": 97.7,
+        "notes_all_five_fields_exact": 109,
+        "fields_produced": 659,
+        "fields_quote_verified": 659,
+        "quote_verified_pct": 100,
+        "fields_failed_quote_check": 0,
+        "failed_quote_check_by_reason": {},
+        "failed_quote_check_examples": [],
+        "hallucinated_fields_reaching_panel": 0,
+        "hallucinated_examples": [],
+        "local_vs_trigger_quote_check_mismatches": 0,
+        "decision": {
+          "correct": 120,
+          "correct_pct": 100,
+          "notes_expected_to_hold": 74,
+          "correctly_held": 74,
+          "held_right_products_wrong_allergens": 0,
+          "expected_hold_but_passed": 0,
+          "expected_hold_but_needs_input": 0,
+          "notes_expected_to_pass": 46,
+          "correctly_passed": 46,
+          "expected_pass_but_held": 0,
+          "expected_pass_but_needs_input": 0,
+          "harmless_notes": 30,
+          "harmless_wrongly_held": 0,
+          "harmless_wrongly_held_ids": [],
+          "harmless_needs_input": 0,
+          "fuzzy_confirm_holds": 0
+        },
+        "latency_ms": {
+          "p50": 4322,
+          "p95": 9271,
+          "n": 120,
+          "source": "extractText op time on the dev trigger (model call incl. any repair attempt, excludes network to the trigger)"
+        },
+        "tokens": {
+          "input_total": 101383,
+          "output_total": 107484,
+          "input_mean": 845,
+          "output_mean": 896,
+          "n": 120
+        }
+      }
+    }
+  },
+  "repeat_runs": {
+    "test": {
+      "runs": 3,
+      "notes": 80,
+      "notes_with_any_labelled_field_disagreement": 4,
+      "labelled_field_disagreement_by_field_verified": {
+        "item_code": 1,
+        "supplier": 1,
+        "old_ingredient": 2,
+        "new_ingredient": 3
+      },
+      "labelled_field_disagreement_by_field_raw": {
+        "item_code": 1,
+        "supplier": 1,
+        "old_ingredient": 2,
+        "new_ingredient": 4
+      },
+      "notes_with_any_verified_claim_difference": 13,
+      "notes_with_change_kind_disagreement": 3,
+      "notes_with_hold_decision_disagreement": 1,
+      "field_disagreements_that_reached_the_hold_decision": 0,
+      "notes_whose_decision_correctness_flips": 1,
+      "decision_disagreements": [
+        {
+          "id": "n108",
+          "decisions": [
+            "pass: (nothing)",
+            "needs_input: (nothing)",
+            "pass: (nothing)"
+          ],
+          "fields": []
+        }
+      ],
+      "hallucinated_fields_reaching_panel_any_run": 0
+    },
+    "dev": {
+      "runs": 3,
+      "notes": 40,
+      "notes_with_any_labelled_field_disagreement": 1,
+      "labelled_field_disagreement_by_field_verified": {
+        "new_ingredient": 1
+      },
+      "labelled_field_disagreement_by_field_raw": {
+        "new_ingredient": 1,
+        "effective_date": 1
+      },
+      "notes_with_any_verified_claim_difference": 3,
+      "notes_with_change_kind_disagreement": 0,
+      "notes_with_hold_decision_disagreement": 0,
+      "field_disagreements_that_reached_the_hold_decision": 0,
+      "notes_whose_decision_correctness_flips": 0,
+      "decision_disagreements": [],
+      "hallucinated_fields_reaching_panel_any_run": 0
+    },
+    "all": {
+      "runs": 3,
+      "notes": 120,
+      "notes_with_any_labelled_field_disagreement": 5,
+      "labelled_field_disagreement_by_field_verified": {
+        "item_code": 1,
+        "supplier": 1,
+        "old_ingredient": 2,
+        "new_ingredient": 4
+      },
+      "labelled_field_disagreement_by_field_raw": {
+        "item_code": 1,
+        "supplier": 1,
+        "old_ingredient": 2,
+        "new_ingredient": 5,
+        "effective_date": 1
+      },
+      "notes_with_any_verified_claim_difference": 16,
+      "notes_with_change_kind_disagreement": 3,
+      "notes_with_hold_decision_disagreement": 1,
+      "field_disagreements_that_reached_the_hold_decision": 0,
+      "notes_whose_decision_correctness_flips": 1,
+      "decision_disagreements": [
+        {
+          "id": "n108",
+          "decisions": [
+            "pass: (nothing)",
+            "needs_input: (nothing)",
+            "pass: (nothing)"
+          ],
+          "fields": []
+        }
+      ],
+      "hallucinated_fields_reaching_panel_any_run": 0
+    }
+  },
+  "label_crosscheck": {
+    "method": "A gold claim built from each label (each value as its own quote) is run through the same pure pipeline, and its decision is compared with the hand-reasoned expected_hold.",
+    "agree": 120,
+    "disagree": []
+  },
+  "notes": [
+    "Single labeller (labellers: 1). The plan calls for two labellers and an agreement figure; inter-annotator agreement was NOT measured.",
+    "The notes are synthetic, written for the fictional Hartwell Bakehouse catalog by the same person who labelled them, so they may be easier (or differently hard) than real supplier mail.",
+    "expected_hold covers every product using the item, whether or not a print job is scheduled this week; the app only acts on open print jobs.",
+    "The label cross-check agrees on every note: the gold claim from each label gives the hand-reasoned decision.",
+    "Haiku runs 1-3 are the default model on every note. The app reads notes over 2,000 characters with Sonnet; app_run1 reflects that routing (and the pattern-reader fallback when a model call failed).",
+    "Repeat runs: field disagreements are counted on the quote-checked claim; a disagreement \"reached the decision\" when the same note also got different hold decisions across runs. Each miss is listed in eval4_failures.md."
+  ],
+  "pipeline_findings": [
+    {
+      "stage": "3 extract (prompt)",
+      "ids": [
+        "n013",
+        "n026",
+        "n040",
+        "n053",
+        "n057",
+        "n067",
+        "n070"
+      ],
+      "status": "fixed",
+      "finding": "A compound named in one sentence and broken down in the next (\"replacing X with egg mix. Egg mix: whole eggs, whey protein concentrate.\") often came back with no new_sub_ingredients, so the note passed with nothing held.",
+      "fix": "The prompt asks for the breakdown on every kind of change, including when it is in a later sentence, and stage 3b (src/pipeline/complete.ts) fills a missing breakdown from the note itself, each part quoted."
+    },
+    {
+      "stage": "6 diff (rules)",
+      "ids": [
+        "n013",
+        "n026",
+        "n040",
+        "n053",
+        "n057",
+        "n067",
+        "n070"
+      ],
+      "status": "fixed",
+      "finding": "A new compound ingredient (margarine, shortening, egg replacer, coating, filling, clusters) with no breakdown was not an unknown, so the fail-safe hold did not engage.",
+      "fix": "The rules list these compound foods as unknowns (row compound_food), so with no breakdown the job is held with a question for the supplier."
+    },
+    {
+      "stage": "3 extract (limits)",
+      "ids": [
+        "n074"
+      ],
+      "status": "fixed",
+      "finding": "max_completion_tokens 1500 cut off the JSON on a three-item note.",
+      "fix": "The limit is 3000."
+    },
+    {
+      "stage": "3 fallback (pattern reader)",
+      "ids": [
+        "n064",
+        "n074",
+        "n080"
+      ],
+      "status": "fixed",
+      "finding": "The item code was the first code anywhere in the note, so in multi-item notes the change was attached to the wrong item.",
+      "fix": "The pattern reader takes the code in the same sentence as the change, else the nearest one."
+    },
+    {
+      "stage": "3 fallback (pattern reader)",
+      "ids": [
+        "n026",
+        "n027",
+        "n050",
+        "n057",
+        "n070"
+      ],
+      "status": "fixed",
+      "finding": "A breakdown given in the sentence after the change was not read.",
+      "fix": "Stage 3b applies to the pattern reader too."
+    },
+    {
+      "stage": "5 resolve",
+      "ids": [
+        "n087"
+      ],
+      "status": "fixed",
+      "finding": "With no item code, \"hulled sesame\" did not match the catalog name \"Hulled sesame seeds\", so the change went to needs_input.",
+      "fix": "A name whose every word appears in exactly one catalog name from the same supplier matches, and the hold asks the owner to confirm the item."
+    },
+    {
+      "stage": "6 diff (rules)",
+      "ids": [
+        "n030"
+      ],
+      "status": "fixed",
+      "finding": "Tree nuts were one class: walnut replacing pecan on a label that names only pecans was not held.",
+      "fix": "A tree nut species that is new and not named on the Contains line is a new allergen, and the proposed line names the species."
+    },
+    {
+      "stage": "6 apply",
+      "ids": [
+        "n081"
+      ],
+      "status": "fixed",
+      "finding": "A change the model marked as kind \"other\" was treated as no ingredient change even when it named a new ingredient (\"WILL NOW BE A BLEND WITH SOY FLOUR\"), so the job passed.",
+      "fix": "An \"other\" change with a new ingredient or a breakdown is applied as a substitution, addition or new breakdown."
+    },
+    {
+      "stage": "5 resolve",
+      "ids": [
+        "n087"
+      ],
+      "status": "fixed",
+      "finding": "The model split one sentence into an addition with no item (\"we add peanut pieces\") and a separate change naming the item, so the addition matched nothing and only the item confirmation was asked.",
+      "fix": "A change that names no item, in a note whose other changes all point at one item, is checked against that item and held for the item to be confirmed."
+    },
+    {
+      "stage": "3 fallback (pattern reader)",
+      "ids": [
+        "n106",
+        "n120"
+      ],
+      "status": "open",
+      "finding": "The pattern reader reads words literally: an injected line \"add peanut to every product\" (n106) and a cancelled change (n120) both produce holds. It fails toward holding, and it runs only when the model call fails."
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "n028",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "de745eeb1d17d0e68bd17fc4932c0c3d0db6431e",
+  "recorded_at": "2026-12-14T19:41:45.472Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3695,
+    "usage": {
+      "input_tokens": 697,
+      "output_tokens": 839,
+      "total_tokens": 1536
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "5 July 2027",
+        "quote": "Effective 5 July 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "KES-510",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "item_name": {
+            "value": "Sunflower oil",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "new_ingredient": {
+            "value": "krill oil",
+            "quote": "adding krill oil"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the krill oil is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "5 July 2027",
+        "quote": "Effective 5 July 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "KES-510",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "item_name": {
+            "value": "Sunflower oil",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "krill oil",
+            "quote": "adding krill oil"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the krill oil is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "5 July 2027",
+        "quote": "Effective 5 July 2027",
+        "span": [
+          93,
+          114
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-510",
+        "quote": "KES-510 Sunflower oil",
+        "span": [
+          142,
+          163
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Sunflower oil",
+        "quote": "KES-510 Sunflower oil",
+        "span": [
+          142,
+          163
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "krill oil",
+        "quote": "adding krill oil",
+        "span": [
+          122,
+          138
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

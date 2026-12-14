@@ -1,0 +1,7 @@
+From: Halse Sugar Co. Quality <qa@halse-sugar.example>
+Subject: format change
+
+Product      Current        New                Composition of new            Start
+Honey        honey          honey granules     honey, wheat maltodextrin
+                                                                             1 June 2027
+Halse Sugar Co.

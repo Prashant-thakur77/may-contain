@@ -1,0 +1,84 @@
+{
+  "id": "n120",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "3e970cb033176e79d16361d76efe13c7508c0d69",
+  "recorded_at": "2026-12-14T19:53:40.239Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2705,
+    "usage": {
+      "input_tokens": 740,
+      "output_tokens": 509,
+      "total_tokens": 1249
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441 will remain roasted soy nuts"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "effective_date not stated in the note.",
+        "item_name for CAL-441 not written in the note."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441 will remain roasted soy nuts"
+          },
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "effective_date not stated in the note.",
+        "item_name for CAL-441 not written in the note."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "CAL-441 will remain roasted soy nuts",
+        "span": [
+          267,
+          303
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

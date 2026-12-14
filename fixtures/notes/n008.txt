@@ -1,0 +1,8 @@
+From: Kestrel Oils QA <qa@kestrel-oils.example>
+Subject: KES-500 supply change
+
+Dear Hartwell Bakehouse,
+
+Due to canola supply limits, effective 1 April 2027 we are replacing canola oil with sesame oil in item KES-500. The oil is refined to the same specification.
+
+Kestrel Oils QA

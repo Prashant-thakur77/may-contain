@@ -1,0 +1,116 @@
+{
+  "id": "n092",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "d4be212cbd9e861d0be7ff3d0ca8e2b44d99889f",
+  "recorded_at": "2026-12-14T19:58:07.041Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6545,
+    "usage": {
+      "input_tokens": 1208,
+      "output_tokens": 562,
+      "total_tokens": 1770
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note describes a bag size change (25 kg bags to 50 lb bags) only. No old or new ingredient, new supplier, or new item code is given.",
+        "No ingredient breakdown is given because the note states no ingredient change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note describes a bag size change (25 kg bags to 50 lb bags) only. No old or new ingredient, new supplier, or new item code is given.",
+        "No ingredient breakdown is given because the note states no ingredient change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills",
+        "span": [
+          6,
+          20
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027",
+        "span": [
+          97,
+          117
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-100",
+        "quote": "BRN-100",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Enriched wheat flour",
+        "quote": "BRN-100 Enriched wheat flour",
+        "span": [
+          118,
+          146
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

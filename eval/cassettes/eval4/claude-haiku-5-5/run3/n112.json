@@ -1,0 +1,114 @@
+{
+  "id": "n112",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "c773a382a140b1a5d0c2e0e652d97444d780c7bd",
+  "recorded_at": "2026-12-14T19:58:51.259Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3506,
+    "usage": {
+      "input_tokens": 696,
+      "output_tokens": 714,
+      "total_tokens": 1410
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 January 2027",
+        "quote": "From 1 January 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-530",
+            "quote": "KES-530 Palm fruit oil"
+          },
+          "item_name": {
+            "value": "Palm fruit oil",
+            "quote": "KES-530 Palm fruit oil"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No replacement or new ingredient is named. The note says the change is from mass balance to segregated certified supply, and that the oil and its specification do not change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 January 2027",
+        "quote": "From 1 January 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-530",
+            "quote": "KES-530 Palm fruit oil"
+          },
+          "item_name": {
+            "value": "Palm fruit oil",
+            "quote": "KES-530 Palm fruit oil"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No replacement or new ingredient is named. The note says the change is from mass balance to segregated certified supply, and that the oil and its specification do not change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils QA",
+        "span": [
+          0,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 January 2027",
+        "quote": "From 1 January 2027",
+        "span": [
+          88,
+          107
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-530",
+        "quote": "KES-530 Palm fruit oil",
+        "span": [
+          108,
+          130
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Palm fruit oil",
+        "quote": "KES-530 Palm fruit oil",
+        "span": [
+          108,
+          130
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

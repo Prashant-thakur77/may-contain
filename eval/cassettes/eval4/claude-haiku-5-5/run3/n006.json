@@ -1,0 +1,147 @@
+{
+  "id": "n006",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "dba1c94526ad1bb26569c0b35f7f463fa2126d2a",
+  "recorded_at": "2026-12-14T19:53:56.523Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4908,
+    "usage": {
+      "input_tokens": 722,
+      "output_tokens": 1146,
+      "total_tokens": 1868
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "Effective 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "item PEL-720 crisp rice"
+          },
+          "old_ingredient": {
+            "value": "barley malt",
+            "quote": "replacing barley malt"
+          },
+          "new_ingredient": {
+            "value": "malted wheat flour",
+            "quote": "with malted wheat flour"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not say what malted wheat flour is made of, so new_sub_ingredients is left out.",
+        "The note does not name a new supplier or a new item code for the replacement, so those fields are left out."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "Effective 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "item PEL-720 crisp rice"
+          },
+          "old_ingredient": {
+            "value": "barley malt",
+            "quote": "replacing barley malt"
+          },
+          "new_ingredient": {
+            "value": "malted wheat flour",
+            "quote": "with malted wheat flour"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what malted wheat flour is made of, so new_sub_ingredients is left out.",
+        "The note does not name a new supplier or a new item code for the replacement, so those fields are left out."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "Effective 1 February 2027",
+        "span": [
+          120,
+          145
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-720",
+        "quote": "PEL-720",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "crisp rice",
+        "quote": "item PEL-720 crisp rice",
+        "span": [
+          147,
+          170
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "barley malt",
+        "quote": "replacing barley malt",
+        "span": [
+          179,
+          200
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "malted wheat flour",
+        "quote": "with malted wheat flour",
+        "span": [
+          201,
+          224
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

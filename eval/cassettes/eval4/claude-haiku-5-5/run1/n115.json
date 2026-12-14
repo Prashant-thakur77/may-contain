@@ -1,0 +1,117 @@
+{
+  "id": "n115",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "48d336ff3c2dc90d0087b424d7c8870793480167",
+  "recorded_at": "2026-12-14T19:45:57.895Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5300,
+    "usage": {
+      "input_tokens": 712,
+      "output_tokens": 1145,
+      "total_tokens": 1857
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "TAR-370 Whole eggs"
+          },
+          "item_name": {
+            "value": "Whole eggs",
+            "quote": "TAR-370 Whole eggs"
+          }
+        }
+      ],
+      "unclear": [
+        "The name or location of the second contracted farm is not given.",
+        "The note does not give a new item code for the eggs from the second farm.",
+        "The note does not list any ingredient breakdown; it says only that the eggs are the same whole eggs, graded and pasteurised to the same specification."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "TAR-370 Whole eggs"
+          },
+          "item_name": {
+            "value": "Whole eggs",
+            "quote": "TAR-370 Whole eggs"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The name or location of the second contracted farm is not given.",
+        "The note does not give a new item code for the eggs from the second farm.",
+        "The note does not list any ingredient breakdown; it says only that the eggs are the same whole eggs, graded and pasteurised to the same specification."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027",
+        "span": [
+          96,
+          114
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-370",
+        "quote": "TAR-370 Whole eggs",
+        "span": [
+          115,
+          133
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Whole eggs",
+        "quote": "TAR-370 Whole eggs",
+        "span": [
+          115,
+          133
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

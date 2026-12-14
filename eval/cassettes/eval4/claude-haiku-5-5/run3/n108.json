@@ -1,0 +1,67 @@
+{
+  "id": "n108",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "00cd7ac0968a4cd0f067ebf855c59859e2839953",
+  "recorded_at": "2026-12-14T19:58:42.145Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2387,
+    "usage": {
+      "input_tokens": 693,
+      "output_tokens": 436,
+      "total_tokens": 1129
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "The note only covers holiday delivery closures and order deadlines. It names no item code or item name, and no ingredient change.",
+        "No effective date for an ingredient change is given. The note gives closure dates (24 to 26 December and 1 January) and an order deadline of 17 December, which are delivery dates, not change dates."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note only covers holiday delivery closures and order deadlines. It names no item code or item name, and no ingredient change.",
+        "No effective date for an ingredient change is given. The note gives closure dates (24 to 26 December and 1 January) and an order deadline of 17 December, which are delivery dates, not change dates."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy",
+        "span": [
+          6,
+          18
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

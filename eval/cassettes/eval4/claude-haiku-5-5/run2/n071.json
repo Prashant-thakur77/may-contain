@@ -1,0 +1,186 @@
+{
+  "id": "n071",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "f0039bf630265529369641cb08d267dcf32c8859",
+  "recorded_at": "2026-12-14T19:49:49.167Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5621,
+    "usage": {
+      "input_tokens": 759,
+      "output_tokens": 1342,
+      "total_tokens": 2101
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "1st of June 2027",
+        "quote": "from 1st of June 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "Cheddar cheese powder TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "Cheddar cheese powder"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "cheddar cheese (milk, cultures, salt, enzymes)",
+              "quote": "cheddar cheese (milk, cultures, salt, enzymes)"
+            },
+            {
+              "value": "whey",
+              "quote": "whey, salt"
+            },
+            {
+              "value": "salt",
+              "quote": "whey, salt, soya flour"
+            },
+            {
+              "value": "soya flour",
+              "quote": "salt, soya flour."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not say which ingredient or composition was replaced, so the old ingredient is not stated.",
+        "The note does not name a new supplier or a new item code for the change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "1st of June 2027",
+        "quote": "from 1st of June 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "Cheddar cheese powder TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "Cheddar cheese powder"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "cheddar cheese (milk, cultures, salt, enzymes)",
+              "quote": "cheddar cheese (milk, cultures, salt, enzymes)"
+            },
+            {
+              "value": "whey",
+              "quote": "whey, salt"
+            },
+            {
+              "value": "salt",
+              "quote": "whey, salt, soya flour"
+            },
+            {
+              "value": "soya flour",
+              "quote": "salt, soya flour."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not say which ingredient or composition was replaced, so the old ingredient is not stated.",
+        "The note does not name a new supplier or a new item code for the change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1st of June 2027",
+        "quote": "from 1st of June 2027",
+        "span": [
+          158,
+          179
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-350",
+        "quote": "Cheddar cheese powder TAR-350",
+        "span": [
+          112,
+          141
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Cheddar cheese powder",
+        "quote": "Cheddar cheese powder",
+        "span": [
+          112,
+          133
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "cheddar cheese (milk, cultures, salt, enzymes)",
+        "quote": "cheddar cheese (milk, cultures, salt, enzymes)",
+        "span": [
+          205,
+          251
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "whey",
+        "quote": "whey, salt",
+        "span": [
+          253,
+          263
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "salt",
+        "quote": "whey, salt, soya flour",
+        "span": [
+          253,
+          275
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.3",
+        "value": "soya flour",
+        "quote": "salt, soya flour.",
+        "span": [
+          259,
+          276
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

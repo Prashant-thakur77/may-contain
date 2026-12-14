@@ -1,0 +1,134 @@
+{
+  "id": "n065",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "f70bc7eacc1e583cc7aa016d544d11f59b47d1bc",
+  "recorded_at": "2026-12-14T19:56:39.109Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 9115,
+    "usage": {
+      "input_tokens": 1343,
+      "output_tokens": 694,
+      "total_tokens": 2037
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "from 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-470",
+            "quote": "CAL-470"
+          },
+          "item_name": {
+            "value": "raisin mix",
+            "quote": "raisin mix CAL-470"
+          },
+          "new_ingredient": {
+            "value": "chopped cashews",
+            "quote": "add chopped cashews"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the mix contained before the change, so no old ingredient is given.",
+        "The note gives an approximate ratio of about 90/10 raisins to nuts for the mix. It does not break down the chopped cashews themselves, so no sub-ingredients are listed.",
+        "The note says a spec sheet will follow, so the full ingredient details are not yet available."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "from 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-470",
+            "quote": "CAL-470"
+          },
+          "item_name": {
+            "value": "raisin mix",
+            "quote": "raisin mix CAL-470"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "chopped cashews",
+            "quote": "add chopped cashews"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the mix contained before the change, so no old ingredient is given.",
+        "The note gives an approximate ratio of about 90/10 raisins to nuts for the mix. It does not break down the chopped cashews themselves, so no sub-ingredients are listed.",
+        "The note says a spec sheet will follow, so the full ingredient details are not yet available."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 June 2027",
+        "quote": "from 1 June 2027",
+        "span": [
+          131,
+          147
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-470",
+        "quote": "CAL-470",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "raisin mix",
+        "quote": "raisin mix CAL-470",
+        "span": [
+          183,
+          201
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "chopped cashews",
+        "quote": "add chopped cashews",
+        "span": [
+          156,
+          175
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

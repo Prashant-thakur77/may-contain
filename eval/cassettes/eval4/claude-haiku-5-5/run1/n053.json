@@ -1,0 +1,168 @@
+{
+  "id": "n053",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "204f3077c91a16e8353067f3d4879f349de37a00",
+  "recorded_at": "2026-12-14T19:42:50.335Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4066,
+    "usage": {
+      "input_tokens": 716,
+      "output_tokens": 1016,
+      "total_tokens": 1732
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "5 May 2027",
+        "quote": "from 5 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "TAR-370"
+          },
+          "old_ingredient": {
+            "value": "whole eggs",
+            "quote": "replacing whole eggs"
+          },
+          "new_ingredient": {
+            "value": "egg replacer",
+            "quote": "egg replacer"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "pea protein",
+              "quote": "The egg replacer is pea protein, soy flour."
+            },
+            {
+              "value": "soy flour",
+              "quote": "The egg replacer is pea protein, soy flour."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "Item name for TAR-370 is not written in the note.",
+        "New supplier and new item code are not stated; the note does not say the replacer comes from a different supplier."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "5 May 2027",
+        "quote": "from 5 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "TAR-370"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "whole eggs",
+            "quote": "replacing whole eggs"
+          },
+          "new_ingredient": {
+            "value": "egg replacer",
+            "quote": "egg replacer"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "pea protein",
+              "quote": "The egg replacer is pea protein, soy flour."
+            },
+            {
+              "value": "soy flour",
+              "quote": "The egg replacer is pea protein, soy flour."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "Item name for TAR-370 is not written in the note.",
+        "New supplier and new item code are not stated; the note does not say the replacer comes from a different supplier."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "5 May 2027",
+        "quote": "from 5 May 2027",
+        "span": [
+          126,
+          141
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-370",
+        "quote": "TAR-370",
+        "span": [
+          63,
+          70
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "whole eggs",
+        "quote": "replacing whole eggs",
+        "span": [
+          149,
+          169
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "egg replacer",
+        "quote": "egg replacer",
+        "span": [
+          175,
+          187
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "pea protein",
+        "quote": "The egg replacer is pea protein, soy flour.",
+        "span": [
+          203,
+          246
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "soy flour",
+        "quote": "The egg replacer is pea protein, soy flour.",
+        "span": [
+          203,
+          246
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

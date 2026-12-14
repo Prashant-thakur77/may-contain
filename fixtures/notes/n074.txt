@@ -1,0 +1,13 @@
+From: Ostrander Seasonings Regulatory <regulatory@ostrander.example>
+Subject: Quarterly product update Q3 2027
+
+Hello,
+
+Our Q3 updates, all effective 1 August 2027:
+
+- OST-600 Sea salt: new harvest site in the same salt works. No ingredient or specification changes.
+- OST-610 Vanilla extract: new breakdown is: vanilla bean extractives in water, alcohol, sugar
+- OST-650 Caesar seasoning: we are adding soy sauce powder to OST-650 for a rounder savoury taste.
+
+Regards,
+Ostrander Seasonings Regulatory

@@ -1,0 +1,154 @@
+{
+  "id": "n075",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "598a265c89b59e246e00bdb84418d31ea96c200a",
+  "recorded_at": "2026-12-14T19:57:09.073Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4645,
+    "usage": {
+      "input_tokens": 681,
+      "output_tokens": 1007,
+      "total_tokens": 1688
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils <qa@kestrel-oils.example>"
+      },
+      "effective_date": {
+        "value": "next month",
+        "quote": "next month we switch your sunflower oil"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "old_ingredient": {
+            "value": "sunflower oil",
+            "quote": "switch your sunflower oil"
+          },
+          "new_ingredient": {
+            "value": "sunflower and sesame oil blend",
+            "quote": "sunflower and sesame oil blend"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "sunflower",
+              "quote": "sunflower and sesame oil blend"
+            },
+            {
+              "value": "sesame oil",
+              "quote": "sunflower and sesame oil blend"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No item code or item name is given in the note.",
+        "The effective date is given only as \"next month\", with no exact date.",
+        "The note does not say whether the change comes from a new supplier."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils <qa@kestrel-oils.example>"
+      },
+      "effective_date": {
+        "value": "next month",
+        "quote": "next month we switch your sunflower oil"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": {
+            "value": "sunflower oil",
+            "quote": "switch your sunflower oil"
+          },
+          "new_ingredient": {
+            "value": "sunflower and sesame oil blend",
+            "quote": "sunflower and sesame oil blend"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "sunflower",
+              "quote": "sunflower and sesame oil blend"
+            },
+            {
+              "value": "sesame oil",
+              "quote": "sunflower and sesame oil blend"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No item code or item name is given in the note.",
+        "The effective date is given only as \"next month\", with no exact date.",
+        "The note does not say whether the change comes from a new supplier."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils <qa@kestrel-oils.example>",
+        "span": [
+          0,
+          44
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "next month",
+        "quote": "next month we switch your sunflower oil",
+        "span": [
+          71,
+          110
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "sunflower oil",
+        "quote": "switch your sunflower oil",
+        "span": [
+          85,
+          110
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sunflower and sesame oil blend",
+        "quote": "sunflower and sesame oil blend",
+        "span": [
+          116,
+          146
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "sunflower",
+        "quote": "sunflower and sesame oil blend",
+        "span": [
+          116,
+          146
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "sesame oil",
+        "quote": "sunflower and sesame oil blend",
+        "span": [
+          116,
+          146
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

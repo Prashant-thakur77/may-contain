@@ -1,0 +1,132 @@
+{
+  "id": "n039",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "cf6f395fbf3b30defa2e7824837de60e62b315e9",
+  "recorded_at": "2026-12-14T19:55:22.073Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4811,
+    "usage": {
+      "input_tokens": 686,
+      "output_tokens": 1085,
+      "total_tokens": 1771
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-140",
+            "quote": "BRN-140 rolled oats"
+          },
+          "item_name": {
+            "value": "rolled oats",
+            "quote": "BRN-140 rolled oats"
+          },
+          "new_ingredient": {
+            "value": "spelt flakes",
+            "quote": "adding spelt flakes"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the spelt flakes are made of, so no sub-ingredients are listed.",
+        "The note says spelt flakes are added at \"(10%)\" but does not explain what the 10% refers to."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-140",
+            "quote": "BRN-140 rolled oats"
+          },
+          "item_name": {
+            "value": "rolled oats",
+            "quote": "BRN-140 rolled oats"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "spelt flakes",
+            "quote": "adding spelt flakes"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the spelt flakes are made of, so no sub-ingredients are listed.",
+        "The note says spelt flakes are added at \"(10%)\" but does not explain what the 10% refers to."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027",
+        "span": [
+          100,
+          118
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-140",
+        "quote": "BRN-140 rolled oats",
+        "span": [
+          71,
+          90
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "rolled oats",
+        "quote": "BRN-140 rolled oats",
+        "span": [
+          71,
+          90
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "spelt flakes",
+        "quote": "adding spelt flakes",
+        "span": [
+          126,
+          145
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

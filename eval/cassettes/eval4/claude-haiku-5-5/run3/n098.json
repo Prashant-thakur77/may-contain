@@ -1,0 +1,118 @@
+{
+  "id": "n098",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "9f77e7857d92098a7d054ddfcd9abb6a90fdde95",
+  "recorded_at": "2026-12-14T19:58:18.597Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4412,
+    "usage": {
+      "input_tokens": 713,
+      "output_tokens": 999,
+      "total_tokens": 1712
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "CAL-450",
+            "quote": "CAL-450"
+          },
+          "item_name": {
+            "value": "Hulled sesame seeds",
+            "quote": "CAL-450 Hulled sesame seeds"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says the seeds may also be produced at Plant 3, but it does not give a new supplier name.",
+        "The note does not state the seeds' ingredient breakdown; it only says the seeds, origin and specification are the same.",
+        "The note does not say the item code changes; it says the item code is unchanged, so no new item code is given."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "CAL-450",
+            "quote": "CAL-450"
+          },
+          "item_name": {
+            "value": "Hulled sesame seeds",
+            "quote": "CAL-450 Hulled sesame seeds"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says the seeds may also be produced at Plant 3, but it does not give a new supplier name.",
+        "The note does not state the seeds' ingredient breakdown; it only says the seeds, origin and specification are the same.",
+        "The note does not say the item code changes; it says the item code is unchanged, so no new item code is given."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027",
+        "span": [
+          117,
+          134
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-450",
+        "quote": "CAL-450",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Hulled sesame seeds",
+        "quote": "CAL-450 Hulled sesame seeds",
+        "span": [
+          135,
+          162
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

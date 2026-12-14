@@ -1,0 +1,130 @@
+{
+  "id": "n065",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "f70bc7eacc1e583cc7aa016d544d11f59b47d1bc",
+  "recorded_at": "2026-12-14T19:49:30.939Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5181,
+    "usage": {
+      "input_tokens": 728,
+      "output_tokens": 1154,
+      "total_tokens": 1882
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "from 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-470",
+            "quote": "CAL-470"
+          },
+          "item_name": {
+            "value": "raisin mix",
+            "quote": "raisin mix"
+          },
+          "new_ingredient": {
+            "value": "chopped cashews",
+            "quote": "add chopped cashews"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note gives an approximate 90/10 raisins to nuts ratio for the mix, but does not say what the chopped cashews are made of. A spec sheet is said to follow."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "from 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-470",
+            "quote": "CAL-470"
+          },
+          "item_name": {
+            "value": "raisin mix",
+            "quote": "raisin mix"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "chopped cashews",
+            "quote": "add chopped cashews"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note gives an approximate 90/10 raisins to nuts ratio for the mix, but does not say what the chopped cashews are made of. A spec sheet is said to follow."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 June 2027",
+        "quote": "from 1 June 2027",
+        "span": [
+          131,
+          147
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-470",
+        "quote": "CAL-470",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "raisin mix",
+        "quote": "raisin mix",
+        "span": [
+          77,
+          87
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "chopped cashews",
+        "quote": "add chopped cashews",
+        "span": [
+          156,
+          175
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

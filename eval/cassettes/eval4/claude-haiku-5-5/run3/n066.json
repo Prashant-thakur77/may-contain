@@ -1,0 +1,132 @@
+{
+  "id": "n066",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "0852b01492caaded80ec4753d2ea411b4e25f564",
+  "recorded_at": "2026-12-14T19:56:36.652Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3460,
+    "usage": {
+      "input_tokens": 729,
+      "output_tokens": 730,
+      "total_tokens": 1459
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "01.03.2027",
+        "quote": "from 01.03.2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "the Caesar seasoning OST-650"
+          },
+          "new_ingredient": {
+            "value": "anchovies powder",
+            "quote": "anchovies powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No old ingredient is named because the note describes an addition.",
+        "The note does not give a breakdown of the anchovies powder."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "01.03.2027",
+        "quote": "from 01.03.2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "the Caesar seasoning OST-650"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "anchovies powder",
+            "quote": "anchovies powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No old ingredient is named because the note describes an addition.",
+        "The note does not give a breakdown of the anchovies powder."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "01.03.2027",
+        "quote": "from 01.03.2027",
+        "span": [
+          140,
+          155
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650",
+        "span": [
+          177,
+          184
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "the Caesar seasoning OST-650",
+        "span": [
+          156,
+          184
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "anchovies powder",
+        "quote": "anchovies powder",
+        "span": [
+          209,
+          225
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

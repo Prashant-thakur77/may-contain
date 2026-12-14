@@ -1,0 +1,134 @@
+{
+  "id": "n024",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "9d83ad2148a6511a40af300dd3225db9c74bcab8",
+  "recorded_at": "2026-12-14T19:41:34.820Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3747,
+    "usage": {
+      "input_tokens": 704,
+      "output_tokens": 816,
+      "total_tokens": 1520
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-710",
+            "quote": "in PEL-710"
+          },
+          "old_ingredient": {
+            "value": "cocoa powder",
+            "quote": "replacing cocoa powder"
+          },
+          "new_ingredient": {
+            "value": "carob powder",
+            "quote": "with carob powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for PEL-710 is not written in the note.",
+        "The note does not say what the carob powder is made of, so no sub-ingredients are listed.",
+        "The note does not give a new supplier or new item code for the carob powder."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-710",
+            "quote": "in PEL-710"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "cocoa powder",
+            "quote": "replacing cocoa powder"
+          },
+          "new_ingredient": {
+            "value": "carob powder",
+            "quote": "with carob powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for PEL-710 is not written in the note.",
+        "The note does not say what the carob powder is made of, so no sub-ingredients are listed.",
+        "The note does not give a new supplier or new item code for the carob powder."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027",
+        "span": [
+          134,
+          152
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-710",
+        "quote": "in PEL-710",
+        "span": [
+          201,
+          211
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "cocoa powder",
+        "quote": "replacing cocoa powder",
+        "span": [
+          160,
+          182
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "carob powder",
+        "quote": "with carob powder",
+        "span": [
+          183,
+          200
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

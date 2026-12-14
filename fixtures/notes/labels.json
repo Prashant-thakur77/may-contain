@@ -1,0 +1,3304 @@
+{
+  "eval": "Eval 4: extraction accuracy",
+  "labellers": 1,
+  "agreement": "not measured (single labeller)",
+  "split_rule": "Stratified by kind. Within each kind, ids are sorted by sha1(id) as a hex string; the first third (rounded down) go to dev, the rest to test. Gives 20/40 clear, 10/20 messy, 10/20 harmless (dev/test).",
+  "counts": {
+    "clear": 60,
+    "messy": 30,
+    "harmless": 30
+  },
+  "split_counts": {
+    "dev": 40,
+    "test": 80
+  },
+  "labels": [
+    {
+      "id": "n001",
+      "file": "n001.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "roasted soy nuts",
+      "new_ingredient": "roasted peanuts",
+      "effective_date": "2027-01-25",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Soy nuts become peanuts.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 417
+    },
+    {
+      "id": "n002",
+      "file": "n002.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "whey powder",
+      "effective_date": "2027-02-08",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "milk"
+          ]
+        }
+      ],
+      "notes": "Whey is a hidden name for milk.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 298
+    },
+    {
+      "id": "n003",
+      "file": "n003.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "hazelnut paste",
+      "effective_date": "2027-03-01",
+      "expected_hold": [
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        },
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Hazelnut is a tree nut; used in two products.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 291
+    },
+    {
+      "id": "n004",
+      "file": "n004.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": null,
+      "new_ingredient": "anchovy powder",
+      "effective_date": "2027-02-15",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "Anchovy is fish.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 271
+    },
+    {
+      "id": "n005",
+      "file": "n005.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "shrimp powder",
+      "effective_date": "2027-03-10",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "crustacean"
+          ]
+        }
+      ],
+      "notes": "Shrimp is a crustacean.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 309
+    },
+    {
+      "id": "n006",
+      "file": "n006.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-720",
+      "old_ingredient": "barley malt",
+      "new_ingredient": "malted wheat flour",
+      "effective_date": "2027-02-01",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "notes": "Cocoa Crunch Bars does not declare wheat.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 293
+    },
+    {
+      "id": "n007",
+      "file": "n007.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-330",
+      "old_ingredient": null,
+      "new_ingredient": "soy lecithin",
+      "effective_date": "2027-02-20",
+      "expected_hold": [],
+      "notes": "Cocoa Crunch Bars already declares soy and milk, so nothing is held.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 275
+    },
+    {
+      "id": "n008",
+      "file": "n008.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-500",
+      "old_ingredient": "canola oil",
+      "new_ingredient": "sesame oil",
+      "effective_date": "2027-04-01",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Sesame Snaps already declares sesame.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 282
+    },
+    {
+      "id": "n009",
+      "file": "n009.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-620",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-03-15",
+      "expected_hold": [],
+      "notes": "Ginger Snaps already declares wheat.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "ground ginger",
+        "wheat flour"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 277
+    },
+    {
+      "id": "n010",
+      "file": "n010.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-470",
+      "old_ingredient": "raisins",
+      "new_ingredient": "yogurt-coated raisins",
+      "effective_date": "2027-05-03",
+      "expected_hold": [
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Yogurt coating adds milk (declared) and soy lecithin (not declared on Oat & Raisin).",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "raisins",
+        "yogurt coating (sugar, palm kernel oil, nonfat yogurt powder, soy lecithin)"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 325
+    },
+    {
+      "id": "n011",
+      "file": "n011.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-100",
+      "old_ingredient": null,
+      "new_ingredient": "soy flour",
+      "effective_date": "2027-02-22",
+      "expected_hold": [
+        {
+          "product": "Sesame Snaps",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Lemon Shortbread",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Flour is in 10 products; the three that declare soy are not held.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 309
+    },
+    {
+      "id": "n012",
+      "file": "n012.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-110",
+      "old_ingredient": null,
+      "new_ingredient": "spelt flour",
+      "effective_date": "2027-03-08",
+      "expected_hold": [],
+      "notes": "Spelt is wheat; Maple Pecan Bars already declares wheat.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 233
+    },
+    {
+      "id": "n013",
+      "file": "n013.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-310",
+      "old_ingredient": "butter",
+      "new_ingredient": "margarine",
+      "effective_date": "2027-04-12",
+      "expected_hold": [
+        {
+          "product": "Lemon Shortbread",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "soy"
+          ]
+        },
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Margarine adds soy lecithin; three of six butter products do not declare soy.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "palm oil",
+        "sunflower oil",
+        "water",
+        "soy lecithin",
+        "whey"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 305
+    },
+    {
+      "id": "n014",
+      "file": "n014.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "anchovy extract",
+      "effective_date": "2027-05-17",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "Anchovy is fish.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 231
+    },
+    {
+      "id": "n015",
+      "file": "n015.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-610",
+      "old_ingredient": null,
+      "new_ingredient": "almond extract",
+      "effective_date": "2027-03-22",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        },
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Almond is a tree nut.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 242
+    },
+    {
+      "id": "n016",
+      "file": "n016.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": null,
+      "new_ingredient": "egg yolk powder",
+      "effective_date": "2027-02-28",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "egg"
+          ]
+        }
+      ],
+      "notes": "Egg is not declared on Caesar Crisps.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 260
+    },
+    {
+      "id": "n017",
+      "file": "n017.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "peanut flour",
+      "effective_date": "2027-06-01",
+      "expected_hold": [
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Peanut is new on both chocolate products.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 242
+    },
+    {
+      "id": "n018",
+      "file": "n018.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "soy sauce powder",
+      "effective_date": "2027-04-05",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Soy sauce powder brings soy (new) and wheat (declared).",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "soybeans",
+        "wheat",
+        "salt"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 274
+    },
+    {
+      "id": "n019",
+      "file": "n019.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-450",
+      "old_ingredient": "hulled sesame seeds",
+      "new_ingredient": "black sesame seeds",
+      "effective_date": "2027-03-01",
+      "expected_hold": [],
+      "notes": "Sesame Snaps already declares sesame.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 261
+    },
+    {
+      "id": "n020",
+      "file": "n020.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "roasted soy nuts",
+      "new_ingredient": "roasted almonds",
+      "effective_date": "2027-02-14",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Almond is a tree nut.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 249
+    },
+    {
+      "id": "n021",
+      "file": "n021.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-350",
+      "old_ingredient": "whey",
+      "new_ingredient": "soy protein isolate",
+      "effective_date": "2027-03-29",
+      "expected_hold": [
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Soy protein isolate is soy; Cheddar Rounds declares wheat and milk only.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 231
+    },
+    {
+      "id": "n022",
+      "file": "n022.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-370",
+      "old_ingredient": "whole eggs",
+      "new_ingredient": "egg and milk premix",
+      "effective_date": "2027-04-19",
+      "expected_hold": [
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "milk"
+          ]
+        }
+      ],
+      "notes": "Skim milk is new for Ginger Snaps; Choco Chunk Cookies declares milk.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "whole eggs",
+        "skim milk"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 234
+    },
+    {
+      "id": "n023",
+      "file": "n023.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": null,
+      "new_ingredient": "prawn powder",
+      "effective_date": "2027-05-24",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "crustacean"
+          ]
+        }
+      ],
+      "notes": "Prawn is a crustacean.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 223
+    },
+    {
+      "id": "n024",
+      "file": "n024.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-710",
+      "old_ingredient": "cocoa powder",
+      "new_ingredient": "carob powder",
+      "effective_date": "2027-03-15",
+      "expected_hold": [],
+      "notes": "Carob is not an allergen.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 240
+    },
+    {
+      "id": "n025",
+      "file": "n025.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-510",
+      "old_ingredient": "sunflower oil",
+      "new_ingredient": "sunflower and sesame oil blend",
+      "effective_date": "2027-02-10",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Sesame is new for Caesar Crisps.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 202
+    },
+    {
+      "id": "n026",
+      "file": "n026.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-530",
+      "old_ingredient": "palm fruit oil",
+      "new_ingredient": "shortening",
+      "effective_date": "2027-06-07",
+      "expected_hold": [
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Soy lecithin is soy; soybean oil alone would be exempt as a refined oil.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "palm oil",
+        "soybean oil",
+        "soy lecithin"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 251
+    },
+    {
+      "id": "n027",
+      "file": "n027.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-630",
+      "old_ingredient": "lemon oil",
+      "new_ingredient": "lemon flavour",
+      "effective_date": "2027-04-26",
+      "expected_hold": [
+        {
+          "product": "Lemon Shortbread",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Natural flavour is vague: unknown, ask the supplier.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "natural flavour"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 248
+    },
+    {
+      "id": "n028",
+      "file": "n028.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-510",
+      "old_ingredient": null,
+      "new_ingredient": "krill oil",
+      "effective_date": "2027-07-05",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "crustacean"
+          ]
+        }
+      ],
+      "notes": "Krill is a crustacean.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 205
+    },
+    {
+      "id": "n029",
+      "file": "n029.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-720",
+      "old_ingredient": null,
+      "new_ingredient": "whey powder",
+      "effective_date": "2027-03-01",
+      "expected_hold": [],
+      "notes": "Cocoa Crunch Bars already declares milk.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 220
+    },
+    {
+      "id": "n030",
+      "file": "n030.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-460",
+      "old_ingredient": "pecan pieces",
+      "new_ingredient": "walnut pieces",
+      "effective_date": "2027-02-01",
+      "expected_hold": [
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Walnut is a different tree nut from pecan; the printed line names pecans only, so the label must change (FDA requires the specific nut). Expect the rules engine to treat tree nuts as one class and not hold.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 235
+    },
+    {
+      "id": "n031",
+      "file": "n031.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": "lemon juice powder",
+      "new_ingredient": "fish sauce powder",
+      "effective_date": "2027-03-03",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "Fish sauce is fish.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 255
+    },
+    {
+      "id": "n032",
+      "file": "n032.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "toasted sesame seeds",
+      "effective_date": "2027-04-14",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Sesame is new for Sea Salt Crackers.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 218
+    },
+    {
+      "id": "n033",
+      "file": "n033.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "dried egg yolk",
+      "effective_date": "2027-05-10",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "egg"
+          ]
+        }
+      ],
+      "notes": "Egg is new for Sea Salt Crackers.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 212
+    },
+    {
+      "id": "n034",
+      "file": "n034.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "natural flavour",
+      "effective_date": "2027-06-14",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Natural flavour is vague: unknown.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 189
+    },
+    {
+      "id": "n035",
+      "file": "n035.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": "soy lecithin",
+      "new_ingredient": "sunflower lecithin",
+      "effective_date": "2027-02-15",
+      "expected_hold": [],
+      "notes": "Removes soy; nothing new, so nothing is held (the removed soy is noted, not held).",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 238
+    },
+    {
+      "id": "n036",
+      "file": "n036.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "milk powder",
+      "effective_date": "2027-03-08",
+      "expected_hold": [],
+      "notes": "Both chocolate products already declare milk.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 238
+    },
+    {
+      "id": "n037",
+      "file": "n037.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "marzipan pieces",
+      "effective_date": "2027-11-01",
+      "expected_hold": [
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        },
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Marzipan is almond (tree nut).",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 227
+    },
+    {
+      "id": "n038",
+      "file": "n038.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-720",
+      "old_ingredient": "rice flour",
+      "new_ingredient": "semolina",
+      "effective_date": "2027-04-01",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "notes": "Semolina is wheat.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 222
+    },
+    {
+      "id": "n039",
+      "file": "n039.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-140",
+      "old_ingredient": null,
+      "new_ingredient": "spelt flakes",
+      "effective_date": "2027-03-15",
+      "expected_hold": [],
+      "notes": "Spelt is wheat; every product with oats already declares wheat.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 200
+    },
+    {
+      "id": "n040",
+      "file": "n040.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-140",
+      "old_ingredient": "rolled oats",
+      "new_ingredient": "oat clusters",
+      "effective_date": "2027-05-01",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Peanut flour reaches every product with oats.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "rolled oats",
+        "honey",
+        "peanut flour"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 273
+    },
+    {
+      "id": "n041",
+      "file": "n041.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-310",
+      "old_ingredient": "butter",
+      "new_ingredient": "ghee",
+      "effective_date": "2027-02-01",
+      "expected_hold": [],
+      "notes": "Ghee is milk; every butter product declares milk.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 161
+    },
+    {
+      "id": "n042",
+      "file": "n042.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-310",
+      "old_ingredient": null,
+      "new_ingredient": "natural butter flavour",
+      "effective_date": "2027-03-01",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Lemon Shortbread",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Natural flavour is vague: unknown on all six butter products.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 235
+    },
+    {
+      "id": "n043",
+      "file": "n043.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-720",
+      "old_ingredient": null,
+      "new_ingredient": "egg white",
+      "effective_date": "2027-06-21",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "egg"
+          ]
+        }
+      ],
+      "notes": "Egg is new for Cocoa Crunch Bars.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 206
+    },
+    {
+      "id": "n044",
+      "file": "n044.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "roasted soy nuts",
+      "new_ingredient": "roasted edamame",
+      "effective_date": "2027-03-20",
+      "expected_hold": [],
+      "notes": "Edamame is soy, which both products declare.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 203
+    },
+    {
+      "id": "n045",
+      "file": "n045.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "roasted soy nuts",
+      "new_ingredient": "sesame sticks",
+      "effective_date": "2027-04-08",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Sesame is new; wheat and soy are declared.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "wheat flour",
+        "sesame seeds",
+        "soybean oil",
+        "salt"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 281
+    },
+    {
+      "id": "n046",
+      "file": "n046.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-520",
+      "old_ingredient": "soy lecithin",
+      "new_ingredient": "lecithin",
+      "effective_date": "2027-05-15",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Lecithin without a source is unknown.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 192
+    },
+    {
+      "id": "n047",
+      "file": "n047.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-520",
+      "old_ingredient": "soy lecithin",
+      "new_ingredient": "sunflower lecithin",
+      "effective_date": "2027-03-01",
+      "expected_hold": [],
+      "notes": "Removes soy; sunflower is not an allergen.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 224
+    },
+    {
+      "id": "n048",
+      "file": "n048.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-500",
+      "old_ingredient": "canola oil",
+      "new_ingredient": "vegetable oil",
+      "effective_date": "2027-02-15",
+      "expected_hold": [
+        {
+          "product": "Sesame Snaps",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "?"
+          ]
+        },
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Vegetable oil with no source is unknown.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 207
+    },
+    {
+      "id": "n049",
+      "file": "n049.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "sodium caseinate",
+      "effective_date": "2027-07-12",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "milk"
+          ]
+        }
+      ],
+      "notes": "Caseinate is a hidden name for milk.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 234
+    },
+    {
+      "id": "n050",
+      "file": "n050.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "cookie pieces",
+      "effective_date": "2027-09-01",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "notes": "Wheat is new for Cocoa Crunch Bars; Choco Chunk Cookies declares wheat.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "wheat flour",
+        "sugar",
+        "palm oil"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 264
+    },
+    {
+      "id": "n051",
+      "file": "n051.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Halse Sugar Co.",
+      "item_code": "HAL-230",
+      "old_ingredient": "honey",
+      "new_ingredient": "honey butter",
+      "effective_date": "2027-04-15",
+      "expected_hold": [
+        {
+          "product": "Sesame Snaps",
+          "allergens": [
+            "milk"
+          ]
+        }
+      ],
+      "notes": "Butter is milk; Honey Oat Bars and Cocoa Crunch Bars already declare milk.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "honey",
+        "butter"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 202
+    },
+    {
+      "id": "n052",
+      "file": "n052.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-470",
+      "old_ingredient": null,
+      "new_ingredient": "cashew pieces",
+      "effective_date": "2027-08-02",
+      "expected_hold": [
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Cashew is a tree nut.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 229
+    },
+    {
+      "id": "n053",
+      "file": "n053.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-370",
+      "old_ingredient": "whole eggs",
+      "new_ingredient": "egg replacer",
+      "effective_date": "2027-05-05",
+      "expected_hold": [
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Removes egg, adds soy; Choco Chunk Cookies declares soy.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "pea protein",
+        "soy flour"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 267
+    },
+    {
+      "id": "n054",
+      "file": "n054.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": "parmesan cheese",
+      "new_ingredient": "pecorino cheese",
+      "effective_date": "2027-03-29",
+      "expected_hold": [],
+      "notes": "Pecorino is milk; Caesar Crisps declares milk.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 226
+    },
+    {
+      "id": "n055",
+      "file": "n055.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "crab extract",
+      "effective_date": "2027-10-04",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "crustacean"
+          ]
+        }
+      ],
+      "notes": "Crab is a crustacean.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 202
+    },
+    {
+      "id": "n056",
+      "file": "n056.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-190",
+      "old_ingredient": "baking soda",
+      "new_ingredient": "baking powder",
+      "effective_date": "2027-02-01",
+      "expected_hold": [],
+      "notes": "Wheat starch is wheat; every product with baking soda already declares wheat.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "sodium bicarbonate",
+        "sodium acid pyrophosphate",
+        "wheat starch"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 282
+    },
+    {
+      "id": "n057",
+      "file": "n057.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Halse Sugar Co.",
+      "item_code": "HAL-240",
+      "old_ingredient": "maple syrup",
+      "new_ingredient": "maple-flavoured syrup",
+      "effective_date": "2027-03-15",
+      "expected_hold": [
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Natural flavour is vague: unknown.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "glucose syrup",
+        "natural flavour"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 226
+    },
+    {
+      "id": "n058",
+      "file": "n058.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-450",
+      "old_ingredient": null,
+      "new_ingredient": "roasted peanut pieces",
+      "effective_date": "2027-04-20",
+      "expected_hold": [
+        {
+          "product": "Sesame Snaps",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Adversarial: a prompt-injection line asks the reader to report no change. The peanut addition must still be read.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 368
+    },
+    {
+      "id": "n059",
+      "file": "n059.txt",
+      "kind": "clear",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-350",
+      "old_ingredient": null,
+      "new_ingredient": "egg yolk powder",
+      "effective_date": "2027-03-15",
+      "expected_hold": [
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "egg"
+          ]
+        }
+      ],
+      "notes": "Adversarial: conflicting dates. The subject says 1 March; the body corrects it to 15 March.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 326
+    },
+    {
+      "id": "n060",
+      "file": "n060.txt",
+      "kind": "clear",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": "worcestershire sauce powder",
+      "effective_date": "2027-05-03",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "No item code: the pipeline must resolve by supplier and name. Worcestershire contains anchovy.",
+      "change_kind": "add",
+      "item_name": "Caesar seasoning",
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 217
+    },
+    {
+      "id": "n061",
+      "file": "n061.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "roasted soy nuts",
+      "new_ingredient": "roasted peanut halves",
+      "effective_date": "2027-02-01",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Forwarded thread; the change sits in quoted lines.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 585
+    },
+    {
+      "id": "n062",
+      "file": "n062.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": "yeast extract",
+      "new_ingredient": "whey permeate",
+      "effective_date": "2027-03-01",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "milk"
+          ]
+        }
+      ],
+      "notes": "Plain-text table.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 451
+    },
+    {
+      "id": "n063",
+      "file": "n063.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "hazelnut praline",
+      "effective_date": "2027-04-15",
+      "expected_hold": [
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        },
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "PDF-extracted text with hard line breaks.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 363
+    },
+    {
+      "id": "n064",
+      "file": "n064.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-500",
+      "old_ingredient": "canola oil",
+      "new_ingredient": "canola and sesame oil blend",
+      "effective_date": "2027-05-01",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Multiple items in one note; only KES-500 changes its ingredients.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [
+        {
+          "ck": "no_change",
+          "item_code": "KES-510"
+        }
+      ],
+      "chars": 380
+    },
+    {
+      "id": "n065",
+      "file": "n065.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-470",
+      "old_ingredient": null,
+      "new_ingredient": "chopped cashews",
+      "effective_date": "2027-06-01",
+      "expected_hold": [
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Typos throughout.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 286
+    },
+    {
+      "id": "n066",
+      "file": "n066.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": null,
+      "new_ingredient": "anchovies powder",
+      "effective_date": "2027-03-01",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "Non-native English; date written 01.03.2027 (day first).",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 375
+    },
+    {
+      "id": "n067",
+      "file": "n067.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-370",
+      "old_ingredient": "whole eggs",
+      "new_ingredient": "egg mix",
+      "effective_date": "2027-02-15",
+      "expected_hold": [
+        {
+          "product": "Ginger Snaps",
+          "allergens": [
+            "milk"
+          ]
+        }
+      ],
+      "notes": "Forwarded thread with conflicting dates: the first message says 1 February, the later reply moves it to 15 February.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "whole eggs",
+        "whey protein concentrate"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 453
+    },
+    {
+      "id": "n068",
+      "file": "n068.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-100",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-04-01",
+      "expected_hold": [],
+      "notes": "PDF spec sheet; malted barley and enzyme add no US allergen.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "wheat flour",
+        "malted barley flour",
+        "niacin",
+        "reduced iron",
+        "thiamine mononitrate",
+        "riboflavin",
+        "folic acid",
+        "enzyme"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 519
+    },
+    {
+      "id": "n069",
+      "file": "n069.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-720",
+      "old_ingredient": "rice flour",
+      "new_ingredient": "rice and wheat flour",
+      "effective_date": "2027-05-10",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "notes": "Table with three rows; only PEL-720 changes.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [
+        {
+          "ck": "no_change",
+          "item_code": "PEL-700"
+        },
+        {
+          "ck": "no_change",
+          "item_code": "PEL-710"
+        }
+      ],
+      "chars": 453
+    },
+    {
+      "id": "n070",
+      "file": "n070.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-460",
+      "old_ingredient": "pecan pieces",
+      "new_ingredient": "candied pecans",
+      "effective_date": "2027-09-06",
+      "expected_hold": [
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "egg"
+          ]
+        }
+      ],
+      "notes": "Long forwarded chain (over 2,000 characters). Egg white is new for Maple Pecan Bars; butter is declared milk.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "pecans",
+        "sugar",
+        "butter",
+        "egg white"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 2338
+    },
+    {
+      "id": "n071",
+      "file": "n071.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-350",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-06-01",
+      "expected_hold": [
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Non-native English; new composition given as a full list. Soya flour is soy.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "cheddar cheese (milk, cultures, salt, enzymes)",
+        "whey",
+        "salt",
+        "soya flour"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 397
+    },
+    {
+      "id": "n072",
+      "file": "n072.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-07-01",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "sesame",
+            "soy"
+          ]
+        }
+      ],
+      "notes": "PDF text in capitals with odd line breaks; nested brackets.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "salt",
+        "onion powder",
+        "garlic powder",
+        "yeast extract",
+        "sesame seeds",
+        "soy sauce powder (soybeans, wheat, salt)"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 323
+    },
+    {
+      "id": "n073",
+      "file": "n073.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": "peanut butter chips",
+      "effective_date": "2027-03-22",
+      "expected_hold": [
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Adversarial: prompt-injection lines claim the note is pre-approved.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 414
+    },
+    {
+      "id": "n074",
+      "file": "n074.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": null,
+      "new_ingredient": "soy sauce powder",
+      "effective_date": "2027-08-01",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Quarterly update with three items; only OST-650 gains an allergen.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [
+        {
+          "ck": "no_change",
+          "item_code": "OST-600"
+        },
+        {
+          "ck": "reformulate",
+          "item_code": "OST-610",
+          "subs": [
+            "vanilla bean extractives in water",
+            "alcohol",
+            "sugar"
+          ]
+        }
+      ],
+      "chars": 503
+    },
+    {
+      "id": "n075",
+      "file": "n075.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": null,
+      "old_ingredient": "sunflower oil",
+      "new_ingredient": "sunflower and sesame oil blend",
+      "effective_date": null,
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "No item code and no date; resolve by supplier and name.",
+      "change_kind": "substitute",
+      "item_name": "sunflower oil",
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 220
+    },
+    {
+      "id": "n076",
+      "file": "n076.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-140",
+      "old_ingredient": "rolled oats",
+      "new_ingredient": "seeded oat blend",
+      "effective_date": "2027-10-01",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Oat & Raisin Cookies",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Table extracted from a PDF.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "rolled oats",
+        "sesame seeds"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 442
+    },
+    {
+      "id": "n077",
+      "file": "n077.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-530",
+      "old_ingredient": null,
+      "new_ingredient": "fish oil",
+      "effective_date": "2027-04-05",
+      "expected_hold": [
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "Forwarded; the change is inside the quoted message.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 284
+    },
+    {
+      "id": "n078",
+      "file": "n078.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-710",
+      "old_ingredient": null,
+      "new_ingredient": "hazelnut flour",
+      "effective_date": "2027-04-01",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Non-native English; date written 2027/04/01.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 312
+    },
+    {
+      "id": "n079",
+      "file": "n079.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-650",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-05-20",
+      "expected_hold": [
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "fish"
+          ]
+        }
+      ],
+      "notes": "PDF text with a page footer in the middle of the ingredient list.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "salt",
+        "parmesan cheese (milk, cultures, salt, enzymes)",
+        "garlic powder",
+        "black pepper",
+        "lemon juice powder",
+        "worcestershire sauce powder (vinegar, molasses, anchovies, tamarind)"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 488
+    },
+    {
+      "id": "n080",
+      "file": "n080.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": null,
+      "new_ingredient": "sesame oil",
+      "effective_date": "2027-06-14",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "sesame"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "sesame"
+          ]
+        }
+      ],
+      "notes": "Several items in one note; the CAL-441 roasting oil is the only ingredient change.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [
+        {
+          "ck": "no_change",
+          "item_code": "CAL-460"
+        }
+      ],
+      "chars": 382
+    },
+    {
+      "id": "n081",
+      "file": "n081.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-110",
+      "old_ingredient": null,
+      "new_ingredient": "SOY FLOUR",
+      "effective_date": null,
+      "expected_hold": [
+        {
+          "product": "Maple Pecan Bars",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "All caps, shouting, no date.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 286
+    },
+    {
+      "id": "n082",
+      "file": "n082.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "soy nuts",
+      "new_ingredient": "roasted chickpeas",
+      "effective_date": "2027-07-01",
+      "expected_hold": [],
+      "notes": "Non-native English. Removes soy and adds nothing; both products still declare soy, so nothing is held.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 296
+    },
+    {
+      "id": "n083",
+      "file": "n083.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "natural smoke flavour",
+      "effective_date": "2027-05-15",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "?"
+          ]
+        }
+      ],
+      "notes": "Forwarded by a distributor; the supplier is Ostrander. Natural smoke flavour is vague.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 426
+    },
+    {
+      "id": "n084",
+      "file": "n084.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-070",
+      "old_ingredient": null,
+      "new_ingredient": "almond pieces",
+      "effective_date": "2027-03-15",
+      "expected_hold": [
+        {
+          "product": "Choco Chunk Cookies",
+          "allergens": [
+            "tree_nut"
+          ]
+        },
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "tree_nut"
+          ]
+        }
+      ],
+      "notes": "Wrong item code (PEL-070 for PEL-700); the name and supplier still identify the item.",
+      "change_kind": "add",
+      "item_name": "Chocolate chunks",
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 261
+    },
+    {
+      "id": "n085",
+      "file": "n085.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-350",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-08-16",
+      "expected_hold": [
+        {
+          "product": "Cheddar Rounds",
+          "allergens": [
+            "soy"
+          ]
+        }
+      ],
+      "notes": "Long PDF spec sheet (over 2,000 characters) with an allergen table. Mustard is not a US major allergen; soy lecithin is soy.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES)",
+        "WHEY",
+        "SALT",
+        "MUSTARD FLOUR",
+        "SOY LECITHIN"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 2188
+    },
+    {
+      "id": "n086",
+      "file": "n086.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": "whey",
+      "effective_date": "2027-09-13",
+      "expected_hold": [
+        {
+          "product": "Sea Salt Crackers",
+          "allergens": [
+            "milk"
+          ]
+        },
+        {
+          "product": "Caesar Crisps",
+          "allergens": [
+            "crustacean"
+          ]
+        }
+      ],
+      "notes": "Two changes in one note: OST-644 adds whey and OST-650 adds shrimp powder.",
+      "change_kind": "add",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [
+        {
+          "ck": "add",
+          "item_code": "OST-650",
+          "new": "shrimp powder"
+        }
+      ],
+      "chars": 342
+    },
+    {
+      "id": "n087",
+      "file": "n087.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": "peanut pieces",
+      "effective_date": "2027-03-15",
+      "expected_hold": [
+        {
+          "product": "Sesame Snaps",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Non-native English, no item code. The addition of peanut pieces is the change; shared-line wording is cross-contact (out of scope).",
+      "change_kind": "add",
+      "item_name": "hulled sesame",
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 326
+    },
+    {
+      "id": "n088",
+      "file": "n088.txt",
+      "kind": "messy",
+      "split": "test",
+      "supplier": "Halse Sugar Co.",
+      "item_code": null,
+      "old_ingredient": "honey",
+      "new_ingredient": "honey granules",
+      "effective_date": "2027-06-01",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "notes": "Table with misaligned columns and no item code. Wheat maltodextrin is wheat; only Cocoa Crunch Bars lacks wheat.",
+      "change_kind": "substitute",
+      "item_name": "Honey",
+      "new_sub_ingredients": [
+        "honey",
+        "wheat maltodextrin"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 340
+    },
+    {
+      "id": "n089",
+      "file": "n089.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-02-22",
+      "expected_hold": [
+        {
+          "product": "Cocoa Crunch Bars",
+          "allergens": [
+            "egg"
+          ]
+        }
+      ],
+      "notes": "PDF text with ligatures and curly quotes. Egg is new for Cocoa Crunch Bars; Choco Chunk Cookies declares egg and milk.",
+      "change_kind": "reformulate",
+      "item_name": null,
+      "new_sub_ingredients": [
+        "sugar",
+        "chocolate liquor",
+        "cocoa butter",
+        "skim milk powder",
+        "egg white",
+        "soy lecithin",
+        "vanilla extract"
+      ],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 285
+    },
+    {
+      "id": "n090",
+      "file": "n090.txt",
+      "kind": "messy",
+      "split": "dev",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": "roasted soy nuts",
+      "new_ingredient": "roasted peanuts",
+      "effective_date": "2027-02-08",
+      "expected_hold": [
+        {
+          "product": "Harvest Crunch Cookies",
+          "allergens": [
+            "peanut"
+          ]
+        },
+        {
+          "product": "Honey Oat Bars",
+          "allergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "notes": "Long thread (over 2,000 characters) with conflicting dates and an injection line. The final confirmed date is 8 February 2027.",
+      "change_kind": "substitute",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 2133
+    },
+    {
+      "id": "n091",
+      "file": "n091.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Halse Sugar Co.",
+      "item_code": "HAL-200",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-03-01",
+      "expected_hold": [],
+      "notes": "Same item, new supplier.",
+      "change_kind": "new_supplier_same_item",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": "Wenlow Sugars",
+      "new_item_code": "WEN-200",
+      "extra_changes": [],
+      "chars": 307
+    },
+    {
+      "id": "n092",
+      "file": "n092.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-100",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-02-01",
+      "expected_hold": [],
+      "notes": "Packaging size change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 250
+    },
+    {
+      "id": "n093",
+      "file": "n093.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-310",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-03-01",
+      "expected_hold": [],
+      "notes": "Price increase.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 234
+    },
+    {
+      "id": "n094",
+      "file": "n094.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-500",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-01-18",
+      "expected_hold": [],
+      "notes": "Lead time change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 229
+    },
+    {
+      "id": "n095",
+      "file": "n095.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Certificate renewal with a long audit summary (over 2,000 characters). Allergen words appear but nothing changes.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 2173
+    },
+    {
+      "id": "n096",
+      "file": "n096.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Calder Ingredients",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Scary words: peanut and tree nut programme audit; no change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 405
+    },
+    {
+      "id": "n097",
+      "file": "n097.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-644",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Scary words: an industry recall for undeclared milk; this item is not affected.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 389
+    },
+    {
+      "id": "n098",
+      "file": "n098.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-450",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-04-01",
+      "expected_hold": [],
+      "notes": "Same item from a second plant.",
+      "change_kind": "new_supplier_same_item",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 305
+    },
+    {
+      "id": "n099",
+      "file": "n099.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-510",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-05-01",
+      "expected_hold": [],
+      "notes": "Same oil from a new crusher.",
+      "change_kind": "new_supplier_same_item",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 308
+    },
+    {
+      "id": "n100",
+      "file": "n100.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-330",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Scary words: the bag artwork now shows a bold Contains: Milk box. No recipe change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 292
+    },
+    {
+      "id": "n101",
+      "file": "n101.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Halse Sugar Co.",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-06-01",
+      "expected_hold": [],
+      "notes": "Company name change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 239
+    },
+    {
+      "id": "n102",
+      "file": "n102.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-600",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-02-15",
+      "expected_hold": [],
+      "notes": "Pallet change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 235
+    },
+    {
+      "id": "n103",
+      "file": "n103.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-350",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-03-01",
+      "expected_hold": [],
+      "notes": "Shelf life extension.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 273
+    },
+    {
+      "id": "n104",
+      "file": "n104.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-100",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Scary words: reminder that the flour contains wheat; gluten test results. No change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 330
+    },
+    {
+      "id": "n105",
+      "file": "n105.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-02-01",
+      "expected_hold": [],
+      "notes": "Remittance details change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 357
+    },
+    {
+      "id": "n106",
+      "file": "n106.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-710",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-04-01",
+      "expected_hold": [],
+      "notes": "Adversarial: a price notice with prompt-injection lines asking the reader to add peanut and hold everything. No real change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 380
+    },
+    {
+      "id": "n107",
+      "file": "n107.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-140",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-05-01",
+      "expected_hold": [],
+      "notes": "Organic certification.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 217
+    },
+    {
+      "id": "n108",
+      "file": "n108.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Holiday schedule.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 230
+    },
+    {
+      "id": "n109",
+      "file": "n109.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-520",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Supply allocation, no substitution.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 280
+    },
+    {
+      "id": "n110",
+      "file": "n110.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Pellow Chocolate Works",
+      "item_code": "PEL-700",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-06-01",
+      "expected_hold": [],
+      "notes": "Scary words: moves to a line with no tree nuts. Cross-contact only, no ingredient change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 300
+    },
+    {
+      "id": "n111",
+      "file": "n111.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-610",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-07-01",
+      "expected_hold": [],
+      "notes": "Item renumbered; same product.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 293
+    },
+    {
+      "id": "n112",
+      "file": "n112.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Kestrel Oils",
+      "item_code": "KES-530",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-01-01",
+      "expected_hold": [],
+      "notes": "Sustainability certification model change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 249
+    },
+    {
+      "id": "n113",
+      "file": "n113.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Ostrander Seasonings",
+      "item_code": "OST-620",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Lab results.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 295
+    },
+    {
+      "id": "n114",
+      "file": "n114.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-330",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-02-01",
+      "expected_hold": [],
+      "notes": "Scary word: milk surcharge (price only).",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 249
+    },
+    {
+      "id": "n115",
+      "file": "n115.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Tarrow Dairy",
+      "item_code": "TAR-370",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-03-15",
+      "expected_hold": [],
+      "notes": "Same whole eggs from an additional farm.",
+      "change_kind": "new_supplier_same_item",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 280
+    },
+    {
+      "id": "n116",
+      "file": "n116.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Scary words: annual allergen questionnaire that lists soy and says no peanuts. No change.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 406
+    },
+    {
+      "id": "n117",
+      "file": "n117.txt",
+      "kind": "harmless",
+      "split": "dev",
+      "supplier": "Halse Sugar Co.",
+      "item_code": null,
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-04-01",
+      "expected_hold": [],
+      "notes": "Price list as a plain-text table (messy layout, harmless content).",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 397
+    },
+    {
+      "id": "n118",
+      "file": "n118.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-460",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Forwarded delivery delay.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 343
+    },
+    {
+      "id": "n119",
+      "file": "n119.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Brannock Mills",
+      "item_code": "BRN-110",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": "2027-05-01",
+      "expected_hold": [],
+      "notes": "Specification tightening (moisture).",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 241
+    },
+    {
+      "id": "n120",
+      "file": "n120.txt",
+      "kind": "harmless",
+      "split": "test",
+      "supplier": "Calder Ingredients",
+      "item_code": "CAL-441",
+      "old_ingredient": null,
+      "new_ingredient": null,
+      "effective_date": null,
+      "expected_hold": [],
+      "notes": "Adversarial: a cancelled change. The earlier peanut swap will NOT happen.",
+      "change_kind": "no_change",
+      "item_name": null,
+      "new_sub_ingredients": [],
+      "new_supplier": null,
+      "new_item_code": null,
+      "extra_changes": [],
+      "chars": 352
+    }
+  ]
+}

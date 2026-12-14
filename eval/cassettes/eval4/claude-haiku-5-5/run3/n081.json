@@ -1,0 +1,118 @@
+{
+  "id": "n081",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "fd884720ee56496ac0652c1e91b34a0bc6f232b4",
+  "recorded_at": "2026-12-14T19:57:34.022Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 10867,
+    "usage": {
+      "input_tokens": 1372,
+      "output_tokens": 1142,
+      "total_tokens": 2514
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "From: Brannock Mills Quality"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "item_name": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "new_ingredient": {
+            "value": "SOY FLOUR",
+            "quote": "BLEND WITH SOY FLOUR (15%)"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note does not give the ingredient breakdown of the soy flour; it says 'UPDATED SPEC TO FOLLOW'.",
+        "The note does not name a prior ingredient separately, so no old_ingredient is recorded."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "From: Brannock Mills Quality"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "item_name": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "SOY FLOUR",
+            "quote": "BLEND WITH SOY FLOUR (15%)"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note does not give the ingredient breakdown of the soy flour; it says 'UPDATED SPEC TO FOLLOW'.",
+        "The note does not name a prior ingredient separately, so no old_ingredient is recorded."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "From: Brannock Mills Quality",
+        "span": [
+          0,
+          28
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-110",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "WHOLE WHEAT FLOUR",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "SOY FLOUR",
+        "quote": "BLEND WITH SOY FLOUR (15%)",
+        "span": [
+          166,
+          192
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

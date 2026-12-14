@@ -1,0 +1,99 @@
+{
+  "id": "n116",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "e6d027128fa20183c0221817bc117dbe1faac5cc",
+  "recorded_at": "2026-12-14T19:46:03.086Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4546,
+    "usage": {
+      "input_tokens": 760,
+      "output_tokens": 972,
+      "total_tokens": 1732
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441 Roasted soy nuts"
+          },
+          "item_name": {
+            "value": "Roasted soy nuts",
+            "quote": "Roasted soy nuts"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not state an effective date.",
+        "The note says there is no ingredient or specification change, so no old or new ingredient is given."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441 Roasted soy nuts"
+          },
+          "item_name": {
+            "value": "Roasted soy nuts",
+            "quote": "Roasted soy nuts"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an effective date.",
+        "The note says there is no ingredient or specification change, so no old or new ingredient is given."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "CAL-441 Roasted soy nuts",
+        "span": [
+          154,
+          178
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Roasted soy nuts",
+        "quote": "Roasted soy nuts",
+        "span": [
+          162,
+          178
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

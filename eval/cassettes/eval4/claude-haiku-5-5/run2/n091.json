@@ -1,0 +1,162 @@
+{
+  "id": "n091",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "c4a7622e4c6263aaeee9ff8fae2684717807d821",
+  "recorded_at": "2026-12-14T19:50:53.688Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4207,
+    "usage": {
+      "input_tokens": 732,
+      "output_tokens": 956,
+      "total_tokens": 1688
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co. Quality"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "HAL-200",
+            "quote": "your cane sugar HAL-200"
+          },
+          "item_name": {
+            "value": "cane sugar",
+            "quote": "your cane sugar HAL-200"
+          },
+          "new_ingredient": {
+            "value": "cane sugar",
+            "quote": "It is the same cane sugar to the same specification"
+          },
+          "new_supplier": {
+            "value": "Wenlow Sugars",
+            "quote": "will be supplied by Wenlow Sugars"
+          },
+          "new_item_code": {
+            "value": "WEN-200",
+            "quote": "as item WEN-200"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an ingredient breakdown for the new supplier's item; it says only that it is the same cane sugar to the same specification."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co. Quality"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "HAL-200",
+            "quote": "your cane sugar HAL-200"
+          },
+          "item_name": {
+            "value": "cane sugar",
+            "quote": "your cane sugar HAL-200"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "cane sugar",
+            "quote": "It is the same cane sugar to the same specification"
+          },
+          "new_supplier": {
+            "value": "Wenlow Sugars",
+            "quote": "will be supplied by Wenlow Sugars"
+          },
+          "new_item_code": {
+            "value": "WEN-200",
+            "quote": "as item WEN-200"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an ingredient breakdown for the new supplier's item; it says only that it is the same cane sugar to the same specification."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co. Quality",
+        "span": [
+          6,
+          29
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027",
+        "span": [
+          97,
+          114
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "HAL-200",
+        "quote": "your cane sugar HAL-200",
+        "span": [
+          115,
+          138
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "cane sugar",
+        "quote": "your cane sugar HAL-200",
+        "span": [
+          115,
+          138
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "cane sugar",
+        "quote": "It is the same cane sugar to the same specification",
+        "span": [
+          190,
+          241
+        ]
+      },
+      {
+        "path": "changes.0.new_supplier",
+        "value": "Wenlow Sugars",
+        "quote": "will be supplied by Wenlow Sugars",
+        "span": [
+          139,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.new_item_code",
+        "value": "WEN-200",
+        "quote": "as item WEN-200",
+        "span": [
+          173,
+          188
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

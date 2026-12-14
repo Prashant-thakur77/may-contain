@@ -1,0 +1,54 @@
+TARROW DAIRY                                              PRODUCT SPECIFICATION
+Document: SPEC-TAR-350     Issue: 9     Date of issue: 2 August 2027
+Product: Cheddar cheese powder                Item code: TAR-350
+Effective for deliveries from: 16 August 2027
+Supersedes issue 8
+
+1. PRODUCT DESCRIPTION
+A free-flowing orange powder made from aged cheddar cheese, spray dried
+with whey and salt. For use in savoury baked snacks and coatings.
+
+2. INGREDIENT STATEMENT
+CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY, SALT,
+MUSTARD FLOUR, SOY LECITHIN
+
+3. CHANGES IN THIS ISSUE
+Mustard flour added for flavour. Soy lecithin added to improve wetting.
+
+4. ALLERGEN INFORMATION (US major allergens)
+Allergen               Present in product   Present on site
+Milk                   YES                  YES
+Egg                    NO                   YES
+Fish                   NO                   NO
+Crustacean shellfish   NO                   NO
+Tree nuts              NO                   NO
+Peanuts                NO                   NO
+Wheat                  NO                   YES
+Soybeans               YES                  YES
+Sesame                 NO                   NO
+
+5. PHYSICAL AND CHEMICAL
+Moisture                    max 4.0 %
+Fat                         28 - 34 %
+Salt                        9 - 11 %
+Particle size               95 % through 500 micron
+Colour                      orange, typical
+
+6. MICROBIOLOGICAL
+Total plate count           < 10,000 cfu/g
+Coliforms                   < 10 cfu/g
+E. coli                     absent in 1 g
+Salmonella                  absent in 25 g
+Listeria monocytogenes      absent in 25 g
+
+7. PACKAGING AND STORAGE
+20 kg multiwall paper sacks with polyethylene liner, 40 sacks per pallet.
+Store below 25 C and 65 % relative humidity, away from strong odours.
+Shelf life 12 months from date of manufacture in unopened packaging.
+
+8. REGULATORY
+Produced under a GFSI-benchmarked food safety certificate. Suitable for
+lacto-vegetarians. Not suitable for vegans. Contains no added colours.
+
+Approved: Tarrow Dairy Specs, specs@tarrow-dairy.example
+This document is uncontrolled when printed.                     Page 1 of 1

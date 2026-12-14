@@ -1,0 +1,148 @@
+{
+  "id": "n038",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "9217a1b0966182358aba26902174d2e82bcc0953",
+  "recorded_at": "2026-12-14T19:47:58.959Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5103,
+    "usage": {
+      "input_tokens": 696,
+      "output_tokens": 1158,
+      "total_tokens": 1854
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720 crisp rice"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "PEL-720 crisp rice"
+          },
+          "old_ingredient": {
+            "value": "rice flour",
+            "quote": "replacing rice flour with semolina"
+          },
+          "new_ingredient": {
+            "value": "semolina",
+            "quote": "with semolina"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what semolina is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code for the semolina."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720 crisp rice"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "PEL-720 crisp rice"
+          },
+          "old_ingredient": {
+            "value": "rice flour",
+            "quote": "replacing rice flour with semolina"
+          },
+          "new_ingredient": {
+            "value": "semolina",
+            "quote": "with semolina"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what semolina is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code for the semolina."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027",
+        "span": [
+          112,
+          129
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-720",
+        "quote": "PEL-720 crisp rice",
+        "span": [
+          71,
+          89
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "crisp rice",
+        "quote": "PEL-720 crisp rice",
+        "span": [
+          71,
+          89
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "rice flour",
+        "quote": "replacing rice flour with semolina",
+        "span": [
+          137,
+          171
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "semolina",
+        "quote": "with semolina",
+        "span": [
+          158,
+          171
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

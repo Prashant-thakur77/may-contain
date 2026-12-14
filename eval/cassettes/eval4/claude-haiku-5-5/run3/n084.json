@@ -1,0 +1,130 @@
+{
+  "id": "n084",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "286adcf52d02bbbf6adf22b03cba2b9bb97694c6",
+  "recorded_at": "2026-12-14T19:57:39.859Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4689,
+    "usage": {
+      "input_tokens": 699,
+      "output_tokens": 991,
+      "total_tokens": 1690
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-070",
+            "quote": "PEL-070"
+          },
+          "item_name": {
+            "value": "Chocolate chunks",
+            "quote": "Chocolate chunks"
+          },
+          "new_ingredient": {
+            "value": "almond pieces (4%)",
+            "quote": "adding almond pieces (4%)"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the almond pieces are made of beyond the name and the 4% level, so no sub-ingredients are listed."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-070",
+            "quote": "PEL-070"
+          },
+          "item_name": {
+            "value": "Chocolate chunks",
+            "quote": "Chocolate chunks"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "almond pieces (4%)",
+            "quote": "adding almond pieces (4%)"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the almond pieces are made of beyond the name and the 4% level, so no sub-ingredients are listed."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "15 March 2027",
+        "span": [
+          220,
+          233
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-070",
+        "quote": "PEL-070",
+        "span": [
+          157,
+          164
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Chocolate chunks",
+        "quote": "Chocolate chunks",
+        "span": [
+          170,
+          186
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "almond pieces (4%)",
+        "quote": "adding almond pieces (4%)",
+        "span": [
+          189,
+          214
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

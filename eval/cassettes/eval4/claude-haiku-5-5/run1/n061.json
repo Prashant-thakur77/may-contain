@@ -1,0 +1,134 @@
+{
+  "id": "n061",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "35a43b0a4d0bcaf7d695cf42e3ab21b7ce1ce6e4",
+  "recorded_at": "2026-12-14T19:43:10.772Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3365,
+    "usage": {
+      "input_tokens": 860,
+      "output_tokens": 718,
+      "total_tokens": 1578
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441"
+          },
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted peanut halves",
+            "quote": "with roasted peanut halves"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for CAL-441 is not written in the note.",
+        "The note does not say what the new roasted peanut halves are made of, so no breakdown is given.",
+        "The note does not name a new supplier or new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted peanut halves",
+            "quote": "with roasted peanut halves"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for CAL-441 is not written in the note.",
+        "The note does not say what the new roasted peanut halves are made of, so no breakdown is given.",
+        "The note does not name a new supplier or new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          245,
+          266
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027",
+        "span": [
+          443,
+          463
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "CAL-441",
+        "span": [
+          126,
+          133
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "roasted soy nuts",
+        "quote": "replacing roasted soy nuts",
+        "span": [
+          471,
+          497
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted peanut halves",
+        "quote": "with roasted peanut halves",
+        "span": [
+          498,
+          524
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

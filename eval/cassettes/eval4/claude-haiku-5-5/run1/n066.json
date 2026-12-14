@@ -1,0 +1,132 @@
+{
+  "id": "n066",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "0852b01492caaded80ec4753d2ea411b4e25f564",
+  "recorded_at": "2026-12-14T19:43:27.964Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4363,
+    "usage": {
+      "input_tokens": 729,
+      "output_tokens": 991,
+      "total_tokens": 1720
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory <regulatory@ostrander.example>"
+      },
+      "effective_date": {
+        "value": "01.03.2027",
+        "quote": "from 01.03.2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "Caesar seasoning OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning OST-650"
+          },
+          "new_ingredient": {
+            "value": "anchovies powder",
+            "quote": "will be containing also anchovies powder for the improvement of taste"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give a breakdown of the anchovies powder into sub-ingredients.",
+        "The note does not name a new supplier or new item code for the anchovies powder."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory <regulatory@ostrander.example>"
+      },
+      "effective_date": {
+        "value": "01.03.2027",
+        "quote": "from 01.03.2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "Caesar seasoning OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning OST-650"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "anchovies powder",
+            "quote": "will be containing also anchovies powder for the improvement of taste"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give a breakdown of the anchovies powder into sub-ingredients.",
+        "The note does not name a new supplier or new item code for the anchovies powder."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory <regulatory@ostrander.example>",
+        "span": [
+          6,
+          68
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "01.03.2027",
+        "quote": "from 01.03.2027",
+        "span": [
+          140,
+          155
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "Caesar seasoning OST-650",
+        "span": [
+          160,
+          184
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "Caesar seasoning OST-650",
+        "span": [
+          160,
+          184
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "anchovies powder",
+        "quote": "will be containing also anchovies powder for the improvement of taste",
+        "span": [
+          185,
+          254
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

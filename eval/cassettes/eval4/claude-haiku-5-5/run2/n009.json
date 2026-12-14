@@ -1,0 +1,152 @@
+{
+  "id": "n009",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "b26500355d6a6f989cca253ba4528c6b2739f6fb",
+  "recorded_at": "2026-12-14T19:46:37.396Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4428,
+    "usage": {
+      "input_tokens": 713,
+      "output_tokens": 1011,
+      "total_tokens": 1724
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-620",
+            "quote": "OST-620 Ground ginger"
+          },
+          "item_name": {
+            "value": "Ground ginger",
+            "quote": "OST-620 Ground ginger"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "ground ginger",
+              "quote": "ground ginger"
+            },
+            {
+              "value": "wheat flour",
+              "quote": "wheat flour"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not say which ingredient or breakdown was replaced; only the new breakdown is given.",
+        "No new supplier or new item code is stated."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-620",
+            "quote": "OST-620 Ground ginger"
+          },
+          "item_name": {
+            "value": "Ground ginger",
+            "quote": "OST-620 Ground ginger"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "ground ginger",
+              "quote": "ground ginger"
+            },
+            {
+              "value": "wheat flour",
+              "quote": "wheat flour"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not say which ingredient or breakdown was replaced; only the new breakdown is given.",
+        "No new supplier or new item code is stated."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027",
+        "span": [
+          186,
+          204
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-620",
+        "quote": "OST-620 Ground ginger",
+        "span": [
+          78,
+          99
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Ground ginger",
+        "quote": "OST-620 Ground ginger",
+        "span": [
+          78,
+          99
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "ground ginger",
+        "quote": "ground ginger",
+        "span": [
+          86,
+          99
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "wheat flour",
+        "quote": "wheat flour",
+        "span": [
+          242,
+          253
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,8 @@
+From: Kestrel Oils QA <qa@kestrel-oils.example>
+Subject: KES-520 sourcing
+
+Hello,
+
+From 15 May 2027 we are replacing soy lecithin with lecithin from mixed sources in KES-520.
+
+Kestrel Oils QA

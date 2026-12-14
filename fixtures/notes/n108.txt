@@ -1,0 +1,8 @@
+From: Tarrow Dairy Specs <specs@tarrow-dairy.example>
+Subject: Holiday deliveries
+
+Hello,
+
+Our depot is closed from 24 to 26 December and on 1 January. Orders for delivery in that week must be placed by 17 December.
+
+Tarrow Dairy

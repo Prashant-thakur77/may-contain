@@ -1,0 +1,132 @@
+{
+  "id": "n078",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "1c2a509f5649cb9136014c99c651536b051be89e",
+  "recorded_at": "2026-12-14T19:44:12.171Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4641,
+    "usage": {
+      "input_tokens": 729,
+      "output_tokens": 1052,
+      "total_tokens": 1781
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "2027/04/01",
+        "quote": "starting 2027/04/01"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-710",
+            "quote": "the cocoa powder PEL-710"
+          },
+          "item_name": {
+            "value": "cocoa powder",
+            "quote": "the cocoa powder PEL-710"
+          },
+          "new_ingredient": {
+            "value": "hazelnut flour 5 %",
+            "quote": "mixed with hazelnut flour 5 %"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say which ingredient, if any, the hazelnut flour replaces.",
+        "The note does not give a breakdown of the hazelnut flour."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "2027/04/01",
+        "quote": "starting 2027/04/01"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-710",
+            "quote": "the cocoa powder PEL-710"
+          },
+          "item_name": {
+            "value": "cocoa powder",
+            "quote": "the cocoa powder PEL-710"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "hazelnut flour 5 %",
+            "quote": "mixed with hazelnut flour 5 %"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say which ingredient, if any, the hazelnut flour replaces.",
+        "The note does not give a breakdown of the hazelnut flour."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA",
+        "span": [
+          0,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "2027/04/01",
+        "quote": "starting 2027/04/01",
+        "span": [
+          129,
+          148
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-710",
+        "quote": "the cocoa powder PEL-710",
+        "span": [
+          149,
+          173
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "cocoa powder",
+        "quote": "the cocoa powder PEL-710",
+        "span": [
+          149,
+          173
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "hazelnut flour 5 %",
+        "quote": "mixed with hazelnut flour 5 %",
+        "span": [
+          182,
+          211
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

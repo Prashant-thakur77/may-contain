@@ -1,0 +1,9 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: CAL-470 raisins upgrade
+
+Dear customer,
+
+From 3 May 2027 item CAL-470 changes from plain raisins to yogurt-coated raisins. New statement: raisins, yogurt coating (sugar, palm kernel oil, nonfat yogurt powder, soy lecithin).
+
+Regards,
+Calder Ingredients QA

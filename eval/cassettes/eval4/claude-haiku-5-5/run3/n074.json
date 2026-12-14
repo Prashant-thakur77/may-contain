@@ -1,0 +1,292 @@
+{
+  "id": "n074",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "c0ed0ce6cce95fd822c7704c961b8e31eb0decaf",
+  "recorded_at": "2026-12-14T19:57:08.024Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5819,
+    "usage": {
+      "input_tokens": 809,
+      "output_tokens": 1414,
+      "total_tokens": 2223
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "1 August 2027",
+        "quote": "all effective 1 August 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-600",
+            "quote": "OST-600 Sea salt"
+          },
+          "item_name": {
+            "value": "Sea salt",
+            "quote": "OST-600 Sea salt"
+          }
+        },
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-610",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "item_name": {
+            "value": "Vanilla extract",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "vanilla bean extractives",
+              "quote": "vanilla bean extractives"
+            },
+            {
+              "value": "water",
+              "quote": "water"
+            },
+            {
+              "value": "alcohol",
+              "quote": "alcohol"
+            },
+            {
+              "value": "sugar",
+              "quote": "sugar"
+            }
+          ]
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "adding soy sauce powder to OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "new_ingredient": {
+            "value": "soy sauce powder",
+            "quote": "adding soy sauce powder to OST-650"
+          }
+        }
+      ],
+      "unclear": [
+        "OST-650 (Caesar seasoning): the note does not say what soy sauce powder is made of, so no sub-ingredients are listed.",
+        "OST-600 (Sea salt): the note describes a new harvest site, which is not a change of supplier, and says there are no ingredient or specification changes."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": {
+        "value": "1 August 2027",
+        "quote": "all effective 1 August 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-600",
+            "quote": "OST-600 Sea salt"
+          },
+          "item_name": {
+            "value": "Sea salt",
+            "quote": "OST-600 Sea salt"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-610",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "item_name": {
+            "value": "Vanilla extract",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "vanilla bean extractives",
+              "quote": "vanilla bean extractives"
+            },
+            {
+              "value": "water",
+              "quote": "water"
+            },
+            {
+              "value": "alcohol",
+              "quote": "alcohol"
+            },
+            {
+              "value": "sugar",
+              "quote": "sugar"
+            }
+          ]
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "adding soy sauce powder to OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "soy sauce powder",
+            "quote": "adding soy sauce powder to OST-650"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "OST-650 (Caesar seasoning): the note does not say what soy sauce powder is made of, so no sub-ingredients are listed.",
+        "OST-600 (Sea salt): the note describes a new harvest site, which is not a change of supplier, and says there are no ingredient or specification changes."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory",
+        "span": [
+          6,
+          37
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 August 2027",
+        "quote": "all effective 1 August 2027",
+        "span": [
+          136,
+          163
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-600",
+        "quote": "OST-600 Sea salt",
+        "span": [
+          168,
+          184
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Sea salt",
+        "quote": "OST-600 Sea salt",
+        "span": [
+          168,
+          184
+        ]
+      },
+      {
+        "path": "changes.1.item_code",
+        "value": "OST-610",
+        "quote": "OST-610 Vanilla extract",
+        "span": [
+          269,
+          292
+        ]
+      },
+      {
+        "path": "changes.1.item_name",
+        "value": "Vanilla extract",
+        "quote": "OST-610 Vanilla extract",
+        "span": [
+          269,
+          292
+        ]
+      },
+      {
+        "path": "changes.1.new_sub_ingredients.0",
+        "value": "vanilla bean extractives",
+        "quote": "vanilla bean extractives",
+        "span": [
+          312,
+          336
+        ]
+      },
+      {
+        "path": "changes.1.new_sub_ingredients.1",
+        "value": "water",
+        "quote": "water",
+        "span": [
+          340,
+          345
+        ]
+      },
+      {
+        "path": "changes.1.new_sub_ingredients.2",
+        "value": "alcohol",
+        "quote": "alcohol",
+        "span": [
+          347,
+          354
+        ]
+      },
+      {
+        "path": "changes.1.new_sub_ingredients.3",
+        "value": "sugar",
+        "quote": "sugar",
+        "span": [
+          356,
+          361
+        ]
+      },
+      {
+        "path": "changes.2.item_code",
+        "value": "OST-650",
+        "quote": "adding soy sauce powder to OST-650",
+        "span": [
+          397,
+          431
+        ]
+      },
+      {
+        "path": "changes.2.item_name",
+        "value": "Caesar seasoning",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          364,
+          388
+        ]
+      },
+      {
+        "path": "changes.2.new_ingredient",
+        "value": "soy sauce powder",
+        "quote": "adding soy sauce powder to OST-650",
+        "span": [
+          397,
+          431
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,134 @@
+{
+  "id": "n001",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "cca91eefd91c81002f387f12a350eb051acf3852",
+  "recorded_at": "2026-12-14T19:40:31.795Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3864,
+    "usage": {
+      "input_tokens": 754,
+      "output_tokens": 836,
+      "total_tokens": 1590
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "25 January 2027",
+        "quote": "from 25 January 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "item CAL-441"
+          },
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_ingredient": {
+            "value": "roasted peanuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name is not written in the note.",
+        "The note does not state a new supplier or new item code for the replacement.",
+        "The note does not list the ingredients of the roasted peanuts; the attached revised specification sheet is not included in the text provided."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "25 January 2027",
+        "quote": "from 25 January 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "item CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_ingredient": {
+            "value": "roasted peanuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name is not written in the note.",
+        "The note does not state a new supplier or new item code for the replacement.",
+        "The note does not list the ingredients of the roasted peanuts; the attached revised specification sheet is not included in the text provided."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "25 January 2027",
+        "quote": "from 25 January 2027",
+        "span": [
+          158,
+          178
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "item CAL-441",
+        "span": [
+          179,
+          191
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "roasted soy nuts",
+        "quote": "replacing roasted soy nuts with roasted peanuts",
+        "span": [
+          246,
+          293
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted peanuts",
+        "quote": "replacing roasted soy nuts with roasted peanuts",
+        "span": [
+          246,
+          293
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

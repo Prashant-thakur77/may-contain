@@ -1,0 +1,182 @@
+{
+  "id": "n080",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "d5691fc48a9651ec4f7c7bbd4b46d10617186064",
+  "recorded_at": "2026-12-14T19:50:19.309Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6458,
+    "usage": {
+      "input_tokens": 762,
+      "output_tokens": 1557,
+      "total_tokens": 2319
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "14 June 2027",
+        "quote": "from 14 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "CAL-460 Pecan pieces"
+          },
+          "item_name": {
+            "value": "Pecan pieces",
+            "quote": "CAL-460 Pecan pieces"
+          },
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441 Roasted soy nuts"
+          },
+          "item_name": {
+            "value": "Roasted soy nuts",
+            "quote": "CAL-441 Roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "sesame oil",
+            "quote": "adding sesame oil to CAL-441"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "CAL-460: the note gives a 6% price increase from 1 June 2027 only. The effective_date shown is for the CAL-441 change.",
+        "CAL-441: the old ingredient is not named. The note says the nuts will be roasted with sesame oil instead of dry roasted, which describes a process change.",
+        "CAL-441: the note gives no breakdown of the sesame oil, and it gives no new supplier or new item code.",
+        "CAL-441: the sesame oil is stated as being added at about 2%."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "14 June 2027",
+        "quote": "from 14 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "CAL-460 Pecan pieces"
+          },
+          "item_name": {
+            "value": "Pecan pieces",
+            "quote": "CAL-460 Pecan pieces"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441 Roasted soy nuts"
+          },
+          "item_name": {
+            "value": "Roasted soy nuts",
+            "quote": "CAL-441 Roasted soy nuts"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "sesame oil",
+            "quote": "adding sesame oil to CAL-441"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "CAL-460: the note gives a 6% price increase from 1 June 2027 only. The effective_date shown is for the CAL-441 change.",
+        "CAL-441: the old ingredient is not named. The note says the nuts will be roasted with sesame oil instead of dry roasted, which describes a process change.",
+        "CAL-441: the note gives no breakdown of the sesame oil, and it gives no new supplier or new item code.",
+        "CAL-441: the sesame oil is stated as being added at about 2%."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "14 June 2027",
+        "quote": "from 14 June 2027",
+        "span": [
+          227,
+          244
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-460",
+        "quote": "CAL-460 Pecan pieces",
+        "span": [
+          125,
+          145
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Pecan pieces",
+        "quote": "CAL-460 Pecan pieces",
+        "span": [
+          125,
+          145
+        ]
+      },
+      {
+        "path": "changes.1.item_code",
+        "value": "CAL-441",
+        "quote": "CAL-441 Roasted soy nuts",
+        "span": [
+          201,
+          225
+        ]
+      },
+      {
+        "path": "changes.1.item_name",
+        "value": "Roasted soy nuts",
+        "quote": "CAL-441 Roasted soy nuts",
+        "span": [
+          201,
+          225
+        ]
+      },
+      {
+        "path": "changes.1.new_ingredient",
+        "value": "sesame oil",
+        "quote": "adding sesame oil to CAL-441",
+        "span": [
+          317,
+          345
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

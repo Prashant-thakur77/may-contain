@@ -1,0 +1,275 @@
+{
+  "id": "n072",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "5e04c091a5f461aef015e158f657fe3b2811f728",
+  "recorded_at": "2026-12-14T19:49:56.238Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7514,
+    "usage": {
+      "input_tokens": 802,
+      "output_tokens": 1821,
+      "total_tokens": 2623
+    },
+    "raw": {
+      "supplier": {
+        "value": "OSTRANDER SEASONINGS",
+        "quote": "OSTRANDER SEASONINGS"
+      },
+      "effective_date": {
+        "value": "1 JULY 2027",
+        "quote": "EFFECTIVE 1 JULY 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644"
+          },
+          "item_name": {
+            "value": "SEASONING 44",
+            "quote": "SEASONING 44"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "SALT",
+              "quote": "SALT,"
+            },
+            {
+              "value": "ONION POWDER",
+              "quote": "ONION POWDER"
+            },
+            {
+              "value": "GARLIC POWDER",
+              "quote": "GARLIC POWDER"
+            },
+            {
+              "value": "YEAST EXTRACT",
+              "quote": "YEAST\nEXTRACT"
+            },
+            {
+              "value": "SESAME SEEDS",
+              "quote": "SESAME SEEDS"
+            },
+            {
+              "value": "SOY SAUCE POWDER",
+              "quote": "SOY SAUCE POWDER"
+            },
+            {
+              "value": "SOYBEANS",
+              "quote": "SOYBEANS"
+            },
+            {
+              "value": "WHEAT",
+              "quote": "WHEAT"
+            },
+            {
+              "value": "SALT",
+              "quote": "SALT)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not state which ingredient was replaced or what the previous ingredient declaration was.",
+        "The note gives a full ingredient declaration but does not name a single substituted or added ingredient.",
+        "No new supplier or new supplier item code is stated.",
+        "The note gives a reason for issue ('FLAVOUR UPGRADE') but no details of the upgrade."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "OSTRANDER SEASONINGS",
+        "quote": "OSTRANDER SEASONINGS"
+      },
+      "effective_date": {
+        "value": "1 JULY 2027",
+        "quote": "EFFECTIVE 1 JULY 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644"
+          },
+          "item_name": {
+            "value": "SEASONING 44",
+            "quote": "SEASONING 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "SALT",
+              "quote": "SALT,"
+            },
+            {
+              "value": "ONION POWDER",
+              "quote": "ONION POWDER"
+            },
+            {
+              "value": "GARLIC POWDER",
+              "quote": "GARLIC POWDER"
+            },
+            {
+              "value": "YEAST EXTRACT",
+              "quote": "YEAST\nEXTRACT"
+            },
+            {
+              "value": "SESAME SEEDS",
+              "quote": "SESAME SEEDS"
+            },
+            {
+              "value": "SOY SAUCE POWDER",
+              "quote": "SOY SAUCE POWDER"
+            },
+            {
+              "value": "SOYBEANS",
+              "quote": "SOYBEANS"
+            },
+            {
+              "value": "WHEAT",
+              "quote": "WHEAT"
+            },
+            {
+              "value": "SALT",
+              "quote": "SALT)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not state which ingredient was replaced or what the previous ingredient declaration was.",
+        "The note gives a full ingredient declaration but does not name a single substituted or added ingredient.",
+        "No new supplier or new supplier item code is stated.",
+        "The note gives a reason for issue ('FLAVOUR UPGRADE') but no details of the upgrade."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "OSTRANDER SEASONINGS",
+        "quote": "OSTRANDER SEASONINGS",
+        "span": [
+          0,
+          20
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 JULY 2027",
+        "quote": "EFFECTIVE 1 JULY 2027",
+        "span": [
+          88,
+          109
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644",
+        "span": [
+          50,
+          57
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "SEASONING 44",
+        "quote": "SEASONING 44",
+        "span": [
+          60,
+          72
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "SALT",
+        "quote": "SALT,",
+        "span": [
+          154,
+          159
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "ONION POWDER",
+        "quote": "ONION POWDER",
+        "span": [
+          160,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "GARLIC POWDER",
+        "quote": "GARLIC POWDER",
+        "span": [
+          174,
+          187
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.3",
+        "value": "YEAST EXTRACT",
+        "quote": "YEAST\nEXTRACT",
+        "span": [
+          189,
+          202
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.4",
+        "value": "SESAME SEEDS",
+        "quote": "SESAME SEEDS",
+        "span": [
+          204,
+          216
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.5",
+        "value": "SOY SAUCE POWDER",
+        "quote": "SOY SAUCE POWDER",
+        "span": [
+          218,
+          234
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.6",
+        "value": "SOYBEANS",
+        "quote": "SOYBEANS",
+        "span": [
+          236,
+          244
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.7",
+        "value": "WHEAT",
+        "quote": "WHEAT",
+        "span": [
+          246,
+          251
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.8",
+        "value": "SALT",
+        "quote": "SALT)",
+        "span": [
+          253,
+          258
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,8 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: Peanut and tree nut allergen programme audit passed
+
+Hello,
+
+Good news: our peanut and tree nut allergen programme passed its third-party audit with no findings. Swab results for peanut, almond and cashew residues were all below the detection limit. No ingredient or specification changes result from this audit.
+
+Calder Ingredients QA

@@ -6,18 +6,18 @@ Dev site: one-atlas-twja (Jira, JSM, Assets). Environment: development.
 | --- | --- | --- |
 | P1 Rules package | Done. 1,137 tests; golden parity with the frozen Python rules on all 2,645 labels | n/a |
 | P2 Forge skeleton, SQL, KVS | Done. 14 migrations | Migrations run on install and on demand |
-| P3 Spikes | S1, S2, S7, S8, S9 answered; S3, S4, S5, S6 partly (docs/spikes.md); S10 needs a second site | Yes |
-| P4 Demo factory | Done. Build about 55 s with Assets objects; Remove leaves nothing behind | Yes |
+| P3 Spikes | S1, S2, S7, S8, S9 answered; S3, S4, S5, S6 partly, with fallbacks (docs/spikes.md); S10 replaced by an uninstall and reinstall on the same site, because only one developer site can be provisioned at a time | Yes |
+| P4 Demo factory | Done. Build about 55 s with Assets objects; Remove leaves nothing behind. Film data (40 products, nine dated holds) from Settings | Yes |
 | P5 Change pipeline | Done. Peanut note holds LP-1 and LP-2 within about 30 s; harmless note passes with a reason | Yes |
 | P6 Panels, hold page, owner | Done. Answers, refusal of "may contain", label update, reopen, escalation job | Yes (flow through resolvers) |
 | P7 Packet check | Done. Barcode, OCR, overlay, upload, paste, photo save | Headless Chromium only |
-| P8 Rovo, skill, MCP | Agent, 4 GET actions, skill and MCP module in the manifest; docs/skill.md to write | Deployed |
-| P9 Evals | Evals 1 and 2 frozen and reproduced; Evals 3 to 6 and the soak in progress | |
-| P10 Polish and docs | Not started | |
+| P8 Rovo, skill, MCP | Agent, 4 GET actions with the caller's Jira permissions, skill and MCP module; docs/skill.md for outside agents | Actions checked through the dev trigger |
+| P9 Evals | Evals 1 and 2 frozen and reproduced. Eval 3 (model alone), Eval 4 (reading notes, 120 labelled notes), Eval 5 (recall replay), Eval 6 (packet check, synthetic renders) and the soak are scripted; their numbers feed the README and the Results page | Recorded against the development deployment |
+| P10 Polish and docs | README with generated numbers, architecture, data handling, testing, accessibility, packet check, skill guide; CI workflow; release deploy without the development trigger (staging is eligible for Runs on Atlassian) | |
 
 ## Tests
 
-- `npm test` runs the backend (24), rules (1,137) and UI unit (56) suites.
+- `npm test` runs the backend (40), rules (1,137) and UI unit (56) suites.
 - `npm run test:e2e -w @may-contain/ui` runs 43 Playwright tests with axe in light and dark mode; `npm run test:scan -w @may-contain/ui` runs the 4 packet-check tests with a fake camera.
 
 ## Manual steps that need a person

@@ -1,0 +1,132 @@
+{
+  "id": "n012",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "93c4e4e27635124ba8e99b4002c68b79efbd0c9e",
+  "recorded_at": "2026-12-14T19:41:01.614Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4320,
+    "usage": {
+      "input_tokens": 701,
+      "output_tokens": 976,
+      "total_tokens": 1677
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "8 March 2027",
+        "quote": "From 8 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110"
+          },
+          "item_name": {
+            "value": "Whole wheat flour",
+            "quote": "Whole wheat flour"
+          },
+          "new_ingredient": {
+            "value": "spelt flour",
+            "quote": "adding spelt flour"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what spelt flour is made of, so no sub-ingredients are listed.",
+        "The note says spelt flour is added 'up to 20%'. There is no field for this share, so it is not recorded."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "8 March 2027",
+        "quote": "From 8 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110"
+          },
+          "item_name": {
+            "value": "Whole wheat flour",
+            "quote": "Whole wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "spelt flour",
+            "quote": "adding spelt flour"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what spelt flour is made of, so no sub-ingredients are listed.",
+        "The note says spelt flour is added 'up to 20%'. There is no field for this share, so it is not recorded."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills",
+        "span": [
+          6,
+          20
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "8 March 2027",
+        "quote": "From 8 March 2027",
+        "span": [
+          109,
+          126
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-110",
+        "quote": "BRN-110",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Whole wheat flour",
+        "quote": "Whole wheat flour",
+        "span": [
+          79,
+          96
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "spelt flour",
+        "quote": "adding spelt flour",
+        "span": [
+          134,
+          152
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

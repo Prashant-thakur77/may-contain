@@ -1,0 +1,8 @@
+From: Kestrel Oils QA <qa@kestrel-oils.example>
+Subject: KES-510 oil blend
+
+Hello,
+
+From 10 February 2027 we are replacing sunflower oil with sunflower and sesame oil blend in KES-510.
+
+Kestrel Oils QA

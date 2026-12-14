@@ -1,0 +1,132 @@
+{
+  "id": "n033",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "d9f3d2e4898198098b3dbc3101274b918b2c8c09",
+  "recorded_at": "2026-12-14T19:47:44.328Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3582,
+    "usage": {
+      "input_tokens": 692,
+      "output_tokens": 806,
+      "total_tokens": 1498
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "10 May 2027",
+        "quote": "Effective 10 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "new_ingredient": {
+            "value": "dried egg yolk",
+            "quote": "adding dried egg yolk"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what dried egg yolk is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient, a new supplier, or a new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "10 May 2027",
+        "quote": "Effective 10 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "dried egg yolk",
+            "quote": "adding dried egg yolk"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what dried egg yolk is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient, a new supplier, or a new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "10 May 2027",
+        "quote": "Effective 10 May 2027",
+        "span": [
+          102,
+          123
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          156,
+          176
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          156,
+          176
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "dried egg yolk",
+        "quote": "adding dried egg yolk",
+        "span": [
+          131,
+          152
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

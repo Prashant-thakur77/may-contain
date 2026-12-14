@@ -1,0 +1,131 @@
+{
+  "id": "n041",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "d469bb190e9eeb8edc372f8e5f6b4383321450e4",
+  "recorded_at": "2026-12-14T19:48:12.637Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6275,
+    "usage": {
+      "input_tokens": 1173,
+      "output_tokens": 565,
+      "total_tokens": 1738
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-310",
+            "quote": "TAR-310"
+          },
+          "old_ingredient": {
+            "value": "butter",
+            "quote": "replacing butter with ghee"
+          },
+          "new_ingredient": {
+            "value": "ghee",
+            "quote": "replacing butter with ghee"
+          }
+        }
+      ],
+      "unclear": [
+        "The item name for TAR-310 is not written in the note.",
+        "The note does not say what the ghee is made of, so no sub-ingredient breakdown is given."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-310",
+            "quote": "TAR-310"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "butter",
+            "quote": "replacing butter with ghee"
+          },
+          "new_ingredient": {
+            "value": "ghee",
+            "quote": "replacing butter with ghee"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for TAR-310 is not written in the note.",
+        "The note does not say what the ghee is made of, so no sub-ingredient breakdown is given."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy",
+        "span": [
+          6,
+          18
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027",
+        "span": [
+          80,
+          100
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-310",
+        "quote": "TAR-310",
+        "span": [
+          63,
+          70
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "butter",
+        "quote": "replacing butter with ghee",
+        "span": [
+          108,
+          134
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "ghee",
+        "quote": "replacing butter with ghee",
+        "span": [
+          108,
+          134
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

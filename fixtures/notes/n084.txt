@@ -1,0 +1,7 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: inclusion change
+
+Item       | Name             | Change                       | Date
+PEL-070    | Chocolate chunks | adding almond pieces (4%)    | 15 March 2027
+
+Pellow Chocolate Works QA

@@ -1,0 +1,101 @@
+{
+  "id": "n113",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "f68b5a4959b5ee54d7844ecf5c8effac90558754",
+  "recorded_at": "2026-12-14T19:45:51.943Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3904,
+    "usage": {
+      "input_tokens": 706,
+      "output_tokens": 804,
+      "total_tokens": 1510
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-620",
+            "quote": "OST-620 Ground ginger lots"
+          },
+          "item_name": {
+            "value": "Ground ginger",
+            "quote": "OST-620 Ground ginger lots"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note.",
+        "The note states that nothing changes, so no old or new ingredient is given."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-620",
+            "quote": "OST-620 Ground ginger lots"
+          },
+          "item_name": {
+            "value": "Ground ginger",
+            "quote": "OST-620 Ground ginger lots"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note.",
+        "The note states that nothing changes, so no old or new ingredient is given."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-620",
+        "quote": "OST-620 Ground ginger lots",
+        "span": [
+          148,
+          174
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Ground ginger",
+        "quote": "OST-620 Ground ginger lots",
+        "span": [
+          148,
+          174
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

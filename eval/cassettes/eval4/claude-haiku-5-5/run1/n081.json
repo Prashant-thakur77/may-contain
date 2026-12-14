@@ -1,0 +1,153 @@
+{
+  "id": "n081",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "fd884720ee56496ac0652c1e91b34a0bc6f232b4",
+  "recorded_at": "2026-12-14T19:44:27.139Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 10762,
+    "usage": {
+      "input_tokens": 1371,
+      "output_tokens": 1101,
+      "total_tokens": 2472
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills Quality",
+        "quote": "Brannock Mills Quality"
+      },
+      "changes": [
+        {
+          "kind": "other",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "item_name": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "old_ingredient": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "new_ingredient": {
+            "value": "BLEND WITH SOY FLOUR (15%)",
+            "quote": "BE A BLEND WITH SOY FLOUR (15%)"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "SOY FLOUR (15%)",
+              "quote": "SOY FLOUR (15%)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note says the updated spec will follow, so the full ingredient breakdown is not yet given.",
+        "The note does not state the wheat flour share of the blend; it says only that soy flour is 15%."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills Quality",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "other",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "item_name": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "old_ingredient": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "new_ingredient": {
+            "value": "BLEND WITH SOY FLOUR (15%)",
+            "quote": "BE A BLEND WITH SOY FLOUR (15%)"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "SOY FLOUR (15%)",
+              "quote": "SOY FLOUR (15%)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note says the updated spec will follow, so the full ingredient breakdown is not yet given.",
+        "The note does not state the wheat flour share of the blend; it says only that soy flour is 15%."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills Quality",
+        "quote": "Brannock Mills Quality",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-110",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "WHOLE WHEAT FLOUR",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "WHOLE WHEAT FLOUR",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "BLEND WITH SOY FLOUR (15%)",
+        "quote": "BE A BLEND WITH SOY FLOUR (15%)",
+        "span": [
+          161,
+          192
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "SOY FLOUR (15%)",
+        "quote": "SOY FLOUR (15%)",
+        "span": [
+          177,
+          192
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

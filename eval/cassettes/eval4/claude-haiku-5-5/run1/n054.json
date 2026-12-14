@@ -1,0 +1,148 @@
+{
+  "id": "n054",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "80202f8504bf393a35d4777e6710621123d4b208",
+  "recorded_at": "2026-12-14T19:42:53.137Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4175,
+    "usage": {
+      "input_tokens": 696,
+      "output_tokens": 906,
+      "total_tokens": 1602
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "29 March 2027",
+        "quote": "From 29 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": {
+            "value": "parmesan cheese",
+            "quote": "parmesan cheese"
+          },
+          "new_ingredient": {
+            "value": "pecorino cheese",
+            "quote": "pecorino cheese"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what pecorino cheese is made of, so no new sub-ingredients are listed.",
+        "The note does not name a new supplier or a new supplier item code for the pecorino cheese."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "29 March 2027",
+        "quote": "From 29 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": {
+            "value": "parmesan cheese",
+            "quote": "parmesan cheese"
+          },
+          "new_ingredient": {
+            "value": "pecorino cheese",
+            "quote": "pecorino cheese"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what pecorino cheese is made of, so no new sub-ingredients are listed.",
+        "The note does not name a new supplier or a new supplier item code for the pecorino cheese."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "29 March 2027",
+        "quote": "From 29 March 2027",
+        "span": [
+          102,
+          120
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650",
+        "span": [
+          78,
+          85
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          178,
+          202
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "parmesan cheese",
+        "quote": "parmesan cheese",
+        "span": [
+          138,
+          153
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "pecorino cheese",
+        "quote": "pecorino cheese",
+        "span": [
+          159,
+          174
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

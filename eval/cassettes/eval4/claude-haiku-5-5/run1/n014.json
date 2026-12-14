@@ -1,0 +1,135 @@
+{
+  "id": "n014",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "05ae13e295b73386af5f95ae27ced7d3f27f2d37",
+  "recorded_at": "2026-12-14T19:41:06.925Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4075,
+    "usage": {
+      "input_tokens": 697,
+      "output_tokens": 892,
+      "total_tokens": 1589
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "17 May 2027",
+        "quote": "Effective 17 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "anchovy extract",
+            "quote": "adding anchovy extract"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the anchovy extract is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier for the anchovy extract."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "17 May 2027",
+        "quote": "Effective 17 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "anchovy extract",
+            "quote": "adding anchovy extract"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the anchovy extract is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier for the anchovy extract."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "17 May 2027",
+        "quote": "Effective 17 May 2027",
+        "span": [
+          107,
+          128
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          163,
+          183
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          163,
+          183
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "anchovy extract",
+        "quote": "adding anchovy extract",
+        "span": [
+          137,
+          159
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

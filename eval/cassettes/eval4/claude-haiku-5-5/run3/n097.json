@@ -1,0 +1,100 @@
+{
+  "id": "n097",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "256451d748f7abcfc7eead5342991fa3eb941324",
+  "recorded_at": "2026-12-14T19:58:17.075Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2912,
+    "usage": {
+      "input_tokens": 741,
+      "output_tokens": 628,
+      "total_tokens": 1369
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44 is not affected"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an effective date.",
+        "The note says no ingredient or specification changes apply to OST-644 Seasoning 44."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-644",
+            "quote": "OST-644 Seasoning 44 is not affected"
+          },
+          "item_name": {
+            "value": "Seasoning 44",
+            "quote": "OST-644 Seasoning 44"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an effective date.",
+        "The note says no ingredient or specification changes apply to OST-644 Seasoning 44."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings Regulatory",
+        "span": [
+          6,
+          37
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-644",
+        "quote": "OST-644 Seasoning 44 is not affected",
+        "span": [
+          224,
+          260
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Seasoning 44",
+        "quote": "OST-644 Seasoning 44",
+        "span": [
+          224,
+          244
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

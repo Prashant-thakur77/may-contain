@@ -1,0 +1,16 @@
+BRANNOCK MILLS                         PRODUCT SPECIFICATION
+Item code: BRN-100      Enriched wheat flour        Rev. 7
+Supersedes: Rev. 6      Valid from: 1 April 2027
+
+1. Ingredient statement
+WHEAT FLOUR, MALTED BARLEY FLOUR, NIACIN, REDUCED IRON,
+THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID, ENZYME
+
+2. Change from previous revision
+Malted barley flour and enzyme added for consistent falling number.
+
+3. Physical
+Moisture  max 14.0 %
+Protein   11.5 - 12.5 %
+
+Brannock Mills Quality  quality@brannock-mills.example

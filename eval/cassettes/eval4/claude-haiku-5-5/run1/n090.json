@@ -1,0 +1,136 @@
+{
+  "id": "n090",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "c839711a75ea26bbe5c9ffd2e589aea229cb70f7",
+  "recorded_at": "2026-12-14T19:44:57.218Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 8633,
+    "usage": {
+      "input_tokens": 2013,
+      "output_tokens": 884,
+      "total_tokens": 2897
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "8 February 2027",
+        "quote": "The correct date is 8 February 2027."
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441"
+          },
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_ingredient": {
+            "value": "roasted peanuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for CAL-441 is not written in the note.",
+        "The note does not list what the roasted peanuts are made of, beyond being roasted peanuts.",
+        "The note does not confirm whether the peanuts are roasted in the same facility as before, which Purchasing asked about.",
+        "The 1 February 2027 date in the first message is superseded by the 8 February 2027 date, so the effective date is taken from the correction."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "8 February 2027",
+        "quote": "The correct date is 8 February 2027."
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_ingredient": {
+            "value": "roasted peanuts",
+            "quote": "replacing roasted soy nuts with roasted peanuts"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for CAL-441 is not written in the note.",
+        "The note does not list what the roasted peanuts are made of, beyond being roasted peanuts.",
+        "The note does not confirm whether the peanuts are roasted in the same facility as before, which Purchasing asked about.",
+        "The 1 February 2027 date in the first message is superseded by the 8 February 2027 date, so the effective date is taken from the correction."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "8 February 2027",
+        "quote": "The correct date is 8 February 2027.",
+        "span": [
+          184,
+          220
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "CAL-441",
+        "span": [
+          132,
+          139
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "roasted soy nuts",
+        "quote": "replacing roasted soy nuts with roasted peanuts",
+        "span": [
+          367,
+          414
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted peanuts",
+        "quote": "replacing roasted soy nuts with roasted peanuts",
+        "span": [
+          367,
+          414
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

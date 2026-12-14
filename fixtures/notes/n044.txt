@@ -1,0 +1,8 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: CAL-441
+
+Dear customer,
+
+From 20 March 2027 we are replacing roasted soy nuts with roasted edamame in CAL-441.
+
+Calder Ingredients QA

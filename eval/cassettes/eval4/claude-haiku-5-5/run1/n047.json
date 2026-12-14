@@ -1,0 +1,132 @@
+{
+  "id": "n047",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "1bd9ca37010ab64b97df4bee6f56633f7f13c60b",
+  "recorded_at": "2026-12-14T19:42:35.688Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2987,
+    "usage": {
+      "input_tokens": 699,
+      "output_tokens": 643,
+      "total_tokens": 1342
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "from 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-520",
+            "quote": "KES-520"
+          },
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_ingredient": {
+            "value": "sunflower lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an item name for KES-520.",
+        "The note does not give a breakdown of the sunflower lecithin."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "from 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-520",
+            "quote": "KES-520"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_ingredient": {
+            "value": "sunflower lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an item name for KES-520.",
+        "The note does not give a breakdown of the sunflower lecithin."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "From: Kestrel Oils QA",
+        "span": [
+          0,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "from 1 March 2027",
+        "span": [
+          123,
+          140
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-520",
+        "quote": "KES-520",
+        "span": [
+          57,
+          64
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "soy lecithin",
+        "quote": "replacing soy lecithin with sunflower lecithin",
+        "span": [
+          148,
+          194
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sunflower lecithin",
+        "quote": "replacing soy lecithin with sunflower lecithin",
+        "span": [
+          148,
+          194
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

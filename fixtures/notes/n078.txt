@@ -1,0 +1,9 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: PEL-710 cocoa powder
+
+Dear customer,
+
+We want inform that starting 2027/04/01 the cocoa powder PEL-710 will be mixed with hazelnut flour 5 % for the better taste. The packaging is same.
+
+Thank you and best regards,
+Pellow Chocolate Works QA

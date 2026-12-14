@@ -1,0 +1,97 @@
+{
+  "id": "n118",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "1ff36d7dd5220bcae04f6c2346ae49453818a4a6",
+  "recorded_at": "2026-12-14T19:46:10.010Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6967,
+    "usage": {
+      "input_tokens": 1223,
+      "output_tokens": 386,
+      "total_tokens": 1609
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "CAL-460"
+          },
+          "item_name": {
+            "value": "Pecan pieces",
+            "quote": "CAL-460 Pecan pieces"
+          }
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "CAL-460"
+          },
+          "item_name": {
+            "value": "Pecan pieces",
+            "quote": "CAL-460 Pecan pieces"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          120,
+          141
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-460",
+        "quote": "CAL-460",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Pecan pieces",
+        "quote": "CAL-460 Pecan pieces",
+        "span": [
+          220,
+          240
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

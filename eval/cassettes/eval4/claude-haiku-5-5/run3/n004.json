@@ -1,0 +1,132 @@
+{
+  "id": "n004",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "e4a3b3565f218a22fc55dbb50b75b14106dd3281",
+  "recorded_at": "2026-12-14T19:53:50.256Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3190,
+    "usage": {
+      "input_tokens": 714,
+      "output_tokens": 725,
+      "total_tokens": 1439
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "Starting 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "new_ingredient": {
+            "value": "anchovy powder",
+            "quote": "adding anchovy powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the anchovy powder is made of, so no sub-ingredients are listed.",
+        "The note does not give a new supplier or new item code for the added ingredient."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "Starting 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "anchovy powder",
+            "quote": "adding anchovy powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the anchovy powder is made of, so no sub-ingredients are listed.",
+        "The note does not give a new supplier or new item code for the added ingredient."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "Starting 15 February 2027",
+        "span": [
+          109,
+          134
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          78,
+          102
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          78,
+          102
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "anchovy powder",
+        "quote": "adding anchovy powder",
+        "span": [
+          142,
+          163
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

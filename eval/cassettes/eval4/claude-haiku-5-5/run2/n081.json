@@ -1,0 +1,153 @@
+{
+  "id": "n081",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "fd884720ee56496ac0652c1e91b34a0bc6f232b4",
+  "recorded_at": "2026-12-14T19:50:21.637Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5622,
+    "usage": {
+      "input_tokens": 778,
+      "output_tokens": 1273,
+      "total_tokens": 2051
+    },
+    "raw": {
+      "supplier": {
+        "value": "BRANNOCK MILLS",
+        "quote": "BRANNOCK MILLS QUALITY"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "item_name": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "old_ingredient": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "new_ingredient": {
+            "value": "SOY FLOUR",
+            "quote": "BLEND WITH SOY FLOUR (15%)"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "SOY FLOUR (15%)",
+              "quote": "BLEND WITH SOY FLOUR (15%)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note says an updated spec will follow, so the full ingredient breakdown of the blend is not given.",
+        "The note does not give a new supplier or new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "BRANNOCK MILLS",
+        "quote": "BRANNOCK MILLS QUALITY"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "item_name": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "old_ingredient": {
+            "value": "WHOLE WHEAT FLOUR",
+            "quote": "BRN-110 WHOLE WHEAT FLOUR"
+          },
+          "new_ingredient": {
+            "value": "SOY FLOUR",
+            "quote": "BLEND WITH SOY FLOUR (15%)"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "SOY FLOUR (15%)",
+              "quote": "BLEND WITH SOY FLOUR (15%)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note says an updated spec will follow, so the full ingredient breakdown of the blend is not given.",
+        "The note does not give a new supplier or new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "BRANNOCK MILLS",
+        "quote": "BRANNOCK MILLS QUALITY",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-110",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "WHOLE WHEAT FLOUR",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "WHOLE WHEAT FLOUR",
+        "quote": "BRN-110 WHOLE WHEAT FLOUR",
+        "span": [
+          126,
+          151
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "SOY FLOUR",
+        "quote": "BLEND WITH SOY FLOUR (15%)",
+        "span": [
+          166,
+          192
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "SOY FLOUR (15%)",
+        "quote": "BLEND WITH SOY FLOUR (15%)",
+        "span": [
+          166,
+          192
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

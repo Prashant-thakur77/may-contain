@@ -1,0 +1,134 @@
+{
+  "id": "n044",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "6a0d13ab17e490706a6a72a4d320ab59bfd7a387",
+  "recorded_at": "2026-12-14T19:48:22.825Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3407,
+    "usage": {
+      "input_tokens": 683,
+      "output_tokens": 781,
+      "total_tokens": 1464
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "20 March 2027",
+        "quote": "From 20 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "in CAL-441"
+          },
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted edamame",
+            "quote": "with roasted edamame"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for CAL-441 is not written in the note.",
+        "The note does not say what roasted edamame is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code for roasted edamame."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "20 March 2027",
+        "quote": "From 20 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "in CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "replacing roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted edamame",
+            "quote": "with roasted edamame"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for CAL-441 is not written in the note.",
+        "The note does not say what roasted edamame is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code for roasted edamame."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "20 March 2027",
+        "quote": "From 20 March 2027",
+        "span": [
+          94,
+          112
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "in CAL-441",
+        "span": [
+          168,
+          178
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "roasted soy nuts",
+        "quote": "replacing roasted soy nuts",
+        "span": [
+          120,
+          146
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted edamame",
+        "quote": "with roasted edamame",
+        "span": [
+          147,
+          167
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

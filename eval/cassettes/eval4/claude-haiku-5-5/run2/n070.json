@@ -1,0 +1,207 @@
+{
+  "id": "n070",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "b0802b53f30a16b672555e8c728708d83ad2fc9c",
+  "recorded_at": "2026-12-14T19:49:48.066Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6186,
+    "usage": {
+      "input_tokens": 1470,
+      "output_tokens": 1501,
+      "total_tokens": 2971
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "6 September 2027",
+        "quote": "From 6 September 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "the code stays CAL-460"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "pecan pieces",
+            "quote": "replacing pecan pieces with candied pecans"
+          },
+          "new_ingredient": {
+            "value": "candied pecans",
+            "quote": "replacing pecan pieces with candied pecans"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "pecans",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            },
+            {
+              "value": "sugar",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            },
+            {
+              "value": "butter",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            },
+            {
+              "value": "egg white",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give a name for item CAL-460, so item_name is left out.",
+        "The note says a revised specification and an allergen questionnaire will follow next week; these were not provided.",
+        "The note does not say whether the change is limited to the autumn period or continues after December; it only says pricing stays the same until the end of the year."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "6 September 2027",
+        "quote": "From 6 September 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "the code stays CAL-460"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "pecan pieces",
+            "quote": "replacing pecan pieces with candied pecans"
+          },
+          "new_ingredient": {
+            "value": "candied pecans",
+            "quote": "replacing pecan pieces with candied pecans"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "pecans",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            },
+            {
+              "value": "sugar",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            },
+            {
+              "value": "butter",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            },
+            {
+              "value": "egg white",
+              "quote": "Candied pecans: pecans, sugar, butter, egg white."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give a name for item CAL-460, so item_name is left out.",
+        "The note says a revised specification and an allergen questionnaire will follow next week; these were not provided.",
+        "The note does not say whether the change is limited to the autumn period or continues after December; it only says pricing stays the same until the end of the year."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          602,
+          623
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "6 September 2027",
+        "quote": "From 6 September 2027",
+        "span": [
+          1014,
+          1035
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-460",
+        "quote": "the code stays CAL-460",
+        "span": [
+          1347,
+          1369
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "pecan pieces",
+        "quote": "replacing pecan pieces with candied pecans",
+        "span": [
+          1043,
+          1085
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "candied pecans",
+        "quote": "replacing pecan pieces with candied pecans",
+        "span": [
+          1043,
+          1085
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "pecans",
+        "quote": "Candied pecans: pecans, sugar, butter, egg white.",
+        "span": [
+          1098,
+          1147
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "sugar",
+        "quote": "Candied pecans: pecans, sugar, butter, egg white.",
+        "span": [
+          1098,
+          1147
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "butter",
+        "quote": "Candied pecans: pecans, sugar, butter, egg white.",
+        "span": [
+          1098,
+          1147
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.3",
+        "value": "egg white",
+        "quote": "Candied pecans: pecans, sugar, butter, egg white.",
+        "span": [
+          1098,
+          1147
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

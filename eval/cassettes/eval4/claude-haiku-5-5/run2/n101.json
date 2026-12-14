@@ -1,0 +1,83 @@
+{
+  "id": "n101",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "539e8242e25e9dbe9dbafc70094af4e789f9ffdc",
+  "recorded_at": "2026-12-14T19:51:22.067Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4359,
+    "usage": {
+      "input_tokens": 700,
+      "output_tokens": 864,
+      "total_tokens": 1564
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "From 1 June 2027 Halse Sugar Co. will trade as Halse Sweeteners."
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "From 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "The note says the company will trade as Halse Sweeteners from 1 June 2027, but it is a name change only. It gives no item codes or product names.",
+        "The note does not name any ingredient change. It says item codes, products, bank details and contacts stay the same."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "From 1 June 2027 Halse Sugar Co. will trade as Halse Sweeteners."
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "From 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says the company will trade as Halse Sweeteners from 1 June 2027, but it is a name change only. It gives no item codes or product names.",
+        "The note does not name any ingredient change. It says item codes, products, bank details and contacts stay the same."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "From 1 June 2027 Halse Sugar Co. will trade as Halse Sweeteners.",
+        "span": [
+          94,
+          158
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 June 2027",
+        "quote": "From 1 June 2027",
+        "span": [
+          94,
+          110
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

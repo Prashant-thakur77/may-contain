@@ -1,0 +1,356 @@
+{
+  "id": "n079",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "6d5ff920f13b2a99b6d9047414a412e36d4998cf",
+  "recorded_at": "2026-12-14T19:57:21.980Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6645,
+    "usage": {
+      "input_tokens": 790,
+      "output_tokens": 1745,
+      "total_tokens": 2535
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "20 May 2027",
+        "quote": "valid from 20 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "salt",
+              "quote": "Ingredients: salt"
+            },
+            {
+              "value": "parmesan cheese",
+              "quote": "parmesan cheese"
+            },
+            {
+              "value": "milk",
+              "quote": "milk"
+            },
+            {
+              "value": "cultures",
+              "quote": "cultures"
+            },
+            {
+              "value": "salt",
+              "quote": "cultures, salt, enzymes"
+            },
+            {
+              "value": "enzymes",
+              "quote": "enzymes"
+            },
+            {
+              "value": "garlic powder",
+              "quote": "garlic powder"
+            },
+            {
+              "value": "black pepper",
+              "quote": "black pepper"
+            },
+            {
+              "value": "lemon juice powder",
+              "quote": "lemon juice powder,"
+            },
+            {
+              "value": "worcestershire sauce powder",
+              "quote": "worcestershire sauce powder"
+            },
+            {
+              "value": "vinegar",
+              "quote": "vinegar"
+            },
+            {
+              "value": "molasses",
+              "quote": "molasses"
+            },
+            {
+              "value": "anchovies",
+              "quote": "anchovies"
+            },
+            {
+              "value": "tamarind",
+              "quote": "tamarind"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not say what changed from the previous version, so no specific substitute, addition, or removal is stated.",
+        "The note does not name the previous ingredients, so the old ingredient is not recorded."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "20 May 2027",
+        "quote": "valid from 20 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "salt",
+              "quote": "Ingredients: salt"
+            },
+            {
+              "value": "parmesan cheese",
+              "quote": "parmesan cheese"
+            },
+            {
+              "value": "milk",
+              "quote": "milk"
+            },
+            {
+              "value": "cultures",
+              "quote": "cultures"
+            },
+            {
+              "value": "salt",
+              "quote": "cultures, salt, enzymes"
+            },
+            {
+              "value": "enzymes",
+              "quote": "enzymes"
+            },
+            {
+              "value": "garlic powder",
+              "quote": "garlic powder"
+            },
+            {
+              "value": "black pepper",
+              "quote": "black pepper"
+            },
+            {
+              "value": "lemon juice powder",
+              "quote": "lemon juice powder,"
+            },
+            {
+              "value": "worcestershire sauce powder",
+              "quote": "worcestershire sauce powder"
+            },
+            {
+              "value": "vinegar",
+              "quote": "vinegar"
+            },
+            {
+              "value": "molasses",
+              "quote": "molasses"
+            },
+            {
+              "value": "anchovies",
+              "quote": "anchovies"
+            },
+            {
+              "value": "tamarind",
+              "quote": "tamarind"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not say what changed from the previous version, so no specific substitute, addition, or removal is stated.",
+        "The note does not name the previous ingredients, so the old ingredient is not recorded."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          0,
+          20
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "20 May 2027",
+        "quote": "valid from 20 May 2027",
+        "span": [
+          89,
+          111
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650",
+        "span": [
+          47,
+          54
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "Caesar seasoning",
+        "span": [
+          56,
+          72
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "salt",
+        "quote": "Ingredients: salt",
+        "span": [
+          113,
+          130
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "parmesan cheese",
+        "quote": "parmesan cheese",
+        "span": [
+          132,
+          147
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "milk",
+        "quote": "milk",
+        "span": [
+          149,
+          153
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.3",
+        "value": "cultures",
+        "quote": "cultures",
+        "span": [
+          155,
+          163
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.4",
+        "value": "salt",
+        "quote": "cultures, salt, enzymes",
+        "span": [
+          155,
+          178
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.5",
+        "value": "enzymes",
+        "quote": "enzymes",
+        "span": [
+          171,
+          178
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.6",
+        "value": "garlic powder",
+        "quote": "garlic powder",
+        "span": [
+          181,
+          194
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.7",
+        "value": "black pepper",
+        "quote": "black pepper",
+        "span": [
+          196,
+          208
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.8",
+        "value": "lemon juice powder",
+        "quote": "lemon juice powder,",
+        "span": [
+          210,
+          229
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.9",
+        "value": "worcestershire sauce powder",
+        "quote": "worcestershire sauce powder",
+        "span": [
+          313,
+          340
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.10",
+        "value": "vinegar",
+        "quote": "vinegar",
+        "span": [
+          342,
+          349
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.11",
+        "value": "molasses",
+        "quote": "molasses",
+        "span": [
+          351,
+          359
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.12",
+        "value": "anchovies",
+        "quote": "anchovies",
+        "span": [
+          361,
+          370
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.13",
+        "value": "tamarind",
+        "quote": "tamarind",
+        "span": [
+          372,
+          380
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

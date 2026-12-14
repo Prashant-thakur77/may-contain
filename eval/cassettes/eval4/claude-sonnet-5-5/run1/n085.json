@@ -1,0 +1,188 @@
+{
+  "id": "n085",
+  "model": "claude-sonnet-5-5",
+  "run": 1,
+  "note_sha1": "236d504c4d24512d38138de7ffc8e2001bf0a651",
+  "recorded_at": "2026-12-14T19:59:20.683Z",
+  "response": {
+    "model": "claude-sonnet-5-5",
+    "ms": 7443,
+    "usage": {
+      "input_tokens": 1468,
+      "output_tokens": 1191,
+      "total_tokens": 2659
+    },
+    "raw": {
+      "supplier": {
+        "value": "TARROW DAIRY",
+        "quote": "TARROW DAIRY"
+      },
+      "effective_date": {
+        "value": "16 August 2027",
+        "quote": "Effective for deliveries from: 16 August 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "Item code: TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "Product: Cheddar cheese powder"
+          },
+          "new_ingredient": {
+            "value": "Mustard flour",
+            "quote": "Mustard flour added for flavour."
+          },
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "Item code: TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "Product: Cheddar cheese powder"
+          },
+          "new_ingredient": {
+            "value": "Soy lecithin",
+            "quote": "Soy lecithin added to improve wetting."
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": []
+    },
+    "claim": {
+      "supplier": {
+        "value": "TARROW DAIRY",
+        "quote": "TARROW DAIRY"
+      },
+      "effective_date": {
+        "value": "16 August 2027",
+        "quote": "Effective for deliveries from: 16 August 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "Item code: TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "Product: Cheddar cheese powder"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "Mustard flour",
+            "quote": "Mustard flour added for flavour."
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "Item code: TAR-350"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "Product: Cheddar cheese powder"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "Soy lecithin",
+            "quote": "Soy lecithin added to improve wetting."
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": []
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "TARROW DAIRY",
+        "quote": "TARROW DAIRY",
+        "span": [
+          0,
+          12
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "16 August 2027",
+        "quote": "Effective for deliveries from: 16 August 2027",
+        "span": [
+          214,
+          259
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-350",
+        "quote": "Item code: TAR-350",
+        "span": [
+          195,
+          213
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Cheddar cheese powder",
+        "quote": "Product: Cheddar cheese powder",
+        "span": [
+          149,
+          179
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "Mustard flour",
+        "quote": "Mustard flour added for flavour.",
+        "span": [
+          587,
+          619
+        ]
+      },
+      {
+        "path": "changes.1.item_code",
+        "value": "TAR-350",
+        "quote": "Item code: TAR-350",
+        "span": [
+          195,
+          213
+        ]
+      },
+      {
+        "path": "changes.1.item_name",
+        "value": "Cheddar cheese powder",
+        "quote": "Product: Cheddar cheese powder",
+        "span": [
+          149,
+          179
+        ]
+      },
+      {
+        "path": "changes.1.new_ingredient",
+        "value": "Soy lecithin",
+        "quote": "Soy lecithin added to improve wetting.",
+        "span": [
+          620,
+          658
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,185 @@
+{
+  "id": "n056",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "a2240cbbb07324d1ce37bcf3fd5e55045a600e57",
+  "recorded_at": "2026-12-14T19:48:57.447Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4683,
+    "usage": {
+      "input_tokens": 713,
+      "output_tokens": 1121,
+      "total_tokens": 1834
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "BRN-190",
+            "quote": "BRN-190"
+          },
+          "old_ingredient": {
+            "value": "baking soda",
+            "quote": "replacing baking soda"
+          },
+          "new_ingredient": {
+            "value": "baking powder",
+            "quote": "baking powder"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "sodium bicarbonate",
+              "quote": "sodium bicarbonate"
+            },
+            {
+              "value": "sodium acid pyrophosphate",
+              "quote": "sodium acid pyrophosphate"
+            },
+            {
+              "value": "wheat starch",
+              "quote": "wheat starch"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "Item name is not written separately; the note gives only the code BRN-190 and the word 'leavening' in the subject line.",
+        "The new supplier is not stated; the note does not say whether the baking powder comes from a different supplier or site."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "BRN-190",
+            "quote": "BRN-190"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "baking soda",
+            "quote": "replacing baking soda"
+          },
+          "new_ingredient": {
+            "value": "baking powder",
+            "quote": "baking powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "sodium bicarbonate",
+              "quote": "sodium bicarbonate"
+            },
+            {
+              "value": "sodium acid pyrophosphate",
+              "quote": "sodium acid pyrophosphate"
+            },
+            {
+              "value": "wheat starch",
+              "quote": "wheat starch"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "Item name is not written separately; the note gives only the code BRN-190 and the word 'leavening' in the subject line.",
+        "The new supplier is not stated; the note does not say whether the baking powder comes from a different supplier or site."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027",
+        "span": [
+          98,
+          118
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-190",
+        "quote": "BRN-190",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "baking soda",
+        "quote": "replacing baking soda",
+        "span": [
+          126,
+          147
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "baking powder",
+        "quote": "baking powder",
+        "span": [
+          153,
+          166
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "sodium bicarbonate",
+        "quote": "sodium bicarbonate",
+        "span": [
+          197,
+          215
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "sodium acid pyrophosphate",
+        "quote": "sodium acid pyrophosphate",
+        "span": [
+          217,
+          242
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "wheat starch",
+        "quote": "wheat starch",
+        "span": [
+          244,
+          256
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

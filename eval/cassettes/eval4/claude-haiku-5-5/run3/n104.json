@@ -1,0 +1,99 @@
+{
+  "id": "n104",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "4d76c42fed5d2c102597f8630166407e932cdc3a",
+  "recorded_at": "2026-12-14T19:58:31.659Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5027,
+    "usage": {
+      "input_tokens": 715,
+      "output_tokens": 871,
+      "total_tokens": 1586
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "BRN-100 Enriched wheat flour"
+          }
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note.",
+        "The note says gluten test results are attached, but the attachment is not included, so its contents cannot be read."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note.",
+        "The note says gluten test results are attached, but the attachment is not included, so its contents cannot be read."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-100",
+        "quote": "BRN-100",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Enriched wheat flour",
+        "quote": "BRN-100 Enriched wheat flour",
+        "span": [
+          160,
+          188
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

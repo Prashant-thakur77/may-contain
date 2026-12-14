@@ -1,0 +1,8 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: CAL-441 substitution
+
+Hello,
+
+From 14 February 2027 we are replacing roasted soy nuts with roasted almonds in item CAL-441. Pricing will be sent separately.
+
+Calder Ingredients QA

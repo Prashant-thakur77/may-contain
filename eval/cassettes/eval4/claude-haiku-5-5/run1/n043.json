@@ -1,0 +1,132 @@
+{
+  "id": "n043",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "b2e9f7d2654c31bc5dde59f6531fd8daf793e3f6",
+  "recorded_at": "2026-12-14T19:42:27.735Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7539,
+    "usage": {
+      "input_tokens": 1202,
+      "output_tokens": 587,
+      "total_tokens": 1789
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "21 June 2027",
+        "quote": "From 21 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "PEL-720 crisp rice"
+          },
+          "new_ingredient": {
+            "value": "egg white",
+            "quote": "adding egg white"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the egg white is made of, so no sub-ingredients are listed.",
+        "The note does not state an old ingredient or a new supplier for this change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "21 June 2027",
+        "quote": "From 21 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "PEL-720 crisp rice"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "egg white",
+            "quote": "adding egg white"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the egg white is made of, so no sub-ingredients are listed.",
+        "The note does not state an old ingredient or a new supplier for this change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "21 June 2027",
+        "quote": "From 21 June 2027",
+        "span": [
+          102,
+          119
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-720",
+        "quote": "PEL-720",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "crisp rice",
+        "quote": "PEL-720 crisp rice",
+        "span": [
+          147,
+          165
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "egg white",
+        "quote": "adding egg white",
+        "span": [
+          127,
+          143
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,70 @@
+{
+  "id": "n095",
+  "model": "claude-sonnet-5-5",
+  "run": 1,
+  "note_sha1": "547e48a0fa0910f14a71664d3c2825a89b196185",
+  "recorded_at": "2026-12-14T19:59:26.110Z",
+  "response": {
+    "model": "claude-sonnet-5-5",
+    "ms": 4580,
+    "usage": {
+      "input_tokens": 1289,
+      "output_tokens": 521,
+      "total_tokens": 1810
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note.",
+        "No changed item is named. The note says \"There are no changes to any product, recipe or specification.\"",
+        "The note gives no new supplier, new item code or sub-ingredients, because nothing changes."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is written in the note.",
+        "No changed item is named. The note says \"There are no changes to any product, recipe or specification.\"",
+        "The note gives no new supplier, new item code or sub-ingredients, because nothing changes."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

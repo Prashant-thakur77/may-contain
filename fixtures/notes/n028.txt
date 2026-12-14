@@ -1,0 +1,8 @@
+From: Kestrel Oils QA <qa@kestrel-oils.example>
+Subject: KES-510 omega-3 enrichment
+
+Hello,
+
+Effective 5 July 2027 we are adding krill oil to KES-510 Sunflower oil for omega-3 enrichment.
+
+Kestrel Oils QA

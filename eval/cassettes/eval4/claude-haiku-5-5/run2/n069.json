@@ -1,0 +1,182 @@
+{
+  "id": "n069",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "8e5b7393e916e828792e822ec993c082d1e5cee4",
+  "recorded_at": "2026-12-14T19:49:42.893Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4589,
+    "usage": {
+      "input_tokens": 755,
+      "output_tokens": 1045,
+      "total_tokens": 1800
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "10 May 2027",
+        "quote": "10 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720"
+          },
+          "item_name": {
+            "value": "Crisp rice",
+            "quote": "Crisp rice"
+          },
+          "old_ingredient": {
+            "value": "rice flour",
+            "quote": "rice flour -> rice and wheat flour"
+          },
+          "new_ingredient": {
+            "value": "rice and wheat flour",
+            "quote": "rice flour -> rice and wheat flour"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "rice",
+              "quote": "rice and wheat flour"
+            },
+            {
+              "value": "wheat flour",
+              "quote": "rice and wheat flour"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give a separate breakdown of the new ingredient beyond the wording 'rice and wheat flour'."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "10 May 2027",
+        "quote": "10 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720"
+          },
+          "item_name": {
+            "value": "Crisp rice",
+            "quote": "Crisp rice"
+          },
+          "old_ingredient": {
+            "value": "rice flour",
+            "quote": "rice flour -> rice and wheat flour"
+          },
+          "new_ingredient": {
+            "value": "rice and wheat flour",
+            "quote": "rice flour -> rice and wheat flour"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "rice",
+              "quote": "rice and wheat flour"
+            },
+            {
+              "value": "wheat flour",
+              "quote": "rice and wheat flour"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give a separate breakdown of the new ingredient beyond the wording 'rice and wheat flour'."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "10 May 2027",
+        "quote": "10 May 2027",
+        "span": [
+          372,
+          383
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-720",
+        "quote": "PEL-720",
+        "span": [
+          304,
+          311
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Crisp rice",
+        "quote": "Crisp rice",
+        "span": [
+          313,
+          323
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "rice flour",
+        "quote": "rice flour -> rice and wheat flour",
+        "span": [
+          331,
+          365
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "rice and wheat flour",
+        "quote": "rice flour -> rice and wheat flour",
+        "span": [
+          331,
+          365
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "rice",
+        "quote": "rice and wheat flour",
+        "span": [
+          345,
+          365
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "wheat flour",
+        "quote": "rice and wheat flour",
+        "span": [
+          345,
+          365
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

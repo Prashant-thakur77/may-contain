@@ -1,0 +1,9 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: PEL-700 chocolate chunks recipe update
+
+Dear partner,
+
+From 1 March 2027 we will be adding hazelnut paste to PEL-700 chocolate chunks to soften the bite. Chunk size is unchanged.
+
+Kind regards,
+Pellow Chocolate Works QA

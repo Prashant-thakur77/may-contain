@@ -1,0 +1,184 @@
+{
+  "id": "n067",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "29c580f75aa4fb06d8bdc8d34cc78fa53f14f313",
+  "recorded_at": "2026-12-14T19:49:37.049Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4936,
+    "usage": {
+      "input_tokens": 805,
+      "output_tokens": 1165,
+      "total_tokens": 1970
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "The change below now takes effect on 15 February 2027."
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "TAR-370 egg mix"
+          },
+          "item_name": {
+            "value": "egg mix",
+            "quote": "TAR-370 egg mix"
+          },
+          "old_ingredient": {
+            "value": "whole eggs",
+            "quote": "replacing whole eggs with egg mix"
+          },
+          "new_ingredient": {
+            "value": "egg mix",
+            "quote": "replacing whole eggs with egg mix"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "whole eggs",
+              "quote": "Egg mix: whole eggs, whey protein concentrate."
+            },
+            {
+              "value": "whey protein concentrate",
+              "quote": "Egg mix: whole eggs, whey protein concentrate."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The original note gave 1 February 2027 as the start date, but the update replaces it with 15 February 2027. The effective date above uses the update.",
+        "The note does not name a new supplier or a new item code, so those fields are left out."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "The change below now takes effect on 15 February 2027."
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "TAR-370 egg mix"
+          },
+          "item_name": {
+            "value": "egg mix",
+            "quote": "TAR-370 egg mix"
+          },
+          "old_ingredient": {
+            "value": "whole eggs",
+            "quote": "replacing whole eggs with egg mix"
+          },
+          "new_ingredient": {
+            "value": "egg mix",
+            "quote": "replacing whole eggs with egg mix"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "whole eggs",
+              "quote": "Egg mix: whole eggs, whey protein concentrate."
+            },
+            {
+              "value": "whey protein concentrate",
+              "quote": "Egg mix: whole eggs, whey protein concentrate."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The original note gave 1 February 2027 as the start date, but the update replaces it with 15 February 2027. The effective date above uses the update.",
+        "The note does not name a new supplier or a new item code, so those fields are left out."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "The change below now takes effect on 15 February 2027.",
+        "span": [
+          118,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-370",
+        "quote": "TAR-370 egg mix",
+        "span": [
+          67,
+          82
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "egg mix",
+        "quote": "TAR-370 egg mix",
+        "span": [
+          67,
+          82
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "whole eggs",
+        "quote": "replacing whole eggs with egg mix",
+        "span": [
+          337,
+          370
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "egg mix",
+        "quote": "replacing whole eggs with egg mix",
+        "span": [
+          337,
+          370
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "whole eggs",
+        "quote": "Egg mix: whole eggs, whey protein concentrate.",
+        "span": [
+          386,
+          432
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "whey protein concentrate",
+        "quote": "Egg mix: whole eggs, whey protein concentrate.",
+        "span": [
+          386,
+          432
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

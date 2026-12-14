@@ -1,0 +1,136 @@
+{
+  "id": "n059",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "e7840d8b1aa779b2506961f8ef243e252887efbf",
+  "recorded_at": "2026-12-14T19:49:07.042Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 8401,
+    "usage": {
+      "input_tokens": 1216,
+      "output_tokens": 975,
+      "total_tokens": 2191
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "the effective date is 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "TAR-350 change"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "TAR-350 Cheddar cheese powder"
+          },
+          "new_ingredient": {
+            "value": "egg yolk powder",
+            "quote": "adding egg yolk powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the egg yolk powder is made of.",
+        "No old ingredient is named for this change.",
+        "No new supplier is named.",
+        "No new item code is given."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "the effective date is 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-350",
+            "quote": "TAR-350 change"
+          },
+          "item_name": {
+            "value": "Cheddar cheese powder",
+            "quote": "TAR-350 Cheddar cheese powder"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "egg yolk powder",
+            "quote": "adding egg yolk powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the egg yolk powder is made of.",
+        "No old ingredient is named for this change.",
+        "No new supplier is named.",
+        "No new item code is given."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "the effective date is 15 March 2027",
+        "span": [
+          206,
+          241
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-350",
+        "quote": "TAR-350 change",
+        "span": [
+          63,
+          77
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Cheddar cheese powder",
+        "quote": "TAR-350 Cheddar cheese powder",
+        "span": [
+          143,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "egg yolk powder",
+        "quote": "adding egg yolk powder",
+        "span": [
+          117,
+          139
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

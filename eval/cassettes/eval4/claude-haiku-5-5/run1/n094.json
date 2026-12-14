@@ -1,0 +1,114 @@
+{
+  "id": "n094",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "e89ff73f862bb4462610ef066c6d2a1e893e60c3",
+  "recorded_at": "2026-12-14T19:45:02.574Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3510,
+    "usage": {
+      "input_tokens": 693,
+      "output_tokens": 795,
+      "total_tokens": 1488
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "18 January 2027",
+        "quote": "from 18 January 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "KES-500 Canola oil"
+          },
+          "item_name": {
+            "value": "Canola oil",
+            "quote": "KES-500 Canola oil"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note covers a lead time change only (10 to 14 working days). It gives no ingredient, supplier, or item code changes."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "18 January 2027",
+        "quote": "from 18 January 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "KES-500 Canola oil"
+          },
+          "item_name": {
+            "value": "Canola oil",
+            "quote": "KES-500 Canola oil"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note covers a lead time change only (10 to 14 working days). It gives no ingredient, supplier, or item code changes."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "18 January 2027",
+        "quote": "from 18 January 2027",
+        "span": [
+          101,
+          121
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-500",
+        "quote": "KES-500 Canola oil",
+        "span": [
+          140,
+          158
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Canola oil",
+        "quote": "KES-500 Canola oil",
+        "span": [
+          140,
+          158
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

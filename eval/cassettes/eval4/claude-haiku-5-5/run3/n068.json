@@ -1,0 +1,194 @@
+{
+  "id": "n068",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "405b0c0f177dbc93341ab656906c3e00a5482f54",
+  "recorded_at": "2026-12-14T19:56:45.388Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5568,
+    "usage": {
+      "input_tokens": 854,
+      "output_tokens": 1241,
+      "total_tokens": 2095
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "BRANNOCK MILLS"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "Valid from: 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "Item code: BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "Enriched wheat flour"
+          },
+          "new_ingredient": {
+            "value": "Malted barley flour",
+            "quote": "Malted barley flour and enzyme added"
+          },
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "Item code: BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "Enriched wheat flour"
+          },
+          "new_ingredient": {
+            "value": "Enzyme",
+            "quote": "enzyme added"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the enzyme is made of, and gives no sub-ingredient breakdown for malted barley flour or the enzyme.",
+        "The note does not name a new supplier or new supplier item code; the change is a formulation revision (Rev. 7, superseding Rev. 6)."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "BRANNOCK MILLS"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "Valid from: 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "Item code: BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "Enriched wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "Malted barley flour",
+            "quote": "Malted barley flour and enzyme added"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "Item code: BRN-100"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "Enriched wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "Enzyme",
+            "quote": "enzyme added"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the enzyme is made of, and gives no sub-ingredient breakdown for malted barley flour or the enzyme.",
+        "The note does not name a new supplier or new supplier item code; the change is a formulation revision (Rev. 7, superseding Rev. 6)."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "BRANNOCK MILLS",
+        "span": [
+          0,
+          14
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "Valid from: 1 April 2027",
+        "span": [
+          144,
+          168
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-100",
+        "quote": "Item code: BRN-100",
+        "span": [
+          61,
+          79
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Enriched wheat flour",
+        "quote": "Enriched wheat flour",
+        "span": [
+          85,
+          105
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "Malted barley flour",
+        "quote": "Malted barley flour and enzyme added",
+        "span": [
+          337,
+          373
+        ]
+      },
+      {
+        "path": "changes.1.item_code",
+        "value": "BRN-100",
+        "quote": "Item code: BRN-100",
+        "span": [
+          61,
+          79
+        ]
+      },
+      {
+        "path": "changes.1.item_name",
+        "value": "Enriched wheat flour",
+        "quote": "Enriched wheat flour",
+        "span": [
+          85,
+          105
+        ]
+      },
+      {
+        "path": "changes.1.new_ingredient",
+        "value": "Enzyme",
+        "quote": "enzyme added",
+        "span": [
+          361,
+          373
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

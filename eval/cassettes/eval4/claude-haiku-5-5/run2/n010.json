@@ -1,0 +1,202 @@
+{
+  "id": "n010",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "1ddd11846eaba386de86007f9a49085b5d4820f7",
+  "recorded_at": "2026-12-14T19:46:39.101Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5866,
+    "usage": {
+      "input_tokens": 741,
+      "output_tokens": 1501,
+      "total_tokens": 2242
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "3 May 2027",
+        "quote": "From 3 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "CAL-470",
+            "quote": "CAL-470"
+          },
+          "old_ingredient": {
+            "value": "plain raisins",
+            "quote": "from plain raisins"
+          },
+          "new_ingredient": {
+            "value": "yogurt-coated raisins",
+            "quote": "to yogurt-coated raisins"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "sugar",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            },
+            {
+              "value": "palm kernel oil",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            },
+            {
+              "value": "nonfat yogurt powder",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            },
+            {
+              "value": "soy lecithin",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give a separate item name for CAL-470; the subject line only says 'raisins upgrade'.",
+        "No new supplier or new item code is stated, since the same supplier is making the change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "3 May 2027",
+        "quote": "From 3 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "reformulate",
+          "item_code": {
+            "value": "CAL-470",
+            "quote": "CAL-470"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "plain raisins",
+            "quote": "from plain raisins"
+          },
+          "new_ingredient": {
+            "value": "yogurt-coated raisins",
+            "quote": "to yogurt-coated raisins"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "sugar",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            },
+            {
+              "value": "palm kernel oil",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            },
+            {
+              "value": "nonfat yogurt powder",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            },
+            {
+              "value": "soy lecithin",
+              "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The note does not give a separate item name for CAL-470; the subject line only says 'raisins upgrade'.",
+        "No new supplier or new item code is stated, since the same supplier is making the change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "3 May 2027",
+        "quote": "From 3 May 2027",
+        "span": [
+          110,
+          125
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-470",
+        "quote": "CAL-470",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "plain raisins",
+        "quote": "from plain raisins",
+        "span": [
+          147,
+          165
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "yogurt-coated raisins",
+        "quote": "to yogurt-coated raisins",
+        "span": [
+          166,
+          190
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "sugar",
+        "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin",
+        "span": [
+          232,
+          290
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "palm kernel oil",
+        "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin",
+        "span": [
+          232,
+          290
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "nonfat yogurt powder",
+        "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin",
+        "span": [
+          232,
+          290
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.3",
+        "value": "soy lecithin",
+        "quote": "sugar, palm kernel oil, nonfat yogurt powder, soy lecithin",
+        "span": [
+          232,
+          290
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

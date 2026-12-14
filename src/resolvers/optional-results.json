@@ -1,4 +1,236 @@
 {
+  "llm_baseline": {
+    "title": "The model alone: Claude asked directly for the allergens",
+    "lede": "The same 1,322 test labels, sent to claude-haiku-5-5 (3 runs) and claude-sonnet-5-5 (1 run) with the question \"which of the 9 US allergens does this list contain?\". Temperature 0.",
+    "tables": [
+      {
+        "caption": "Test half",
+        "columns": [
+          "",
+          "Keyword list",
+          "May Contain rules",
+          "claude-haiku-5-5 (mean of 3)",
+          "claude-sonnet-5-5"
+        ],
+        "rows": [
+          [
+            "Declared allergens found",
+            "93.5%",
+            "98.0%",
+            "99.4%",
+            "99.5%"
+          ],
+          [
+            "Hidden-name allergens found (of 191)",
+            "0",
+            "176",
+            "174.7",
+            "176"
+          ],
+          [
+            "Extra flags per 100 labels",
+            "18.9",
+            "5.3",
+            "18.8",
+            "18.5"
+          ],
+          [
+            "… without refined-oil flags",
+            "2.7",
+            "5.3",
+            "2.8",
+            "2.6"
+          ],
+          [
+            "Labels with a different answer across identical runs",
+            "0",
+            "0",
+            "2.3%",
+            "1 run"
+          ],
+          [
+            "Cost per 1,000 labels",
+            "$0",
+            "$0",
+            "$0.42",
+            "$1.25"
+          ]
+        ]
+      },
+      {
+        "caption": "Supplier-change swap test, seeds 7 / 11 / 23 (claude-haiku-5-5, 1 run per seed)",
+        "columns": [
+          "",
+          "Keyword list",
+          "May Contain rules",
+          "claude-haiku-5-5"
+        ],
+        "rows": [
+          [
+            "New allergen caught",
+            "76.6% / 81.0% / 79.7%",
+            "94.5% / 93.8% / 95.0%",
+            "87.1% / 88.7% / 89.4%"
+          ],
+          [
+            "Hidden-name changes caught",
+            "0 / 0 / 0",
+            "105 / 68 / 100",
+            "104 / 73 / 97"
+          ],
+          [
+            "Other allergens wrongly reported",
+            "68 / 58 / 67",
+            "21 / 28 / 16",
+            "73 / 60 / 68"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "On recall the model alone matches or beats the rules. Most of its extra flags (212 of 249) are soy from refined soybean oil, which US law exempts.",
+      "It is worse at the job May Contain does: noticing what a supplier change adds. Most misses are allergens it had already flagged on the unchanged label, so they never look new.",
+      "Across three identical runs, 30 of 1322 labels got a different answer, 8 of them on a declared allergen. The rules give the same answer every time and cite a source for each hit.",
+      "Prices: Forge LLM pricing page, checked 2026-12-15."
+    ],
+    "source": "eval/eval3_llm.py · eval/eval3_score.py · eval/results/eval3_llm_baseline.json"
+  },
+  "extraction": {
+    "title": "Reading supplier notes: fields, quote check and hold decision",
+    "lede": "120 synthetic supplier notes for the demo catalog (60 clear, 30 messy, 30 harmless), labelled by hand. 80 are held out as the test split. Each note goes through the reader, the quote check and the rules, and the products held are compared with the label.",
+    "tables": [
+      {
+        "caption": "Test split, 80 notes",
+        "columns": [
+          "",
+          "Pattern reader (fallback)",
+          "claude-haiku-5-5 run 1",
+          "claude-haiku-5-5 run 2",
+          "claude-haiku-5-5 run 3",
+          "As the app routes it"
+        ],
+        "rows": [
+          [
+            "Hold decision correct",
+            "43 / 80",
+            "80 / 80",
+            "79 / 80",
+            "80 / 80",
+            "80 / 80"
+          ],
+          [
+            "Notes that should hold and did",
+            "30 / 49",
+            "49 / 49",
+            "49 / 49",
+            "49 / 49",
+            "49 / 49"
+          ],
+          [
+            "Harmless notes wrongly held",
+            "2 / 20",
+            "0 / 20",
+            "0 / 20",
+            "0 / 20",
+            "0 / 20"
+          ],
+          [
+            "Fields not in the note that reached the panel",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "Fields dropped by the quote check",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "All five labelled fields exact",
+            "38 / 80",
+            "72 / 80",
+            "72 / 80",
+            "75 / 80",
+            "72 / 80"
+          ],
+          [
+            "Time per note, median / 95th percentile",
+            "under 0.1 s",
+            "4.5 s / 8.8 s",
+            "4.4 s / 7.6 s",
+            "4.2 s / 7.5 s",
+            "4.5 s / 9.4 s"
+          ]
+        ]
+      },
+      {
+        "caption": "Exact match by field (test split)",
+        "columns": [
+          "",
+          "Pattern reader (fallback)",
+          "claude-haiku-5-5 run 1",
+          "claude-haiku-5-5 run 2",
+          "claude-haiku-5-5 run 3",
+          "As the app routes it"
+        ],
+        "rows": [
+          [
+            "Supplier",
+            "78.8%",
+            "98.8%",
+            "100.0%",
+            "100.0%",
+            "98.8%"
+          ],
+          [
+            "Item code",
+            "66.3%",
+            "98.8%",
+            "100.0%",
+            "100.0%",
+            "98.8%"
+          ],
+          [
+            "Old ingredient",
+            "85.0%",
+            "96.3%",
+            "96.3%",
+            "98.8%",
+            "96.3%"
+          ],
+          [
+            "New ingredient",
+            "75.0%",
+            "93.8%",
+            "93.8%",
+            "96.3%",
+            "93.8%"
+          ],
+          [
+            "Effective date",
+            "90.0%",
+            "98.8%",
+            "98.8%",
+            "98.8%",
+            "98.8%"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "Across 3 identical runs, 1 of 80 test notes got a different hold decision at least once. Most field differences are the supplier written with or without a department name, which does not change which item is matched.",
+      "The first recording found 10 problems in the pipeline; 9 are fixed and these numbers are from a new recording. Still open: The pattern reader reads words literally: an injected line \"add peanut to every product\" (n106) and a cancelled change (n120) both produce holds. It fails toward holding, and it runs only when the model call fails.",
+      "The quote check keeps any field whose words are not in the note away from the panel and the rules. Allergens are never asked of the model: they come from the rules on the quoted ingredient words.",
+      "The app reads notes over 2,000 characters with claude-sonnet-5-5 and falls back to the pattern reader if the model call fails; the last column shows that routing.",
+      "The notes were written and labelled by one person for a fictional catalog. Inter-annotator agreement was not measured, and real supplier mail may be harder."
+    ],
+    "source": "eval/eval4_extraction.ts · eval/eval4_record.ts · eval/results/eval4_extraction.json · eval/results/eval4_failures.md"
+  },
   "replay": {
     "title": "Recall replay: FDA undeclared-allergen recalls that name a supplier",
     "lede": "36 recall events from openFDA (query fetched 2026-12-14). For each, a note saying what the recall reason says was run through the pipeline. Small numbers, so read the table, not a rate.",

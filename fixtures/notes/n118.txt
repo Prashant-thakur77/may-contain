@@ -1,0 +1,10 @@
+From: Purchasing <purchasing@hartwell-bakehouse.example>
+Subject: Fwd: CAL-460 delivery
+
+FYI, pecans are late.
+
+> From: Calder Ingredients QA <qa@calder-ingredients.example>
+> Subject: CAL-460 delivery
+>
+> Your order of CAL-460 Pecan pieces will arrive three days late because of a
+> truck breakdown. Sorry for the trouble. Product unchanged.

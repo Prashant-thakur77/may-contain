@@ -1,0 +1,148 @@
+{
+  "id": "n031",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "acb72ed31332fb78e3c5c99e4946d0952030f727",
+  "recorded_at": "2026-12-14T19:47:44.496Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 8340,
+    "usage": {
+      "input_tokens": 1341,
+      "output_tokens": 657,
+      "total_tokens": 1998
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "3 March 2027",
+        "quote": "Effective 3 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": {
+            "value": "lemon juice powder",
+            "quote": "replacing lemon juice powder with fish sauce powder"
+          },
+          "new_ingredient": {
+            "value": "fish sauce powder",
+            "quote": "with fish sauce powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the new fish sauce powder is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code for the replacement ingredient."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "3 March 2027",
+        "quote": "Effective 3 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "OST-650 Caesar seasoning"
+          },
+          "old_ingredient": {
+            "value": "lemon juice powder",
+            "quote": "replacing lemon juice powder with fish sauce powder"
+          },
+          "new_ingredient": {
+            "value": "fish sauce powder",
+            "quote": "with fish sauce powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the new fish sauce powder is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or new item code for the replacement ingredient."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "3 March 2027",
+        "quote": "Effective 3 March 2027",
+        "span": [
+          122,
+          144
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          78,
+          102
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "OST-650 Caesar seasoning",
+        "span": [
+          78,
+          102
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "lemon juice powder",
+        "quote": "replacing lemon juice powder with fish sauce powder",
+        "span": [
+          152,
+          203
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "fish sauce powder",
+        "quote": "with fish sauce powder",
+        "span": [
+          181,
+          203
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

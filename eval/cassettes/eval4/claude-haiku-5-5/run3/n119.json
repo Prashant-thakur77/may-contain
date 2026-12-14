@@ -1,0 +1,116 @@
+{
+  "id": "n119",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "785670e90e6292ee516f87c0da3437fa4577ec04",
+  "recorded_at": "2026-12-14T19:59:08.385Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3824,
+    "usage": {
+      "input_tokens": 704,
+      "output_tokens": 785,
+      "total_tokens": 1489
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "1 May 2027",
+        "quote": "From 1 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110"
+          },
+          "item_name": {
+            "value": "Whole wheat flour",
+            "quote": "Whole wheat flour"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note changes the moisture limit from 14.0% to 13.5%, not an ingredient. It states \"Ingredients are unchanged.\" No old or new ingredient is given.",
+        "No new supplier or new item code is stated."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "1 May 2027",
+        "quote": "From 1 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "BRN-110",
+            "quote": "BRN-110"
+          },
+          "item_name": {
+            "value": "Whole wheat flour",
+            "quote": "Whole wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note changes the moisture limit from 14.0% to 13.5%, not an ingredient. It states \"Ingredients are unchanged.\" No old or new ingredient is given.",
+        "No new supplier or new item code is stated."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills",
+        "span": [
+          6,
+          20
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 May 2027",
+        "quote": "From 1 May 2027",
+        "span": [
+          103,
+          118
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-110",
+        "quote": "BRN-110",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Whole wheat flour",
+        "quote": "Whole wheat flour",
+        "span": [
+          150,
+          167
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

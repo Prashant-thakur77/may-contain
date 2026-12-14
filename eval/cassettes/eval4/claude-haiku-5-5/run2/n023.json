@@ -1,0 +1,131 @@
+{
+  "id": "n023",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "c5fdaa9c37d60f699e2bcaf363ee54d4799088f2",
+  "recorded_at": "2026-12-14T19:47:16.312Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3999,
+    "usage": {
+      "input_tokens": 697,
+      "output_tokens": 820,
+      "total_tokens": 1517
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "24 May 2027",
+        "quote": "Effective 24 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning"
+          },
+          "new_ingredient": {
+            "value": "prawn powder",
+            "quote": "adding prawn powder"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not say what prawn powder is made of, so no sub-ingredient breakdown is given.",
+        "The note does not give a supplier code or item name for the prawn powder itself."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "24 May 2027",
+        "quote": "Effective 24 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "prawn powder",
+            "quote": "adding prawn powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what prawn powder is made of, so no sub-ingredient breakdown is given.",
+        "The note does not give a supplier code or item name for the prawn powder itself."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "24 May 2027",
+        "quote": "Effective 24 May 2027",
+        "span": [
+          123,
+          144
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650",
+        "span": [
+          78,
+          85
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "Caesar seasoning",
+        "span": [
+          86,
+          102
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "prawn powder",
+        "quote": "adding prawn powder",
+        "span": [
+          152,
+          171
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

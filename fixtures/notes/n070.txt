@@ -1,0 +1,49 @@
+From: Purchasing <purchasing@hartwell-bakehouse.example>
+To: Label Team <labels@hartwell-bakehouse.example>
+Subject: Fwd: Fwd: RE: CAL-460 pecan supply for autumn
+
+Label team, see the thread below. The last message has the actual change. Please check before we print the Maple Pecan Bars run.
+
+---------- Forwarded message ---------
+From: Hartwell Planning <planning@hartwell-bakehouse.example>
+Subject: Fwd: RE: CAL-460 pecan supply for autumn
+
+Purchasing, Calder replied. Looks like they want to send a different product. Can you loop in the label team?
+
+---------- Forwarded message ---------
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: RE: CAL-460 pecan supply for autumn
+
+Hello again,
+
+Thank you for your patience. Following our call last week, here is the summary.
+
+Our raw pecan supply for the autumn is short after the late frost, and we cannot guarantee full volumes of plain pieces before December. To keep your line running we will ship a value-added item under the same code.
+
+From 6 September 2027 we are replacing pecan pieces with candied pecans in CAL-460. Candied pecans: pecans, sugar, butter, egg white. The pieces are coated and dried at our Plant 1, which already handles butter and egg products.
+
+Pricing will be the same as the plain pieces until the end of the year. Case weight stays at 10 kg and the code stays CAL-460, so no change is needed in your purchasing system. A revised specification and the allergen questionnaire will follow next week.
+
+Please let us know if you want to discuss alternatives. We can also offer smaller pieces at a higher price.
+
+Best regards,
+Calder Ingredients QA
+
+> From: Hartwell Planning <planning@hartwell-bakehouse.example>
+> Subject: CAL-460 pecan supply for autumn
+>
+> Hi Calder team,
+>
+> We plan to run Maple Pecan Bars weekly from September. Can you confirm
+> volumes of CAL-460 for September to December? We need about 2 tonnes
+> a month. Please also confirm the specification is unchanged, as our
+> label artwork is already approved and we would like to avoid reprints.
+>
+> Thanks,
+> Hartwell Planning
+>
+> > From: Calder Ingredients QA <qa@calder-ingredients.example>
+> > Subject: Autumn crop outlook
+> >
+> > Dear customers, an early note that the pecan crop looks smaller this
+> > year. We will contact each customer individually about volumes.

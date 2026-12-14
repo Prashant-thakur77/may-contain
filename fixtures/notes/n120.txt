@@ -1,0 +1,8 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: CANCELLED: CAL-441 change to roasted peanuts
+
+Dear customer,
+
+Our earlier notice about replacing roasted soy nuts with roasted peanuts in CAL-441 is cancelled. The soybean supply has recovered, and CAL-441 will remain roasted soy nuts. No change will be made.
+
+Calder Ingredients QA

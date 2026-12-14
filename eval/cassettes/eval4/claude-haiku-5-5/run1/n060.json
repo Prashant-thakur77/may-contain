@@ -1,0 +1,118 @@
+{
+  "id": "n060",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "ba0fd9131e2f2edf77fd4c291c1665a1d367527f",
+  "recorded_at": "2026-12-14T19:43:06.768Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3904,
+    "usage": {
+      "input_tokens": 689,
+      "output_tokens": 848,
+      "total_tokens": 1537
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "3 May 2027",
+        "quote": "From 3 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "our Caesar seasoning"
+          },
+          "new_ingredient": {
+            "value": "worcestershire sauce powder",
+            "quote": "we are adding worcestershire sauce powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an item code for the Caesar seasoning.",
+        "The note does not say what the worcestershire sauce powder is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient or a new supplier, so those fields are left out."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "3 May 2027",
+        "quote": "From 3 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": null,
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "our Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "worcestershire sauce powder",
+            "quote": "we are adding worcestershire sauce powder"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an item code for the Caesar seasoning.",
+        "The note does not say what the worcestershire sauce powder is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient or a new supplier, so those fields are left out."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "3 May 2027",
+        "quote": "From 3 May 2027",
+        "span": [
+          112,
+          127
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "our Caesar seasoning",
+        "span": [
+          173,
+          193
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "worcestershire sauce powder",
+        "quote": "we are adding worcestershire sauce powder",
+        "span": [
+          128,
+          169
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

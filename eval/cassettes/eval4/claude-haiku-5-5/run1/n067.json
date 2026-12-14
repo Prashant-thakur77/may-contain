@@ -1,0 +1,178 @@
+{
+  "id": "n067",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "29c580f75aa4fb06d8bdc8d34cc78fa53f14f313",
+  "recorded_at": "2026-12-14T19:43:31.538Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5474,
+    "usage": {
+      "input_tokens": 805,
+      "output_tokens": 1284,
+      "total_tokens": 2089
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "takes effect on 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "under TAR-370"
+          },
+          "item_name": {
+            "value": "egg mix",
+            "quote": "TAR-370 egg mix"
+          },
+          "old_ingredient": {
+            "value": "whole eggs",
+            "quote": "replacing whole eggs"
+          },
+          "new_ingredient": {
+            "value": "egg mix",
+            "quote": "with egg mix"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "whole eggs",
+              "quote": "whole eggs"
+            },
+            {
+              "value": "whey protein concentrate",
+              "quote": "whey protein concentrate"
+            }
+          ]
+        }
+      ],
+      "unclear": []
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "takes effect on 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "TAR-370",
+            "quote": "under TAR-370"
+          },
+          "item_name": {
+            "value": "egg mix",
+            "quote": "TAR-370 egg mix"
+          },
+          "old_ingredient": {
+            "value": "whole eggs",
+            "quote": "replacing whole eggs"
+          },
+          "new_ingredient": {
+            "value": "egg mix",
+            "quote": "with egg mix"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "whole eggs",
+              "quote": "whole eggs"
+            },
+            {
+              "value": "whey protein concentrate",
+              "quote": "whey protein concentrate"
+            }
+          ]
+        }
+      ],
+      "unclear": []
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "takes effect on 15 February 2027",
+        "span": [
+          139,
+          171
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-370",
+        "quote": "under TAR-370",
+        "span": [
+          371,
+          384
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "egg mix",
+        "quote": "TAR-370 egg mix",
+        "span": [
+          67,
+          82
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "whole eggs",
+        "quote": "replacing whole eggs",
+        "span": [
+          337,
+          357
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "egg mix",
+        "quote": "with egg mix",
+        "span": [
+          358,
+          370
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "whole eggs",
+        "quote": "whole eggs",
+        "span": [
+          347,
+          357
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "whey protein concentrate",
+        "quote": "whey protein concentrate",
+        "span": [
+          407,
+          431
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

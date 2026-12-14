@@ -1,0 +1,11 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: Notice of specification change, CAL-441
+
+Dear Hartwell Bakehouse team,
+
+Please note that from 25 January 2027 item CAL-441 will change. Because of a poor soybean harvest we are replacing roasted soy nuts with roasted peanuts. Piece size and salt level stay the same.
+
+A revised specification sheet is attached.
+
+Best regards,
+Calder Ingredients QA

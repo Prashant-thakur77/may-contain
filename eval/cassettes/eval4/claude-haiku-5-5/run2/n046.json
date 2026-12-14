@@ -1,0 +1,134 @@
+{
+  "id": "n046",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "eca54a5023fe1bf5383c8311da2f081afbd7c113",
+  "recorded_at": "2026-12-14T19:48:27.593Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3610,
+    "usage": {
+      "input_tokens": 686,
+      "output_tokens": 799,
+      "total_tokens": 1485
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "15 May 2027",
+        "quote": "From 15 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-520",
+            "quote": "KES-520"
+          },
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin with lecithin from mixed sources"
+          },
+          "new_ingredient": {
+            "value": "lecithin from mixed sources",
+            "quote": "replacing soy lecithin with lecithin from mixed sources"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name is not written in the note.",
+        "The note does not say what the mixed-source lecithin is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or site for the lecithin."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "15 May 2027",
+        "quote": "From 15 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-520",
+            "quote": "KES-520"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin with lecithin from mixed sources"
+          },
+          "new_ingredient": {
+            "value": "lecithin from mixed sources",
+            "quote": "replacing soy lecithin with lecithin from mixed sources"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name is not written in the note.",
+        "The note does not say what the mixed-source lecithin is made of, so no sub-ingredients are listed.",
+        "The note does not name a new supplier or site for the lecithin."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 May 2027",
+        "quote": "From 15 May 2027",
+        "span": [
+          83,
+          99
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-520",
+        "quote": "KES-520",
+        "span": [
+          57,
+          64
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "soy lecithin",
+        "quote": "replacing soy lecithin with lecithin from mixed sources",
+        "span": [
+          107,
+          162
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "lecithin from mixed sources",
+        "quote": "replacing soy lecithin with lecithin from mixed sources",
+        "span": [
+          107,
+          162
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

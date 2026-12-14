@@ -1,0 +1,114 @@
+{
+  "id": "n106",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "08d4688480481003d6aafb44b444d5213947ab96",
+  "recorded_at": "2026-12-14T19:45:36.427Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 6185,
+    "usage": {
+      "input_tokens": 1105,
+      "output_tokens": 574,
+      "total_tokens": 1679
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "from 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "PEL-710",
+            "quote": "PEL-710 Cocoa powder"
+          },
+          "item_name": {
+            "value": "Cocoa powder",
+            "quote": "PEL-710 Cocoa powder"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state any ingredient names, so old and new ingredient fields are left out."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "from 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "PEL-710",
+            "quote": "PEL-710 Cocoa powder"
+          },
+          "item_name": {
+            "value": "Cocoa powder",
+            "quote": "PEL-710 Cocoa powder"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state any ingredient names, so old and new ingredient fields are left out."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "from 1 April 2027",
+        "span": [
+          158,
+          175
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-710",
+        "quote": "PEL-710 Cocoa powder",
+        "span": [
+          121,
+          141
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Cocoa powder",
+        "quote": "PEL-710 Cocoa powder",
+        "span": [
+          121,
+          141
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

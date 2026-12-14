@@ -1,0 +1,67 @@
+{
+  "id": "n095",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "547e48a0fa0910f14a71664d3c2825a89b196185",
+  "recorded_at": "2026-12-14T19:51:01.459Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2630,
+    "usage": {
+      "input_tokens": 1289,
+      "output_tokens": 472,
+      "total_tokens": 1761
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note says there are no changes to any product, recipe or specification, and does not name a single item code for a change. It mentions PEL-700, PEL-710 and PEL-720 only as keeping their current allergen statements."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is stated in the note.",
+        "The note says there are no changes to any product, recipe or specification, and does not name a single item code for a change. It mentions PEL-700, PEL-710 and PEL-720 only as keeping their current allergen statements."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

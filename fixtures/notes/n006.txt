@@ -1,0 +1,9 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: PEL-720 crisp rice, malt source
+
+Dear customer,
+
+Effective 1 February 2027, item PEL-720 crisp rice: we are replacing barley malt with malted wheat flour. Texture and colour are unchanged.
+
+Best,
+Pellow Chocolate Works QA

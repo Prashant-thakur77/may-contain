@@ -1,0 +1,8 @@
+From: Calder Ingredients Accounts <accounts@calder-ingredients.example>
+Subject: Updated remittance address
+
+Dear customer,
+
+From 1 February 2027 please send remittance advice to accounts@calder-ingredients.example. Our bank details are unchanged; please call your usual contact to confirm before making any change to payments.
+
+Calder Ingredients Accounts

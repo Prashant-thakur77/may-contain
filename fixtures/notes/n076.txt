@@ -1,0 +1,12 @@
+Brannock Mills - Change Notification Form
+
+Field              | Value
+-------------------+---------------------------------------------
+Item code          | BRN-140
+Current product    | rolled oats
+New product        | seeded oat blend
+New composition    | rolled oats, sesame seeds
+Effective          | 1 October 2027
+Reason             | Customer demand for seeded products
+
+Issued by Brannock Mills Quality, quality@brannock-mills.example

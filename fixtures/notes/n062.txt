@@ -1,0 +1,12 @@
+From: Ostrander Seasonings Regulatory <regulatory@ostrander.example>
+Subject: Q1 specification changes
+
+Please see the change table below.
+
+| Item    | Description  | Old component  | New component  | Effective     |
+|---------|--------------|----------------|----------------|---------------|
+| OST-644 | Seasoning 44 | yeast extract  | whey permeate  | 01 March 2027 |
+
+No other Ostrander items change this quarter.
+
+Ostrander Seasonings Regulatory

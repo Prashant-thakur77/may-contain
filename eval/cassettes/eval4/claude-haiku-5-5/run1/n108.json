@@ -1,0 +1,69 @@
+{
+  "id": "n108",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "00cd7ac0968a4cd0f067ebf855c59859e2839953",
+  "recorded_at": "2026-12-14T19:45:39.720Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2511,
+    "usage": {
+      "input_tokens": 693,
+      "output_tokens": 492,
+      "total_tokens": 1185
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "The note gives depot closure dates and an order deadline, not an effective date for an ingredient change.",
+        "No item code or item name is given.",
+        "The note does not describe any ingredient change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note gives depot closure dates and an order deadline, not an effective date for an ingredient change.",
+        "No item code or item name is given.",
+        "The note does not describe any ingredient change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy",
+        "span": [
+          6,
+          18
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,100 @@
+{
+  "id": "n118",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "1ff36d7dd5220bcae04f6c2346ae49453818a4a6",
+  "recorded_at": "2026-12-14T19:59:10.167Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7331,
+    "usage": {
+      "input_tokens": 1195,
+      "output_tokens": 663,
+      "total_tokens": 1858
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "CAL-460"
+          },
+          "item_name": {
+            "value": "Pecan pieces",
+            "quote": "Pecan pieces"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is given. The note only describes a delivery delay of three days caused by a truck breakdown.",
+        "The note says the product is unchanged, so no ingredient change is reported."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "CAL-460",
+            "quote": "CAL-460"
+          },
+          "item_name": {
+            "value": "Pecan pieces",
+            "quote": "Pecan pieces"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is given. The note only describes a delivery delay of three days caused by a truck breakdown.",
+        "The note says the product is unchanged, so no ingredient change is reported."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients",
+        "span": [
+          120,
+          138
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-460",
+        "quote": "CAL-460",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Pecan pieces",
+        "quote": "Pecan pieces",
+        "span": [
+          228,
+          240
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

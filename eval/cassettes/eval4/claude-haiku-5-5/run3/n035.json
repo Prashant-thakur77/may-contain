@@ -1,0 +1,148 @@
+{
+  "id": "n035",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "19d11f370af80db6db4d1bd2993ba736856f3cf7",
+  "recorded_at": "2026-12-14T19:55:13.642Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7542,
+    "usage": {
+      "input_tokens": 1301,
+      "output_tokens": 798,
+      "total_tokens": 2099
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin"
+          },
+          "new_ingredient": {
+            "value": "sunflower lecithin",
+            "quote": "with sunflower lecithin"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what sunflower lecithin is made of, so no sub-ingredient breakdown is given.",
+        "The note does not name a new supplier or a new item code for the replacement lecithin."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin"
+          },
+          "new_ingredient": {
+            "value": "sunflower lecithin",
+            "quote": "with sunflower lecithin"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what sunflower lecithin is made of, so no sub-ingredient breakdown is given.",
+        "The note does not name a new supplier or a new item code for the replacement lecithin."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA",
+        "span": [
+          0,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027",
+        "span": [
+          106,
+          127
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-700",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          185,
+          209
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "chocolate chunks",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          185,
+          209
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "soy lecithin",
+        "quote": "replacing soy lecithin",
+        "span": [
+          135,
+          157
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sunflower lecithin",
+        "quote": "with sunflower lecithin",
+        "span": [
+          158,
+          181
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

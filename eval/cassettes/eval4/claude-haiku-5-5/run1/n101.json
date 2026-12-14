@@ -1,0 +1,83 @@
+{
+  "id": "n101",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "539e8242e25e9dbe9dbafc70094af4e789f9ffdc",
+  "recorded_at": "2026-12-14T19:45:21.831Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3081,
+    "usage": {
+      "input_tokens": 700,
+      "output_tokens": 602,
+      "total_tokens": 1302
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "From 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "No item code or item name is given in the note.",
+        "The note does not say any ingredient changes; it only announces a change of trading name to Halse Sweeteners."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 June 2027",
+        "quote": "From 1 June 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No item code or item name is given in the note.",
+        "The note does not say any ingredient changes; it only announces a change of trading name to Halse Sweeteners."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co.",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 June 2027",
+        "quote": "From 1 June 2027",
+        "span": [
+          94,
+          110
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

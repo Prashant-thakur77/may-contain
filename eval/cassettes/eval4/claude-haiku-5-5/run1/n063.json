@@ -1,0 +1,133 @@
+{
+  "id": "n063",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "56abdcb85e45b43e02eb2305098d472de74a5408",
+  "recorded_at": "2026-12-14T19:43:21.252Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 9829,
+    "usage": {
+      "input_tokens": 1383,
+      "output_tokens": 996,
+      "total_tokens": 2379
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "PELLOW CHOCOLATE WORKS"
+      },
+      "effective_date": {
+        "value": "15 April 2027",
+        "quote": "15 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700"
+          },
+          "item_name": {
+            "value": "Chocolate chunks",
+            "quote": "Chocolate chunks"
+          },
+          "new_ingredient": {
+            "value": "hazelnut praline",
+            "quote": "hazelnut\npraline to the chunk mass (approx. 6 %)"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not state what the hazelnut praline is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient being replaced, so old_ingredient is omitted.",
+        "The note does not name a new supplier or new item code, so these fields are omitted."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "PELLOW CHOCOLATE WORKS"
+      },
+      "effective_date": {
+        "value": "15 April 2027",
+        "quote": "15 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700"
+          },
+          "item_name": {
+            "value": "Chocolate chunks",
+            "quote": "Chocolate chunks"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "hazelnut praline",
+            "quote": "hazelnut\npraline to the chunk mass (approx. 6 %)"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state what the hazelnut praline is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient being replaced, so old_ingredient is omitted.",
+        "The note does not name a new supplier or new item code, so these fields are omitted."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "PELLOW CHOCOLATE WORKS",
+        "span": [
+          0,
+          22
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 April 2027",
+        "quote": "15 April 2027",
+        "span": [
+          261,
+          274
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-700",
+        "quote": "PEL-700",
+        "span": [
+          83,
+          90
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Chocolate chunks",
+        "quote": "Chocolate chunks",
+        "span": [
+          93,
+          109
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "hazelnut praline",
+        "quote": "hazelnut\npraline to the chunk mass (approx. 6 %)",
+        "span": [
+          174,
+          222
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,132 @@
+{
+  "id": "n007",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "d8867e9aa26796685a46bf8a9831d7f689cdf7e6",
+  "recorded_at": "2026-12-14T19:40:47.353Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4247,
+    "usage": {
+      "input_tokens": 724,
+      "output_tokens": 1027,
+      "total_tokens": 1751
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "effective_date": {
+        "value": "20 February 2027",
+        "quote": "From 20 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-330",
+            "quote": "TAR-330"
+          },
+          "item_name": {
+            "value": "nonfat dry milk, instantized grade",
+            "quote": "TAR-330 nonfat dry milk, instantized grade"
+          },
+          "new_ingredient": {
+            "value": "soy lecithin",
+            "quote": "adding soy lecithin to TAR-330 at below 0.5%"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not name the ingredient being replaced, so no old ingredient is given.",
+        "The note does not give a breakdown of the soy lecithin, so no sub-ingredients are listed."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy"
+      },
+      "effective_date": {
+        "value": "20 February 2027",
+        "quote": "From 20 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-330",
+            "quote": "TAR-330"
+          },
+          "item_name": {
+            "value": "nonfat dry milk, instantized grade",
+            "quote": "TAR-330 nonfat dry milk, instantized grade"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "soy lecithin",
+            "quote": "adding soy lecithin to TAR-330 at below 0.5%"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not name the ingredient being replaced, so no old ingredient is given.",
+        "The note does not give a breakdown of the soy lecithin, so no sub-ingredients are listed."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy",
+        "span": [
+          6,
+          18
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "20 February 2027",
+        "quote": "From 20 February 2027",
+        "span": [
+          115,
+          136
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-330",
+        "quote": "TAR-330",
+        "span": [
+          63,
+          70
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "nonfat dry milk, instantized grade",
+        "quote": "TAR-330 nonfat dry milk, instantized grade",
+        "span": [
+          63,
+          105
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "soy lecithin",
+        "quote": "adding soy lecithin to TAR-330 at below 0.5%",
+        "span": [
+          215,
+          259
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

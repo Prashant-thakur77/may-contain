@@ -1,0 +1,132 @@
+{
+  "id": "n111",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "04d35aa68d344d175eed75df1c7b34aa8858f04c",
+  "recorded_at": "2026-12-14T19:51:49.166Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7341,
+    "usage": {
+      "input_tokens": 1268,
+      "output_tokens": 596,
+      "total_tokens": 1864
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "1 July 2027",
+        "quote": "From 1 July 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-610",
+            "quote": "OST-610"
+          },
+          "item_name": {
+            "value": "Vanilla extract",
+            "quote": "Vanilla extract"
+          },
+          "new_item_code": {
+            "value": "OST-611",
+            "quote": "will be ordered as OST-611"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not name any old or new ingredient, so old_ingredient and new_ingredient are not given.",
+        "The note does not name a new supplier; the item is only renumbered after a system migration."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "1 July 2027",
+        "quote": "From 1 July 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-610",
+            "quote": "OST-610"
+          },
+          "item_name": {
+            "value": "Vanilla extract",
+            "quote": "Vanilla extract"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": {
+            "value": "OST-611",
+            "quote": "will be ordered as OST-611"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not name any old or new ingredient, so old_ingredient and new_ingredient are not given.",
+        "The note does not name a new supplier; the item is only renumbered after a system migration."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 July 2027",
+        "quote": "From 1 July 2027",
+        "span": [
+          107,
+          123
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-610",
+        "quote": "OST-610",
+        "span": [
+          78,
+          85
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Vanilla extract",
+        "quote": "Vanilla extract",
+        "span": [
+          128,
+          143
+        ]
+      },
+      {
+        "path": "changes.0.new_item_code",
+        "value": "OST-611",
+        "quote": "will be ordered as OST-611",
+        "span": [
+          152,
+          178
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

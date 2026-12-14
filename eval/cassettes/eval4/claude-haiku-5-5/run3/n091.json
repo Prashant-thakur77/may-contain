@@ -1,0 +1,148 @@
+{
+  "id": "n091",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "c4a7622e4c6263aaeee9ff8fae2684717807d821",
+  "recorded_at": "2026-12-14T19:58:01.554Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5191,
+    "usage": {
+      "input_tokens": 732,
+      "output_tokens": 1210,
+      "total_tokens": 1942
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "HAL-200",
+            "quote": "your cane sugar HAL-200"
+          },
+          "item_name": {
+            "value": "cane sugar",
+            "quote": "your cane sugar HAL-200"
+          },
+          "new_supplier": {
+            "value": "Wenlow Sugars",
+            "quote": "supplied by Wenlow Sugars as item WEN-200"
+          },
+          "new_item_code": {
+            "value": "WEN-200",
+            "quote": "supplied by Wenlow Sugars as item WEN-200"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says it is the same cane sugar to the same specification, but does not give an ingredient breakdown.",
+        "No old or new ingredient names are stated as a substitution; the change is a supplier transfer only."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "HAL-200",
+            "quote": "your cane sugar HAL-200"
+          },
+          "item_name": {
+            "value": "cane sugar",
+            "quote": "your cane sugar HAL-200"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": {
+            "value": "Wenlow Sugars",
+            "quote": "supplied by Wenlow Sugars as item WEN-200"
+          },
+          "new_item_code": {
+            "value": "WEN-200",
+            "quote": "supplied by Wenlow Sugars as item WEN-200"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says it is the same cane sugar to the same specification, but does not give an ingredient breakdown.",
+        "No old or new ingredient names are stated as a substitution; the change is a supplier transfer only."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co.",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027",
+        "span": [
+          97,
+          114
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "HAL-200",
+        "quote": "your cane sugar HAL-200",
+        "span": [
+          115,
+          138
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "cane sugar",
+        "quote": "your cane sugar HAL-200",
+        "span": [
+          115,
+          138
+        ]
+      },
+      {
+        "path": "changes.0.new_supplier",
+        "value": "Wenlow Sugars",
+        "quote": "supplied by Wenlow Sugars as item WEN-200",
+        "span": [
+          147,
+          188
+        ]
+      },
+      {
+        "path": "changes.0.new_item_code",
+        "value": "WEN-200",
+        "quote": "supplied by Wenlow Sugars as item WEN-200",
+        "span": [
+          147,
+          188
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

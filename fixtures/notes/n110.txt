@@ -1,0 +1,8 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: PEL-700 new line
+
+Dear partner,
+
+From 1 June 2027 PEL-700 Chocolate chunks will be made on our new line 4, which is dedicated and shares no equipment with tree nuts or peanuts. The recipe is unchanged.
+
+Pellow Chocolate Works QA

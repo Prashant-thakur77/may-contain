@@ -1,0 +1,131 @@
+{
+  "id": "n015",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "bfc55e80b012eb8170dde48548abb990c82654b3",
+  "recorded_at": "2026-12-14T19:46:55.367Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3914,
+    "usage": {
+      "input_tokens": 698,
+      "output_tokens": 871,
+      "total_tokens": 1569
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "22 March 2027",
+        "quote": "From 22 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-610",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "item_name": {
+            "value": "Vanilla extract",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "new_ingredient": {
+            "value": "almond extract",
+            "quote": "adding almond extract"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not say what the almond extract is made of, so no sub-ingredients are listed.",
+        "The note does not give an old ingredient, since this is an addition to the existing item."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "22 March 2027",
+        "quote": "From 22 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-610",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "item_name": {
+            "value": "Vanilla extract",
+            "quote": "OST-610 Vanilla extract"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "almond extract",
+            "quote": "adding almond extract"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the almond extract is made of, so no sub-ingredients are listed.",
+        "The note does not give an old ingredient, since this is an addition to the existing item."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "22 March 2027",
+        "quote": "From 22 March 2027",
+        "span": [
+          113,
+          131
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-610",
+        "quote": "OST-610 Vanilla extract",
+        "span": [
+          78,
+          101
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Vanilla extract",
+        "quote": "OST-610 Vanilla extract",
+        "span": [
+          78,
+          101
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "almond extract",
+        "quote": "adding almond extract",
+        "span": [
+          139,
+          160
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

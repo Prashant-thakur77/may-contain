@@ -1,0 +1,132 @@
+{
+  "id": "n003",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "0752406ea1102e57671f85d576f3de3cbdbce104",
+  "recorded_at": "2026-12-14T19:53:50.956Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4810,
+    "usage": {
+      "input_tokens": 726,
+      "output_tokens": 1115,
+      "total_tokens": 1841
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "new_ingredient": {
+            "value": "hazelnut paste",
+            "quote": "adding hazelnut paste"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what hazelnut paste is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient because it describes an addition, not a replacement."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "hazelnut paste",
+            "quote": "adding hazelnut paste"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what hazelnut paste is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient because it describes an addition, not a replacement."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA",
+        "span": [
+          0,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027",
+        "span": [
+          126,
+          143
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-700",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          71,
+          95
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "chocolate chunks",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          71,
+          95
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "hazelnut paste",
+        "quote": "adding hazelnut paste",
+        "span": [
+          155,
+          176
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

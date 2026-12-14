@@ -1,0 +1,8 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: PEL-710 cocoa supply
+
+Dear partner,
+
+Cocoa prices remain high. From 15 March 2027 we are replacing cocoa powder with carob powder in PEL-710.
+
+Pellow Chocolate Works QA

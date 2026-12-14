@@ -1,0 +1,134 @@
+{
+  "id": "n048",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "2f3f81afff61d5ddba200f1a1aa77f9b59c7afc2",
+  "recorded_at": "2026-12-14T19:55:44.762Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3275,
+    "usage": {
+      "input_tokens": 683,
+      "output_tokens": 725,
+      "total_tokens": 1408
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "KES-500"
+          },
+          "old_ingredient": {
+            "value": "canola oil",
+            "quote": "replacing canola oil"
+          },
+          "new_ingredient": {
+            "value": "vegetable oil",
+            "quote": "with vegetable oil"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name is not stated in the note.",
+        "The note gives no breakdown of the vegetable oil.",
+        "The change is conditional: the note says \"depending on availability\"."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "KES-500"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "canola oil",
+            "quote": "replacing canola oil"
+          },
+          "new_ingredient": {
+            "value": "vegetable oil",
+            "quote": "with vegetable oil"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name is not stated in the note.",
+        "The note gives no breakdown of the vegetable oil.",
+        "The change is conditional: the note says \"depending on availability\"."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027",
+        "span": [
+          82,
+          103
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-500",
+        "quote": "KES-500",
+        "span": [
+          57,
+          64
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "canola oil",
+        "quote": "replacing canola oil",
+        "span": [
+          111,
+          131
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "vegetable oil",
+        "quote": "with vegetable oil",
+        "span": [
+          132,
+          150
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,132 @@
+{
+  "id": "n082",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "4945a8c3a280e38b0b50599d0e0f0e5afdb8178e",
+  "recorded_at": "2026-12-14T19:44:22.918Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3565,
+    "usage": {
+      "input_tokens": 717,
+      "output_tokens": 806,
+      "total_tokens": 1523
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients"
+      },
+      "effective_date": {
+        "value": "1 July 2027",
+        "quote": "from 1 July 2027 on"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "for the item CAL-441"
+          },
+          "old_ingredient": {
+            "value": "soy nuts",
+            "quote": "soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted chickpeas",
+            "quote": "roasted chickpeas"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for CAL-441 is not written in the note.",
+        "The note does not give the ingredient breakdown of roasted chickpeas."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients"
+      },
+      "effective_date": {
+        "value": "1 July 2027",
+        "quote": "from 1 July 2027 on"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "for the item CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "soy nuts",
+            "quote": "soy nuts"
+          },
+          "new_ingredient": {
+            "value": "roasted chickpeas",
+            "quote": "roasted chickpeas"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item name for CAL-441 is not written in the note.",
+        "The note does not give the ingredient breakdown of roasted chickpeas."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 July 2027",
+        "quote": "from 1 July 2027 on",
+        "span": [
+          197,
+          216
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "for the item CAL-441",
+        "span": [
+          129,
+          149
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "soy nuts",
+        "quote": "soy nuts",
+        "span": [
+          166,
+          174
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted chickpeas",
+        "quote": "roasted chickpeas",
+        "span": [
+          178,
+          195
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

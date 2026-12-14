@@ -1,0 +1,134 @@
+{
+  "id": "n016",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "58e1c51d845728f538bd63db433766de13f25bb8",
+  "recorded_at": "2026-12-14T19:46:57.845Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3617,
+    "usage": {
+      "input_tokens": 706,
+      "output_tokens": 843,
+      "total_tokens": 1549
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "28 February 2027",
+        "quote": "Effective 28 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning"
+          },
+          "new_ingredient": {
+            "value": "egg yolk powder",
+            "quote": "adding egg yolk powder to OST-650 Caesar seasoning"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an old ingredient for this change, so old_ingredient is omitted.",
+        "The note does not give a breakdown of the added egg yolk powder, so new_sub_ingredients is empty.",
+        "The note does not name a new supplier or new item code, so those fields are omitted."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "28 February 2027",
+        "quote": "Effective 28 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "OST-650",
+            "quote": "OST-650"
+          },
+          "item_name": {
+            "value": "Caesar seasoning",
+            "quote": "Caesar seasoning"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "egg yolk powder",
+            "quote": "adding egg yolk powder to OST-650 Caesar seasoning"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an old ingredient for this change, so old_ingredient is omitted.",
+        "The note does not give a breakdown of the added egg yolk powder, so new_sub_ingredients is empty.",
+        "The note does not name a new supplier or new item code, so those fields are omitted."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "28 February 2027",
+        "quote": "Effective 28 February 2027",
+        "span": [
+          129,
+          155
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-650",
+        "quote": "OST-650",
+        "span": [
+          95,
+          102
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Caesar seasoning",
+        "quote": "Caesar seasoning",
+        "span": [
+          78,
+          94
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "egg yolk powder",
+        "quote": "adding egg yolk powder to OST-650 Caesar seasoning",
+        "span": [
+          163,
+          213
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

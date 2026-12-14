@@ -1,0 +1,134 @@
+{
+  "id": "n036",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "9173bc2665ed6d21fda2d89df02ef6da5c7676db",
+  "recorded_at": "2026-12-14T19:47:53.195Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4029,
+    "usage": {
+      "input_tokens": 703,
+      "output_tokens": 867,
+      "total_tokens": 1570
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "8 March 2027",
+        "quote": "Effective 8 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "adding milk powder to PEL-700 chocolate chunks"
+          },
+          "new_ingredient": {
+            "value": "milk powder",
+            "quote": "adding milk powder to PEL-700 chocolate chunks"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the milk powder is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient or a new supplier.",
+        "The note does not give a new item code; the change applies to PEL-700."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "8 March 2027",
+        "quote": "Effective 8 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "adding milk powder to PEL-700 chocolate chunks"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "milk powder",
+            "quote": "adding milk powder to PEL-700 chocolate chunks"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the milk powder is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient or a new supplier.",
+        "The note does not give a new item code; the change applies to PEL-700."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA",
+        "span": [
+          0,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "8 March 2027",
+        "quote": "Effective 8 March 2027",
+        "span": [
+          112,
+          134
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-700",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          71,
+          95
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "chocolate chunks",
+        "quote": "adding milk powder to PEL-700 chocolate chunks",
+        "span": [
+          142,
+          188
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "milk powder",
+        "quote": "adding milk powder to PEL-700 chocolate chunks",
+        "span": [
+          142,
+          188
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

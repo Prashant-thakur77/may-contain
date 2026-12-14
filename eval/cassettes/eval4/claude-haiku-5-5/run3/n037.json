@@ -1,0 +1,134 @@
+{
+  "id": "n037",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "cc8579470eb6d67aa792df8e65dffdb43ce87717",
+  "recorded_at": "2026-12-14T19:55:16.542Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5248,
+    "usage": {
+      "input_tokens": 698,
+      "output_tokens": 1142,
+      "total_tokens": 1840
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works"
+      },
+      "effective_date": {
+        "value": "1 November 2027",
+        "quote": "from 1 November 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "new_ingredient": {
+            "value": "marzipan pieces",
+            "quote": "adding marzipan pieces"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the marzipan pieces are made of, so no sub-ingredients are listed.",
+        "The note does not name an ingredient being replaced or removed, so old_ingredient is not given.",
+        "The note does not give a new item code or a new supplier for the added ingredient."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works"
+      },
+      "effective_date": {
+        "value": "1 November 2027",
+        "quote": "from 1 November 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "marzipan pieces",
+            "quote": "adding marzipan pieces"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the marzipan pieces are made of, so no sub-ingredients are listed.",
+        "The note does not name an ingredient being replaced or removed, so old_ingredient is not given.",
+        "The note does not give a new item code or a new supplier for the added ingredient."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 November 2027",
+        "quote": "from 1 November 2027",
+        "span": [
+          120,
+          140
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-700",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          174,
+          198
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "chocolate chunks",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          174,
+          198
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "marzipan pieces",
+        "quote": "adding marzipan pieces",
+        "span": [
+          148,
+          170
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

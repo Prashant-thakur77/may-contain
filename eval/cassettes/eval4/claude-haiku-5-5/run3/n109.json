@@ -1,0 +1,99 @@
+{
+  "id": "n109",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "ee5b6e44614bb6909daf748bac2c665c3f250fb7",
+  "recorded_at": "2026-12-14T19:58:43.738Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3596,
+    "usage": {
+      "input_tokens": 710,
+      "output_tokens": 697,
+      "total_tokens": 1407
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-520",
+            "quote": "KES-520 Soy lecithin"
+          },
+          "item_name": {
+            "value": "Soy lecithin",
+            "quote": "KES-520 Soy lecithin"
+          }
+        }
+      ],
+      "unclear": [
+        "No effective start date is given. The note says the allocation lasts 'for the next two months' but does not say when that period begins.",
+        "The note describes a supply allocation of 80% for the item. It does not describe an ingredient change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-520",
+            "quote": "KES-520 Soy lecithin"
+          },
+          "item_name": {
+            "value": "Soy lecithin",
+            "quote": "KES-520 Soy lecithin"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective start date is given. The note says the allocation lasts 'for the next two months' but does not say when that period begins.",
+        "The note describes a supply allocation of 80% for the item. It does not describe an ingredient change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-520",
+        "quote": "KES-520 Soy lecithin",
+        "span": [
+          110,
+          130
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Soy lecithin",
+        "quote": "KES-520 Soy lecithin",
+        "span": [
+          110,
+          130
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

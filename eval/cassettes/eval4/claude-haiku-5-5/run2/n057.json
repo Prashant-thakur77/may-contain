@@ -1,0 +1,166 @@
+{
+  "id": "n057",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "23a4dbd4f9faf6502d8de189e88d9294dfebd949",
+  "recorded_at": "2026-12-14T19:48:56.502Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3661,
+    "usage": {
+      "input_tokens": 700,
+      "output_tokens": 848,
+      "total_tokens": 1548
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "HAL-240",
+            "quote": "HAL-240"
+          },
+          "old_ingredient": {
+            "value": "maple syrup",
+            "quote": "replacing maple syrup"
+          },
+          "new_ingredient": {
+            "value": "maple-flavoured syrup",
+            "quote": "with maple-flavoured syrup"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "glucose syrup",
+              "quote": "It contains glucose syrup, natural flavour."
+            },
+            {
+              "value": "natural flavour",
+              "quote": "It contains glucose syrup, natural flavour."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The item name for HAL-240 is not written in the note."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "HAL-240",
+            "quote": "HAL-240"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "maple syrup",
+            "quote": "replacing maple syrup"
+          },
+          "new_ingredient": {
+            "value": "maple-flavoured syrup",
+            "quote": "with maple-flavoured syrup"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "glucose syrup",
+              "quote": "It contains glucose syrup, natural flavour."
+            },
+            {
+              "value": "natural flavour",
+              "quote": "It contains glucose syrup, natural flavour."
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The item name for HAL-240 is not written in the note."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co.",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 March 2027",
+        "quote": "From 15 March 2027",
+        "span": [
+          78,
+          96
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "HAL-240",
+        "quote": "HAL-240",
+        "span": [
+          64,
+          71
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "maple syrup",
+        "quote": "replacing maple syrup",
+        "span": [
+          104,
+          125
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "maple-flavoured syrup",
+        "quote": "with maple-flavoured syrup",
+        "span": [
+          126,
+          152
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "glucose syrup",
+        "quote": "It contains glucose syrup, natural flavour.",
+        "span": [
+          165,
+          208
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "natural flavour",
+        "quote": "It contains glucose syrup, natural flavour.",
+        "span": [
+          165,
+          208
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

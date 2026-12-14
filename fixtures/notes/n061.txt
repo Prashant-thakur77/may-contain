@@ -1,0 +1,19 @@
+From: Purchasing <purchasing@hartwell-bakehouse.example>
+To: Label Team <labels@hartwell-bakehouse.example>
+Subject: Fwd: RE: CAL-441 change
+
+FYI see below from Calder. Can someone check the labels?
+
+---------- Forwarded message ---------
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Date: Mon, 4 Jan 2027 09:12
+Subject: RE: CAL-441 change
+
+> Hi, can you confirm what is changing on CAL-441?
+> Thanks, Hartwell purchasing
+
+Yes. From 1 February 2027 we are replacing roasted soy nuts
+with roasted peanut halves in CAL-441.
+Same carton, same price.
+
+Calder Ingredients QA

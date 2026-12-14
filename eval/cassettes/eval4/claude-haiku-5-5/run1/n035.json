@@ -1,0 +1,148 @@
+{
+  "id": "n035",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "19d11f370af80db6db4d1bd2993ba736856f3cf7",
+  "recorded_at": "2026-12-14T19:42:05.796Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5356,
+    "usage": {
+      "input_tokens": 704,
+      "output_tokens": 1200,
+      "total_tokens": 1904
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_ingredient": {
+            "value": "sunflower lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give a breakdown of what the sunflower lecithin is made of, so new_sub_ingredients is empty.",
+        "The note does not name a new supplier or a new item code for the sunflower lecithin, so those fields are omitted."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-700",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "item_name": {
+            "value": "chocolate chunks",
+            "quote": "PEL-700 chocolate chunks"
+          },
+          "old_ingredient": {
+            "value": "soy lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_ingredient": {
+            "value": "sunflower lecithin",
+            "quote": "replacing soy lecithin with sunflower lecithin"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give a breakdown of what the sunflower lecithin is made of, so new_sub_ingredients is empty.",
+        "The note does not name a new supplier or a new item code for the sunflower lecithin, so those fields are omitted."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA",
+        "span": [
+          0,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027",
+        "span": [
+          106,
+          127
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-700",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          185,
+          209
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "chocolate chunks",
+        "quote": "PEL-700 chocolate chunks",
+        "span": [
+          185,
+          209
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "soy lecithin",
+        "quote": "replacing soy lecithin with sunflower lecithin",
+        "span": [
+          135,
+          181
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sunflower lecithin",
+        "quote": "replacing soy lecithin with sunflower lecithin",
+        "span": [
+          135,
+          181
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

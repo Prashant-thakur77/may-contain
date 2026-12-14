@@ -1,0 +1,148 @@
+{
+  "id": "n087",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "f88fb8c8a72df7f3f9674336f9e12b9d3c620213",
+  "recorded_at": "2026-12-14T19:50:41.909Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5743,
+    "usage": {
+      "input_tokens": 717,
+      "output_tokens": 1317,
+      "total_tokens": 2034
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "From: Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "15th march 2027",
+        "quote": "From next production (15th march 2027)"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_name": {
+            "value": "hulled sesame",
+            "quote": "hulled sesame"
+          },
+          "new_ingredient": {
+            "value": "peanut pieces 2%",
+            "quote": "we add peanut pieces 2% inside the hulled sesame"
+          },
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "other",
+          "item_name": {
+            "value": "hulled sesame",
+            "quote": "the hulled sesame will be roasted together with peanuts"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item code for the hulled sesame is not written in the note.",
+        "The note does not say what the peanut pieces are made of, so no sub-ingredients are listed.",
+        "The change to roasting hulled sesame together with peanuts on the same line is a process change, not an ingredient change. It is recorded as kind 'other'."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "From: Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "15th march 2027",
+        "quote": "From next production (15th march 2027)"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": null,
+          "item_name": {
+            "value": "hulled sesame",
+            "quote": "hulled sesame"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "peanut pieces 2%",
+            "quote": "we add peanut pieces 2% inside the hulled sesame"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "other",
+          "item_code": null,
+          "item_name": {
+            "value": "hulled sesame",
+            "quote": "the hulled sesame will be roasted together with peanuts"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The item code for the hulled sesame is not written in the note.",
+        "The note does not say what the peanut pieces are made of, so no sub-ingredients are listed.",
+        "The change to roasting hulled sesame together with peanuts on the same line is a process change, not an ingredient change. It is recorded as kind 'other'."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "From: Calder Ingredients QA",
+        "span": [
+          0,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15th march 2027",
+        "quote": "From next production (15th march 2027)",
+        "span": [
+          111,
+          149
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "hulled sesame",
+        "quote": "hulled sesame",
+        "span": [
+          69,
+          82
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "peanut pieces 2%",
+        "quote": "we add peanut pieces 2% inside the hulled sesame",
+        "span": [
+          229,
+          277
+        ]
+      },
+      {
+        "path": "changes.1.item_name",
+        "value": "hulled sesame",
+        "quote": "the hulled sesame will be roasted together with peanuts",
+        "span": [
+          150,
+          205
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

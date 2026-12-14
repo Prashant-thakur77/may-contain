@@ -1,0 +1,99 @@
+{
+  "id": "n100",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "a273457e472a3eb902faafa4a8caab50544eecf9",
+  "recorded_at": "2026-12-14T19:58:22.300Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3064,
+    "usage": {
+      "input_tokens": 720,
+      "output_tokens": 645,
+      "total_tokens": 1365
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "TAR-330",
+            "quote": "TAR-330"
+          },
+          "item_name": {
+            "value": "Nonfat dry milk",
+            "quote": "Nonfat dry milk"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not give an effective date.",
+        "The note describes a packaging artwork change only and says the product is unchanged, so no ingredient change is recorded."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "TAR-330",
+            "quote": "TAR-330"
+          },
+          "item_name": {
+            "value": "Nonfat dry milk",
+            "quote": "Nonfat dry milk"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an effective date.",
+        "The note describes a packaging artwork change only and says the product is unchanged, so no ingredient change is recorded."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-330",
+        "quote": "TAR-330",
+        "span": [
+          63,
+          70
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Nonfat dry milk",
+        "quote": "Nonfat dry milk",
+        "span": [
+          104,
+          119
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

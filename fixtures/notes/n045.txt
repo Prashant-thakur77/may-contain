@@ -1,0 +1,8 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: CAL-441 replacement product
+
+Dear customer,
+
+From 8 April 2027 we are replacing roasted soy nuts with sesame sticks in CAL-441. Sesame sticks: wheat flour, sesame seeds, soybean oil, salt.
+
+Calder Ingredients QA

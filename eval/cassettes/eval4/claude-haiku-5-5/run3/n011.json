@@ -1,0 +1,132 @@
+{
+  "id": "n011",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "49869c948f34e839ad4b003b89fd60b3f0ff9f43",
+  "recorded_at": "2026-12-14T19:54:08.695Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4142,
+    "usage": {
+      "input_tokens": 730,
+      "output_tokens": 940,
+      "total_tokens": 1670
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": {
+        "value": "22 February 2027",
+        "quote": "Effective 22 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "new_ingredient": {
+            "value": "soy flour",
+            "quote": "adding soy flour"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what soy flour is made of.",
+        "The note gives soy flour at 1% as a dough conditioner, but the output shape has no field for percentage, so it is not recorded."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality"
+      },
+      "effective_date": {
+        "value": "22 February 2027",
+        "quote": "Effective 22 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "BRN-100",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "item_name": {
+            "value": "Enriched wheat flour",
+            "quote": "BRN-100 Enriched wheat flour"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "soy flour",
+            "quote": "adding soy flour"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what soy flour is made of.",
+        "The note gives soy flour at 1% as a dough conditioner, but the output shape has no field for percentage, so it is not recorded."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills Quality",
+        "span": [
+          6,
+          28
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "22 February 2027",
+        "quote": "Effective 22 February 2027",
+        "span": [
+          147,
+          173
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-100",
+        "quote": "BRN-100 Enriched wheat flour",
+        "span": [
+          71,
+          99
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Enriched wheat flour",
+        "quote": "BRN-100 Enriched wheat flour",
+        "span": [
+          71,
+          99
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "soy flour",
+        "quote": "adding soy flour",
+        "span": [
+          181,
+          197
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,90 @@
+{
+  "id": "n117",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "2b8211d2634b97c2e7477a0af2f9e8f5ffdb82d3",
+  "recorded_at": "2026-12-14T19:46:02.360Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3470,
+    "usage": {
+      "input_tokens": 782,
+      "output_tokens": 783,
+      "total_tokens": 1565
+    },
+    "raw": {
+      "supplier": {
+        "value": "HALSE SUGAR CO.",
+        "quote": "HALSE SUGAR CO."
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "valid from 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note is a price list. It states 'Products and specifications unchanged' and does not name a single item whose ingredients change, so no item_code or item_name is given.",
+        "Price changes are listed for HAL-200, HAL-210, HAL-230 and HAL-240, but these are price changes, not ingredient changes."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "HALSE SUGAR CO.",
+        "quote": "HALSE SUGAR CO."
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "valid from 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note is a price list. It states 'Products and specifications unchanged' and does not name a single item whose ingredients change, so no item_code or item_name is given.",
+        "Price changes are listed for HAL-200, HAL-210, HAL-230 and HAL-240, but these are price changes, not ingredient changes."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "HALSE SUGAR CO.",
+        "quote": "HALSE SUGAR CO.",
+        "span": [
+          0,
+          15
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "valid from 1 April 2027",
+        "span": [
+          29,
+          52
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

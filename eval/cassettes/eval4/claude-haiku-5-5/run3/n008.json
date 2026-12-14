@@ -1,0 +1,134 @@
+{
+  "id": "n008",
+  "model": "claude-haiku-5-5",
+  "run": 3,
+  "note_sha1": "060d3b43d8d1ff331a93cdb3b65cd10443a2b414",
+  "recorded_at": "2026-12-14T19:54:01.289Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3960,
+    "usage": {
+      "input_tokens": 713,
+      "output_tokens": 881,
+      "total_tokens": 1594
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "effective 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "item KES-500"
+          },
+          "old_ingredient": {
+            "value": "canola oil",
+            "quote": "replacing canola oil"
+          },
+          "new_ingredient": {
+            "value": "sesame oil",
+            "quote": "with sesame oil"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for KES-500 is not given.",
+        "The note does not list what the sesame oil is made of; it only says it is refined to the same specification.",
+        "The note does not name a new supplier or new item code for the sesame oil."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "effective 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "item KES-500"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "canola oil",
+            "quote": "replacing canola oil"
+          },
+          "new_ingredient": {
+            "value": "sesame oil",
+            "quote": "with sesame oil"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "Item name for KES-500 is not given.",
+        "The note does not list what the sesame oil is made of; it only says it is refined to the same specification.",
+        "The note does not name a new supplier or new item code for the sesame oil."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "effective 1 April 2027",
+        "span": [
+          135,
+          157
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-500",
+        "quote": "item KES-500",
+        "span": [
+          205,
+          217
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "canola oil",
+        "quote": "replacing canola oil",
+        "span": [
+          165,
+          185
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sesame oil",
+        "quote": "with sesame oil",
+        "span": [
+          186,
+          201
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

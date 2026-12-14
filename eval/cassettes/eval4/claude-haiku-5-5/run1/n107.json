@@ -1,0 +1,116 @@
+{
+  "id": "n107",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "829f35e6973f3ff908c03977691fdca2258e3c59",
+  "recorded_at": "2026-12-14T19:45:37.595Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4322,
+    "usage": {
+      "input_tokens": 685,
+      "output_tokens": 928,
+      "total_tokens": 1613
+    },
+    "raw": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "1 May 2027",
+        "quote": "From 1 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "other",
+          "item_code": {
+            "value": "BRN-140",
+            "quote": "BRN-140"
+          },
+          "item_name": {
+            "value": "Rolled oats",
+            "quote": "BRN-140 Rolled oats"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says the oats will be certified organic, with the same oats, mill, and specification. It does not name an ingredient being replaced, added, or removed, so no old or new ingredient is listed.",
+        "The note does not give a full ingredient breakdown for the oats."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills"
+      },
+      "effective_date": {
+        "value": "1 May 2027",
+        "quote": "From 1 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "other",
+          "item_code": {
+            "value": "BRN-140",
+            "quote": "BRN-140"
+          },
+          "item_name": {
+            "value": "Rolled oats",
+            "quote": "BRN-140 Rolled oats"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note says the oats will be certified organic, with the same oats, mill, and specification. It does not name an ingredient being replaced, added, or removed, so no old or new ingredient is listed.",
+        "The note does not give a full ingredient breakdown for the oats."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Brannock Mills",
+        "quote": "Brannock Mills",
+        "span": [
+          6,
+          20
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 May 2027",
+        "quote": "From 1 May 2027",
+        "span": [
+          96,
+          111
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "BRN-140",
+        "quote": "BRN-140",
+        "span": [
+          71,
+          78
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Rolled oats",
+        "quote": "BRN-140 Rolled oats",
+        "span": [
+          112,
+          131
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

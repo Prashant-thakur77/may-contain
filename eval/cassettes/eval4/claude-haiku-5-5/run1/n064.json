@@ -1,0 +1,215 @@
+{
+  "id": "n064",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "6d2ede4daea8f1a047ce7ca033a0efcaaa1381fb",
+  "recorded_at": "2026-12-14T19:43:22.949Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7097,
+    "usage": {
+      "input_tokens": 769,
+      "output_tokens": 1695,
+      "total_tokens": 2464
+    },
+    "raw": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 May 2027",
+        "quote": "from 1 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-510",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "item_name": {
+            "value": "Sunflower oil",
+            "quote": "KES-510 Sunflower oil"
+          }
+        },
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "2. KES-500:"
+          },
+          "old_ingredient": {
+            "value": "canola oil",
+            "quote": "replacing canola oil"
+          },
+          "new_ingredient": {
+            "value": "canola and sesame oil blend (80/20)",
+            "quote": "canola and sesame oil blend (80/20)"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "canola",
+              "quote": "canola and sesame oil blend (80/20)"
+            },
+            {
+              "value": "sesame oil",
+              "quote": "canola and sesame oil blend (80/20)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No effective date is given for the KES-510 pack size change.",
+        "No item name is given for KES-500.",
+        "The note does not give the percentage split of the blend beyond the 80/20 ratio shown in the new ingredient."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA"
+      },
+      "effective_date": {
+        "value": "1 May 2027",
+        "quote": "from 1 May 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "KES-510",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "item_name": {
+            "value": "Sunflower oil",
+            "quote": "KES-510 Sunflower oil"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        },
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "KES-500",
+            "quote": "2. KES-500:"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "canola oil",
+            "quote": "replacing canola oil"
+          },
+          "new_ingredient": {
+            "value": "canola and sesame oil blend (80/20)",
+            "quote": "canola and sesame oil blend (80/20)"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "canola",
+              "quote": "canola and sesame oil blend (80/20)"
+            },
+            {
+              "value": "sesame oil",
+              "quote": "canola and sesame oil blend (80/20)"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "No effective date is given for the KES-510 pack size change.",
+        "No item name is given for KES-500.",
+        "The note does not give the percentage split of the blend beyond the 80/20 ratio shown in the new ingredient."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Kestrel Oils",
+        "quote": "Kestrel Oils QA",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 May 2027",
+        "quote": "from 1 May 2027",
+        "span": [
+          228,
+          243
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "KES-510",
+        "quote": "KES-510 Sunflower oil",
+        "span": [
+          126,
+          147
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Sunflower oil",
+        "quote": "KES-510 Sunflower oil",
+        "span": [
+          126,
+          147
+        ]
+      },
+      {
+        "path": "changes.1.item_code",
+        "value": "KES-500",
+        "quote": "2. KES-500:",
+        "span": [
+          216,
+          227
+        ]
+      },
+      {
+        "path": "changes.1.old_ingredient",
+        "value": "canola oil",
+        "quote": "replacing canola oil",
+        "span": [
+          251,
+          271
+        ]
+      },
+      {
+        "path": "changes.1.new_ingredient",
+        "value": "canola and sesame oil blend (80/20)",
+        "quote": "canola and sesame oil blend (80/20)",
+        "span": [
+          277,
+          312
+        ]
+      },
+      {
+        "path": "changes.1.new_sub_ingredients.0",
+        "value": "canola",
+        "quote": "canola and sesame oil blend (80/20)",
+        "span": [
+          277,
+          312
+        ]
+      },
+      {
+        "path": "changes.1.new_sub_ingredients.1",
+        "value": "sesame oil",
+        "quote": "canola and sesame oil blend (80/20)",
+        "span": [
+          277,
+          312
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

@@ -1,0 +1,83 @@
+{
+  "id": "n117",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "2b8211d2634b97c2e7477a0af2f9e8f5ffdb82d3",
+  "recorded_at": "2026-12-14T19:52:06.022Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3189,
+    "usage": {
+      "input_tokens": 782,
+      "output_tokens": 641,
+      "total_tokens": 1423
+    },
+    "raw": {
+      "supplier": {
+        "value": "HALSE SUGAR CO.",
+        "quote": "HALSE SUGAR CO. - PRICE LIST valid from 1 April 2027"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "valid from 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "The note is a price list. It says \"Products and specifications unchanged.\" and names no single item whose ingredients change, so no item code or item name is given for the change.",
+        "The note gives price changes for HAL-200, HAL-210, HAL-230 and HAL-240 only. It does not describe any ingredient change for these items."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "HALSE SUGAR CO.",
+        "quote": "HALSE SUGAR CO. - PRICE LIST valid from 1 April 2027"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "valid from 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note is a price list. It says \"Products and specifications unchanged.\" and names no single item whose ingredients change, so no item code or item name is given for the change.",
+        "The note gives price changes for HAL-200, HAL-210, HAL-230 and HAL-240 only. It does not describe any ingredient change for these items."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "HALSE SUGAR CO.",
+        "quote": "HALSE SUGAR CO. - PRICE LIST valid from 1 April 2027",
+        "span": [
+          0,
+          52
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "valid from 1 April 2027",
+        "span": [
+          29,
+          52
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

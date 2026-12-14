@@ -1,0 +1,202 @@
+{
+  "id": "n045",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "9a230d7e564c9d8eabd8b55349f09f94a25ae220",
+  "recorded_at": "2026-12-14T19:48:31.110Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7644,
+    "usage": {
+      "input_tokens": 1335,
+      "output_tokens": 639,
+      "total_tokens": 1974
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "8 April 2027",
+        "quote": "From 8 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441"
+          },
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "sesame sticks",
+            "quote": "sesame sticks"
+          },
+          "new_sub_ingredients": [
+            {
+              "value": "wheat flour",
+              "quote": "wheat flour"
+            },
+            {
+              "value": "sesame seeds",
+              "quote": "sesame seeds"
+            },
+            {
+              "value": "soybean oil",
+              "quote": "soybean oil"
+            },
+            {
+              "value": "salt",
+              "quote": "salt"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The item name for CAL-441 is not written in the note.",
+        "The note does not name a new supplier or a new item code for the replacement product."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "8 April 2027",
+        "quote": "From 8 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-441",
+            "quote": "CAL-441"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "roasted soy nuts",
+            "quote": "roasted soy nuts"
+          },
+          "new_ingredient": {
+            "value": "sesame sticks",
+            "quote": "sesame sticks"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": [
+            {
+              "value": "wheat flour",
+              "quote": "wheat flour"
+            },
+            {
+              "value": "sesame seeds",
+              "quote": "sesame seeds"
+            },
+            {
+              "value": "soybean oil",
+              "quote": "soybean oil"
+            },
+            {
+              "value": "salt",
+              "quote": "salt"
+            }
+          ]
+        }
+      ],
+      "unclear": [
+        "The item name for CAL-441 is not written in the note.",
+        "The note does not name a new supplier or a new item code for the replacement product."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "8 April 2027",
+        "quote": "From 8 April 2027",
+        "span": [
+          114,
+          131
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-441",
+        "quote": "CAL-441",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "roasted soy nuts",
+        "quote": "roasted soy nuts",
+        "span": [
+          149,
+          165
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "sesame sticks",
+        "quote": "sesame sticks",
+        "span": [
+          171,
+          184
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.0",
+        "value": "wheat flour",
+        "quote": "wheat flour",
+        "span": [
+          212,
+          223
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.1",
+        "value": "sesame seeds",
+        "quote": "sesame seeds",
+        "span": [
+          225,
+          237
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.2",
+        "value": "soybean oil",
+        "quote": "soybean oil",
+        "span": [
+          239,
+          250
+        ]
+      },
+      {
+        "path": "changes.0.new_sub_ingredients.3",
+        "value": "salt",
+        "quote": "salt",
+        "span": [
+          252,
+          256
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

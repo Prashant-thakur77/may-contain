@@ -1,0 +1,10 @@
+From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>
+Subject: Annual spec review
+
+Item     Name              Change                                   From
+PEL-700  Chocolate chunks  none                                     -
+PEL-710  Cocoa powder      none                                     -
+PEL-720  Crisp rice        rice flour -> rice and wheat flour       10 May 2027
+
+Questions to qa@pellow-chocolate.example.
+Pellow Chocolate Works QA

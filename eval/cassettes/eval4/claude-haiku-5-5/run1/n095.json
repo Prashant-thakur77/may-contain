@@ -1,0 +1,67 @@
+{
+  "id": "n095",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "547e48a0fa0910f14a71664d3c2825a89b196185",
+  "recorded_at": "2026-12-14T19:45:06.518Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3071,
+    "usage": {
+      "input_tokens": 1289,
+      "output_tokens": 624,
+      "total_tokens": 1913
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "The note does not state an effective date for any change.",
+        "The note does not name a specific item code or item name for a changed ingredient, because it says there are no changes to any product, recipe or specification."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not state an effective date for any change.",
+        "The note does not name a specific item code or item name for a changed ingredient, because it says there are no changes to any product, recipe or specification."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "From: Pellow Chocolate Works QA <qa@pellow-chocolate.example>",
+        "span": [
+          0,
+          61
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

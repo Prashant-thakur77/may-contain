@@ -1,0 +1,150 @@
+{
+  "id": "n038",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "9217a1b0966182358aba26902174d2e82bcc0953",
+  "recorded_at": "2026-12-14T19:42:14.438Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 7977,
+    "usage": {
+      "input_tokens": 1294,
+      "output_tokens": 690,
+      "total_tokens": 1984
+    },
+    "raw": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720 crisp rice"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "PEL-720 crisp rice"
+          },
+          "old_ingredient": {
+            "value": "rice flour",
+            "quote": "replacing rice flour with semolina"
+          },
+          "new_ingredient": {
+            "value": "semolina",
+            "quote": "replacing rice flour with semolina"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say which supplier provides the semolina, so new_supplier is left out.",
+        "The note does not give a new item code, so new_item_code is left out.",
+        "The note does not list what the semolina is made of, so new_sub_ingredients is empty."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA"
+      },
+      "effective_date": {
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "PEL-720",
+            "quote": "PEL-720 crisp rice"
+          },
+          "item_name": {
+            "value": "crisp rice",
+            "quote": "PEL-720 crisp rice"
+          },
+          "old_ingredient": {
+            "value": "rice flour",
+            "quote": "replacing rice flour with semolina"
+          },
+          "new_ingredient": {
+            "value": "semolina",
+            "quote": "replacing rice flour with semolina"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say which supplier provides the semolina, so new_supplier is left out.",
+        "The note does not give a new item code, so new_item_code is left out.",
+        "The note does not list what the semolina is made of, so new_sub_ingredients is empty."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Pellow Chocolate Works",
+        "quote": "Pellow Chocolate Works QA",
+        "span": [
+          6,
+          31
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 April 2027",
+        "quote": "From 1 April 2027",
+        "span": [
+          112,
+          129
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "PEL-720",
+        "quote": "PEL-720 crisp rice",
+        "span": [
+          71,
+          89
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "crisp rice",
+        "quote": "PEL-720 crisp rice",
+        "span": [
+          71,
+          89
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "rice flour",
+        "quote": "replacing rice flour with semolina",
+        "span": [
+          137,
+          171
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "semolina",
+        "quote": "replacing rice flour with semolina",
+        "span": [
+          137,
+          171
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

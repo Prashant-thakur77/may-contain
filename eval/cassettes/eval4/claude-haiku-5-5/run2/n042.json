@@ -1,0 +1,131 @@
+{
+  "id": "n042",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "3e52dce8799f5febb89037ae1c57c5f2fca41364",
+  "recorded_at": "2026-12-14T19:48:18.638Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5295,
+    "usage": {
+      "input_tokens": 699,
+      "output_tokens": 1184,
+      "total_tokens": 1883
+    },
+    "raw": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-310",
+            "quote": "TAR-310 Butter"
+          },
+          "item_name": {
+            "value": "Butter",
+            "quote": "TAR-310 Butter"
+          },
+          "new_ingredient": {
+            "value": "natural butter flavour",
+            "quote": "adding natural butter flavour to TAR-310 Butter"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not say what the natural butter flavour is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient, a new supplier, or a new item code."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "TAR-310",
+            "quote": "TAR-310 Butter"
+          },
+          "item_name": {
+            "value": "Butter",
+            "quote": "TAR-310 Butter"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "natural butter flavour",
+            "quote": "adding natural butter flavour to TAR-310 Butter"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not say what the natural butter flavour is made of, so no sub-ingredients are listed.",
+        "The note does not name an old ingredient, a new supplier, or a new item code."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Tarrow Dairy",
+        "quote": "Tarrow Dairy Specs",
+        "span": [
+          6,
+          24
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027",
+        "span": [
+          95,
+          112
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "TAR-310",
+        "quote": "TAR-310 Butter",
+        "span": [
+          63,
+          77
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Butter",
+        "quote": "TAR-310 Butter",
+        "span": [
+          63,
+          77
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "natural butter flavour",
+        "quote": "adding natural butter flavour to TAR-310 Butter",
+        "span": [
+          120,
+          167
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

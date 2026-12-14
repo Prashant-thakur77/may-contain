@@ -1,0 +1,67 @@
+{
+  "id": "n096",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "8f4f02220a79259a9d801a96dc8ef8830e6ad845",
+  "recorded_at": "2026-12-14T19:45:07.942Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2499,
+    "usage": {
+      "input_tokens": 731,
+      "output_tokens": 503,
+      "total_tokens": 1234
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "No effective date is given in the note.",
+        "No item code or item name is given in the note."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": null,
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No effective date is given in the note.",
+        "No item code or item name is given in the note."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

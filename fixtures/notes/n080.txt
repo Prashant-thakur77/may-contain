@@ -1,0 +1,10 @@
+From: Calder Ingredients QA <qa@calder-ingredients.example>
+Subject: price and spec update June
+
+Hi,
+
+Two things for June:
+* CAL-460 Pecan pieces: price up 6% from 1 June 2027. No ingredient change.
+* CAL-441 Roasted soy nuts: from 14 June 2027 the nuts will be roasted with sesame oil instead of dry roasted. We are adding sesame oil to CAL-441 at about 2%.
+
+Calder Ingredients QA

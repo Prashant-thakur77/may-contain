@@ -1,0 +1,142 @@
+{
+  "id": "n091",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "c4a7622e4c6263aaeee9ff8fae2684717807d821",
+  "recorded_at": "2026-12-14T19:44:53.811Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 3667,
+    "usage": {
+      "input_tokens": 732,
+      "output_tokens": 849,
+      "total_tokens": 1581
+    },
+    "raw": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "HAL-200",
+            "quote": "HAL-200"
+          },
+          "item_name": {
+            "value": "cane sugar",
+            "quote": "cane sugar"
+          },
+          "new_supplier": {
+            "value": "Wenlow Sugars",
+            "quote": "Wenlow Sugars"
+          },
+          "new_item_code": {
+            "value": "WEN-200",
+            "quote": "WEN-200"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": []
+    },
+    "claim": {
+      "supplier": {
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co."
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "new_supplier_same_item",
+          "item_code": {
+            "value": "HAL-200",
+            "quote": "HAL-200"
+          },
+          "item_name": {
+            "value": "cane sugar",
+            "quote": "cane sugar"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": {
+            "value": "Wenlow Sugars",
+            "quote": "Wenlow Sugars"
+          },
+          "new_item_code": {
+            "value": "WEN-200",
+            "quote": "WEN-200"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": []
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Halse Sugar Co.",
+        "quote": "Halse Sugar Co.",
+        "span": [
+          6,
+          21
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "From 1 March 2027",
+        "span": [
+          97,
+          114
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "HAL-200",
+        "quote": "HAL-200",
+        "span": [
+          64,
+          71
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "cane sugar",
+        "quote": "cane sugar",
+        "span": [
+          120,
+          130
+        ]
+      },
+      {
+        "path": "changes.0.new_supplier",
+        "value": "Wenlow Sugars",
+        "quote": "Wenlow Sugars",
+        "span": [
+          159,
+          172
+        ]
+      },
+      {
+        "path": "changes.0.new_item_code",
+        "value": "WEN-200",
+        "quote": "WEN-200",
+        "span": [
+          181,
+          188
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

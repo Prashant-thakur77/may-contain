@@ -1,0 +1,85 @@
+{
+  "id": "n105",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "2fd3758edc3fe872caf7a93ccc6bca07a55a3246",
+  "recorded_at": "2026-12-14T19:51:30.404Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 2775,
+    "usage": {
+      "input_tokens": 715,
+      "output_tokens": 538,
+      "total_tokens": 1253
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients Accounts"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change"
+        }
+      ],
+      "unclear": [
+        "No item code is given in the note.",
+        "No item name is given in the note.",
+        "The note covers only a remittance address change, so no ingredient change is described."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients Accounts"
+      },
+      "effective_date": {
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": null,
+          "item_name": null,
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "No item code is given in the note.",
+        "No item name is given in the note.",
+        "The note covers only a remittance address change, so no ingredient change is described."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients Accounts",
+        "span": [
+          6,
+          33
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 February 2027",
+        "quote": "From 1 February 2027",
+        "span": [
+          125,
+          145
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

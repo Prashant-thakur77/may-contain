@@ -1,0 +1,134 @@
+{
+  "id": "n019",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "aee0367fb0b088a8444595de09ee8fb9d02b0994",
+  "recorded_at": "2026-12-14T19:47:06.736Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5650,
+    "usage": {
+      "input_tokens": 703,
+      "output_tokens": 1096,
+      "total_tokens": 1799
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "Effective 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-450",
+            "quote": "CAL-450"
+          },
+          "old_ingredient": {
+            "value": "hulled sesame seeds",
+            "quote": "replacing hulled sesame seeds with black sesame seeds"
+          },
+          "new_ingredient": {
+            "value": "black sesame seeds",
+            "quote": "replacing hulled sesame seeds with black sesame seeds"
+          },
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an item name for CAL-450 (the subject line 'CAL-450 seed colour' is not a stated name).",
+        "The note does not name a new supplier or a new item code.",
+        "The note does not list what the black sesame seeds are made of; it only says origin and size grade are the same."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "1 March 2027",
+        "quote": "Effective 1 March 2027"
+      },
+      "changes": [
+        {
+          "kind": "substitute",
+          "item_code": {
+            "value": "CAL-450",
+            "quote": "CAL-450"
+          },
+          "item_name": null,
+          "old_ingredient": {
+            "value": "hulled sesame seeds",
+            "quote": "replacing hulled sesame seeds with black sesame seeds"
+          },
+          "new_ingredient": {
+            "value": "black sesame seeds",
+            "quote": "replacing hulled sesame seeds with black sesame seeds"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not give an item name for CAL-450 (the subject line 'CAL-450 seed colour' is not a stated name).",
+        "The note does not name a new supplier or a new item code.",
+        "The note does not list what the black sesame seeds are made of; it only says origin and size grade are the same."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "1 March 2027",
+        "quote": "Effective 1 March 2027",
+        "span": [
+          106,
+          128
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-450",
+        "quote": "CAL-450",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.old_ingredient",
+        "value": "hulled sesame seeds",
+        "quote": "replacing hulled sesame seeds with black sesame seeds",
+        "span": [
+          136,
+          189
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "black sesame seeds",
+        "quote": "replacing hulled sesame seeds with black sesame seeds",
+        "span": [
+          136,
+          189
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

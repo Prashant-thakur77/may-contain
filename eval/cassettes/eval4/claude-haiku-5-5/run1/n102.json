@@ -1,0 +1,118 @@
+{
+  "id": "n102",
+  "model": "claude-haiku-5-5",
+  "run": 1,
+  "note_sha1": "1d80591243941a3c184116a0dbed1d6fa44d0be5",
+  "recorded_at": "2026-12-14T19:45:24.526Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 5176,
+    "usage": {
+      "input_tokens": 1133,
+      "output_tokens": 486,
+      "total_tokens": 1619
+    },
+    "raw": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-600",
+            "quote": "OST-600"
+          },
+          "item_name": {
+            "value": "Sea salt",
+            "quote": "Sea salt"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note changes only the pallet pattern (50 bags per pallet instead of 40) and says there is no change to the salt. It does not describe any ingredient change."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings"
+      },
+      "effective_date": {
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027"
+      },
+      "changes": [
+        {
+          "kind": "no_change",
+          "item_code": {
+            "value": "OST-600",
+            "quote": "OST-600"
+          },
+          "item_name": {
+            "value": "Sea salt",
+            "quote": "Sea salt"
+          },
+          "old_ingredient": null,
+          "new_ingredient": null,
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note changes only the pallet pattern (50 bags per pallet instead of 40) and says there is no change to the salt. It does not describe any ingredient change."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Ostrander Seasonings",
+        "quote": "Ostrander Seasonings",
+        "span": [
+          6,
+          26
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "15 February 2027",
+        "quote": "From 15 February 2027",
+        "span": [
+          107,
+          128
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "OST-600",
+        "quote": "OST-600",
+        "span": [
+          78,
+          85
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "Sea salt",
+        "quote": "Sea salt",
+        "span": [
+          137,
+          145
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}

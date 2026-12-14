@@ -1,0 +1,131 @@
+{
+  "id": "n058",
+  "model": "claude-haiku-5-5",
+  "run": 2,
+  "note_sha1": "4c893083a3a41174a4280f5b9a13d7091baa40be",
+  "recorded_at": "2026-12-14T19:49:02.163Z",
+  "response": {
+    "model": "claude-haiku-5-5",
+    "ms": 4469,
+    "usage": {
+      "input_tokens": 748,
+      "output_tokens": 981,
+      "total_tokens": 1729
+    },
+    "raw": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "20 April 2027",
+        "quote": "From 20 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-450",
+            "quote": "CAL-450"
+          },
+          "item_name": {
+            "value": "hulled sesame seeds",
+            "quote": "CAL-450 hulled sesame seeds"
+          },
+          "new_ingredient": {
+            "value": "roasted peanut pieces",
+            "quote": "roasted peanut pieces"
+          }
+        }
+      ],
+      "unclear": [
+        "The note does not list the ingredients of the roasted peanut pieces, so no sub-ingredient breakdown is given.",
+        "The note does not state a new supplier or new item code for the added ingredient."
+      ]
+    },
+    "claim": {
+      "supplier": {
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA"
+      },
+      "effective_date": {
+        "value": "20 April 2027",
+        "quote": "From 20 April 2027"
+      },
+      "changes": [
+        {
+          "kind": "add",
+          "item_code": {
+            "value": "CAL-450",
+            "quote": "CAL-450"
+          },
+          "item_name": {
+            "value": "hulled sesame seeds",
+            "quote": "CAL-450 hulled sesame seeds"
+          },
+          "old_ingredient": null,
+          "new_ingredient": {
+            "value": "roasted peanut pieces",
+            "quote": "roasted peanut pieces"
+          },
+          "new_supplier": null,
+          "new_item_code": null,
+          "new_sub_ingredients": []
+        }
+      ],
+      "unclear": [
+        "The note does not list the ingredients of the roasted peanut pieces, so no sub-ingredient breakdown is given.",
+        "The note does not state a new supplier or new item code for the added ingredient."
+      ]
+    },
+    "fields": [
+      {
+        "path": "supplier",
+        "value": "Calder Ingredients",
+        "quote": "Calder Ingredients QA",
+        "span": [
+          6,
+          27
+        ]
+      },
+      {
+        "path": "effective_date",
+        "value": "20 April 2027",
+        "quote": "From 20 April 2027",
+        "span": [
+          103,
+          121
+        ]
+      },
+      {
+        "path": "changes.0.item_code",
+        "value": "CAL-450",
+        "quote": "CAL-450",
+        "span": [
+          69,
+          76
+        ]
+      },
+      {
+        "path": "changes.0.item_name",
+        "value": "hulled sesame seeds",
+        "quote": "CAL-450 hulled sesame seeds",
+        "span": [
+          161,
+          188
+        ]
+      },
+      {
+        "path": "changes.0.new_ingredient",
+        "value": "roasted peanut pieces",
+        "quote": "roasted peanut pieces",
+        "span": [
+          136,
+          157
+        ]
+      }
+    ],
+    "dropped": []
+  },
+  "attempts": 1
+}
