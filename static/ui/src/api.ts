@@ -1,0 +1,135 @@
+// Typed wrappers over every resolver in docs/api.md. Each resolver answers
+// {ok: true, data} or {ok: false, error}; these functions return `data` or throw an ApiError.
+// Outside Forge the same calls go to the in-memory mock backend in ./mocks.
+
+import type {
+  AnswerChoice,
+  AnswerPanel,
+  AnswerResult,
+  ChangePanel,
+  DemoState,
+  GlanceView,
+  GtinLookup,
+  HoldList,
+  Result,
+  ResultsView,
+  SelfTest,
+  Settings,
+  SiteScoreView,
+  StartView,
+  Synonym,
+} from '@shared/types';
+import { isForge } from './env';
+
+export class ApiError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function call<T>(name: string, payload: Record<string, unknown> = {}): Promise<T> {
+  let res: Result<T> | T;
+  if (isForge()) {
+    const { invoke } = await import('@forge/bridge');
+    res = (await invoke(name, payload)) as Result<T> | T;
+  } else {
+    const { mockInvoke } = await import('./mocks/backend');
+    res = (await mockInvoke(name, payload)) as Result<T>;
+  }
+  if (res && typeof res === 'object' && 'ok' in (res as object)) {
+    const r = res as Result<T>;
+    if (r.ok) return r.data;
+    throw new ApiError(r.error.code, r.error.message);
+  }
+  return res as T;
+}
+
+// Start / demo
+export const getStart = () => call<StartView>('getStart');
+export const buildDemo = () => call<DemoState>('buildDemo');
+export const getDemoState = () => call<DemoState>('getDemoState');
+export const removeDemo = () => call<DemoState>('removeDemo');
+export interface SentChange {
+  requestKey: string;
+  requestUrl: string;
+  changeId: string;
+}
+export const sendSupplierChange = (p: { sampleId?: string; text?: string; supplier?: string }) =>
+  call<SentChange>('sendSupplierChange', p);
+
+// Holds
+export const listHolds = (p: { line?: string; supplier?: string; allergen?: string; includeAnswered?: boolean } = {}) =>
+  call<HoldList>('listHolds', p);
+export const getRealtimeToken = () => call<{ channel: string; token: string }>('getRealtimeToken');
+
+// Answer panel
+export const getAnswerPanel = (issueKey: string) => call<AnswerPanel>('getAnswerPanel', { issueKey });
+export const answerHold = (p: {
+  holdId: string;
+  choice: AnswerChoice;
+  reason?: string;
+  containsLine?: string;
+  precautionary?: string;
+}) => call<AnswerResult>('answerHold', p);
+export const completeLabelUpdate = (holdId: string) => call<unknown>('completeLabelUpdate', { holdId });
+export const reopenHold = (holdId: string, reason: string) => call<unknown>('reopenHold', { holdId, reason });
+
+// Change panel
+export const getChangePanel = (issueKey: string) => call<ChangePanel>('getChangePanel', { issueKey });
+export const confirmExtraction = (changeId: string) => call<unknown>('confirmExtraction', { changeId });
+export const fixField = (changeId: string, path: string, value: string) =>
+  call<ChangePanel>('fixField', { changeId, path, value });
+export const retryChange = (changeId: string) => call<unknown>('retryChange', { changeId });
+
+// Glance
+export const getGlance = (issueKey: string) => call<GlanceView>('getGlance', { issueKey });
+
+// Packet check
+export const lookupGtin = (gtin: string) => call<GtinLookup | null>('lookupGtin', { gtin });
+export const savePacketCheck = (p: { gtin: string; issueKey?: string; ocrText: string; result: unknown; photoKey?: string }) =>
+  call<{ id: string }>('savePacketCheck', p);
+
+// Results
+export const getResults = () => call<ResultsView>('getResults');
+export const rerunOnSite = () => call<SiteScoreView>('rerunOnSite');
+
+// Settings
+export const getSettings = () => call<Settings>('getSettings');
+export const saveSettings = (s: Settings) => call<Settings>('saveSettings', s as unknown as Record<string, unknown>);
+export const listSynonyms = () => call<Synonym[]>('listSynonyms');
+export const addSynonym = (allergen: string, term: string) => call<Synonym>('addSynonym', { allergen, term });
+export const removeSynonym = (id: string) => call<unknown>('removeSynonym', { id });
+export const runSelfTests = () => call<SelfTest>('runSelfTests');
+
+export const api = {
+  getStart,
+  buildDemo,
+  getDemoState,
+  removeDemo,
+  sendSupplierChange,
+  listHolds,
+  getRealtimeToken,
+  getAnswerPanel,
+  answerHold,
+  completeLabelUpdate,
+  reopenHold,
+  getChangePanel,
+  confirmExtraction,
+  fixField,
+  retryChange,
+  getGlance,
+  lookupGtin,
+  savePacketCheck,
+  getResults,
+  rerunOnSite,
+  getSettings,
+  saveSettings,
+  listSynonyms,
+  addSynonym,
+  removeSynonym,
+  runSelfTests,
+};

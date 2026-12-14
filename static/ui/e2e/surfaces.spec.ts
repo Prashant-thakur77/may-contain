@@ -1,0 +1,74 @@
+// Every surface in mock mode, light and dark: axe (no serious or critical violations) and a screenshot.
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) => Promise<void> }[] = [
+  { name: 'start-welcome', url: '?mock=mc-app&seed=none', ready: 'text=Build the Hartwell Bakehouse demo' },
+  { name: 'start-no-admin', url: '?mock=mc-app&seed=none&admin=0', ready: 'text=Ask a Jira admin to click this' },
+  { name: 'start-ready', url: '?mock=mc-app&seed=ready', ready: 'text=Send a supplier change' },
+  { name: 'admin-get-started', url: '?mock=mc-start&seed=none', ready: 'text=Build the Hartwell Bakehouse demo' },
+  { name: 'holds-busy', url: '?mock=mc-app&route=/holds&seed=busy', ready: '[data-testid=hold-row]' },
+  { name: 'holds-advisory', url: '?mock=mc-app&route=/holds&seed=advisory', ready: 'text=Holds are advisory on this project' },
+  {
+    name: 'holds-empty',
+    url: '?mock=mc-app&route=/holds&seed=passes',
+    ready: '[data-testid=holds-empty]',
+    prepare: async (p) => p.getByRole('button', { name: 'see why' }).click(),
+  },
+  { name: 'answer-open', url: '?mock=mc-answer&issue=LP-1&seed=peanut', ready: '[data-testid=hold-question]' },
+  {
+    name: 'answer-change-form',
+    url: '?mock=mc-answer&issue=LP-1&seed=peanut',
+    ready: '[data-testid=hold-question]',
+    prepare: async (p) => p.getByRole('button', { name: /Change the label/ }).first().click(),
+  },
+  { name: 'answer-unknown', url: '?mock=mc-answer&issue=LP-4&seed=unknown', ready: '[data-testid=hold-question]' },
+  { name: 'answer-changed-label', url: '?mock=mc-answer&issue=LP-1&seed=answered-change', ready: '[data-testid=label-update]' },
+  { name: 'answer-not-affected', url: '?mock=mc-answer&issue=LP-1&seed=answered-not', ready: 'text=No open questions' },
+  { name: 'answer-clear', url: '?mock=mc-answer&issue=LP-3&seed=peanut', ready: 'text=No open questions' },
+  { name: 'change-held', url: '?mock=mc-change&issue=SC-1&seed=peanut', ready: 'text=Allergen difference' },
+  { name: 'change-passed', url: '?mock=mc-change&issue=SC-1&seed=passes', ready: '[data-testid=change-status] >> text=Passed' },
+  { name: 'change-unknown', url: '?mock=mc-change&issue=SC-1&seed=unknown', ready: 'text=Allergen difference' },
+  { name: 'change-error', url: '?mock=mc-change&issue=SC-1&seed=error', ready: 'text=Reading this note failed' },
+  { name: 'glance-held', url: '?mock=mc-glance&issue=LP-1&seed=peanut', ready: '[data-testid=glance]' },
+  { name: 'glance-clear', url: '?mock=mc-glance&issue=LP-3&seed=peanut', ready: '[data-testid=glance]' },
+  {
+    name: 'results',
+    url: '?mock=mc-app&route=/results&seed=ready',
+    ready: '[data-testid=results-page]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Re-run on this site' }).click();
+      await p.getByTestId('rerun-result').waitFor();
+    },
+  },
+  {
+    name: 'settings',
+    url: '?mock=mc-setup&seed=ready',
+    ready: '[data-testid=settings-page]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Run self-test' }).click();
+      await p.getByTestId('self-tests').waitFor();
+    },
+  },
+];
+
+for (const mode of ['light', 'dark'] as const) {
+  for (const s of SCREENS) {
+    test(`${s.name} (${mode})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`${s.url}&theme=${mode}`);
+      await page.locator(s.ready).first().waitFor();
+      await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
+      if (s.prepare) await s.prepare(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(250);
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      const bad = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      await page.screenshot({ path: `test-results/screens/${s.name}-${mode}.png`, fullPage: true });
+      expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(' | ')}`)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+}
