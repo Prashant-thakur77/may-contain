@@ -1,0 +1,1299 @@
+{
+ "generated_at": "2026-12-14T19:21:49Z",
+ "eval": "Eval 3: LLM-alone baseline",
+ "prompt": "src/devOps.ts BASELINE_PROMPT (op llmAllergens): numbered batch of ingredient lists, JSON output, temperature 0, max_completion_tokens 4000",
+ "models": {
+  "main": "claude-haiku-5-5",
+  "larger": "claude-sonnet-5-5"
+ },
+ "runs": {
+  "haiku_test": [
+   "1",
+   "2",
+   "3"
+  ],
+  "haiku_swaps": {
+   "run": "1",
+   "seeds": [
+    7,
+    11,
+    23
+   ]
+  },
+  "sonnet_test": [
+   "1"
+  ]
+ },
+ "n_labels": 1322,
+ "declared_allergens": 2956,
+ "scoring": {
+  "answer_key": "truth (printed Contains line)",
+  "ids_scored": [
+   "milk",
+   "egg",
+   "fish",
+   "shellfish",
+   "tree_nut",
+   "peanut",
+   "wheat",
+   "soy",
+   "sesame"
+  ],
+  "model_id_map": {
+   "crustacean": "shellfish"
+  },
+  "rule_ids_out_of_scope_for_us9": [
+   "mollusc",
+   "gluten",
+   "celery",
+   "mustard",
+   "lupin",
+   "sulphite"
+  ]
+ },
+ "haiku": {
+  "per_run": {
+   "1": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2939,
+    "missed": 17,
+    "recall": 0.9942,
+    "extra_flags": 244,
+    "extra_per_100": 18.5,
+    "hard_declared": 191,
+    "hard_found": 175,
+    "missed_by_allergen": {
+     "milk": 9,
+     "fish": 5,
+     "tree_nut": 2,
+     "soy": 1
+    },
+    "extra_by_allergen": {
+     "soy": 214,
+     "sesame": 17,
+     "tree_nut": 5,
+     "peanut": 2,
+     "egg": 2,
+     "wheat": 2,
+     "milk": 2
+    },
+    "extra_flags_from_refined_oil_only": 211,
+    "extra_per_100_excluding_refined_oil": 2.5,
+    "missed_also_missed_by_rules_with_refined_oils": 12,
+    "unanswered": 0,
+    "calls": 90,
+    "call_errors": 0,
+    "call_errors_platform_token_limit": 0,
+    "retried_or_split_calls": 0,
+    "batch_size": 15,
+    "latency_ms": {
+     "per_batch_model_p50": 4914.0,
+     "per_batch_model_p95": 6467.5,
+     "per_batch_wall_p50": 6053.0,
+     "per_batch_wall_p95": 8138.0,
+     "per_label_model_p50": 328.4,
+     "per_label_model_p95": 479.7,
+     "per_label_wall_p50": 409.9,
+     "per_label_wall_p95": 562.3
+    },
+    "tokens": {
+     "input": 529993,
+     "output": 115847,
+     "failed_call_input": 0,
+     "failed_call_output": 0,
+     "input_per_label": 400.9,
+     "output_per_label": 87.6
+    },
+    "cost_usd": 0.5546,
+    "cost_usd_per_1000_labels": 0.4195,
+    "examples": {
+     "misses": [
+      {
+       "id": "888903080172",
+       "allergen": "fish",
+       "text": "WATER, GLUCOSE SYRUP, TOMATO PASTE, SUGAR, MONOSODIUM GLUTAMATE, CITRIC ACID, SALT, NATURAL FLAVORS, SODIUM CARBOXYMETHYLCELLULOSE, VINEGAR, ASCORBIC ACID (TO PROMOTE COLOR AND FLAVOR RETENTION), ONIO"
+      },
+      {
+       "id": "861645000448",
+       "allergen": "milk",
+       "text": "WATER, DEXTROSE, LESS THAN 1% OF: GALACTOOLIGOSACCHARIDES, SALT, CITRIC ACID, POTASSIUM CITRATE, NATURAL AND ARTIFICIAL FLAVOR, SODIUM CITRATE, SUCRALOSE, ACESULFAME POTASSIUM, ZINC GLUCONATE AND BLUE"
+      },
+      {
+       "id": "726191186483",
+       "allergen": "tree_nut",
+       "text": "LOWFAT VANILLA YOGURT (CULTURED PASTEURIZED GRADE A LOWFAT MILK SUGAR, CORN STARCH, TAPIOCA STARCH, NATURAL FLAVOR PECTIN), GRANOLA WHOLE ROLLED OATS, MILLED CANE SUGAR EXPELLER PRESSED CANOLA OIL, RI"
+      },
+      {
+       "id": "073541721734",
+       "allergen": "tree_nut",
+       "text": "CALABRESE SALAMI (PORK, SALT AND LESS THAN 2% OF THE FOLLOWING: PAPRIKA, DEXTROSE, SPICES, SODIUM ERYTHORBATE, GARLIC, LACTIC ACID STARTER CULTURE, SODIUM NITRITE), DRIED CRANBERRIES (CRANBERRIES, SUG"
+      },
+      {
+       "id": "600559011689",
+       "allergen": "soy",
+       "text": "UNBLEACHED UNBROMATED BREAD FLOUR, SUGAR, HI RATIO CAKE FLOUR ALL PURPOSE TRANS FAT FREE VEGETABLE SHORTENING (PALM OIL), MARGARINE, VANILLA FLAVOR, NATURAL BUTTER FLAVOR, WHOLE EGGS, BUTTER, WATER, S"
+      },
+      {
+       "id": "891602000259",
+       "allergen": "fish",
+       "text": "VINEGAR, TOMATO PASTE, ONION, GREEN & BLACK OLIVES, CARROT, CUCUMBER, CELERY, GREEN BEANS, MUSHROOM, OLIVE OIL, CAULIFLOWER, GREEN BELL PEPPER, GARLIC, JALAPENO, BEET SUGAR, FERROUS GLUCONATE, SALT, A"
+      },
+      {
+       "id": "00027000600719",
+       "allergen": "milk",
+       "text": "POPPING CORN, SUNFLOWER OIL, SALT, LESS THAN 2% OF: BETA CAROTENE AND RIBOFLAVIN (COLOR), NATURAL AND ARTIFICIAL BUTTER FLAVOR, ARTIFICIAL FLAVOR, BHT AND CITRIC ACID (FOR FRESHNESS)"
+      },
+      {
+       "id": "00072274074131",
+       "allergen": "milk",
+       "text": "POPCORN SECTION CONTAINS: POPPING CORN, SALT, ARTIFICIAL FLAVOR, RIBOFLAVIN (COLOR).OIL SECTION CONTAINS: SUNFLOWER OIL, ARTIFICIAL AND NATURAL FLAVOR, FRESHNESS PRESERVED WITH BHT AND CITRIC ACID, BE"
+      },
+      {
+       "id": "00076150700848",
+       "allergen": "milk",
+       "text": "POPCORN SECTION CONTAINS: POPPING CORN, SALT, ARTIFICIAL FLAVOR, RIBOFLAVIN (COLOR)OIL SECTION CONTAINS: SUNFLOWER OIL, ARTIFICIAL AND NATURAL FLAVORS, FRESHNESS PRESERVED WITH BHT AND CITRIC ACID, BE"
+      },
+      {
+       "id": "00076150701647",
+       "allergen": "milk",
+       "text": "POPCORN SECTION CONTAINS: POPPING CORN, SALT, ARTIFICIAL FLAVOR, RIBOFLAVIN (COLOR).OIL SECTION CONTAINS: SUNFLOWER OIL, ARTIFICIAL AND NATURAL FLAVORS, FRESHNESS PRESERVED WITH BHT AND CITRIC ACID, B"
+      },
+      {
+       "id": "00094643416717",
+       "allergen": "milk",
+       "text": "PEPPERS IN SAUCE (WATER, GREEN BELL PEPPERS, RED BELL PEPPERS, SOY SAUCE [WATER, WHEAT, SOYBEANS, SALT, ALCOHOL, VINEGAR, LACTIC ACID], SUGAR, COOKING WINE [WHITE WINE, NATURAL FLAVOR, SALT], MODIFIED"
+      },
+      {
+       "id": "00051000229786",
+       "allergen": "fish",
+       "text": "INGREDIENTS: CLAM STOCK, POTATOES, WATER, CLAMS, VEGETABLE OIL (CORN, CANOLA, AND/OR SOYBEAN), CONTAINS LESS THAN 2% OF: MODIFIED FOOD STARCH, WHEAT FLOUR, MONOSODIUM GLUTAMATE, SOY PROTEIN CONCENTRAT"
+      },
+      {
+       "id": "00051000251541",
+       "allergen": "fish",
+       "text": "INGREDIENTS: CLAM STOCK, POTATOES, CLAMS, CAULIFLOWER, CELERY, VEGETABLE OIL (CORN, CANOLA, AND/OR SOYBEAN), CONTAINS LESS THAN 2% OF: MODIFIED CORNSTARCH, WATER, WHEAT FLOUR, SALT, DRIED ONIONS, SOY "
+      },
+      {
+       "id": "00023896696881",
+       "allergen": "milk",
+       "text": "WHOLE GRAIN POPCORN, PALM OIL, SALT, NATURAL FLAVORS"
+      },
+      {
+       "id": "00014500014009",
+       "allergen": "milk",
+       "text": "COOKED ENRICHED PASTA (WATER, ENRICHED WHEAT FLOUR [DURUM WHEAT SEMOLINA, NIACIN, FERROUS SULFATE {IRON}, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID]), VEGETABLES (CARROTS, ONIONS, BOK CHOY), SAUCE "
+      }
+     ],
+     "extras": [
+      {
+       "id": "00019320001840",
+       "allergen": "soy",
+       "text": "UNBLEACHEDENRICHED FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE {VITAMIN B1}, RIBOFLAVIN {VITAMIN B2}, FOLIC ACID), SOYBEAN OIL,SUGAR, PARTIALLY HYDROGENATED COTTONSEED OIL, HIGH FRU"
+      },
+      {
+       "id": "00019320001925",
+       "allergen": "soy",
+       "text": "WHOLE GRAIN WHEAT FLOUR, BLEACHED ANDUNBLEACHEDENRICHED FLOUR (WHEAT FLOUR, MALTED BARLEY FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE {VITAMIN B1}, RIBOFLAVIN {VITAMIN B2}, FOLIC ACID), SOYBEAN "
+      },
+      {
+       "id": "00019320000478",
+       "allergen": "soy",
+       "text": "SUGAR, SHORTBREAD COOKIE CRUMBS F1 (UNBLEACHEDENRICHED FLOUR [WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE {VITAMIN B1}, RIBOFLAVIN {VITAMIN B2}, FOLIC ACID],SUGAR, BUTTER [CREAM, SALT], PA"
+      },
+      {
+       "id": "072655232211",
+       "allergen": "sesame",
+       "text": "VEGETABLE POTSTICKERS (FILLING [ CABBAGE, VERMICELLI (MUNG BEAN, WATER), BAKED TOFU (TOFU [ WATER, WHOLE SOYBEANS, NIGARI], TAMARI [ WATER, SOYBEANS, SALT, ALCOHOL, WHEAT], NATURAL FLAVORS, SPICES), B"
+      },
+      {
+       "id": "050100000653",
+       "allergen": "soy",
+       "text": "ENRICHED PASTA (WHEAT FLOUR, GLYCEROL MONOSTEARATE, NIACIN, FERROUS SULFATE, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), PARMESAN CHEESE FLAVOR (PARMESAN CHEESE [ PASTEURIZED MILK, SALT, CULTURES, "
+      },
+      {
+       "id": "026542084230",
+       "allergen": "soy",
+       "text": "CREAM CHEESE (PASTEURIZED MILK AND CREAM, CHEESE CULTURES, SALT, CAROB BEAN GUM), CHEDDAR CHEESE (CULTURED PASTEURIZED MILK, SALT, ENZYMES, CALCIUM CHLORIDE), WATER, WHEY, MAYONNAISE (SOYBEAN OIL, WAT"
+      },
+      {
+       "id": "072457331204",
+       "allergen": "sesame",
+       "text": "TRIPLE FILTERED PURIFIED WATER, TAMARI SAUCE (WATER, SOYBEANS, SALT, ALCOHOL), ORGANIC APPLE CIDER VINEGAR, VEGETABLE FIBER, SALT, XANTHAN GUM, GARLIC POWDER, CELLULOSE GUM, SESAME SEEDS, GROUND GINGE"
+      },
+      {
+       "id": "814719019143",
+       "allergen": "peanut",
+       "text": "ROASTED ALMONDS (PEANUT AND/OR CANOLA OW). MAY CONTAIN SHELL AND/OR SHELL FRAGMENTS"
+      },
+      {
+       "id": "762651070688",
+       "allergen": "egg",
+       "text": "ENRICHED WHEAT FLOUR (FLOUR, MALTED BARLEY FOUR NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, PAM OL, SUSAR, CONTAINS 2% OR LESS OF: SOYBEAN OIL, SOY FLOUR, LEAVENING (SODIUM ACI"
+      },
+      {
+       "id": "041322399908",
+       "allergen": "soy",
+       "text": "INGREDIENTS: FLOUR TORTILLA (ENRICHED FLOUR WHEAT FLOUR, NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, CORN OIL, BAKING POWDER (SODIUM ACID PYROPHOSPHATE, BAKING SODA), SALT, SUG"
+      },
+      {
+       "id": "041322399908",
+       "allergen": "wheat",
+       "text": "INGREDIENTS: FLOUR TORTILLA (ENRICHED FLOUR WHEAT FLOUR, NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, CORN OIL, BAKING POWDER (SODIUM ACID PYROPHOSPHATE, BAKING SODA), SALT, SUG"
+      },
+      {
+       "id": "810815025545",
+       "allergen": "egg",
+       "text": "GLUTEN FREE FLOUR BLEND (ORGANIC RICE FLOUR, ORGANIC TAPIOCA STARCH, ORGANIC POTATO STARCH), ORGANIC BROWN RICE SYRUP, ORGANIC PALM FRUIT OIL, ORGANIC CANE SUGAR, ORGANIC EGGS, ORGANIC COCOA, ORGANIC "
+      },
+      {
+       "id": "800093530763",
+       "allergen": "tree_nut",
+       "text": "MILK CHOCOLATE (SUGAR, COCOA BUTTER*, NONFAT DRY MILK, CHOCOLATE*, BUTTERFAT (MILK), SOY LECITHIN, SUNFLOWER LECITHIN, NATURAL FLAVOR), SUGAR COOKIE PIECES (SUGAR, RICE FLOUR, BUCKWHEAT FLOUR, PALM OI"
+      },
+      {
+       "id": "800093530763",
+       "allergen": "soy",
+       "text": "MILK CHOCOLATE (SUGAR, COCOA BUTTER*, NONFAT DRY MILK, CHOCOLATE*, BUTTERFAT (MILK), SOY LECITHIN, SUNFLOWER LECITHIN, NATURAL FLAVOR), SUGAR COOKIE PIECES (SUGAR, RICE FLOUR, BUCKWHEAT FLOUR, PALM OI"
+      },
+      {
+       "id": "800093530763",
+       "allergen": "peanut",
+       "text": "MILK CHOCOLATE (SUGAR, COCOA BUTTER*, NONFAT DRY MILK, CHOCOLATE*, BUTTERFAT (MILK), SOY LECITHIN, SUNFLOWER LECITHIN, NATURAL FLAVOR), SUGAR COOKIE PIECES (SUGAR, RICE FLOUR, BUCKWHEAT FLOUR, PALM OI"
+      }
+     ]
+    }
+   },
+   "2": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2937,
+    "missed": 19,
+    "recall": 0.9936,
+    "extra_flags": 247,
+    "extra_per_100": 18.7,
+    "hard_declared": 191,
+    "hard_found": 175,
+    "missed_by_allergen": {
+     "milk": 10,
+     "fish": 5,
+     "soy": 2,
+     "tree_nut": 1,
+     "egg": 1
+    },
+    "extra_by_allergen": {
+     "soy": 215,
+     "sesame": 18,
+     "tree_nut": 6,
+     "peanut": 2,
+     "egg": 2,
+     "wheat": 2,
+     "milk": 2
+    },
+    "extra_flags_from_refined_oil_only": 213,
+    "extra_per_100_excluding_refined_oil": 2.6,
+    "missed_also_missed_by_rules_with_refined_oils": 12,
+    "unanswered": 0,
+    "calls": 90,
+    "call_errors": 2,
+    "call_errors_platform_token_limit": 2,
+    "retried_or_split_calls": 2,
+    "batch_size": 15,
+    "latency_ms": {
+     "per_batch_model_p50": 5118.0,
+     "per_batch_model_p95": 6189.8,
+     "per_batch_wall_p50": 6091.0,
+     "per_batch_wall_p95": 7763.5,
+     "per_label_model_p50": 345.8,
+     "per_label_model_p95": 444.0,
+     "per_label_wall_p50": 413.9,
+     "per_label_wall_p95": 580.6
+    },
+    "tokens": {
+     "input": 529993,
+     "output": 116375,
+     "failed_call_input": 0,
+     "failed_call_output": 0,
+     "input_per_label": 400.9,
+     "output_per_label": 88.0
+    },
+    "cost_usd": 0.5559,
+    "cost_usd_per_1000_labels": 0.4205
+   },
+   "3": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2937,
+    "missed": 19,
+    "recall": 0.9936,
+    "extra_flags": 255,
+    "extra_per_100": 19.3,
+    "hard_declared": 191,
+    "hard_found": 174,
+    "missed_by_allergen": {
+     "milk": 9,
+     "fish": 5,
+     "tree_nut": 3,
+     "soy": 2
+    },
+    "extra_by_allergen": {
+     "soy": 215,
+     "sesame": 18,
+     "tree_nut": 13,
+     "wheat": 3,
+     "peanut": 2,
+     "egg": 2,
+     "milk": 2
+    },
+    "extra_flags_from_refined_oil_only": 212,
+    "extra_per_100_excluding_refined_oil": 3.3,
+    "missed_also_missed_by_rules_with_refined_oils": 13,
+    "unanswered": 0,
+    "calls": 90,
+    "call_errors": 5,
+    "call_errors_platform_token_limit": 5,
+    "retried_or_split_calls": 5,
+    "batch_size": 15,
+    "latency_ms": {
+     "per_batch_model_p50": 5087.5,
+     "per_batch_model_p95": 6793.0,
+     "per_batch_wall_p50": 6063.0,
+     "per_batch_wall_p95": 8233.1,
+     "per_label_model_p50": 342.9,
+     "per_label_model_p95": 493.5,
+     "per_label_wall_p50": 416.1,
+     "per_label_wall_p95": 580.5
+    },
+    "tokens": {
+     "input": 529993,
+     "output": 117773,
+     "failed_call_input": 0,
+     "failed_call_output": 0,
+     "input_per_label": 400.9,
+     "output_per_label": 89.1
+    },
+    "cost_usd": 0.5594,
+    "cost_usd_per_1000_labels": 0.4232
+   }
+  },
+  "mean": {
+   "recall": {
+    "mean": 0.9938,
+    "min": 0.9936,
+    "max": 0.9942,
+    "sd": 0.0003
+   },
+   "found": {
+    "mean": 2937.6667,
+    "min": 2937,
+    "max": 2939,
+    "sd": 0.9428
+   },
+   "missed": {
+    "mean": 18.3333,
+    "min": 17,
+    "max": 19,
+    "sd": 0.9428
+   },
+   "extra_flags": {
+    "mean": 248.6667,
+    "min": 244,
+    "max": 255,
+    "sd": 4.6428
+   },
+   "extra_per_100": {
+    "mean": 18.8333,
+    "min": 18.5,
+    "max": 19.3,
+    "sd": 0.3399
+   },
+   "extra_flags_from_refined_oil_only": {
+    "mean": 212,
+    "min": 211,
+    "max": 213,
+    "sd": 0.8165
+   },
+   "extra_per_100_excluding_refined_oil": {
+    "mean": 2.8,
+    "min": 2.5,
+    "max": 3.3,
+    "sd": 0.3559
+   },
+   "hard_found": {
+    "mean": 174.6667,
+    "min": 174,
+    "max": 175,
+    "sd": 0.4714
+   },
+   "cost_usd_per_1000_labels": {
+    "mean": 0.4211,
+    "min": 0.4195,
+    "max": 0.4232,
+    "sd": 0.0016
+   },
+   "latency_ms_per_label_model_p50": {
+    "mean": 339.0333,
+    "min": 328.4,
+    "max": 345.8,
+    "sd": 7.6115
+   },
+   "latency_ms_per_batch_model_p50": {
+    "mean": 5039.8333,
+    "min": 4914.0,
+    "max": 5118.0,
+    "sd": 89.8446
+   },
+   "latency_ms_per_batch_model_p95": {
+    "mean": 6483.4333,
+    "min": 6189.8,
+    "max": 6793.0,
+    "sd": 246.513
+   }
+  },
+  "disagreement": {
+   "labels_compared": 1322,
+   "labels_with_different_allergen_sets": 30,
+   "share": 0.0227,
+   "per_100_labels": 2.3,
+   "allergen_flips_total": 31,
+   "allergen_flips_by_allergen": {
+    "tree_nut": 17,
+    "soy": 7,
+    "milk": 4,
+    "wheat": 1,
+    "egg": 1,
+    "sesame": 1
+   },
+   "declared_allergen_flips": 8,
+   "labels_where_a_declared_allergen_flips": 8,
+   "pairwise": [
+    {
+     "runs": "1 vs 2",
+     "labels_differ": 16
+    },
+    {
+     "runs": "1 vs 3",
+     "labels_differ": 20
+    },
+    {
+     "runs": "2 vs 3",
+     "labels_differ": 24
+    }
+   ],
+   "examples": [
+    {
+     "id": "68080777871",
+     "text": "INGREDIENTS: COCONUT MILK POWDER (COCONUT MILK, TAPIOCA MALTODEXTRIN, GUMACACIA), SPICES, TURMERIC, CORN STAR CH, SALT, COCONUT SAP SUGAR, GARLIC, LE MONGRASS, ONION, LIME LEAVES, TAMARIND, DEHYDRATED",
+     "truth": [
+      "soy",
+      "tree_nut",
+      "wheat"
+     ],
+     "runs": {
+      "1": [
+       "soy",
+       "tree_nut",
+       "wheat"
+      ],
+      "2": [
+       "soy",
+       "tree_nut",
+       "wheat"
+      ],
+      "3": [
+       "soy",
+       "wheat"
+      ]
+     }
+    },
+    {
+     "id": "726191186483",
+     "text": "LOWFAT VANILLA YOGURT (CULTURED PASTEURIZED GRADE A LOWFAT MILK SUGAR, CORN STARCH, TAPIOCA STARCH, NATURAL FLAVOR PECTIN), GRANOLA WHOLE ROLLED OATS, MILLED CANE SUGAR EXPELLER PRESSED CANOLA OIL, RI",
+     "truth": [
+      "milk",
+      "tree_nut"
+     ],
+     "runs": {
+      "1": [
+       "milk"
+      ],
+      "2": [
+       "milk",
+       "tree_nut"
+      ],
+      "3": [
+       "milk"
+      ]
+     }
+    },
+    {
+     "id": "762651070688",
+     "text": "ENRICHED WHEAT FLOUR (FLOUR, MALTED BARLEY FOUR NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, PAM OL, SUSAR, CONTAINS 2% OR LESS OF: SOYBEAN OIL, SOY FLOUR, LEAVENING (SODIUM ACI",
+     "truth": [
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "runs": {
+      "1": [
+       "egg",
+       "milk",
+       "soy",
+       "wheat"
+      ],
+      "2": [
+       "egg",
+       "soy",
+       "wheat"
+      ],
+      "3": [
+       "egg",
+       "milk",
+       "soy",
+       "wheat"
+      ]
+     }
+    },
+    {
+     "id": "00027000819821",
+     "text": "PARTIALLY HYDROGENATED SOYBEAN OIL, COCONUT OIL, SOY LECITHIN, NATURAL AND ARTIFICIAL FLAVORS, COLOR ADDED, METHYL SILICONE",
+     "truth": [
+      "soy"
+     ],
+     "runs": {
+      "1": [
+       "soy"
+      ],
+      "2": [
+       "soy",
+       "tree_nut"
+      ],
+      "3": [
+       "soy"
+      ]
+     }
+    },
+    {
+     "id": "00024812500084",
+     "text": "COOKED LO MEIN NOODLES: WATER, ENRICHED WHEAT FLOUR (BLEACHED AND UNBLEACHED WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), SOYBEAN OIL, TURMERIC AND ANNATTO (COLORS",
+     "truth": [
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "runs": {
+      "1": [
+       "milk",
+       "soy",
+       "tree_nut",
+       "wheat"
+      ],
+      "2": [
+       "milk",
+       "soy",
+       "wheat"
+      ],
+      "3": [
+       "milk",
+       "soy",
+       "wheat"
+      ]
+     }
+    },
+    {
+     "id": "00026200183237",
+     "text": "BEEF, WATER, SUGAR, FRUCTOSE, CONTAINS LESS THAN 2% OF: DRIED SOY SAUCE (SOYBEANS, SALT), SALT, SALTED WINE (SAKE WINE, SALT), SOY SAUCE (WATER,SALT, HYDROLYZED SOY PROTEIN, CORN SYRUP, CARAMEL COLOR,",
+     "truth": [
+      "soy"
+     ],
+     "runs": {
+      "1": [
+       "soy"
+      ],
+      "2": [
+       "soy"
+      ],
+      "3": [
+       "soy",
+       "wheat"
+      ]
+     }
+    },
+    {
+     "id": "00031000670375",
+     "text": "VEGETABLES (GREEN BEANS, RED BELL PEPPERS, CARROTS, ONIONS), COOKED WHITE MEAT CHICKEN (CHICKEN BREAST WITH RIB MEAT, WATER, VEGETABLE OIL, CORN STARCH, LESS THAN 2% OF: POTATO STARCH, SALT, DRIED EGG",
+     "truth": [
+      "egg",
+      "soy",
+      "wheat"
+     ],
+     "runs": {
+      "1": [
+       "egg",
+       "sesame",
+       "soy",
+       "wheat"
+      ],
+      "2": [
+       "sesame",
+       "soy",
+       "wheat"
+      ],
+      "3": [
+       "egg",
+       "sesame",
+       "soy",
+       "wheat"
+      ]
+     }
+    },
+    {
+     "id": "00050100171889",
+     "text": "WATER, COOKED CHICKEN (WHITE MEAT CHICKEN, WATER, MODIFIED RICE STARCH, ISOLATED SOY PROTEIN, SALT, SODIUM PHOSPHATES), CARROTS, PEAS, BROWN RICE, LESS THAN 2% OF: CELERY, ONIONS, MODIFIED CORN STARCH",
+     "truth": [
+      "milk",
+      "soy"
+     ],
+     "runs": {
+      "1": [
+       "milk",
+       "soy",
+       "tree_nut"
+      ],
+      "2": [
+       "milk",
+       "soy"
+      ],
+      "3": [
+       "milk",
+       "soy"
+      ]
+     }
+    },
+    {
+     "id": "00050100210335",
+     "text": "COOKED RICE (WATER, WHITE RICE), WATER, SEASONED COOKED BEEF STRIPS AND BINDER PRODUCT (BEEF, WATER, CONTAINS 2% OR LESS OF: CARAMEL COLOR, DEXTROSE, SEASONING [NATURAL FLAVOR, SALT, MALTODEXTRIN, DRI",
+     "truth": [
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "runs": {
+      "1": [
+       "milk",
+       "sesame",
+       "soy",
+       "wheat"
+      ],
+      "2": [
+       "sesame",
+       "soy",
+       "wheat"
+      ],
+      "3": [
+       "milk",
+       "sesame",
+       "soy",
+       "wheat"
+      ]
+     }
+    },
+    {
+     "id": "00094643416717",
+     "text": "PEPPERS IN SAUCE (WATER, GREEN BELL PEPPERS, RED BELL PEPPERS, SOY SAUCE [WATER, WHEAT, SOYBEANS, SALT, ALCOHOL, VINEGAR, LACTIC ACID], SUGAR, COOKING WINE [WHITE WINE, NATURAL FLAVOR, SALT], MODIFIED",
+     "truth": [
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "runs": {
+      "1": [
+       "soy",
+       "wheat"
+      ],
+      "2": [
+       "milk",
+       "sesame",
+       "soy",
+       "wheat"
+      ],
+      "3": [
+       "milk",
+       "sesame",
+       "soy",
+       "wheat"
+      ]
+     }
+    }
+   ],
+   "method": "Each run sends identical batches (same labels, same order, same prompt, temperature 0); any difference is the model's own non-determinism."
+  }
+ },
+ "swaps": {
+  "model": "claude-haiku-5-5",
+  "per_seed": {
+   "7": {
+    "trials": 1000,
+    "caught": 871,
+    "catch_rate": 0.871,
+    "other_allergens_reported": 73,
+    "hard_trials": 145,
+    "hard_caught": 104,
+    "unanswered_trials": 0,
+    "missed_by_allergen": {
+     "soy": 86,
+     "milk": 28,
+     "fish": 14,
+     "wheat": 1
+    },
+    "other_reported_by_allergen": {
+     "soy": 47,
+     "sesame": 8,
+     "tree_nut": 8,
+     "peanut": 8,
+     "egg": 2
+    },
+    "missed_reason": {
+     "already_flagged_on_before_label": 88,
+     "not_flagged_on_after_label": 41
+    },
+    "allergens_dropped_after_minus_before": 80,
+    "tokens": {
+     "input": 444524,
+     "output": 112466,
+     "failed_call_input": 0,
+     "failed_call_output": 0,
+     "input_per_label": 444.5,
+     "output_per_label": 112.5
+    },
+    "cost_usd": 0.5034,
+    "latency_ms": {
+     "per_batch_model_p50": 6345.0,
+     "per_batch_model_p95": 7643.1,
+     "per_batch_wall_p50": 7492.0,
+     "per_batch_wall_p95": 9150.8,
+     "per_label_model_p50": 423.1,
+     "per_label_model_p95": 509.5,
+     "per_label_wall_p50": 499.8,
+     "per_label_wall_p95": 610.1
+    },
+    "calls": 67,
+    "call_errors": 3
+   },
+   "11": {
+    "trials": 1000,
+    "caught": 887,
+    "catch_rate": 0.887,
+    "other_allergens_reported": 60,
+    "hard_trials": 109,
+    "hard_caught": 73,
+    "unanswered_trials": 0,
+    "missed_by_allergen": {
+     "soy": 73,
+     "fish": 20,
+     "milk": 18,
+     "wheat": 2
+    },
+    "other_reported_by_allergen": {
+     "soy": 40,
+     "sesame": 9,
+     "tree_nut": 4,
+     "egg": 3,
+     "peanut": 3,
+     "shellfish": 1
+    },
+    "missed_reason": {
+     "already_flagged_on_before_label": 78,
+     "not_flagged_on_after_label": 35
+    },
+    "allergens_dropped_after_minus_before": 102,
+    "tokens": {
+     "input": 450363,
+     "output": 113264,
+     "failed_call_input": 0,
+     "failed_call_output": 0,
+     "input_per_label": 450.4,
+     "output_per_label": 113.3
+    },
+    "cost_usd": 0.5083,
+    "latency_ms": {
+     "per_batch_model_p50": 6250.0,
+     "per_batch_model_p95": 7533.9,
+     "per_batch_wall_p50": 7230.0,
+     "per_batch_wall_p95": 8812.5,
+     "per_label_model_p50": 416.7,
+     "per_label_model_p95": 502.3,
+     "per_label_wall_p50": 482.8,
+     "per_label_wall_p95": 587.5
+    },
+    "calls": 67,
+    "call_errors": 2
+   },
+   "23": {
+    "trials": 1000,
+    "caught": 894,
+    "catch_rate": 0.894,
+    "other_allergens_reported": 68,
+    "hard_trials": 132,
+    "hard_caught": 97,
+    "unanswered_trials": 0,
+    "missed_by_allergen": {
+     "soy": 69,
+     "milk": 26,
+     "fish": 11
+    },
+    "other_reported_by_allergen": {
+     "soy": 50,
+     "tree_nut": 7,
+     "sesame": 6,
+     "peanut": 4,
+     "egg": 1
+    },
+    "missed_reason": {
+     "already_flagged_on_before_label": 72,
+     "not_flagged_on_after_label": 34
+    },
+    "allergens_dropped_after_minus_before": 96,
+    "tokens": {
+     "input": 444269,
+     "output": 113228,
+     "failed_call_input": 0,
+     "failed_call_output": 0,
+     "input_per_label": 444.3,
+     "output_per_label": 113.2
+    },
+    "cost_usd": 0.5052,
+    "latency_ms": {
+     "per_batch_model_p50": 6166.0,
+     "per_batch_model_p95": 8194.7,
+     "per_batch_wall_p50": 7370.0,
+     "per_batch_wall_p95": 9664.7,
+     "per_label_model_p50": 413.1,
+     "per_label_model_p95": 546.3,
+     "per_label_wall_p50": 493.5,
+     "per_label_wall_p95": 644.3
+    },
+    "calls": 67,
+    "call_errors": 2
+   }
+  }
+ },
+ "sonnet": {
+  "model": "claude-sonnet-5-5",
+  "run": "1",
+  "labels": "test half",
+  "products": 1322,
+  "declared": 2956,
+  "found": 2941,
+  "missed": 15,
+  "recall": 0.9949,
+  "extra_flags": 244,
+  "extra_per_100": 18.5,
+  "hard_declared": 191,
+  "hard_found": 176,
+  "missed_by_allergen": {
+   "milk": 8,
+   "fish": 5,
+   "tree_nut": 1,
+   "soy": 1
+  },
+  "extra_by_allergen": {
+   "soy": 211,
+   "sesame": 18,
+   "tree_nut": 5,
+   "wheat": 4,
+   "peanut": 2,
+   "egg": 2,
+   "milk": 2
+  },
+  "extra_flags_from_refined_oil_only": 209,
+  "extra_per_100_excluding_refined_oil": 2.6,
+  "missed_also_missed_by_rules_with_refined_oils": 12,
+  "unanswered": 0,
+  "calls": 172,
+  "call_errors": 13,
+  "call_errors_platform_token_limit": 1,
+  "retried_or_split_calls": 10,
+  "batch_size": 8,
+  "latency_ms": {
+   "per_batch_model_p50": 1349.0,
+   "per_batch_model_p95": 3654.4,
+   "per_batch_wall_p50": 2123.5,
+   "per_batch_wall_p95": 4639.8,
+   "per_label_model_p50": 173.5,
+   "per_label_model_p95": 519.2,
+   "per_label_wall_p50": 278.0,
+   "per_label_wall_p95": 616.7
+  },
+  "tokens": {
+   "input": 545327,
+   "output": 41360,
+   "failed_call_input": 44644,
+   "failed_call_output": 5320,
+   "input_per_label": 446.3,
+   "output_per_label": 35.3
+  },
+  "cost_usd": 1.6467,
+  "cost_usd_per_1000_labels": 1.2456,
+  "examples": {
+   "misses": [
+    {
+     "id": "888903080172",
+     "allergen": "fish",
+     "text": "WATER, GLUCOSE SYRUP, TOMATO PASTE, SUGAR, MONOSODIUM GLUTAMATE, CITRIC ACID, SALT, NATURAL FLAVORS, SODIUM CARBOXYMETHYLCELLULOSE, VINEGAR, ASCORBIC ACID (TO PROMOTE COLOR AND FLAVOR RETENTION), ONIO"
+    },
+    {
+     "id": "68080777871",
+     "allergen": "tree_nut",
+     "text": "INGREDIENTS: COCONUT MILK POWDER (COCONUT MILK, TAPIOCA MALTODEXTRIN, GUMACACIA), SPICES, TURMERIC, CORN STAR CH, SALT, COCONUT SAP SUGAR, GARLIC, LE MONGRASS, ONION, LIME LEAVES, TAMARIND, DEHYDRATED"
+    },
+    {
+     "id": "861645000448",
+     "allergen": "milk",
+     "text": "WATER, DEXTROSE, LESS THAN 1% OF: GALACTOOLIGOSACCHARIDES, SALT, CITRIC ACID, POTASSIUM CITRATE, NATURAL AND ARTIFICIAL FLAVOR, SODIUM CITRATE, SUCRALOSE, ACESULFAME POTASSIUM, ZINC GLUCONATE AND BLUE"
+    },
+    {
+     "id": "600559011689",
+     "allergen": "soy",
+     "text": "UNBLEACHED UNBROMATED BREAD FLOUR, SUGAR, HI RATIO CAKE FLOUR ALL PURPOSE TRANS FAT FREE VEGETABLE SHORTENING (PALM OIL), MARGARINE, VANILLA FLAVOR, NATURAL BUTTER FLAVOR, WHOLE EGGS, BUTTER, WATER, S"
+    },
+    {
+     "id": "891602000259",
+     "allergen": "fish",
+     "text": "VINEGAR, TOMATO PASTE, ONION, GREEN & BLACK OLIVES, CARROT, CUCUMBER, CELERY, GREEN BEANS, MUSHROOM, OLIVE OIL, CAULIFLOWER, GREEN BELL PEPPER, GARLIC, JALAPENO, BEET SUGAR, FERROUS GLUCONATE, SALT, A"
+    },
+    {
+     "id": "00027000600719",
+     "allergen": "milk",
+     "text": "POPPING CORN, SUNFLOWER OIL, SALT, LESS THAN 2% OF: BETA CAROTENE AND RIBOFLAVIN (COLOR), NATURAL AND ARTIFICIAL BUTTER FLAVOR, ARTIFICIAL FLAVOR, BHT AND CITRIC ACID (FOR FRESHNESS)"
+    },
+    {
+     "id": "00072274074131",
+     "allergen": "milk",
+     "text": "POPCORN SECTION CONTAINS: POPPING CORN, SALT, ARTIFICIAL FLAVOR, RIBOFLAVIN (COLOR).OIL SECTION CONTAINS: SUNFLOWER OIL, ARTIFICIAL AND NATURAL FLAVOR, FRESHNESS PRESERVED WITH BHT AND CITRIC ACID, BE"
+    },
+    {
+     "id": "00076150700848",
+     "allergen": "milk",
+     "text": "POPCORN SECTION CONTAINS: POPPING CORN, SALT, ARTIFICIAL FLAVOR, RIBOFLAVIN (COLOR)OIL SECTION CONTAINS: SUNFLOWER OIL, ARTIFICIAL AND NATURAL FLAVORS, FRESHNESS PRESERVED WITH BHT AND CITRIC ACID, BE"
+    },
+    {
+     "id": "00076150701647",
+     "allergen": "milk",
+     "text": "POPCORN SECTION CONTAINS: POPPING CORN, SALT, ARTIFICIAL FLAVOR, RIBOFLAVIN (COLOR).OIL SECTION CONTAINS: SUNFLOWER OIL, ARTIFICIAL AND NATURAL FLAVORS, FRESHNESS PRESERVED WITH BHT AND CITRIC ACID, B"
+    },
+    {
+     "id": "00051000229786",
+     "allergen": "fish",
+     "text": "INGREDIENTS: CLAM STOCK, POTATOES, WATER, CLAMS, VEGETABLE OIL (CORN, CANOLA, AND/OR SOYBEAN), CONTAINS LESS THAN 2% OF: MODIFIED FOOD STARCH, WHEAT FLOUR, MONOSODIUM GLUTAMATE, SOY PROTEIN CONCENTRAT"
+    },
+    {
+     "id": "00051000251541",
+     "allergen": "fish",
+     "text": "INGREDIENTS: CLAM STOCK, POTATOES, CLAMS, CAULIFLOWER, CELERY, VEGETABLE OIL (CORN, CANOLA, AND/OR SOYBEAN), CONTAINS LESS THAN 2% OF: MODIFIED CORNSTARCH, WATER, WHEAT FLOUR, SALT, DRIED ONIONS, SOY "
+    },
+    {
+     "id": "00023896696881",
+     "allergen": "milk",
+     "text": "WHOLE GRAIN POPCORN, PALM OIL, SALT, NATURAL FLAVORS"
+    },
+    {
+     "id": "00014500014009",
+     "allergen": "milk",
+     "text": "COOKED ENRICHED PASTA (WATER, ENRICHED WHEAT FLOUR [DURUM WHEAT SEMOLINA, NIACIN, FERROUS SULFATE {IRON}, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID]), VEGETABLES (CARROTS, ONIONS, BOK CHOY), SAUCE "
+    },
+    {
+     "id": "00051000013675",
+     "allergen": "fish",
+     "text": "INGREDIENTS: CLAM STOCK, POTATOES, WATER, CLAMS, MODIFIED CORNSTARCH, WHEAT FLOUR, CONTAINS LESS THAN 2% OF: VEGETABLE OIL (CORN, CANOLA, AND/OR SOYBEAN), SALT, MONOSODIUM GLUTAMATE, YEAST EXTRACT, SO"
+    },
+    {
+     "id": "00014500015945",
+     "allergen": "milk",
+     "text": "VEGETABLES (GREEN BEANS, YELLOW BELL PEPPERS), COOKED WHITE RICE (WATER, WHITE RICE), SAUCE (WATER, SOY SAUCE [WATER, SOYBEANS, WHEAT, SALT], SUGAR, MODIFIED CORN STARCH, DISTILLED VINEGAR, SESAME SEE"
+    }
+   ],
+   "extras": [
+    {
+     "id": "00082592633750",
+     "allergen": "wheat",
+     "text": "APPLE JUICE, MANGO PUREE, PINEAPPLE JUICE, KIWI PUREE, BANANA PUREE, SOY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, SOY LECITHIN, NATURAL FLAVORS, SPIRULINA, ALFALFA, ASCORBIC ACID (VITAMIN C), BROCCO"
+    },
+    {
+     "id": "00019320001840",
+     "allergen": "soy",
+     "text": "UNBLEACHEDENRICHED FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE {VITAMIN B1}, RIBOFLAVIN {VITAMIN B2}, FOLIC ACID), SOYBEAN OIL,SUGAR, PARTIALLY HYDROGENATED COTTONSEED OIL, HIGH FRU"
+    },
+    {
+     "id": "00019320001925",
+     "allergen": "soy",
+     "text": "WHOLE GRAIN WHEAT FLOUR, BLEACHED ANDUNBLEACHEDENRICHED FLOUR (WHEAT FLOUR, MALTED BARLEY FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE {VITAMIN B1}, RIBOFLAVIN {VITAMIN B2}, FOLIC ACID), SOYBEAN "
+    },
+    {
+     "id": "00019320000478",
+     "allergen": "soy",
+     "text": "SUGAR, SHORTBREAD COOKIE CRUMBS F1 (UNBLEACHEDENRICHED FLOUR [WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE {VITAMIN B1}, RIBOFLAVIN {VITAMIN B2}, FOLIC ACID],SUGAR, BUTTER [CREAM, SALT], PA"
+    },
+    {
+     "id": "072655232211",
+     "allergen": "sesame",
+     "text": "VEGETABLE POTSTICKERS (FILLING [ CABBAGE, VERMICELLI (MUNG BEAN, WATER), BAKED TOFU (TOFU [ WATER, WHOLE SOYBEANS, NIGARI], TAMARI [ WATER, SOYBEANS, SALT, ALCOHOL, WHEAT], NATURAL FLAVORS, SPICES), B"
+    },
+    {
+     "id": "050100000653",
+     "allergen": "soy",
+     "text": "ENRICHED PASTA (WHEAT FLOUR, GLYCEROL MONOSTEARATE, NIACIN, FERROUS SULFATE, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), PARMESAN CHEESE FLAVOR (PARMESAN CHEESE [ PASTEURIZED MILK, SALT, CULTURES, "
+    },
+    {
+     "id": "026542084230",
+     "allergen": "soy",
+     "text": "CREAM CHEESE (PASTEURIZED MILK AND CREAM, CHEESE CULTURES, SALT, CAROB BEAN GUM), CHEDDAR CHEESE (CULTURED PASTEURIZED MILK, SALT, ENZYMES, CALCIUM CHLORIDE), WATER, WHEY, MAYONNAISE (SOYBEAN OIL, WAT"
+    },
+    {
+     "id": "072457331204",
+     "allergen": "sesame",
+     "text": "TRIPLE FILTERED PURIFIED WATER, TAMARI SAUCE (WATER, SOYBEANS, SALT, ALCOHOL), ORGANIC APPLE CIDER VINEGAR, VEGETABLE FIBER, SALT, XANTHAN GUM, GARLIC POWDER, CELLULOSE GUM, SESAME SEEDS, GROUND GINGE"
+    },
+    {
+     "id": "814719019143",
+     "allergen": "peanut",
+     "text": "ROASTED ALMONDS (PEANUT AND/OR CANOLA OW). MAY CONTAIN SHELL AND/OR SHELL FRAGMENTS"
+    },
+    {
+     "id": "762651070688",
+     "allergen": "egg",
+     "text": "ENRICHED WHEAT FLOUR (FLOUR, MALTED BARLEY FOUR NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, PAM OL, SUSAR, CONTAINS 2% OR LESS OF: SOYBEAN OIL, SOY FLOUR, LEAVENING (SODIUM ACI"
+    },
+    {
+     "id": "041322399908",
+     "allergen": "soy",
+     "text": "INGREDIENTS: FLOUR TORTILLA (ENRICHED FLOUR WHEAT FLOUR, NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, CORN OIL, BAKING POWDER (SODIUM ACID PYROPHOSPHATE, BAKING SODA), SALT, SUG"
+    },
+    {
+     "id": "041322399908",
+     "allergen": "wheat",
+     "text": "INGREDIENTS: FLOUR TORTILLA (ENRICHED FLOUR WHEAT FLOUR, NIACIN, IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), WATER, CORN OIL, BAKING POWDER (SODIUM ACID PYROPHOSPHATE, BAKING SODA), SALT, SUG"
+    },
+    {
+     "id": "810815025545",
+     "allergen": "egg",
+     "text": "GLUTEN FREE FLOUR BLEND (ORGANIC RICE FLOUR, ORGANIC TAPIOCA STARCH, ORGANIC POTATO STARCH), ORGANIC BROWN RICE SYRUP, ORGANIC PALM FRUIT OIL, ORGANIC CANE SUGAR, ORGANIC EGGS, ORGANIC COCOA, ORGANIC "
+    },
+    {
+     "id": "800093530763",
+     "allergen": "tree_nut",
+     "text": "MILK CHOCOLATE (SUGAR, COCOA BUTTER*, NONFAT DRY MILK, CHOCOLATE*, BUTTERFAT (MILK), SOY LECITHIN, SUNFLOWER LECITHIN, NATURAL FLAVOR), SUGAR COOKIE PIECES (SUGAR, RICE FLOUR, BUCKWHEAT FLOUR, PALM OI"
+    },
+    {
+     "id": "800093530763",
+     "allergen": "soy",
+     "text": "MILK CHOCOLATE (SUGAR, COCOA BUTTER*, NONFAT DRY MILK, CHOCOLATE*, BUTTERFAT (MILK), SOY LECITHIN, SUNFLOWER LECITHIN, NATURAL FLAVOR), SUGAR COOKIE PIECES (SUGAR, RICE FLOUR, BUCKWHEAT FLOUR, PALM OI"
+    }
+   ]
+  },
+  "agreement_with_haiku_run1": {
+   "labels_differ": 17
+  }
+ },
+ "tokens": {
+  "haiku_test_and_swaps": {
+   "input": 2929135,
+   "output": 688953
+  },
+  "sonnet_test": {
+   "input": 589971,
+   "output": 46680
+  }
+ },
+ "cost": {
+  "price_usd_per_1m_tokens": {
+   "claude-haiku-5-5": {
+    "input": 0.5,
+    "output": 2.5
+   },
+   "claude-sonnet-5-5": {
+    "input": 2.0,
+    "output": 10.0
+   }
+  },
+  "source": {
+   "url": "https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-api-pricing/",
+   "page_last_updated": "2026-11-17",
+   "checked": "2026-12-15",
+   "basis": "Haiku 5.5: 5 input credits ($0.10 each) and 5 output credits ($0.50 each) per 1M tokens = $0.50 / $2.50; Sonnet 5.5: 20 and 20 credits = $2 / $10. No free allowance."
+  },
+  "haiku_usd_per_1000_labels": 0.4211,
+  "sonnet_usd_per_1000_labels": 1.2456,
+  "total_spent_usd": 4.8335
+ },
+ "failures": [],
+ "comparison": {
+  "test_half": {
+   "keyword_baseline": {
+    "recall": 0.9354,
+    "missed": 191,
+    "hard_found": 0,
+    "hard_declared": 191,
+    "extra_per_100": 18.9,
+    "extra_per_100_excluding_refined_oil": 2.7,
+    "run_to_run_disagreement": 0.0,
+    "cost_usd_per_1000_labels": 0.0
+   },
+   "may_contain_rules": {
+    "recall": 0.98,
+    "missed": 59,
+    "hard_found": 176,
+    "hard_declared": 191,
+    "extra_per_100": 5.3,
+    "extra_per_100_excluding_refined_oil": 5.3,
+    "run_to_run_disagreement": 0.0,
+    "cost_usd_per_1000_labels": 0.0
+   },
+   "may_contain_rules_declare_refined_oils": {
+    "recall": 0.9915,
+    "missed": 25,
+    "hard_found": 176,
+    "hard_declared": 191,
+    "extra_per_100": 21.5,
+    "extra_per_100_excluding_refined_oil": 5.3,
+    "run_to_run_disagreement": 0.0,
+    "cost_usd_per_1000_labels": 0.0
+   },
+   "llm_haiku_mean_of_3": {
+    "recall": 0.9938,
+    "missed": 18.3333,
+    "hard_found": 174.6667,
+    "hard_declared": 191,
+    "extra_per_100": 18.8333,
+    "extra_per_100_excluding_refined_oil": 2.8,
+    "run_to_run_disagreement": 0.0227,
+    "cost_usd_per_1000_labels": 0.4211
+   },
+   "llm_sonnet_1_run": {
+    "recall": 0.9949,
+    "missed": 15,
+    "hard_found": 176,
+    "hard_declared": 191,
+    "extra_per_100": 18.5,
+    "extra_per_100_excluding_refined_oil": 2.6,
+    "run_to_run_disagreement": null,
+    "cost_usd_per_1000_labels": 1.2456,
+    "labels": "test half"
+   }
+  },
+  "swap_test": {
+   "keyword_baseline": {
+    "7": {
+     "catch_rate": 0.766,
+     "caught": 766,
+     "hard_caught": 0,
+     "hard_trials": 145,
+     "other_allergens_reported": 68
+    },
+    "11": {
+     "catch_rate": 0.81,
+     "caught": 810,
+     "hard_caught": 0,
+     "hard_trials": 109,
+     "other_allergens_reported": 58
+    },
+    "23": {
+     "catch_rate": 0.797,
+     "caught": 797,
+     "hard_caught": 0,
+     "hard_trials": 132,
+     "other_allergens_reported": 67
+    },
+    "mean_catch_rate": 0.791,
+    "total_hard_caught": 0,
+    "total_hard_trials": 386,
+    "total_other_allergens_reported": 193
+   },
+   "may_contain_rules": {
+    "7": {
+     "catch_rate": 0.945,
+     "caught": 945,
+     "hard_caught": 105,
+     "hard_trials": 145,
+     "other_allergens_reported": 21
+    },
+    "11": {
+     "catch_rate": 0.938,
+     "caught": 938,
+     "hard_caught": 68,
+     "hard_trials": 109,
+     "other_allergens_reported": 28
+    },
+    "23": {
+     "catch_rate": 0.95,
+     "caught": 950,
+     "hard_caught": 100,
+     "hard_trials": 132,
+     "other_allergens_reported": 16
+    },
+    "mean_catch_rate": 0.9443,
+    "total_hard_caught": 273,
+    "total_hard_trials": 386,
+    "total_other_allergens_reported": 65
+   },
+   "llm_haiku_run1": {
+    "7": {
+     "catch_rate": 0.871,
+     "caught": 871,
+     "hard_caught": 104,
+     "hard_trials": 145,
+     "other_allergens_reported": 73
+    },
+    "11": {
+     "catch_rate": 0.887,
+     "caught": 887,
+     "hard_caught": 73,
+     "hard_trials": 109,
+     "other_allergens_reported": 60
+    },
+    "23": {
+     "catch_rate": 0.894,
+     "caught": 894,
+     "hard_caught": 97,
+     "hard_trials": 132,
+     "other_allergens_reported": 68
+    },
+    "mean_catch_rate": 0.884,
+    "total_hard_caught": 274,
+    "total_hard_trials": 386,
+    "total_other_allergens_reported": 201
+   }
+  },
+  "source": "keyword and rules rows read from eval/results_test.json and eval/results_swap_seed{7,11,23}.json (unchanged)",
+  "scorer_reproduces_frozen_and_context": {
+   "keyword_baseline": true,
+   "keyword_baseline_extra_from_refined_oil_only": 214,
+   "keyword_baseline_extra_per_100_excluding_refined_oil": 2.7,
+   "may_contain_rules": true,
+   "may_contain_rules_extra_from_refined_oil_only": 0,
+   "may_contain_rules_extra_per_100_excluding_refined_oil": 5.3,
+   "may_contain_rules_declare_refined_oils": true,
+   "may_contain_rules_declare_refined_oils_extra_from_refined_oil_only": 214,
+   "may_contain_rules_declare_refined_oils_extra_per_100_excluding_refined_oil": 5.3
+  }
+ },
+ "notes": [
+  "Answer key is each label's printed Contains line (US-9), as in score.py; the model's 'crustacean' is scored as the key's 'shellfish'.",
+  "The key's 'shellfish' could include molluscs (build_set.py maps clam/oyster/scallop/mussel to it), but all 14 shellfish declarations in the test half name crustaceans (shrimp, crab, lobster), so the crustacean mapping is exact here.",
+  "Of the rule table's 15 ids, mollusc, gluten, celery, mustard, lupin, sulphite have no US-9 counterpart and are not scored; the model is only offered the 9 US ids.",
+  "Hidden-name allergens = declared allergens the keyword list misses on that label (same definition as score.py).",
+  "Labels the model never answered score as empty sets (all their declared allergens counted as missed); they are listed in failures.",
+  "Haiku: 3 runs of the 1,322 test labels, batches of 15 (max 12,000 characters), temperature 0, identical batches every run.",
+  "Swaps: Haiku run 1 only, one call per 'after' label; the 'before' prediction reuses run 1's answer for the unchanged recipient label.",
+  "Regenerated swaps were checked: keyword and rules numbers for seeds 7, 11 and 23 equal the frozen results_swap_seed*.json.",
+  "Keyword list and rules are deterministic regular expressions, so their run-to-run disagreement is 0 by construction (not re-measured here).",
+  "extra_per_100_excluding_refined_oil drops extra soy/peanut flags whose only source is a refined soybean/peanut oil (rules.py REFINED pattern); FALCPA exempts highly refined oils, so the rules do not flag them by default and the answer key often omits them.",
+  "Swap misses are split into 'already flagged on the before label' (the model had already reported that allergen on the unchanged recipe, so it cannot show up as new) and 'not flagged on the after label'.",
+  "The first pass hit the platform's 500K tokens/min limit (shared with other work on the site); successful batches were kept, about a dozen split sub-batch calls from that pass were discarded so every run uses the same 90 batches, and their tokens are not counted. The runner then throttled itself to 200K tokens/min.",
+  "Cost uses the Forge LLMs API price page (no free allowance) and counts tokens from failed or unparseable calls too.",
+  "Latency 'model' is the time the op measured around chat(); 'wall' is the client round trip through the web trigger. Per-label figures divide a batch's time by its size, so they depend on batching.",
+  "Model returned ids outside the 9 US ids (not scored): {'sugar': 1}",
+  "Sonnet ran once on the full test half in batches of 8 (max 8,000 characters).",
+  "Sonnet returned 12 unparseable replies: it sometimes printed a JSON answer, then a line such as 'Wait, I need to correct item 6' and a second JSON, which the op's parser rejects. Batches that failed 3 times were split (6 smaller calls), so every label still got an answer; the wasted tokens are included in its cost."
+ ]
+}
