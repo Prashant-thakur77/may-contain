@@ -76,7 +76,7 @@ registerDevOp('twg', async ({ accountId, query, variables, operationName }) => {
 });
 
 import { Queue } from '@forge/events';
-import { loadDemoState } from './demo/manifest';
+import { loadDemoState, loadFilmState } from './demo/manifest';
 import { sendSupplierChange, answerHold, completeLabelUpdate } from './answers';
 import { listHolds, changePanel } from './views';
 import { escalateHolds } from './jobs';
@@ -89,6 +89,8 @@ registerDevOp('markSpikeCreated', async () => {
 registerDevOp('build', async ({ accountId }) => new Queue({ key: 'mc-demo' }).push({ body: { action: 'build', accountId } }));
 registerDevOp('remove', async () => new Queue({ key: 'mc-demo' }).push({ body: { action: 'remove' } }));
 registerDevOp('demoState', async () => loadDemoState());
+registerDevOp('film', async ({ accountId, includeOthers }) => new Queue({ key: 'mc-demo' }).push({ body: { action: 'film', accountId, includeOthers: !!includeOthers } }));
+registerDevOp('filmState', async () => loadFilmState());
 registerDevOp('send', async ({ accountId, sampleId, text }) => sendSupplierChange(accountId, { sampleId, text }));
 registerDevOp('holds', async () => listHolds({}));
 registerDevOp('change', async ({ key }) => changePanel(key));
