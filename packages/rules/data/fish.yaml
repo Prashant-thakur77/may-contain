@@ -1,0 +1,38 @@
+# Fish (jawless, bony and cartilaginous; FDA Q&A B.10). The US requires the species to be named (C.5-C.6).
+id: fish
+icon: fish
+names: {US: Fish, EU: Fish, UK: Fish, CA: Fish, ANZ: Fish}
+sources: [fda_allergies, fda_qa, eu_annex2, uk_annex2, cfia, fsanz, fare_label]
+rules:
+  - {id: fish, kind: name, terms: [fish, fishes]}
+  - {id: anchovy, terms: [anchovy, anchovies, anchovy paste], cite: fare_label}
+  - {id: fish_sauce, terms: [fish sauce, fish oil(s), fish gelatin, fish gelatine, fishmeal, fish meal, fish stock, fish extract], cite: fare_label}
+  - {id: isinglass, terms: [isinglass], cite: fare_label}
+  - {id: roe, terms: [roe, caviar], cite: fare_label}
+  - {id: surimi, terms: [surimi], cite: fare_label}
+  - {id: worcestershire, terms: [worcestershire], cite: fare_label, compound: true}
+  - {id: caesar_dressing, terms: [caesar dressing], cite: fare_label, compound: true}
+  - {id: salmon, terms: [salmon]}
+  - {id: tuna, terms: [tuna]}
+  - {id: cod, terms: [cod]}
+  - {id: pollock, terms: [pollock, pollack]}
+  - {id: tilapia, terms: [tilapia]}
+  - {id: catfish, terms: [catfish]}
+  - {id: haddock, terms: [haddock]}
+  - {id: trout, terms: [trout]}
+  - {id: sardine, terms: [sardine(s), pilchard(s), sprat(s)]}
+  - {id: mackerel, terms: [mackerel]}
+  - {id: herring, terms: [herring(s), kipper(s)]}
+  - {id: hake, terms: [hake]}
+  - {id: swai, terms: [swai, basa, pangasius]}
+  - {id: swordfish, terms: [swordfish]}
+  - {id: halibut, terms: [halibut]}
+  - {id: flounder, terms: [flounder, sole, plaice, turbot]}
+  - {id: bonito, terms: [bonito, bonito flakes]}
+  - {id: whitefish, terms: [whitefish, whiting]}
+  - {id: snapper, terms: [snapper, grouper]}
+  - {id: mahi, terms: [mahi, mahi mahi]}
+  - {id: sea_bass, terms: [sea bass, barramundi, branzino, monkfish, orange roughy, sablefish]}
+  - {id: eel, terms: [eel(s)]}
+  - {id: shark, terms: [shark]}
+exceptions: []

@@ -1,0 +1,94 @@
+# Wheat as its own allergen (US, Canada "wheat and triticale", ANZ PEAL "wheat").
+# In the EU and UK the allergen is "cereals containing gluten"; see gluten.yaml, which includes these rows.
+id: wheat
+icon: wheat
+names: {US: Wheat, CA: Wheat, ANZ: Wheat}
+sources: [fda_allergies, cfia, fsanz, fare_label, quebec]
+rules:
+  - {id: wheat, kind: name, terms: [wheat, wheats, wheat flour(s), whole wheat flour(s), wheat starch, wheat protein(s), hydrolyzed wheat protein, hydrolysed wheat protein]}
+  - {id: flour, terms: [flour(s)], cite: fare_label}
+  - {id: semolina, terms: [semolina], cite: fare_label}
+  - {id: durum, terms: [durum], cite: fare_label}
+  - {id: farro, terms: [farro], cite: fare_label}
+  - {id: spelt, terms: [spelt], cite: fare_label}
+  - {id: kamut, terms: [kamut], cite: quebec}
+  - {id: einkorn, terms: [einkorn, emmer]}
+  - {id: freekeh, terms: [freekeh]}
+  - {id: triticale, terms: [triticale], cite: cfia}
+  - {id: bulgur, terms: [bulgur, bulghur, bulgar], cite: fare_label}
+  - {id: couscous, terms: [couscous], cite: fare_label}
+  - {id: seitan, terms: [seitan], cite: fare_label}
+  - {id: farina, terms: [farina]}
+  - {id: graham, terms: [graham]}
+  - {id: wheat_gluten, terms: [wheat gluten, vital wheat gluten]}
+  - {id: malted_wheat, terms: [malted wheat]}
+  - {id: matzo, terms: [matzo, matzoh, matzah, matza], cite: fare_label}
+  - {id: bread_crumbs, terms: [bread crumb(s), breadcrumb(s), cracker meal], cite: fare_label, compound: true}
+  - {id: panko, terms: [panko], compound: true}
+  - {id: crackers, terms: [cracker(s)], compound: true}
+  - {id: pasta, terms: [pasta(s)], cite: fare_label, compound: true}
+  - {id: noodles, terms: [noodle(s)], compound: true}
+  - {id: macaroni, terms: [macaroni, spaghetti, orzo, udon], compound: true}
+exceptions:
+  - {id: buckwheat, terms: [buckwheat, buckwheat flour(s)], why: "Buckwheat is not wheat."}
+  - id: non_wheat_flours
+    why: "Flour named from a non-wheat source."
+    terms:
+      - coconut flour(s)
+      - rice flour(s)
+      - brown rice flour(s)
+      - white rice flour(s)
+      - sweet rice flour(s)
+      - glutinous rice flour(s)
+      - corn flour(s)
+      - cornflour
+      - oat flour(s)
+      - potato flour(s)
+      - tapioca flour(s)
+      - chickpea flour(s)
+      - almond flour(s)
+      - cassava flour(s)
+      - sorghum flour(s)
+      - soy flour(s)
+      - soya flour(s)
+      - soybean flour(s)
+      - rye flour(s)
+      - barley flour(s)
+      - malted barley flour(s)
+      - pea flour(s)
+      - bean flour(s)
+      - lentil flour(s)
+      - quinoa flour(s)
+      - millet flour(s)
+      - teff flour(s)
+      - amaranth flour(s)
+      - arrowroot flour(s)
+      - banana flour(s)
+      - flax flour(s)
+      - flaxseed flour(s)
+      - hemp flour(s)
+      - chestnut flour(s)
+      - cricket flour(s)
+      - garbanzo flour(s)
+      - fava flour(s)
+      - sweet potato flour(s)
+      - plantain flour(s)
+      - tigernut flour(s)
+      - masa flour(s)
+      - nut flour(s)
+      - peanut flour(s)
+      - cashew flour(s)
+      - hazelnut flour(s)
+      - pecan flour(s)
+      - walnut flour(s)
+      - pistachio flour(s)
+      - macadamia flour(s)
+      - carob flour(s)
+      - lupin flour(s)
+      - mustard flour(s)
+      - sunflower seed flour(s)
+      - pumpkin seed flour(s)
+  - id: non_wheat_noodles
+    why: "Noodles, pasta or crackers named from a non-wheat source."
+    terms: [rice noodle(s), bean thread noodle(s), glass noodle(s), shirataki noodle(s), kelp noodle(s), konjac noodle(s), rice pasta, corn pasta, chickpea pasta, lentil pasta, bean pasta, quinoa pasta, rice cracker(s), corn cracker(s), cauliflower cracker(s)]
+  - {id: wheat_free, terms: [wheat free], why: "A free-from claim, not an ingredient."}

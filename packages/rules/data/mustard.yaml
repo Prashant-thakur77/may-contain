@@ -1,0 +1,10 @@
+# Mustard: EU/UK Annex II item 10, and a Canadian priority allergen.
+id: mustard
+icon: mustard
+names: {EU: Mustard, UK: Mustard, CA: Mustard}
+sources: [eu_annex2, uk_annex2, cfia, quebec]
+rules:
+  - {id: mustard, kind: name, terms: [mustard]}
+  - {id: mustard_seed, terms: [mustard seed(s), mustard powder, mustard oil, mustard greens, mustard leaves, mustard flour], cite: quebec}
+  - {id: sinapis, terms: [sinapis, brassica juncea]}
+exceptions: []

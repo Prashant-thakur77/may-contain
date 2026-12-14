@@ -1,0 +1,18 @@
+# Sesame. A US major allergen since 1 Jan 2023 (FASTER Act).
+id: sesame
+icon: sesame
+names: {US: Sesame, EU: Sesame seeds, UK: Sesame, CA: Sesame, ANZ: Sesame}
+sources: [fda_allergies, eu_annex2, uk_annex2, cfia, fsanz, hc_sesame, fare_label, quebec]
+rules:
+  - {id: sesame, kind: name, terms: [sesame, sesame seed(s), sesame oil, sesame flour]}
+  - {id: benne, terms: [benne, benne seed(s), benniseed(s)], cite: hc_sesame}
+  - {id: gingelly, terms: [gingelly, gingelly oil], cite: hc_sesame}
+  - {id: sesamol, terms: [sesamol, sesamolina], cite: hc_sesame}
+  - {id: sesamum_indicum, terms: [sesamum indicum], cite: hc_sesame}
+  - {id: sim_sim, terms: [sim sim], cite: hc_sesame}
+  - {id: til, terms: [til], cite: hc_sesame}
+  - {id: tahini, terms: [tahini], cite: hc_sesame}
+  - {id: tahina, terms: [tahina], cite: quebec}
+  - {id: halvah, terms: [halvah, halva], cite: fare_label}
+  - {id: gomasio, terms: [gomasio], cite: fare_label}
+exceptions: []

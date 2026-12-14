@@ -1,0 +1,8 @@
+id: celery
+icon: celery
+names: {EU: Celery, UK: Celery}
+sources: [eu_annex2, uk_annex2]
+rules:
+  - {id: celery, kind: name, terms: [celery, celeriac, celery root]}
+  - {id: celery_seed, terms: [celery seed(s), celery salt, celery powder, celery leaf, celery leaves, celery juice, celery extract, apium graveolens]}
+exceptions: []

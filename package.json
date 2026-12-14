@@ -1,0 +1,39 @@
+{
+  "name": "may-contain",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "static/*"
+  ],
+  "scripts": {
+    "forge": "forge",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.1.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "volta": {
+    "node": "24.24.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/events": "^3.0.12",
+    "@forge/kvs": "^2.1.4",
+    "@forge/llm": "^1.1.1",
+    "@forge/object-store": "^3.1.2",
+    "@forge/realtime": "^1.0.3",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.12",
+    "zod": "^4.6.7"
+  }
+}

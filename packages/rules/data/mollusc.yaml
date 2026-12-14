@@ -1,0 +1,26 @@
+# Molluscs. An allergen in the EU/UK (Annex II item 14), Canada ("crustaceans and molluscs") and
+# ANZ (PEAL "mollusc"), but NOT a US major food allergen: FDA Q&A B.9 says molluscan shellfish
+# (oysters, clams, mussels, scallops) are not. The frozen table counted them as US shellfish.
+id: mollusc
+icon: shell
+names: {EU: Molluscs, UK: Molluscs, CA: Molluscs, ANZ: Mollusc}
+not_in:
+  US: {cite: fda_qa, why: "FDA Q&A B.9: molluscan shellfish (oysters, clams, mussels, scallops) are not major food allergens."}
+sources: [eu_annex2, uk_annex2, cfia, fsanz, fda_qa, quebec]
+rules:
+  - {id: mollusc, kind: name, terms: [mollusc(s), mollusk(s), molluscan, molluscan shellfish]}
+  - {id: shellfish, kind: name, terms: [shellfish]}
+  - {id: clam, terms: [clam(s), clam juice], cite: quebec}
+  - {id: oyster, terms: [oyster(s), oyster sauce, oyster extract], cite: quebec}
+  - {id: mussel, terms: [mussel(s)], cite: quebec}
+  - {id: scallop, terms: [scallop(s)], cite: fda_qa}
+  - {id: squid, terms: [squid, squid ink, calamari], cite: quebec}
+  - {id: octopus, terms: [octopus], cite: quebec}
+  - {id: cuttlefish, terms: [cuttlefish]}
+  - {id: snail, terms: [snail(s), escargot(s), sea snail(s)]}
+  - {id: abalone, terms: [abalone]}
+  - {id: whelk, terms: [whelk(s), cockle(s), periwinkle(s), winkle(s), conch, limpet(s), geoduck]}
+exceptions:
+  - {id: oyster_mushroom, terms: [oyster mushroom(s)], why: "A mushroom; no mollusc."}
+  - {id: oyster_cracker, terms: [oyster cracker(s)], why: "A wheat cracker; no mollusc."}
+  - {id: oyster_plant, terms: [oyster plant(s)], why: "Salsify; no mollusc."}

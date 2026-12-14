@@ -1,0 +1,32 @@
+# Highly refined oils. In the US, highly refined soybean and peanut oil are not "major food allergens"
+# (FDA Q&A D.9, B.8); in the EU/UK, fully refined soybean oil and fat are exempt (Annex II item 6).
+# An unqualified "soybean oil" is treated as refined, as in the frozen table. Exempt oils become a
+# note, and are flagged only when the company turns on "declare refined oils".
+exempt:
+  US:
+    allergens: [soy, peanut]
+    cite: fda_qa
+    why: "Highly refined oil is exempt from US allergen labelling (FDA Q&A D.9, B.8). Recorded, not flagged."
+  EU:
+    allergens: [soy]
+    cite: eu_annex2
+    why: "Fully refined soybean oil and fat are exempt (Annex II, item 6(a)). Recorded, not flagged."
+  UK:
+    allergens: [soy]
+    cite: uk_annex2
+    why: "Fully refined soybean oil and fat are exempt (Annex II, item 6(a)). Recorded, not flagged."
+# Any of these words in the oil phrase means the oil keeps its protein and is never exempt.
+never_exempt:
+  terms: [cold pressed, expeller pressed, extruded, unrefined, virgin, crude, gourmet]
+  cite: fare_label
+  why: "Cold-pressed, expeller-pressed and extruded oils keep allergenic protein and are never exempt (FARE)."
+oil_words: [oil, oils]
+# Words that can sit in an oil phrase such as "partially hydrogenated soybean and/or canola oil".
+vocabulary: [
+  soybean, soy, soya, peanut, groundnut, arachis, canola, rapeseed, cottonseed, corn, maize, sunflower,
+  safflower, palm, kernel, olive, coconut, rice, bran, sesame, flaxseed, linseed, grapeseed, avocado, algal,
+  vegetable, high, oleic, mid, low, linolenic, partially, fully, highly, hydrogenated, refined,
+  interesterified, fractionated, rbd, bleached, deodorized, deodorised, liquid, and, or, organic, non, gmo,
+  expeller, pressed, cold, extruded, unrefined, virgin, crude, gourmet, blend, contains, one, more, of, the,
+  following, may, contain, a
+]

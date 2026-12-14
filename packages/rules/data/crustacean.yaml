@@ -1,0 +1,19 @@
+# Crustacean shellfish. The US requires the species to be named (FDA Q&A C.5-C.6).
+id: crustacean
+icon: shrimp
+names: {US: Crustacean shellfish, EU: Crustaceans, UK: Crustaceans, CA: Crustaceans, ANZ: Crustacean}
+sources: [fda_allergies, fda_qa, eu_annex2, uk_annex2, cfia, fsanz, fare_label, quebec]
+rules:
+  - {id: crustacean, kind: name, terms: [crustacean(s), crustacean shellfish]}
+  - {id: shellfish, kind: name, terms: [shellfish], cite: fda_qa}
+  - {id: shrimp, terms: [shrimp(s)], cite: fare_label}
+  - {id: crab, terms: [crab(s), crabmeat], cite: fare_label}
+  - {id: lobster, terms: [lobster(s)], cite: fare_label}
+  - {id: prawn, terms: [prawn(s)], cite: fare_label}
+  - {id: crawfish, terms: [crawfish], cite: fare_label}
+  - {id: crayfish, terms: [crayfish], cite: quebec}
+  - {id: krill, terms: [krill], cite: fare_label}
+  - {id: langoustine, terms: [langoustine(s), langostino(s)]}
+  - {id: scampi, terms: [scampi]}
+exceptions:
+  - {id: crab_apple, terms: [crab apple(s), crabapple(s)], why: "A fruit; no crustacean."}

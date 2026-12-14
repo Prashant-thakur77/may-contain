@@ -1,0 +1,47 @@
+# Vague names that can hide an allergen. They are never guessed: each raises an "unknown" that holds the
+# job until the supplier gives the sub-ingredients. An unknown is resolved when its ingredient has a
+# bracketed breakdown, or when one of its `qualifiers` (the named source) appears in the same ingredient.
+reason: needs sub-ingredients
+rows:
+  - id: compound_code
+    patterns: ['(?:seasoning|spice blend|spice mix|blend|mix|premix|base|compound|flavou?rings?|flavou?rs?)\s*(?:no\.?\s*|#\s*)?[a-z]{0,3}-?\d{1,6}[a-z]?(?![\d.,]*\s*%)']
+    cite: fda_qa
+    why: "A compound ingredient named by a code, with no breakdown."
+  - id: natural_flavor
+    terms: [natural flavo(u)r(s), natural flavo(u)ring(s), natural and artificial flavo(u)r(s), natural & artificial flavo(u)r(s)]
+    patterns: ['natural\s+(?:[\p{L}]+\s+){0,2}flavou?r(?:ing)?s?']
+    cite: fda_qa
+    why: "Natural flavour can carry milk, egg, soy, sesame and others; FDA Q&A B.4/B.5 allows 'natural flavor (milk)'."
+  - id: flavoring
+    terms: [flavo(u)ring(s)]
+    cite: fda_qa
+    why: "Flavouring can carry an allergen; FDA Q&A B.4/B.5."
+  - id: spices
+    terms: [spice(s), spice blend(s), spice mix(es), spice extractive(s)]
+    cite: hc_sesame
+    why: "Spices can carry sesame or mustard (Health Canada; FDA Q&A B.4 allows 'spices (sesame)')."
+  - id: seasoning
+    terms: [seasoning(s), seasoning blend(s), seasoning mix(es)]
+    cite: hc_sesame
+    why: "Seasonings can carry sesame, milk, wheat and others."
+  - id: vegetable_oil
+    terms: [vegetable oil(s), vegetable fat(s), vegetable shortening, vegetable oil blend]
+    qualifiers: [soybean, soy, soya, peanut, groundnut, canola, rapeseed, cottonseed, corn, maize, sunflower, safflower, palm, olive, coconut, sesame, rice bran, flaxseed, linseed, grapeseed, avocado]
+    cite: hc_sesame
+    why: "Vegetable oil with no source named may contain sesame or peanut oil (Health Canada)."
+  - id: lecithin
+    terms: [lecithin(s)]
+    qualifiers: [soy, soya, soybean, soybeans, sunflower, canola, rapeseed, egg, corn, rice]
+    cite: fare_label
+    why: "Lecithin is often soy and can be egg (FARE); the source must be named."
+  - id: starch
+    terms: [starch(es), modified starch(es), modified food starch(es), food starch(es), food starch modified, vegetable starch(es)]
+    qualifiers: [corn, maize, waxy maize, potato, tapioca, wheat, rice, pea, cassava, manioc, arrowroot, sago, kuzu]
+    cite: fare_label
+    why: "Modified or vegetable starch can come from wheat or soy (FARE)."
+  - id: hydrolysed_protein
+    terms: [hydrolyzed protein, hydrolysed protein]
+    patterns: ['hydroly[sz]ed\s+(?:[\p{L}]+\s+){0,2}proteins?']
+    qualifiers: [soy, soya, wheat, corn, maize, milk, whey, casein, pea, rice, potato, yeast]
+    cite: fare_label
+    why: "Hydrolysed protein must name its source (soy, wheat, milk and others)."

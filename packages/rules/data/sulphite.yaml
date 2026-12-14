@@ -1,0 +1,17 @@
+# Sulphur dioxide and sulphites. A labelling threshold applies, which a text rule cannot measure, so the
+# threshold is stated in every hit's reason.
+id: sulphite
+icon: sulphite
+names: {EU: Sulphur dioxide and sulphites, UK: Sulphur dioxide and sulphites, CA: Sulphites, ANZ: Sulphites}
+sources: [eu_annex2, uk_annex2, cfia, fsanz, quebec]
+reason:
+  EU: "Declare when above 10 mg/kg or 10 mg/L as total SO2 (Annex II, item 12)."
+  UK: "Declare when above 10 mg/kg or 10 mg/L as total SO2 (Annex II, item 12)."
+  CA: "Added sulphites must be declared (CFIA). A 10 ppm threshold is commonly cited but not verified here."
+  ANZ: "Declare when added at 10 mg/kg or more (FSANZ)."
+rules:
+  - {id: sulphite, kind: name, terms: [sulphite(s), sulfite(s), sulphur dioxide, sulfur dioxide]}
+  - {id: metabisulphite, terms: [metabisulphite(s), metabisulfite(s), bisulphite(s), bisulfite(s), sulphiting agent(s), sulfiting agent(s)], cite: quebec}
+  - {id: e_number, patterns: ['e\s?-?22[0-8]', 'ins\s?22[0-8]'], cite: quebec, example: E223}
+  - {id: code_number, patterns: ['22[0-8]'], node_only: true, parent: 'preservatives?|antioxidants?|improvers?', cite: fsanz, example: "Preservative (223)"}
+exceptions: []

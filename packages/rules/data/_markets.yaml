@@ -1,0 +1,26 @@
+# Markets and how each one expects the declaration to look on the pack.
+US:
+  label: United States
+  law: fda_allergies
+  declaration: contains-line
+  precautionary: fda_qa
+EU:
+  label: European Union
+  law: eu_annex2
+  declaration: emphasis
+  precautionary: eu_art21
+UK:
+  label: United Kingdom
+  law: uk_annex2
+  declaration: emphasis
+  precautionary: fsa_pal
+CA:
+  label: Canada
+  law: cfia
+  declaration: contains-line
+  precautionary: cfia
+ANZ:
+  label: Australia and New Zealand
+  law: fsanz
+  declaration: emphasis-and-contains
+  precautionary: fsanz

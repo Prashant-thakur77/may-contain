@@ -1,0 +1,20 @@
+# Eggs. US eggs cover chickens, ducks, geese, quail and other domesticated fowl (FDA FAQ, Jan 2025).
+id: egg
+icon: egg
+names: {US: Egg, EU: Eggs, UK: Eggs, CA: Egg, ANZ: Egg}
+sources: [fda_allergies, fda_faq, eu_annex2, uk_annex2, cfia, fsanz, fare_label]
+rules:
+  - {id: egg, kind: name, terms: [egg(s)]}
+  - {id: albumin, terms: [albumin, albumen], cite: fare_label}
+  - {id: egg_white, terms: [egg white(s), egg yolk(s)]}
+  - {id: yolk, terms: [yolk(s)]}
+  - {id: globulin, terms: [globulin], cite: fare_label}
+  - {id: lysozyme, terms: [lysozyme], cite: fare_label}
+  - {id: mayonnaise, terms: [mayonnaise, mayo], cite: fare_label, compound: true}
+  - {id: meringue, terms: [meringue(s)], cite: fare_label}
+  - {id: ovalbumin, terms: [ovalbumin]}
+  - {id: ovomucoid, terms: [ovomucoid, ovomucin, ovotransferrin, ovovitellin]}
+  - {id: livetin, terms: [livetin, vitellin]}
+  - {id: eggnog, terms: [eggnog]}
+exceptions:
+  - {id: eggplant, terms: [eggplant(s), egg plant(s)], why: "Aubergine; no egg."}

@@ -1,0 +1,21 @@
+# Soybeans. Refined soybean oil follows _refined_oils.yaml. Lecithin with no source named is an unknown
+# (see _unknowns.yaml), not a soy hit.
+id: soy
+icon: soy
+names: {US: Soy, EU: Soybeans, UK: Soya, CA: Soy, ANZ: Soy}
+sources: [fda_allergies, eu_annex2, uk_annex2, cfia, fsanz, fare_label]
+rules:
+  - {id: soy, kind: name, terms: [soy, soya, soybean(s), soy bean(s), soya bean(s)]}
+  - {id: edamame, terms: [edamame], cite: fare_label}
+  - {id: miso, terms: [miso], cite: fare_label}
+  - {id: natto, terms: [natto], cite: fare_label}
+  - {id: tempeh, terms: [tempeh], cite: fare_label}
+  - {id: tofu, terms: [tofu, bean curd], cite: fare_label}
+  - {id: tamari, terms: [tamari], cite: fare_label}
+  - {id: soy_sauce, terms: [soy sauce, soya sauce], cite: fare_label}
+  - {id: soy_flour, terms: [soy flour, soy milk, soya milk], cite: fare_label}
+  - {id: textured_vegetable_protein, terms: [textured vegetable protein, tvp], cite: fare_label}
+  - {id: shoyu, terms: [shoyu]}
+  - {id: yuba, terms: [yuba, okara, kinako]}
+exceptions:
+  - {id: eu_soy_derivatives, terms: [soy tocopherol(s), soya tocopherol(s), soybean tocopherol(s), soy phytosterol(s), soya phytosterol(s), soy sterol(s), soy stanol ester(s)], markets: [EU, UK], cite: eu_annex2, why: "Soy-derived tocopherols, phytosterols and stanol esters are excluded (Annex II, item 6(b)-(d))."}

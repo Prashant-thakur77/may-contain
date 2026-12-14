@@ -1,0 +1,43 @@
+export type {
+  AllergenIcon,
+  AllergenId,
+  Analysis,
+  AnalyzeOptions,
+  Citation,
+  CustomSynonym,
+  Hit,
+  Market,
+  Node,
+  Note,
+  Span,
+  Unknown,
+} from './types.js';
+export { ALLERGEN_IDS, MARKET_IDS } from './types.js';
+export { ALLERGENS, MARKETS, type AllergenInfo, type MarketInfo } from './catalog.js';
+export { analyze, diff, unknownKey, marketAllergens, type Diff, type DiffEntry } from './engine.js';
+export { parseTree } from './tree.js';
+export {
+  splitLabel,
+  parseContainsLine,
+  formatContainsLine,
+  emphasize,
+  checkProposedLabelFix,
+  isPrecautionaryOnly,
+  type SplitLabel,
+  type ContainsLineFormat,
+  type Emphasis,
+  type ProposedLabelFix,
+  type LabelFixCheck,
+} from './label.js';
+export { scoreLabels, toLegacyIds, fromLegacyIds, type SiteLabel, type SiteScore } from './evaluate.js';
+export { scoreMetrics, type ScoreMetrics, type ScoredLabel, type Detector } from './score.js';
+export { pyRound } from './pyround.js';
+export {
+  keyword,
+  legacyDerived,
+  LEGACY_RULES_SHA1,
+  LEGACY_ALLERGENS,
+  type LegacyAllergenId,
+  type LegacyOptions,
+} from './legacy.js';
+export { RULES_VERSION } from './generated/table.js';

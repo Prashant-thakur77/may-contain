@@ -1,0 +1,35 @@
+{
+  "name": "@may-contain/rules",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "data"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "gen": "node scripts/gen-table.mjs",
+    "build": "npm run gen && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run gen && vitest run",
+    "golden": "npm run build && node scripts/golden.mjs && node scripts/golden-parity.mjs",
+    "eval:v2": "npm run build && node scripts/eval-v2.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "yaml": "^2.8.0"
+  }
+}

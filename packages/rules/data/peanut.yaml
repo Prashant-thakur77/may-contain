@@ -1,0 +1,17 @@
+# Peanuts. Highly refined peanut oil follows _refined_oils.yaml; cold-pressed, expeller-pressed and
+# extruded peanut oil are never exempt (FARE).
+id: peanut
+icon: peanut
+names: {US: Peanut, EU: Peanuts, UK: Peanuts, CA: Peanut, ANZ: Peanut}
+sources: [fda_allergies, eu_annex2, uk_annex2, cfia, fsanz, fare_label]
+rules:
+  - {id: peanut, kind: name, terms: [peanut(s)]}
+  - {id: peanut_butter, terms: [peanut butter, peanut flour, peanut protein], cite: fare_label}
+  - {id: groundnut, terms: [groundnut(s), ground nut(s)], cite: fare_label}
+  - {id: goober, terms: [goober(s), goober pea(s)], cite: fare_label}
+  - {id: monkey_nuts, terms: [monkey nut(s)], cite: fare_label}
+  - {id: arachis, terms: [arachis, arachis hypogaea]}
+  - {id: beer_nuts, terms: [beer nut(s)]}
+  - {id: mandelonas, terms: [mandelona(s)]}
+  - {id: satay, terms: [satay], compound: true}
+exceptions: []

@@ -1,0 +1,19 @@
+# Cereals containing gluten: wheat, rye, barley, oats and their hybrids (EU/UK Annex II item 1;
+# Canada's gluten sources; ANZ PEAL names barley, oats and rye). Includes every wheat row.
+id: gluten
+icon: grain
+names: {EU: Cereals containing gluten, UK: Cereals containing gluten, CA: Gluten sources, ANZ: Gluten}
+sources: [eu_annex2, uk_annex2, cfia, fsanz, fare_label]
+includes: [wheat]
+rules:
+  - {id: gluten, kind: name, terms: [gluten]}
+  - {id: rye, kind: name, terms: [rye, rye flour(s)]}
+  - {id: barley, kind: name, terms: [barley, pearl barley, barley flour(s), malted barley flour(s)]}
+  - {id: oats, kind: name, terms: [oat(s), oatmeal, rolled oats, oat bran, oat flour(s)]}
+  - {id: spelt, kind: name, terms: [spelt]}
+  - {id: kamut, kind: name, terms: [kamut]}
+  - {id: triticale, kind: name, terms: [triticale]}
+  - {id: malt, terms: [malt, malted, malt extract, malt vinegar, barley malt, malted barley, malt flour, barley malt extract]}
+exceptions:
+  - {id: gluten_free, terms: [gluten free], why: "A free-from claim, not an ingredient."}
+  - {id: glucose_syrups, terms: [wheat glucose syrup(s), wheat based glucose syrup(s), barley glucose syrup(s), barley based glucose syrup(s), wheat dextrose, wheat maltodextrin(s), wheat based maltodextrin(s)], markets: [EU, UK], cite: eu_annex2, why: "Wheat- and barley-based glucose syrups, dextrose and wheat maltodextrins are excluded (Annex II, item 1(a)-(c))."}

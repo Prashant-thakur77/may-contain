@@ -1,0 +1,49 @@
+# Citation keys used by the allergen files. Every rule row resolves to one of these.
+fda_allergies:
+  label: "FDA: Food Allergies (FALCPA 2004, FASTER Act 2021)"
+  url: https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies
+fda_qa:
+  label: "FDA Guidance: Questions and Answers Regarding Food Allergens, Edition 5"
+  url: https://www.fda.gov/media/117410/download
+fda_faq:
+  label: "FDA: Food Allergen Labeling Guidance FAQ (tree nut list, Jan 2025)"
+  url: https://www.fda.gov/food/food-allergensgluten-free-guidance-documents-regulatory-information/frequently-asked-questions-food-allergen-labeling-guidance-industry
+eu_annex2:
+  label: "EUR-Lex: Regulation (EU) No 1169/2011, Annex II"
+  url: https://eur-lex.europa.eu/eli/reg/2011/1169/oj
+eu_art21:
+  label: "Regulation (EU) No 1169/2011, Article 21 (emphasis in the ingredient list)"
+  url: https://www.legislation.gov.uk/eur/2011/1169/article/21/data.htm?view=plain
+uk_annex2:
+  label: "FSA / UK retained Regulation 1169/2011, Annex II"
+  url: https://www.legislation.gov.uk/eur/2011/1169/annex/II
+fsa_guidance:
+  label: "FSA: Allergen guidance for food businesses"
+  url: https://www.gov.uk/government/publications/allergen-guidance-for-food-businesses
+fsa_ppds:
+  label: "FSA: Allergen labelling for prepacked for direct sale (PPDS) food"
+  url: https://www.gov.uk/government/publications/introduction-to-allergen-labelling-for-ppds-food/introduction-to-allergen-labelling-for-ppds-food
+fsa_pal:
+  label: "FSA: Precautionary allergen labelling"
+  url: https://www.gov.uk/government/publications/precautionary-allergen-labelling/precautionary-allergen-labelling
+cfia:
+  label: "Health Canada / CFIA: How to label allergens"
+  url: https://inspection.canada.ca/en/food-labels/labelling/industry/how-label-allergens
+hc_sesame:
+  label: "Health Canada: Sesame, a priority food allergen"
+  url: https://www.canada.ca/en/health-canada/services/food-nutrition/reports-publications/food-safety/sesame-priority-food-allergen.html
+fsanz:
+  label: "FSANZ: Allergen labelling (PEAL)"
+  url: https://www.foodstandards.gov.au/business/labelling/allergen-labelling
+fare_label:
+  label: "FARE: How to Read a Label"
+  url: https://www.foodallergy.org/media/1706/download
+fare_tips:
+  label: "FARE: Tips for avoiding your allergens"
+  url: https://www.foodallergy.org/resources/tips-avoiding-your-allergens
+quebec:
+  label: "Gouvernement du Québec: Allergens and other names for them"
+  url: https://www.quebec.ca/en/health/nutrition/food-allergies/allergens-and-other-names-for-them
+auk_lupin:
+  label: "Anaphylaxis UK: Lupin allergy factsheet"
+  url: https://anaphylaxis.org.uk/fact-sheet/lupin-allergy

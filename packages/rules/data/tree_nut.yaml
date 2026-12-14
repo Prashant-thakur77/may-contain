@@ -1,0 +1,33 @@
+# Tree nuts. The US list has 12 entries since FDA Edition 5 (Jan 2025, Table 1 / C.7); coconut, shea,
+# butternut, chestnut, beech, chinquapin, kola, ginkgo, hickory, palm, pili and lichee nuts were removed.
+# The EU/UK list has 8 (no pine nut); Canada and ANZ name pine nut.
+id: tree_nut
+icon: nut
+names: {US: Tree nuts, EU: Nuts, UK: Nuts, CA: Tree nuts, ANZ: Tree nuts}
+sources: [fda_allergies, fda_qa, fda_faq, eu_annex2, uk_annex2, cfia, fsanz, fare_label, quebec]
+rules:
+  - {id: tree_nut, kind: name, terms: [tree nut(s)]}
+  - {id: almond, kind: name, terms: [almond(s), almond paste, almond meal]}
+  - {id: brazil_nut, kind: name, terms: [brazil nut(s)]}
+  - {id: cashew, kind: name, terms: [cashew(s), cashew nut(s)]}
+  - {id: hazelnut, kind: name, terms: [hazelnut(s), hazel nut(s), filbert(s)]}
+  - {id: macadamia, kind: name, terms: [macadamia(s), macadamia nut(s)]}
+  - {id: queensland_nut, kind: name, terms: [queensland nut(s)]}
+  - {id: bush_nut, kind: name, terms: [bush nut(s)], markets: [US], cite: fda_qa}
+  - {id: pecan, kind: name, terms: [pecan(s)]}
+  - {id: pistachio, kind: name, terms: [pistachio(s)]}
+  - {id: walnut, kind: name, terms: [walnut(s), black walnut(s), english walnut(s), persian walnut(s), california walnut(s), japanese walnut(s)]}
+  - {id: heartnut, kind: name, terms: [heartnut(s)], markets: [US], cite: fda_qa}
+  - {id: pine_nut, kind: name, terms: [pine nut(s), pinenut(s), pignoli, pignolia, pinon nut(s), piñon nut(s), pinon(s), piñon(s)], markets: [US, CA, ANZ]}
+  - {id: marzipan, terms: [marzipan], cite: quebec}
+  - {id: praline, terms: [praline(s)], cite: quebec, compound: true}
+  - {id: gianduja, terms: [gianduja], cite: quebec}
+  - {id: frangipane, terms: [frangipane], compound: true}
+  - {id: nougat, terms: [nougat], compound: true}
+  - {id: amaretto, terms: [amaretto], compound: true}
+  - {id: nut_paste, terms: [nut paste(s), nut butter(s), nut meal, nut milk], cite: fare_label}
+exceptions:
+  - {id: coconut, terms: [coconut(s)], cite: fda_faq, why: "Coconut is not a US tree nut since FDA Edition 5 (Jan 2025), and is not in the EU list."}
+  - {id: removed_nuts, terms: [shea, shea nut(s), butternut(s), chestnut(s), beech nut(s), beechnut(s), chinquapin(s), kola nut(s), cola nut(s), ginkgo nut(s), hickory nut(s), palm nut(s), pili nut(s), lichee nut(s), lychee nut(s)], cite: fda_faq, why: "Removed from the US tree nut list in Jan 2025, and not in the EU list."}
+  - {id: water_chestnut, terms: [water chestnut(s)], why: "A water plant corm; not a nut."}
+  - {id: nutmeg, terms: [nutmeg], why: "A seed spice; not a tree nut."}
