@@ -118,6 +118,9 @@ export const PRODUCTS: DemoProduct[] = [
     contains: 'CONTAINS: WHEAT, EGG.' },
 ];
 
+/** Film-seed products (see filmCatalog.ts). They never send May Contain notifications. */
+export const isFilmProduct = (id: string | null | undefined) => !!id && id.startsWith('prd-f-');
+
 export function printedIngredients(p: DemoProduct): string {
   const byId = new Map(INGREDIENTS.map((i) => [i.id, i]));
   return 'INGREDIENTS: ' + p.recipe.map((id) => byId.get(id)!.label).join(', ') + '.';

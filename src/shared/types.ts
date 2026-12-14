@@ -164,6 +164,16 @@ export interface DemoState {
   leftovers?: string[];
 }
 
+/** The film seed (a busier demo for screenshots and video). */
+export interface FilmState {
+  status: 'none' | 'building' | 'ready' | 'error';
+  detail: string;
+  products?: number;
+  holds?: number;
+  owners?: number;
+  error?: string;
+}
+
 export interface SampleNote {
   id: string;
   title: string;

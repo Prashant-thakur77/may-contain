@@ -1,7 +1,7 @@
 // Admin settings: market, refined-oil policy, escalation, backup owners, trusted domains,
 // custom synonyms (audited), self-test, and the demo builder.
-import { useState } from 'react';
-import type { Market, SelfTest, Settings, StartView as StartData } from '@shared/types';
+import { useEffect, useState } from 'react';
+import type { FilmState, Market, SelfTest, Settings, StartView as StartData } from '@shared/types';
 import * as api from '../api';
 import { allergenName, formatWhen } from '../lib/format';
 import { Banner, ErrorState, Spinner, errorText, useResource } from '../components/ui';
@@ -29,6 +29,67 @@ function PersonInput({ id, label, value, names, onChange }: { id: string; label:
       <span id={`${id}-who`} className="mc-help">
         {value ? (name ? name : 'Unknown account id') : 'Not set: the default backup is used'}
       </span>
+    </div>
+  );
+}
+
+/** The film data: a busier demo for screenshots and video. Shown once the demo is ready. */
+function FilmBlock() {
+  const film = useResource(() => api.getFilmState());
+  const [others, setOthers] = useState(false);
+  const [err, setErr] = useState<unknown>(null);
+  const f: FilmState | undefined = film.data;
+  useEffect(() => {
+    if (f?.status !== 'building') return;
+    const t = window.setInterval(() => void film.reload(), 3000);
+    return () => window.clearInterval(t);
+  }, [f?.status, film.reload]);
+  return (
+    <div className="mc-box mc-stack" data-testid="film-block">
+      <h3 className="mc-strong" style={{ margin: 0 }}>
+        Film data for screenshots
+      </h3>
+      <p className="mc-subtle" style={{ margin: 0 }}>
+        Adds 28 more products and 12 print jobs, then sends five supplier notes through the normal pipeline. Nine jobs go on hold, dated from 2
+        minutes to 3 days ago, so the hold page looks like a working week. These holds send no May Contain notifications. Remove demo deletes all of
+        it.
+      </p>
+      <label className="mc-check" htmlFor="mc-film-others">
+        <input id="mc-film-others" type="checkbox" checked={others} onChange={(e) => setOthers(e.target.checked)} disabled={f?.status === 'building'} />
+        <span className="mc-stack" style={{ gap: 2 }}>
+          <span>Use up to three other people on this site as label owners</span>
+          <span className="mc-subtle">Jira itself may email them when a print job is assigned to them.</span>
+        </span>
+      </label>
+      {f?.status === 'building' ? (
+        <p role="status" className="mc-row" style={{ margin: 0 }}>
+          <Spinner /> {f.detail}
+        </p>
+      ) : f?.status === 'ready' ? (
+        <p role="status" className="mc-row" style={{ margin: 0 }}>
+          <CheckCircle /> Film data added: {f.products} products, {f.detail}.
+        </p>
+      ) : f?.status === 'error' ? (
+        <Banner tone="danger">{f.error}</Banner>
+      ) : null}
+      {err ? <Banner tone="danger">{errorText(err)}</Banner> : null}
+      <div>
+        <button
+          type="button"
+          className="mc-btn"
+          disabled={f?.status === 'building' || f?.status === 'ready'}
+          onClick={async () => {
+            setErr(null);
+            try {
+              film.setData(await api.buildFilm(others));
+            } catch (e) {
+              setErr(e);
+            }
+          }}
+        >
+          Add film data
+        </button>
+      </div>
     </div>
   );
 }
@@ -359,6 +420,7 @@ export function SettingsPage() {
         ) : (
           <Spinner />
         )}
+        {start.data?.demo.status === 'ready' ? <FilmBlock /> : null}
       </section>
     </div>
   );

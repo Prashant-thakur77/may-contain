@@ -8,6 +8,7 @@ import type {
   AnswerResult,
   ChangePanel,
   DemoState,
+  FilmState,
   GlanceView,
   GtinLookup,
   HoldList,
@@ -53,6 +54,8 @@ export const getStart = () => call<StartView>('getStart');
 export const buildDemo = () => call<DemoState>('buildDemo');
 export const getDemoState = () => call<DemoState>('getDemoState');
 export const removeDemo = () => call<DemoState>('removeDemo');
+export const buildFilm = (includeOthers: boolean) => call<FilmState>('buildFilm', { includeOthers });
+export const getFilmState = () => call<FilmState>('getFilmState');
 export interface SentChange {
   requestKey: string;
   requestUrl: string;
@@ -110,6 +113,8 @@ export const api = {
   buildDemo,
   getDemoState,
   removeDemo,
+  buildFilm,
+  getFilmState,
   sendSupplierChange,
   listHolds,
   getRealtimeToken,

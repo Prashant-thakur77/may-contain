@@ -226,6 +226,13 @@ const STEPS: { id: string; label: string; detail?: string; skipped?: boolean }[]
   { id: 'owner', label: `You as backup owner for ${lines.join(', ')}` },
 ];
 
+let filmStartedAt = 0;
+function filmState() {
+  if (!filmStartedAt) return { status: 'none', detail: '' };
+  if (Date.now() - filmStartedAt < 1500) return { status: 'building', detail: 'Waiting for holds (3 of 9)', holds: 3 };
+  return { status: 'ready', detail: '9 holds across 1 owner', products: 40, holds: 9, owners: 1 };
+}
+
 function demoState(): DemoState {
   const s = S();
   const now = Date.now();
@@ -843,6 +850,11 @@ const handlers: Record<string, Handler> = {
     return demoState();
   },
   getDemoState: () => demoState(),
+  buildFilm: () => {
+    filmStartedAt = Date.now();
+    return filmState();
+  },
+  getFilmState: () => filmState(),
   removeDemo: () => {
     const s = S();
     s.demoStatus = 'removing';

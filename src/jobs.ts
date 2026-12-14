@@ -8,6 +8,7 @@ import { graphTeammates } from './graph/teamwork';
 import { publish, HOLDS_CHANNEL } from './realtime';
 import { loadManifest } from './demo/manifest';
 import * as assets from './assets/client';
+import { isFilmProduct } from './shared/catalog';
 
 /** Every 5 minutes: unanswered questions past the escalation time go to the backup as well. */
 export async function escalateHolds(now = Date.now()): Promise<string[]> {
@@ -28,7 +29,7 @@ export async function escalateHolds(now = Date.now()): Promise<string[]> {
     await syncHoldProperty(h.issue_key);
     const [o, b] = [await person(h.owner_account), await person(backup)];
     await comment(h.issue_key, `May Contain escalated this question to ${b.displayName}: ${o.displayName} has not answered in ${s.escalationMinutes} minutes.`);
-    await notify(h.issue_key, [backup, h.owner_account], `Escalated allergen question on ${h.issue_key}`, `${o.displayName} has not answered the allergen question on ${h.issue_key} (${p?.name}). ${b.displayName} can now answer it in the May Contain panel.`);
+    if (!isFilmProduct(h.product_id)) await notify(h.issue_key, [backup, h.owner_account], `Escalated allergen question on ${h.issue_key}`, `${o.displayName} has not answered the allergen question on ${h.issue_key} (${p?.name}). ${b.displayName} can now answer it in the May Contain panel.`);
     if (backup !== h.owner_account) await assign(h.issue_key, backup);
     escalated.push(h.id);
   }

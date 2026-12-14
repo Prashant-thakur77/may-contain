@@ -4,6 +4,7 @@ import { migrate as runMigrations } from './db/sql';
 import { processChange as runChange, cloudId, intake, noteFromIssue } from './pipeline/process';
 import * as repo from './db/repo';
 import { buildDemo as runBuild, removeDemo } from './demo/build';
+import { buildFilm } from './demo/film';
 import { escalateHolds, syncFromAssets } from './jobs';
 import { handleIssueEvent } from './triggers';
 import { listHoldsAction, explainAction, usingAction, checkAction } from './rovo/actions';
@@ -46,6 +47,7 @@ export async function buildDemo(event: any, context: any) {
   await runMigrations();
   if (cid(context)) await cloudId(cid(context));
   if (event.body.action === 'remove') await removeDemo();
+  else if (event.body.action === 'film') await buildFilm(event.body.accountId, !!event.body.includeOthers);
   else await runBuild(event.body.accountId);
 }
 

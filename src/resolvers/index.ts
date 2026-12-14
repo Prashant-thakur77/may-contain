@@ -8,7 +8,7 @@ import { migrate, newId } from '../db/sql';
 import { jira } from '../jira/client';
 import { holdDetail, listHolds, answerHistory, changePanel, enforced, OPEN_STATES } from '../views';
 import { answerHold, completeLabelUpdate, reopenHold, sendSupplierChange, fixField, confirmExtraction, retryChange, UserError } from '../answers';
-import { loadDemoState, saveDemoState, loadManifest } from '../demo/manifest';
+import { loadDemoState, saveDemoState, loadManifest, loadFilmState, saveFilmState } from '../demo/manifest';
 import { removeDemo, STEPS } from '../demo/build';
 import { appIds } from '../demo/jiraSetup';
 import { siteUrl, cloudId } from '../pipeline/process';
@@ -93,6 +93,15 @@ define('removeDemo', async (_p, ctx) => {
   await new Queue({ key: 'mc-demo' }).push({ body: { action: 'remove', accountId: ctx.accountId } });
   return { status: 'removing', steps: [], links: [] };
 });
+define('buildFilm', async (p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Adding film data creates print jobs. Ask a Jira admin to click this.');
+  if (!(await loadManifest())?.sqlSeeded) throw new UserError('no_demo', 'Build the demo first.');
+  const state = { status: 'building' as const, detail: 'Queued' };
+  await saveFilmState(state);
+  await new Queue({ key: 'mc-demo' }).push({ body: { action: 'film', accountId: ctx.accountId, includeOthers: !!p?.includeOthers } });
+  return state;
+});
+define('getFilmState', async () => loadFilmState());
 define('sendSupplierChange', async (p, ctx) => sendSupplierChange(ctx.accountId, p));
 
 // ---------- holds page ----------

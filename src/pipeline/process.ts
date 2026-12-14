@@ -1,5 +1,6 @@
 // The change pipeline (stages 2–8). Runs in the mc-change queue consumer (900 s).
 // Every stage writes a change_event row so the change panel can replay what happened.
+import { isFilmProduct } from '../shared/catalog';
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import * as repo from '../db/repo';
@@ -288,7 +289,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string } 
           const who = await person(owner.accountId);
           const what = holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))).join(', ');
           await comment(job.issue_key, `May Contain put this print job on hold: ${what}.`, `Supplier note ${key}: "${applied.quote}"`, `Asking ${who.displayName}: ${owner.reason}. Answer in the May Contain panel on this job.`);
-          await notify(job.issue_key, [owner.accountId], `Allergen question on ${p.name} (${job.issue_key})`, `A supplier change adds ${what} to ${p.name}, and the printed label does not declare it.\nSupplier note ${key}: "${applied.quote}"\nYou were chosen because: ${owner.reason}.\nAnswer in the May Contain panel on ${job.issue_key}.`);
+          if (!isFilmProduct(p.id)) await notify(job.issue_key, [owner.accountId], `Allergen question on ${p.name} (${job.issue_key})`, `A supplier change adds ${what} to ${p.name}, and the printed label does not declare it.\nSupplier note ${key}: "${applied.quote}"\nYou were chosen because: ${owner.reason}.\nAnswer in the May Contain panel on ${job.issue_key}.`);
           impactRow.printJobs.push({ issueKey: job.issue_key, status: 'On hold', outcome: 'held' });
         }
         result.impact.push(impactRow);

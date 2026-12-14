@@ -1,6 +1,6 @@
 // Every id the demo builder creates is recorded here, so "Remove demo" can delete exactly that.
 import { kvs } from '@forge/kvs';
-import type { DemoState } from '../shared/types';
+import type { DemoState, FilmState } from '../shared/types';
 
 export interface DemoManifest {
   version: 1;
@@ -47,4 +47,18 @@ export async function loadDemoState(): Promise<DemoState> {
 
 export async function saveDemoState(s: DemoState): Promise<void> {
   await kvs.set(STATE_KEY, s);
+}
+
+const FILM_KEY = 'demo:film';
+
+export async function loadFilmState(): Promise<FilmState> {
+  return ((await kvs.get(FILM_KEY)) as FilmState | undefined) ?? { status: 'none', detail: '' };
+}
+
+export async function saveFilmState(s: FilmState): Promise<void> {
+  await kvs.set(FILM_KEY, s);
+}
+
+export async function clearFilmState(): Promise<void> {
+  await kvs.delete(FILM_KEY);
 }

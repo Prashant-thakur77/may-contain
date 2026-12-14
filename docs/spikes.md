@@ -68,7 +68,7 @@ comparison over many notes is Eval 4 (`eval/extraction/`), not this spike: a web
 ## S3: Realtime from a consumer (PASS for publish, page check pending)
 
 - `publishGlobal` from the change consumer succeeds, and the token from `signRealtimeToken` is accepted by the page's `subscribeGlobal` in the build.
-- The page also refetches every 10 s, so a hold appears even if the live event is missed.
+- While subscribed, the page also refetches every 30 s, so a hold appears even if a live event is missed. If subscribing fails, it polls every 10 s instead.
 - Still to confirm by eye on the real page: the time from hold to the row appearing.
 
 ## S4 and S5: Camera, OCR and photo upload (PASS in headless Chromium; phones untested)
@@ -76,3 +76,14 @@ comparison over many notes is Eval 4 (`eval/extraction/`), not this spike: a web
 - The scan route reads the sample card from a fake camera stream: barcode in about 0.45 s, OCR in 1.3 to 1.7 s, verdict in about 2.8 s (docs/packet-check.md).
 - Photo upload uses the bridge `objectStore.upload` with the `photoUploadUrls` resolver (SHA-256 checksum, 30-day expiry). It has not yet been run from a phone inside Jira.
 - If the camera or the upload is blocked, the page falls back to upload-a-photo, paste text and save-text-only.
+
+## S10: Fresh install on a second site (NOT RUN, platform limit)
+
+- `forge site provision` creates one developer site per account at a time; a second needs the first deactivated, which would remove the development install the evaluations run against.
+- **Instead:** a full uninstall and reinstall on the development site, then Build demo and the judge's path (docs/testing.md). This checks the install-time work (migrations, request type, validator, fields, Assets schema) from an empty state.
+- Still worth doing once before submission: install the production deployment on a second, clean site and run the same path.
+
+## Release builds
+
+- The development web trigger `mc-dev` keeps the app out of Runs on Atlassian. `scripts/deploy-release.mjs` deploys staging and production from a copy of the manifest without it, then runs `forge eligibility`. Staging, 15 Dec 2026: eligible.
+- The trigger code also refuses any call outside the development environment, and the soak test's notification switch is honoured only there.

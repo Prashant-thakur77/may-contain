@@ -1,7 +1,7 @@
 // "Build the Hartwell Bakehouse demo" and "Remove demo". Runs in the mc-demo consumer and reports each
 // step to KVS (polled) and Realtime. Every created id is recorded in the demo manifest first.
 import { analyze } from '@may-contain/rules';
-import { SUPPLIERS, INGREDIENTS, PRODUCTS, printedIngredients } from '../shared/catalog';
+import { SUPPLIERS, INGREDIENTS, PRODUCTS, printedIngredients, type DemoProduct } from '../shared/catalog';
 import type { DemoState, DemoStepState } from '../shared/types';
 import * as repo from '../db/repo';
 import { migrate } from '../db/sql';
@@ -9,7 +9,7 @@ import { jira, jiraStatus, enc } from '../jira/client';
 import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
 import { addFieldsToProjectScreens, removeFieldsFromScreens } from '../jira/fields';
 import * as assets from '../assets/client';
-import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, type DemoManifest } from './manifest';
+import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, clearFilmState, type DemoManifest } from './manifest';
 import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, LP_KEY, SUP_KEY } from './jiraSetup';
 import { getSettings, saveSettings } from '../settings';
 import { publish, DEMO_CHANNEL } from '../realtime';
@@ -138,20 +138,7 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     const existing = new Set((await repo.allPrintJobs()).map((j) => j.product_id));
     for (const pr of PRODUCTS.filter((x) => x.printJob)) {
       if (existing.has(pr.id)) continue;
-      const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
-      const created = await jira('POST', '/rest/api/3/issue', {
-        fields: {
-          project: { id: m.lp!.projectId },
-          issuetype: { id: m.lp!.printJobTypeId },
-          summary: `Print run: ${pr.name} (label v${pr.labelVersion})`,
-          description: adf(`Product: ${pr.name}, GTIN ${pr.gtin}, line ${pr.line}.`, `Label v${pr.labelVersion}: ${printedIngredients(pr)} ${pr.contains}`),
-        },
-      });
-      m.issues.push(created.key);
-      await save();
-      await repo.upsertPrintJob({ issue_key: created.key, issue_id: String(created.id), label_version_id: lid, product_id: pr.id, status: 'Draft' });
-      if (await transitionTo(created.key, 'Ready')) await repo.setPrintJob(created.key, { status: 'Ready' });
-      await syncHoldProperty(created.key);
+      await createPrintJob(m, pr, printedIngredients(pr));
     }
     await p.set('jobs', 'done');
 
@@ -186,6 +173,27 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await p.set(current, 'error', friendly(e));
   }
 }
+
+/** Creates a print job for a product's current label, records it in the manifest first, then moves it to Ready. */
+export async function createPrintJob(m: DemoManifest, pr: DemoProduct, printed: string): Promise<string> {
+  const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
+  const created = await jira('POST', '/rest/api/3/issue', {
+    fields: {
+      project: { id: m.lp!.projectId },
+      issuetype: { id: m.lp!.printJobTypeId },
+      summary: `Print run: ${pr.name} (label v${pr.labelVersion})`,
+      description: adf(`Product: ${pr.name}, GTIN ${pr.gtin}, line ${pr.line}.`, `Label v${pr.labelVersion}: ${printed} ${pr.contains}`),
+    },
+  });
+  m.issues.push(created.key);
+  await saveManifest(m);
+  await repo.upsertPrintJob({ issue_key: created.key, issue_id: String(created.id), label_version_id: lid, product_id: pr.id, status: 'Draft' });
+  if (await transitionTo(created.key, 'Ready')) await repo.setPrintJob(created.key, { status: 'Ready' });
+  await syncHoldProperty(created.key);
+  return created.key;
+}
+
+export const rulesJsonFor = (text: string) => rulesJson(text);
 
 function friendly(e: any): string {
   const msg = String(e?.message ?? e);
@@ -296,6 +304,7 @@ export async function removeDemo(): Promise<DemoState> {
     await saveSettings({ ...s, backupOwners: backups, defaultBackup: s.defaultBackup === m.ownerAccountId ? '' : s.defaultBackup });
   }
   await clearManifest();
+  await clearFilmState().catch(() => undefined);
   const done: DemoState = { status: 'none', steps: [], links: [], leftovers: left };
   await saveDemoState(done);
   await publish(DEMO_CHANNEL, 'demo', ['removed']);
