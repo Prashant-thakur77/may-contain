@@ -1,0 +1,18 @@
+{
+ "keyword_baseline": {
+  "trials": 1000,
+  "caught": 766,
+  "catch_rate": 0.766,
+  "other_allergens_reported": 68,
+  "hard_trials": 145,
+  "hard_caught": 0
+ },
+ "may_contain_rules": {
+  "trials": 1000,
+  "caught": 945,
+  "catch_rate": 0.945,
+  "other_allergens_reported": 21,
+  "hard_trials": 145,
+  "hard_caught": 105
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "keyword_baseline": {
+  "products": 1323,
+  "declared": 3004,
+  "found": 2794,
+  "missed": 210,
+  "recall": 0.9301,
+  "extra_flags": 269,
+  "extra_per_100": 20.3,
+  "hard_declared": 210,
+  "hard_found": 0,
+  "missed_by_allergen": {
+   "milk": 170,
+   "wheat": 4,
+   "fish": 27,
+   "soy": 5,
+   "tree_nut": 2,
+   "sesame": 2
+  }
+ },
+ "may_contain_rules": {
+  "products": 1323,
+  "declared": 3004,
+  "found": 2954,
+  "missed": 50,
+  "recall": 0.9834,
+  "extra_flags": 76,
+  "extra_per_100": 5.7,
+  "hard_declared": 210,
+  "hard_found": 198,
+  "missed_by_allergen": {
+   "soy": 23,
+   "peanut": 15,
+   "milk": 4,
+   "tree_nut": 4,
+   "sesame": 2,
+   "fish": 2
+  }
+ },
+ "may_contain_rules_declare_refined_oils": {
+  "products": 1323,
+  "declared": 3004,
+  "found": 2991,
+  "missed": 13,
+  "recall": 0.9957,
+  "extra_flags": 305,
+  "extra_per_100": 23.1,
+  "hard_declared": 210,
+  "hard_found": 198,
+  "missed_by_allergen": {
+   "milk": 4,
+   "soy": 4,
+   "sesame": 2,
+   "fish": 2,
+   "tree_nut": 1
+  }
+ }
+}
