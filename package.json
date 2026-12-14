@@ -37,7 +37,8 @@
     "@forge/realtime": "^1.0.3",
     "@forge/resolver": "^2.0.2",
     "@forge/sql": "^4.0.12",
-    "zod": "^4.6.7",
-    "@may-contain/rules": "*"
+    "@may-contain/rules": "*",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
   }
 }

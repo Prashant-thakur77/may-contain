@@ -7,6 +7,7 @@ import * as repo from '../db/repo';
 import { migrate } from '../db/sql';
 import { jira, jiraStatus, enc } from '../jira/client';
 import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
+import { addFieldsToProjectScreens, removeFieldsFromScreens } from '../jira/fields';
 import * as assets from '../assets/client';
 import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, type DemoManifest } from './manifest';
 import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, LP_KEY, SUP_KEY } from './jiraSetup';
@@ -118,6 +119,13 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await p.set('project', 'doing');
     await ensureLabelPrintProject(m, ownerAccountId);
     await save();
+    if (m.lp?.projectId && !m.screenFields?.length) {
+      m.screenFields = await addFieldsToProjectScreens(m.lp.projectId).catch((e) => {
+        console.warn('app fields not added to screens', String(e).slice(0, 200));
+        return [];
+      });
+      await save();
+    }
     await p.set('project', 'done', m.lp?.created ? `Created ${LP_KEY}` : `Reusing ${LP_KEY}`);
     current = 'validator';
     await p.set('validator', 'doing');
@@ -264,7 +272,8 @@ export async function removeDemo(): Promise<DemoState> {
       left.push(`${label} (${String(e?.message ?? e).slice(0, 120)})`);
     }
   };
-  // Jira: projects first (they hold the issues), then schemes, workflows, statuses and issue types
+  // Jira: our fields off shared screens, projects (they hold the issues), then schemes, workflows, statuses and issue types
+  if (m.screenFields?.length) await attempt('App fields on screens', () => removeFieldsFromScreens(m.screenFields!));
   if (m.lp?.created) await attempt(`Project ${LP_KEY}`, () => jiraStatus('DELETE', `/rest/api/3/project/${LP_KEY}?enableUndo=false`));
   else for (const k of m.issues) await attempt(`Issue ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}?deleteSubtasks=true`));
   if (m.sup?.created) await attempt(`Project ${SUP_KEY}`, () => jiraStatus('DELETE', `/rest/api/3/project/${SUP_KEY}?enableUndo=false`));

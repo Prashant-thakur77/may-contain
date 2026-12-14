@@ -12,6 +12,7 @@ import { ruleOptions, getSettings } from '../settings';
 import { syncHoldProperty, transitionTo, comment, notify, assign, person, adfToText } from '../jira/holds';
 import { jira, enc } from '../jira/client';
 import { pickOwner } from '../graph/teamwork';
+import { pdfText, pdfBytes, PDF_MAX_BYTES, PDF_MAX_PAGES } from './pdf';
 import { publish, HOLDS_CHANNEL } from '../realtime';
 import type { Evidence, RuleHit } from '../shared/types';
 
@@ -65,8 +66,18 @@ export async function noteFromIssue(issueKey: string): Promise<string> {
       } catch {
         parts.push(`[Couldn't read the attachment ${a.filename}]`);
       }
-    } else if (a.mimeType === 'application/pdf') {
-      parts.push(`[PDF attached: ${a.filename}. Paste its text in the change panel if it holds the change.]`);
+    } else if (a.mimeType === 'application/pdf' || /\.pdf$/i.test(a.filename ?? '')) {
+      if (a.size > PDF_MAX_BYTES) {
+        parts.push(`[PDF ${a.filename} is over 5 MB and was not read. Paste its text in the change panel.]`);
+        continue;
+      }
+      try {
+        const pdf = await pdfText(await pdfBytes(a.id));
+        if (pdf.text) parts.push(`--- ${a.filename} ---\n${pdf.text}${pdf.truncated ? `\n[Only the first ${PDF_MAX_PAGES} of ${pdf.pages} pages were read.]` : ''}`);
+        else parts.push(`[PDF ${a.filename} has no text layer (a scan?). Paste its text in the change panel.]`);
+      } catch {
+        parts.push(`[Couldn't read the PDF ${a.filename}. Paste its text in the change panel.]`);
+      }
     }
   }
   return parts.filter(Boolean).join('\n').trim();

@@ -69,7 +69,7 @@ registerDevOp('llmAllergens', async ({ labels, model }) => {
   return { results: out, ms: Date.now() - t0, usage: res?.usage, model: model ?? 'claude-haiku-5-5' };
 });
 
-import api from '@forge/api';
+import api, { assumeTrustedRoute } from '@forge/api';
 registerDevOp('twg', async ({ accountId, query, variables, operationName }) => {
   const res = await api.asUser(accountId).requestTeamworkGraph(query, variables ?? {}, operationName);
   return { status: res.status, body: await res.text() };
@@ -96,3 +96,15 @@ registerDevOp('answer', async ({ accountId, ...rest }) => answerHold(accountId, 
 registerDevOp('complete', async ({ accountId, holdId }) => completeLabelUpdate(accountId, holdId));
 registerDevOp('escalate', async ({ now }) => escalateHolds(now ?? Date.now()));
 registerDevOp('holdsFor', async ({ key }) => repo.holdsForIssue(key));
+
+import { listHoldsAction, explainAction, usingAction, checkAction } from './rovo/actions';
+registerDevOp('rovo', async ({ action, payload }) => ({ list: listHoldsAction, explain: explainAction, using: usingAction, check: checkAction } as Record<string, (p: any) => Promise<unknown>>)[action](payload ?? {}));
+
+import { tinyPdf } from './dev/tinyPdf';
+import { noteFromIssue } from './pipeline/process';
+registerDevOp('pdfNote', async ({ key, line }) => {
+  const form = new FormData();
+  form.append('file', new Blob([tinyPdf(line ?? 'Item CAL-441: replacing roasted soy nuts with roasted peanuts') as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'spec-change.pdf');
+  const res = await api.asApp().requestJira(assumeTrustedRoute(`/rest/api/3/issue/${key}/attachments`), { method: 'POST', headers: { 'X-Atlassian-Token': 'no-check' }, body: form } as any);
+  return { attach: res.status, note: await noteFromIssue(key) };
+});

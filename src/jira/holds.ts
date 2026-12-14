@@ -1,7 +1,8 @@
 // Jira side effects of a hold: issue property (read by the validator), status, comments,
 // notifications, the Label update work item and the reply to the supplier.
 import { jira, jiraStatus, enc } from './client';
-import { openHolds, holdsForIssue, safeJson } from '../db/repo';
+import { openHolds, holdsForIssue, safeJson, printJob, labelById } from '../db/repo';
+import { setAppField } from './fields';
 import { allergenLabel } from '../pipeline/evaluate';
 
 const userCache = new Map<string, { accountId: string; displayName: string; avatarUrl?: string }>();
@@ -49,7 +50,19 @@ export async function syncHoldProperty(issueKey: string): Promise<{ open: number
     const owner = await person(holds[0].backup_account || holds[0].owner_account);
     message = `May Contain: ${holds.length} open question${holds.length > 1 ? 's' : ''} on ${names}. Ask: ${owner.displayName}, in the May Contain panel on ${issueKey}.`;
   }
+  // The property goes first: the validator reads it. The fields are for people and JQL only.
   await jira('PUT', `/rest/api/3/issue/${enc(issueKey)}/properties/maycontain.hold`, { open: holds.length, allergens, message, updated: new Date().toISOString() });
+  const job = await printJob(issueKey);
+  if (job?.issue_id) {
+    let short: string | null = null;
+    if (holds.length) {
+      const names = [...new Set(holds.map((h) => (h.kind === 'unknown' ? 'Unknown part' : allergenLabel(h.allergen, h.market))))].join(', ');
+      short = `${names}: ask ${(await person(holds[0].backup_account || holds[0].owner_account)).displayName}`;
+    }
+    await setAppField('hold', job.issue_id, short);
+    const label = job.label_version_id ? await labelById(job.label_version_id) : null;
+    if (label) await setAppField('labelVersion', job.issue_id, `v${label.version}`);
+  }
   return { open: holds.length };
 }
 

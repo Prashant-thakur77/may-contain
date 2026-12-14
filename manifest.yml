@@ -116,6 +116,28 @@ modules:
   objectStore:
     - key: photos
       storageClass: standard
+  jira:entityProperty:
+    - key: mc-hold-property
+      entityType: issue
+      propertyKey: maycontain.hold
+      values:
+        - path: open
+          type: number
+          searchAlias: maycontainOpen
+        - path: allergens
+          type: string
+          searchAlias: maycontainAllergen
+  jira:customField:
+    - key: mc-field-hold
+      name: Allergen hold
+      description: 'Open May Contain question on this print job, for example "Peanut: ask Priya". Set by the app.'
+      type: string
+      readOnly: true
+    - key: mc-field-label-version
+      name: Label version
+      description: The label version this print job prints. Set by the app.
+      type: string
+      readOnly: true
   rovo:agent:
     - key: mc-agent
       name: May Contain

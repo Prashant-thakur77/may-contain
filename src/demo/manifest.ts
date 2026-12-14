@@ -19,6 +19,7 @@ export interface DemoManifest {
   issues: string[]; // print jobs and other issues we created
   requests: string[]; // supplier-change requests we created
   sqlSeeded: boolean;
+  screenFields?: { screenId: string; tabId: string; fieldId: string }[];
 }
 
 const KEY = 'demo:manifest';

@@ -57,7 +57,9 @@ export async function checkAction(payload: any) {
   return {
     market,
     allergens: a.allergens.map((id) => (ALLERGENS as any)[id]?.names?.[market] ?? id),
-    hits: a.hits.map((h) => ({ allergen: (ALLERGENS as any)[h.allergen]?.names?.[market] ?? h.allergen, matched: h.matched_text, rule_id: h.rule_id, source: h.citation.label, source_url: h.citation.url })),
+    hits: a.hits
+      .filter((h, i, all) => all.findIndex((x) => x.allergen === h.allergen && x.rule_id === h.rule_id && x.matched_text.toUpperCase() === h.matched_text.toUpperCase()) === i)
+      .map((h) => ({ allergen: (ALLERGENS as any)[h.allergen]?.names?.[market] ?? h.allergen, matched: h.matched_text, rule_id: h.rule_id, source: h.citation.label, source_url: h.citation.url })),
     unknowns: a.unknowns.map((u) => ({ words: u.term, status: 'needs a breakdown from the supplier' })),
     notes: a.notes.map((n) => n.reason),
     caution: 'This lists what the rules find in the text given. It is not a statement that a product is safe for a person.',
