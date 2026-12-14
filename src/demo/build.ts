@@ -275,7 +275,8 @@ export async function removeDemo(): Promise<DemoState> {
   const attempt = async (label: string, fn: () => Promise<{ status: number; body?: any } | void>) => {
     try {
       const r = await fn();
-      if (r && r.status >= 300 && r.status !== 404) left.push(`${label} (${r.status}: ${JSON.stringify(r.body).slice(0, 120)})`);
+      const gone = r && (r.status === 404 || /does not exist|could not be found|was not found/i.test(JSON.stringify(r.body ?? '')));
+      if (r && r.status >= 300 && !gone) left.push(`${label} (${r.status}: ${JSON.stringify(r.body).slice(0, 120)})`);
     } catch (e: any) {
       left.push(`${label} (${String(e?.message ?? e).slice(0, 120)})`);
     }
@@ -283,10 +284,13 @@ export async function removeDemo(): Promise<DemoState> {
   // Jira: our fields off shared screens, projects (they hold the issues), then schemes, workflows, statuses and issue types
   if (m.screenFields?.length) await attempt('App fields on screens', () => removeFieldsFromScreens(m.screenFields!));
   // Jira generates per-project schemes for a new project and keeps them after the project is deleted: note them first.
-  const generated: Awaited<ReturnType<typeof generatedSchemes>> = [];
+  const generated = m.generated ?? [];
   for (const [created, key, id] of [[m.lp?.created, LP_KEY, m.lp?.projectId], [m.sup?.created, SUP_KEY, m.sup?.projectId]] as const) {
-    if (created && id) generated.push(...(await generatedSchemes(String(id), key)));
+    if (!created || !id) continue;
+    for (const g of await generatedSchemes(String(id), key).catch(() => [])) if (!generated.find((x) => x.kind === g.kind && x.id === g.id)) generated.push(g);
   }
+  m.generated = generated;
+  await saveManifest(m);
   // Deleting a large project runs in the background: further calls answer 403 until it is gone, so wait for it.
   const dropProject = async (key: string) => {
     const r = await jiraStatus('DELETE', `/rest/api/3/project/${key}?enableUndo=false`);
@@ -303,7 +307,7 @@ export async function removeDemo(): Promise<DemoState> {
   if (m.workflowSchemeId) await attempt('Workflow scheme', () => retry(() => jiraStatus('DELETE', `/rest/api/3/workflowscheme/${m.workflowSchemeId}`)));
   if (m.issueTypeSchemeId) await attempt('Issue type scheme', () => retry(() => jiraStatus('DELETE', `/rest/api/3/issuetypescheme/${m.issueTypeSchemeId}`)));
   for (const id of m.workflowIds) await attempt(`Workflow ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/workflow/${id}`)));
-  if (m.statusesCreated.length) await attempt('Statuses', () => retry(() => jiraStatus('DELETE', `/rest/api/3/statuses?${m.statusesCreated.map((s) => `id=${s}`).join('&')}`)));
+  for (const id of m.statusesCreated) await attempt(`Status ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/statuses?id=${id}`)));
   for (const id of m.issueTypesCreated) await attempt(`Issue type ${id}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/issuetype/${id}`)));
   for (const g of generated) await attempt(`${g.name}`, () => retry(() => jiraStatus('DELETE', `/rest/api/3/${g.kind}/${g.id}`)));
   // Deleting the schema removes its object types and objects with it
@@ -344,7 +348,8 @@ async function projectGone(key: string, ms = 6 * 60_000): Promise<boolean> {
 /** The schemes Jira generated for a project the app created: named "<KEY>: …" and used by that project only. */
 async function generatedSchemes(projectId: string, key: string) {
   const out: { kind: 'workflowscheme' | 'issuetypescheme' | 'issuetypescreenscheme' | 'workflow'; id: string; name: string }[] = [];
-  const looks = (name?: string) => !!name && name.startsWith(`${key}:`);
+  const esc = key.replace(/[^A-Z0-9]/g, '');
+  const looks = (name?: string) => !!name && (name.startsWith(`${key}:`) || new RegExp(`generated for (?:Project|Space) ${esc}$`).test(name));
   const wf = await jiraStatus('GET', `/rest/api/3/workflowscheme/project?projectId=${projectId}`);
   for (const v of wf.body?.values ?? []) if (looks(v.workflowScheme?.name) && !v.workflowScheme?.defaultScheme) out.push({ kind: 'workflowscheme', id: String(v.workflowScheme.id), name: v.workflowScheme.name });
   // Its generated workflows go after the scheme
@@ -359,7 +364,7 @@ async function generatedSchemes(projectId: string, key: string) {
 
 async function retry(fn: () => Promise<{ status: number; body?: any }>, times = 5): Promise<{ status: number; body?: any }> {
   let last = await fn();
-  for (let i = 1; i < times && last.status >= 400 && last.status !== 404; i++) {
+  for (let i = 1; i < times && last.status >= 400 && last.status !== 404 && !/does not exist/i.test(JSON.stringify(last.body ?? '')); i++) {
     await new Promise((r) => setTimeout(r, 3000 * i));
     last = await fn();
   }

@@ -16,8 +16,11 @@ ROOT = __file__.rsplit('/eval/', 1)[0]
 results = []
 
 
-def dev(op, **args):
-    payload = json.dumps({'op': op, 'args': args} if args else {'op': op})
+def dev(op, _top=None, **args):
+    body = {'op': op, **(_top or {})}
+    if args:
+        body['args'] = args
+    payload = json.dumps(body)
     for attempt in range(3):
         p = subprocess.run(['bash', 'scripts/dev.sh', payload], cwd=ROOT, capture_output=True, text=True, timeout=120)
         if p.returncode == 0 and p.stdout.strip():
@@ -30,7 +33,8 @@ def dev(op, **args):
 
 
 def rest(method, path, body=None):
-    return dev('rest', method=method, path=path, body=body)
+    # The dev trigger's rest op takes its fields at the top level, not under args.
+    return dev('rest', _top={'method': method, 'path': path, **({'body': body} if body is not None else {})})
 
 
 def step(name, ok, seen, t0):

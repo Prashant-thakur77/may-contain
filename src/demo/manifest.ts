@@ -20,6 +20,8 @@ export interface DemoManifest {
   requests: string[]; // supplier-change requests we created
   sqlSeeded: boolean;
   screenFields?: { screenId: string; tabId: string; fieldId: string }[];
+  /** Schemes and workflows Jira generated for the app's projects, noted before the projects are deleted. */
+  generated?: { kind: 'workflowscheme' | 'issuetypescheme' | 'issuetypescreenscheme' | 'workflow'; id: string; name: string }[];
 }
 
 const KEY = 'demo:manifest';
