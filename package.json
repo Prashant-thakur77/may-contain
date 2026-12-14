@@ -14,7 +14,8 @@
     "build:ui": "npm run build -w @may-contain/ui",
     "predeploy": "npm run build:ui",
     "test:backend": "vitest run",
-    "results": "node scripts/collect-results.mjs && node scripts/readme-numbers.mjs"
+    "results": "node scripts/collect-results.mjs && node scripts/readme-numbers.mjs",
+    "deploy:release": "npm run build:ui && node scripts/deploy-release.mjs"
   },
   "devDependencies": {
     "@forge/cli": "^16.1.0",

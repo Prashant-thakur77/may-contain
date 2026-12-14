@@ -1,7 +1,9 @@
 // Development-only web trigger used to run platform spikes and smoke tests from the command line.
-// It is removed from the manifest before the production deploy (see docs/spikes.md).
+// scripts/deploy-release.mjs removes it from the manifest for staging and production, and it answers only
+// in the development environment.
 // Every call must carry the header `x-mc-dev` equal to the encrypted MC_DEV_KEY variable.
 import { jiraStatus } from './jira/client';
+import { isDevelopment } from './env';
 import { migrate, query, exec } from './db/sql';
 
 type Handler = (args: any) => Promise<unknown>;
@@ -13,6 +15,7 @@ export function registerDevOp(name: string, fn: Handler) {
 }
 
 export async function devTools(event: any) {
+  if (!isDevelopment()) return { statusCode: 404, headers: { 'Content-Type': ['application/json'] }, body: '{"error":"not found"}' };
   const key = process.env.MC_DEV_KEY;
   const got = event?.headers?.['x-mc-dev']?.[0];
   if (!key || got !== key) return { statusCode: 403, headers: { 'Content-Type': ['application/json'] }, body: '{"error":"forbidden"}' };
