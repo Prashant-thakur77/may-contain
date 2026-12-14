@@ -23,9 +23,12 @@ HOLDING = [
     ("CAL-441", "roasted soy nuts", "roasted almonds", "tree_nut"),
     ("OST-644", "seasoning", "seasoning with sesame flour", "sesame"),
     ("OST-644", "seasoning", "seasoning with Worcestershire powder (anchovy)", "fish"),
-    ("PEL-720", "crisp rice", "crisp rice with wheat flour", "wheat"),
     ("BRN-140", "rolled oats", "rolled oats processed with egg wash", "egg"),
     ("PEL-700", "chocolate chunks", "chocolate chunks with praline (hazelnuts)", "tree_nut"),
+]
+# Adds an allergen to a product with no print job this week: nothing to hold, the change passes with a warning.
+NO_JOB = [
+    ("PEL-720", "crisp rice", "crisp rice with wheat flour", "wheat"),
 ]
 HARMLESS = [
     ("HAL-200", "cane sugar", "cane sugar"),
@@ -48,7 +51,13 @@ def make_notes(n, seed, run):
     notes = []
     for i in range(n):
         ref = f"SOAK-{run}-{i:04d}"
-        if rng.random() < 0.6:
+        roll = rng.random()
+        if roll < 0.05:
+            code, old, new, allergen = rng.choice(NO_JOB)
+            text = (f"From: {SUPPLIERS[code[:3]]} QA <qa@{code[:3].lower()}.example>\nSubject: Specification change {ref}\n\n"
+                    f"Reference {ref}. Effective from 1 March 2027 we are replacing {old} with {new} in item {code}. Pack size is unchanged.")
+            notes.append({"ref": ref, "text": text, "expect": "passed", "allergen": allergen})
+        elif roll < 0.6:
             code, old, new, allergen = rng.choice(HOLDING)
             text = (f"From: {SUPPLIERS[code[:3]]} QA <qa@{code[:3].lower()}.example>\nSubject: Specification change {ref}\n\n"
                     f"Reference {ref}. Effective from 1 March 2027 we are replacing {old} with {new} in item {code}. Pack size is unchanged.")
@@ -94,7 +103,7 @@ def main():
         for attempt in range(4):
             r = dev({"op": "send", "args": {"accountId": a.account, "text": note["text"]}})
             if r.get("requestKey"):
-                return {**note, "requestKey": r["requestKey"], "changeId": r.get("changeId"), "duplicate": r.get("duplicate"), "sent_at": t0}
+                return {**note, "requestKey": r["requestKey"], "changeId": r.get("changeId"), "duplicate": r.get("duplicate"), "sent_at": t0, "send_attempts": attempt + 1}
             time.sleep(2 * (attempt + 1))
         return {**note, "send_error": r.get("error", "no request key")[:200], "sent_at": t0}
 
@@ -131,6 +140,12 @@ def main():
             t_act[e["request_key"]] = max(t_act.get(e["request_key"], 0), ts)
     dup = dev({"op": "sql", "q": "SELECT h.issue_key, h.allergen, COUNT(*) AS n, COUNT(DISTINCT c.idem_key) AS notes FROM hold h JOIN supplier_change c ON c.id = h.change_id WHERE c.note_text LIKE ? GROUP BY c.idem_key, h.issue_key, h.allergen HAVING COUNT(*) > 1", "params": [f"%SOAK-{run}-%"]}, timeout=120)
     dup = dup if isinstance(dup, list) else dup.get("rows", [])
+    twice = dev({"op": "sql", "q": "SELECT idem_key, COUNT(*) AS n FROM supplier_change WHERE note_text LIKE ? GROUP BY idem_key HAVING COUNT(*) > 1", "params": [f"%SOAK-{run}-%"]}, timeout=120)
+    twice = twice if isinstance(twice, list) else twice.get("rows", [])
+    retried = dev({"op": "sql", "q": "SELECT COUNT(DISTINCT e.change_id) AS n FROM change_event e JOIN supplier_change c ON c.id = e.change_id WHERE c.note_text LIKE ? AND e.stage = 'extract' AND e.payload_json LIKE ?", "params": [f"%SOAK-{run}-%", "%trying again%"]}, timeout=120)
+    retried = retried if isinstance(retried, list) else retried.get("rows", [])
+    fallback = dev({"op": "sql", "q": "SELECT COUNT(DISTINCT e.change_id) AS n FROM change_event e JOIN supplier_change c ON c.id = e.change_id WHERE c.note_text LIKE ? AND e.stage = 'extract' AND e.payload_json LIKE ?", "params": [f"%SOAK-{run}-%", "%pattern reader%"]}, timeout=120)
+    fallback = fallback if isinstance(fallback, list) else fallback.get("rows", [])
 
     lat, outcomes, wrong = [], {}, []
     for s in sent:
@@ -156,12 +171,20 @@ def main():
         "lost": sum(1 for s in sent if s.get("requestKey") and not s.get("duplicate") and final.get(s["requestKey"], {}).get("status") not in ("held", "passed", "needs_input", "error")),
         "errors": outcomes.get("error", 0),
         "repeats_sent": len(repeats), "repeat_pairs_with_exactly_one_duplicate": pairs_ok,
+        "notes_processed_twice": len(twice),
+        "send_retries": sum(s.get("send_attempts", 1) - 1 for s in sent),
+        "model_busy_retried": int(retried[0]["n"]) if retried else None,
+        "read_by_pattern_reader": int(fallback[0]["n"]) if fallback else None,
         "duplicate_holds": len(dup),
         "wrong_outcome": len(wrong), "wrong_outcome_examples": wrong[:10],
         "seconds_send_to_final_stage": {"n": len(lat), "p50": pct(lat, 0.5), "p95": pct(lat, 0.95), "max": round(max(lat), 1) if lat else None,
                                         "mean": round(statistics.mean(lat), 1) if lat else None, "resolution": "1 s (SQL DATETIME)"},
         "send_phase_seconds": round(t_sent - t_start, 1),
-        "notes": ["Notifications were switched off for the run; every other side effect (status, property, fields, comments) ran as normal."],
+        "notes": [
+            "Notifications were switched off for the run; every other side effect (status, property, fields, comments) ran as normal.",
+            "notes_processed_twice counts identical notes that created more than one change (from the database). A repeat pair can show both copies as duplicates when a send timed out after creating its request and was retried (send_retries).",
+            "The send phase is far faster than real supplier mail, so it hits the site-wide model token limit: those notes wait and retry the model (model_busy_retried) before falling back to the pattern reader (read_by_pattern_reader).",
+        ],
     }
     os.makedirs(os.path.join(ROOT, "eval", "results"), exist_ok=True)
     with open(os.path.join(ROOT, "eval", "results", "soak.json"), "w") as f:
