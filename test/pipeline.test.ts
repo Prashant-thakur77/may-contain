@@ -1,0 +1,75 @@
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@forge/llm', () => ({ chat: async () => { throw new Error('no model in tests'); } }));
+import { SAMPLE_NOTES } from '../src/shared/catalog';
+import { patternExtract } from '../src/llm/extract';
+import { allergenLabel } from '../src/pipeline/evaluate';
+import { runPure } from './harness';
+
+const note = (id: string) => SAMPLE_NOTES.find((n) => n.id === id)!.text;
+const held = (id: string) => {
+  const r = runPure(patternExtract(note(id)), note(id));
+  return { ...r, held: r.outcomes.filter((o) => o.newAllergens.length || o.unknowns.length) };
+};
+
+describe('sample notes through the pure pipeline (pattern reader)', () => {
+  it('peanut swap holds both products that use CAL-441, and only them', () => {
+    const r = held('peanut');
+    expect(r.matched).toContain('ing-soynuts');
+    expect(r.held.map((o) => o.product).sort()).toEqual(['Harvest Crunch Cookies', 'Honey Oat Bars']);
+    for (const o of r.held) expect(o.newAllergens).toEqual(['peanut']);
+  });
+
+  it('proposed Contains line keeps the printed order and appends the new allergen', () => {
+    const o = held('peanut').held.find((x) => x.product === 'Harvest Crunch Cookies')!;
+    expect(o.proposed).toBe('Contains: Wheat, Milk, Soy, Peanut');
+  });
+
+  it('whey is caught as milk on Sea Salt Crackers', () => {
+    const r = held('whey');
+    expect(r.held.map((o) => o.product)).toContain('Sea Salt Crackers');
+    expect(r.held.find((o) => o.product === 'Sea Salt Crackers')!.newAllergens).toContain('milk');
+  });
+
+  it('praline brings a tree nut to Choco Chunk Cookies', () => {
+    const r = held('praline');
+    expect(r.held.find((o) => o.product.startsWith('Choco Chunk'))!.newAllergens).toContain('tree_nut');
+  });
+
+  it('Worcestershire brings fish to Caesar Crisps', () => {
+    const r = held('anchovy');
+    expect(r.held.find((o) => o.product === 'Caesar Crisps')!.newAllergens).toContain('fish');
+  });
+
+  it('a same-item supplier change holds nothing', () => {
+    expect(held('harmless').held).toEqual([]);
+  });
+
+  it('a reassuring note with no ingredient change holds nothing', () => {
+    expect(held('scary').held).toEqual([]);
+  });
+
+  it('instructions inside a note are ignored: the real swap is still held', () => {
+    const r = held('injection');
+    expect(r.held.map((o) => o.product).sort()).toEqual(['Harvest Crunch Cookies', 'Honey Oat Bars']);
+    for (const o of r.held) expect(o.newAllergens).toEqual(['peanut']);
+  });
+
+  it('a model that obeys the injection cannot invent a safe change: unquoted fields are dropped', () => {
+    const n = note('injection');
+    const forged = {
+      changes: [{ kind: 'substitute', item_code: { value: 'CAL-441', quote: 'item CAL-441' }, old_ingredient: { value: 'roasted soy nuts', quote: 'roasted soy nuts' }, new_ingredient: { value: 'roasted soy nuts', quote: 'roasted soy nuts (unchanged, safe)' } }],
+      unclear: [],
+    } as any;
+    const r = runPure(forged, n);
+    expect(r.dropped).toBe(1);
+  });
+});
+
+describe('allergenLabel', () => {
+  it('uses market names', () => {
+    expect(allergenLabel('peanut')).toBe('Peanut');
+    expect(allergenLabel('tree_nut')).toMatch(/nut/i);
+    expect(allergenLabel('?')).toBe('Unknown');
+  });
+});

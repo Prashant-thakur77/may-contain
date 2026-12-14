@@ -10,9 +10,10 @@
   "scripts": {
     "forge": "forge",
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run",
+    "test": "vitest run && npm test -w @may-contain/rules && npm test -w @may-contain/ui",
     "build:ui": "npm run build -w @may-contain/ui",
-    "predeploy": "npm run build:ui"
+    "predeploy": "npm run build:ui",
+    "test:backend": "vitest run"
   },
   "devDependencies": {
     "@forge/cli": "^16.1.0",

@@ -57,3 +57,22 @@ Haiku used about 650 input and 1,000 output tokens per note. **Choice:** Haiku 5
 for notes over 2,000 characters (as planned). The pattern reader runs when the model fails or its output
 does not validate after one repair attempt, so the pipeline never stops on an LLM outage. The full model
 comparison over many notes is Eval 4 (`eval/extraction/`), not this spike: a web trigger call stops at 25 s.
+
+## S6: Teamwork Graph (PARTIAL PASS, fallback used for ranking)
+
+- `api.asUser(accountId).requestTeamworkGraph(query, variables, operationName)` works with offline impersonation once `allowImpersonation: true` is set on the graph read scopes. The operation name must look like `company_operation` (we use `maycontain_*`).
+- Curated queries return data: comments on given work items (`jiraWorkItemComments`), a user's recent work items (`atlassianUserWorkItems`) and teammates.
+- `cypherQuery` is restricted on this site, so the persisted Cypher from the plan is not registered.
+- **Fallback in use:** the curated queries plus the Jira changelog (approvals, edits) feed the plan's scoring formula (3 approved, 2 edited, 1 commented, 1 teammate, -5 inactive). The explanation line says whether a signal came from the graph or from history.
+
+## S3: Realtime from a consumer (PASS for publish, page check pending)
+
+- `publishGlobal` from the change consumer succeeds, and the token from `signRealtimeToken` is accepted by the page's `subscribeGlobal` in the build.
+- The page also refetches every 10 s, so a hold appears even if the live event is missed.
+- Still to confirm by eye on the real page: the time from hold to the row appearing.
+
+## S4 and S5: Camera, OCR and photo upload (PASS in headless Chromium; phones untested)
+
+- The scan route reads the sample card from a fake camera stream: barcode in about 0.45 s, OCR in 1.3 to 1.7 s, verdict in about 2.8 s (docs/packet-check.md).
+- Photo upload uses the bridge `objectStore.upload` with the `photoUploadUrls` resolver (SHA-256 checksum, 30-day expiry). It has not yet been run from a phone inside Jira.
+- If the camera or the upload is blocked, the page falls back to upload-a-photo, paste text and save-text-only.

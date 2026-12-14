@@ -35,6 +35,40 @@ registerDevOp('extract', async ({ model, ids, pattern }) => {
   return out;
 });
 
+// Eval 4: extract any note text with the model only (no pattern fallback), then quote-check it.
+registerDevOp('extractText', async ({ text, model }) => {
+  const t0 = Date.now();
+  try {
+    const r = await extractWithModel(String(text), model);
+    const v = verifyClaim(r.claim, String(text));
+    return { model: r.model, ms: Date.now() - t0, usage: r.usage, raw: r.claim, claim: v.claim, fields: v.fields, dropped: v.dropped };
+  } catch (e: any) {
+    return { error: String(e?.message ?? e).slice(0, 400), ms: Date.now() - t0 };
+  }
+});
+
+// Eval 3: the LLM-alone baseline. One prompt holds a numbered batch of ingredient lists.
+const BASELINE_PROMPT = `You are checking food ingredient lists for the 9 US major food allergens: milk, egg, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans, sesame.
+For each numbered ingredient list, say which of these allergens it contains. Use only these ids: milk, egg, fish, crustacean, tree_nut, peanut, wheat, soy, sesame.
+Return only JSON: {"results":[{"n":1,"allergens":["milk","wheat"]}, ...]} with one entry per list, in order.`;
+registerDevOp('llmAllergens', async ({ labels, model }) => {
+  const { chat } = await import('@forge/llm');
+  const list = (labels as { id: string; text: string }[]).map((l, i) => `${i + 1}. ${l.text}`).join('\n\n');
+  const t0 = Date.now();
+  const res: any = await chat({ model: model ?? 'claude-haiku-5-5', temperature: 0, max_completion_tokens: 4000, messages: [{ role: 'system', content: BASELINE_PROMPT }, { role: 'user', content: list }] } as any);
+  const c = res?.choices?.[0]?.message?.content;
+  const text = typeof c === 'string' ? c : Array.isArray(c) ? c.map((p: any) => p?.text ?? '').join('') : '';
+  let parsed: any = null;
+  try {
+    const t = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    parsed = JSON.parse(t);
+  } catch {
+    return { error: 'unparseable', text: text.slice(0, 500), ms: Date.now() - t0, usage: res?.usage };
+  }
+  const out = (labels as { id: string }[]).map((l, i) => ({ id: l.id, allergens: (parsed.results ?? []).find((r: any) => r.n === i + 1)?.allergens ?? null }));
+  return { results: out, ms: Date.now() - t0, usage: res?.usage, model: model ?? 'claude-haiku-5-5' };
+});
+
 import api from '@forge/api';
 registerDevOp('twg', async ({ accountId, query, variables, operationName }) => {
   const res = await api.asUser(accountId).requestTeamworkGraph(query, variables ?? {}, operationName);
