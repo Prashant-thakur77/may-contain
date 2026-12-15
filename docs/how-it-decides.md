@@ -677,8 +677,9 @@ is read as precautionary, so peanut is precautionary-only and milk, soy and whea
 The real-label and swap numbers below measure the frozen evaluation rules (`eval/rules.py`, sha1
 `<!-- n:rules_sha1 -->2dd05ac3<!-- /n -->`), which `packages/rules/src/legacy.ts` reproduces exactly (the
 golden test checks every one of the 2,645 labels). The YAML tables the app runs today are a later
-version of the same approach; they are scored on the development half only (`eval/results_v2_dev.json`),
-not on the held-out test half. The test half has <!-- n:test_labels -->1,322<!-- /n --> real US labels
+version of the same approach, improved on the development half and then run on the test half once
+(`eval/results_v2_test.json`): <!-- n:v2_recall -->99.1%<!-- /n --> of declared allergens found, <!-- n:v2_missed -->28<!-- /n --> missed, <!-- n:v2_extra -->2.9<!-- /n -->
+extra flags per 100 labels. The test half has <!-- n:test_labels -->1,322<!-- /n --> real US labels
 with <!-- n:test_declared -->2,956<!-- /n --> declared allergens.
 
 ### A keyword list

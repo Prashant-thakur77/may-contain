@@ -37,3 +37,11 @@ video/film/public/*.png
 video/node_modules/
 video/*.mp4
 video/work/
+
+# Planning notes, kept locally
+docs/PLAN.md
+docs/PROGRESS.md
+docs/r8_forge.md
+docs/r9_food.md
+.design/
+video/RULES.md

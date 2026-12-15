@@ -12,7 +12,7 @@ that word moving through the business, and the app is what catches it on the way
 ## 1. The world: moveable type and the label plate
 A label is set from type before it prints. The film's world is a type case and a label plate: lead sorts, a
 composing stick, the CONTAINS line as a row of slugs, proof paper, hairline rules, the CMYK colour bar from the
-site. Palette and type come from the product's own design system (.design/DESIGN.md): paper `#f4efe3`, ink
+site. Palette and type come from the product's own design system: paper `#f4efe3`, ink
 `#1d1b16`, hold red `#b3141b` used only when something is held, release green `#064638`, ask ochre `#bf9501`,
 plates C `#059df3` M `#af1f66` Y `#bf9501`. Display: Instrument Serif. Packet voice: Archivo 900 at width 62,
 caps. Codes and figures: Doto. Texture: paper grain and a faint halftone. Story beats are warm and close (bakery

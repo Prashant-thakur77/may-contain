@@ -388,7 +388,7 @@ There are two rule sets in the repository, on purpose.
 | Markets | US, EU, UK, CA, ANZ | US only, 9 allergens (shellfish as one group) |
 | Version | `RULES_VERSION` (SHA-1 prefix of the generated JSON) | SHA-1 of `eval/rules.py`, stored in `eval/rules.frozen.sha1` |
 | TypeScript | `src/engine.ts` with `src/generated/table.ts` | `src/legacy.ts`, an exact port |
-| Scored on | The development half (`npm run eval:v2`) | The test half, once, after it was frozen |
+| Scored on | The development half while tuning (`npm run eval:v2`), then the test half once (`eval/results_v2_test.json`) | The test half, once, after it was frozen |
 | May change | Yes, with the steps above | No |
 
 **The frozen-rules SHA-1 process.**

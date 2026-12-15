@@ -18,7 +18,7 @@ The UI picks a surface from `view.getContext()`:
 
 Who may call a resolver: "any user" means anyone who can open the app; "admin" means a Jira admin
 (`isJiraAdmin`, checked as the calling user); "coordinator" means a Jira admin or anyone who can browse the Label
-print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line that names no one means any user.
+print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line that names no one means any user. Pages that show recipes, labels and supplier statements (label check, register, matrix, questionnaire, proof check, statements, recall watch, what-if, on-site re-run) need a coordinator.
 
 ## Start / demo
 
@@ -34,9 +34,11 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 
 ## Holds (global page)
 
-- `listHolds({line?, supplier?, allergen?, includeAnswered?})` → `{holds: HoldRow[], passes: PassRow[], filters: {lines, suppliers, allergens}, enforced: boolean, settingsUrl?}`
+- `listHolds({line?, supplier?, allergen?, includeAnswered?})` → `{holds: HoldRow[], passes: PassRow[], waiting: WaitingRow[], filters: {lines, suppliers, allergens}, enforced: boolean, settingsUrl?}`
   - `HoldRow`: `{id, issueKey, issueUrl, product, line, supplier, allergen, allergenLabel, kind: 'allergen'|'unknown', state, openedAt, ageMinutes, owner: Person, backup?: Person, escalated: boolean, evidence: Evidence, requestKey, noOwner?}`. `noOwner` is true when no rule found an owner (the hold went to the admin who set up the app, or to nobody); the page then shows "No owner found: set a backup in Settings" with a link to `settingsUrl`.
   - `PassRow`: `{changeId, requestKey, requestUrl, at, reason}`
+  - `WaitingRow`: `{changeId, requestKey, requestUrl, at, status: 'needs_input'|'error', reason}`: supplier changes that are not finished and wait for a person.
+  - Rows in projects the caller cannot browse are left out.
 - `getRealtimeToken()` → `{channel: 'mc-holds', token}`; the page subscribes with `realtime.subscribeGlobal(channel, cb, {token})`. Events: `{type: 'hold-opened'|'hold-answered'|'pass'|'demo', ids: string[]}`. On any event the page re-calls `listHolds`. If subscribing fails, poll every 10 s.
 
 ## Answer panel (print job)
@@ -44,6 +46,7 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 - `getAnswerPanel({issueKey})` → `{job: {issueKey, status, product, gtin, labelVersion}, label: {ingredients, containsLine, palLine}, holds: HoldDetail[], history: AnswerRow[], scanUrl, canAnswer, enforced, settingsUrl?}`
   - `HoldDetail`: `HoldRow + {question, ownerReason, ruleHits: RuleHit[], proposedContainsLine, proposedIngredients, fixForm: 'contains_line'|'emphasis', fixNote?, beforeIngredients, afterIngredients, labelUpdate?: {issueKey, url, done}}`. For EU and UK sites `fixForm` is `'emphasis'`: `proposedContainsLine` is empty and `proposedIngredients` is the new ingredient list with every allergen marked `**like this**`. For US, CA and ANZ `fixForm` is `'contains_line'`.
 - `answerHold({holdId, choice: 'change_label'|'reject'|'not_affected', reason?, containsLine?, ingredients?, precautionary?})` → `{ok, refused?: {reason, citation}, hold: HoldDetail}`. A `change_label` answer whose allergen appears only in `precautionary` is refused. On EU and UK sites the fix is `ingredients` (default: the proposed list); it is refused unless every allergen the change adds is emphasised everywhere it appears in the list, and a Contains line does not count. On US, CA and ANZ sites the fix is `containsLine`. Both checks use the site's custom synonyms.
+- `linkPrintJob({issueKey, productId})` → `{held}` (coordinator who can browse the job). For a print job made by hand: links it to a product and checks it against every open change. Until then `getAnswerPanel` returns `choose: {id, name, gtin}[]` instead of holds.
 - `completeLabelUpdate({holdId})` → marks the linked Label update item Done and makes the new label version current, then releases the job.
 - `reopenHold({holdId, reason})`
 
@@ -54,6 +57,10 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 - `confirmExtraction({changeId})`
 - `fixField({changeId, path, value})` → re-runs stages 5–8, returns the new panel
 - `retryChange({changeId})`
+- `addNoteText({changeId, text})`: adds text from something the app could not read (3 to 40,000 characters) and reads the note again. Earlier field fixes do not carry over.
+- `checkedByHand({changeId, reason})`: finishes a change that is waiting for a person (`needs_input`), with what they checked. Open holds stay open.
+- `getChangePanel` also returns `repeats: {requestKey, url}` when this request holds the same note as an earlier one; the rest of the panel is then the first request's.
+- The calls that change anything need permission to edit the request in Jira, or a Jira admin.
 
 ## Glance
 
@@ -63,7 +70,7 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 
 - `lookupGtin({gtin})` → `{product, labelVersion, recipeText (the recipe as it will be, with open changes applied), declared: string[], openChanges: {allergen, requestKey}[]} | null`
 - `savePacketCheck({gtin, issueKey?, ocrText, result, photoKey?})` → `{id}`
-- `photoUploadUrls({allObjectMetadata: [{length, checksum, checksumType}]})` → a raw map of presigned URL → `{key, checksum}` (not the `{ok, data}` wrapper), called by the bridge's `objectStore.upload`. Any user. Accepts one photo of at most 8 MB, under the key `packet/{date}/ph-{uuid}.jpg`, kept 30 days.
+- `photoUploadUrls({allObjectMetadata: [{length, checksum, checksumType}]})` → a raw map of presigned URL → `{key, checksum}` (not the `{ok, data}` wrapper), called by the bridge's `objectStore.upload`. Coordinators; anyone else gets an empty map. Accepts one photo of at most 8 MB, under the key `packet/{date}/ph-{uuid}.jpg`, kept 30 days.
 
 ## Results
 
@@ -75,6 +82,7 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 - `getSettings()` / `saveSettings(Settings)`: `{market, declareRefinedOils, escalationMinutes, backupOwners: {[line]: accountId}, defaultBackup, trustedSupplierDomains: string[]}`. `getSettings` also returns `names` (display names for those ids) and `lines` (the product lines on file).
 - `findPeople({query})` → `{accountId, displayName}[]`: up to 8 people on the site whose name matches, for choosing owners.
 - `previewImport({kind, csv})` → `ImportPreview` (coordinator; checks every row and writes nothing); `runImport({kind, csv})` → `ImportResult` (admin; writes nothing while any row has a problem). `kind` is `ingredients`, `products`, `recipes`, `labels` or `printjobs`; formats in [import-formats.md](import-formats.md).
+- `getInventory()` → `{items, canRemove}` (coordinator): what is loaded, each item with the reason it cannot be removed, if any. `removeItem({kind, id})` (admin) removes one imported ingredient or product that nothing uses, and returns the new inventory.
 - `listSynonyms()` / `addSynonym({allergen, term})` / `removeSynonym({id})`. Every change is audited.
 - `runSelfTests()` → `{checks: {id, label, state: 'ok'|'warn'|'fail', detail}[]}` (SQL, Assets, Teamwork Graph, validator, LLM)
 - `checkText({text})` → the rules package's `Analysis` for the text in the site's market, with the site's custom synonyms (allergens, hits with rule and source, unknowns, notes). Reads only.

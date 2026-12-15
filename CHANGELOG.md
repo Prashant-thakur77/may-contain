@@ -2,9 +2,35 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
-## Unreleased
+## 2.2.0 (production), 15 Dec 2026
 
-Nothing yet.
+**Nothing passes unread**
+- Word and Excel specifications are read as well as text and PDF. Anything that could not be read (a scan, a photo, a
+  file over the limit) is listed on the request, and the change waits until a person pastes the text or records what
+  they checked. Labels on hold lists these unfinished changes.
+- A change that is already in the recipe on file is still compared with every printed label, in the pipeline and in
+  the what-if preview.
+- Once a Label update is open, one answer settles every open change it covers on that print job.
+
+**The print gate**
+- A print job made by hand, or after the change came in, is asked the product's open questions. A job whose product is
+  unknown asks for it first, and cannot be sent to print until it has been checked.
+- A hold property changed outside the app is put back every few minutes.
+- Deleting a print job or a Label update in Jira settles or re-opens its questions.
+
+**Fewer surprises**
+- The same note sent twice points to the first request instead of looking like an empty one.
+- Setup continues after a temporary Jira error, and can be run again after a failure without leftovers getting in the
+  way.
+- Single imported ingredients and products can be removed from the Import page when nothing uses them.
+
+**Access**
+- Recipes, labels, the matrix, supplier statements and recall matches are shown only to people who can see the Label
+  print project, on the pages and in Rovo.
+
+**Rules**
+- More names and spellings, species named where a market asks for them, and only real declarations read from a label.
+  The tables were scored on the held-out half of the labels once; the Results page shows them beside the frozen rules.
 
 ## 2.1.0 (production), 15 Dec 2026
 

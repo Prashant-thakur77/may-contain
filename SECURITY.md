@@ -18,9 +18,10 @@ attacker could do with it. We aim to reply within 7 days.
 
 ## How the app is built to limit harm
 
-- It runs on Atlassian's Forge platform with no egress and is eligible for Runs on Atlassian.
+- It runs on Atlassian's Forge platform with no outside calls; the release build is eligible for Runs on Atlassian.
 - Resolvers check the calling user: admin-only actions use the Jira admin check; answers check the owner, backup or
-  admin; Rovo actions filter results by the user's Jira permissions.
+  admin; pages and Rovo actions show only what the user can see in Jira, and recipes, labels and statements need access to the
+  Label print project.
 - The model only copies quoted fields; code checks every quote against the note, and allergen decisions come from a
   fixed rule package.
 - Packet photos leave the phone only when the user ticks Save photo, and are kept 30 days.

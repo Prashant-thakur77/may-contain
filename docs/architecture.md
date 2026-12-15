@@ -142,7 +142,7 @@ Score for rule 3: `2·edited the job in 90 days (changelog) + 1·commented in 90
 Graph)`. The formula also has `+3·approved`, but anyone with an approval is already chosen by rule 2. Ties
 go to the most recent activity. Bots and app accounts are excluded.
 
-**Teamwork Graph fallback (docs/spikes.md, S6).** The persisted Cypher query from the plan could not be
+**Teamwork Graph fallback ([spikes.md](spikes.md), S6).** The persisted Cypher query first intended could not be
 registered (`cypherQuery` is restricted), so the app uses curated queries (`jiraWorkItemComments`,
 `atlassianUserWorkItems`, `atlassianUserInTeams`, `atlassianTeamMembers`) plus the Jira changelog. Graph
 calls run as `asUser(accountId)` (offline impersonation) for the person who sent the change, or else the

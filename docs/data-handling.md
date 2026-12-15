@@ -15,6 +15,7 @@ permissions it asks for. Checked against the code on 15 Dec 2026.
 | Forge SQL: `hold` | Print job, product, allergen, evidence (supplier's quote, before/after ingredient text, rule hits), owner and backup account ids, state, timestamps | Until Remove demo or uninstall | As above |
 | Forge SQL: `packet_check` | GTIN, print job, OCR text (cut at 60,000 characters), verdict JSON, photo key if saved, account id | Until Remove demo or uninstall | As above |
 | Forge SQL: `answer`, `change_event`, `audit` (insert-only) | Who answered what and why, with the proposed Contains line (US, CA, ANZ) or the proposed ingredient list with allergens marked `**like this**` (EU, UK, column `new_ingredients`); every pipeline stage summary (including dropped field values and quotes from the note); settings saves, synonym changes, field fixes, confirmations, refused label fixes | **Kept by Remove demo**; until uninstall | As above |
+| Forge SQL: `pending_question` | A question nobody could be asked yet: product, change, allergen and its evidence, so the next print job of that product is held for it | Until it is settled, Remove demo or uninstall | The app's functions; shown on the label check |
 | Forge SQL: `synonym` | Custom allergen synonyms, who added them; removal sets `removed = 1` | Kept by Remove demo | As above |
 | KVS | `settings` (market, refined-oil policy, escalation minutes, backup owner account ids per line, default backup, trusted domains); `demo:manifest` (ids of everything the demo created); `demo:state`; `site:cloudId`; `site:url` | `demo:manifest` is deleted by Remove demo; the rest stays until uninstall | App functions |
 | Object Store `photos` | A packet photo, only when the user ticks "Save photo (30 days)" and taps Report | 30 days (`ttlSeconds` on the upload URL) | App functions; the key is stored in `packet_check.photo_key` |
@@ -36,15 +37,17 @@ customer, consumer or health data is collected.
 
 | Action | Who the code allows |
 | --- | --- |
-| Open the global page, Labels on hold, Results, packet check | Any user who can open the app; `listHolds` returns every open hold, read from SQL as the app, not filtered by Jira project permissions |
-| Read a panel (`getAnswerPanel`, `getChangePanel`, `getGlance`) | Any user who can invoke the resolver; the issue key comes from the payload when one is given, otherwise from the panel's context |
+| Open the global page and its Labels on hold, Results and packet check pages | Any user who can open the app. Holds, passes and waiting changes are listed only for projects the person can browse |
+| Read a panel (`getAnswerPanel`, `getChangePanel`, `getGlance`) | The panel's own issue, or another issue key only if Jira says the calling user can browse it |
 | Answer, complete a label update, re-open | The hold's owner, its backup, or a Jira admin (stored as `override`) |
-| Build or remove the demo, set up the projects for your own data, keep the projects and remove the demo data, add film data, import data (`runImport`), save settings, change synonyms | Jira admins (`isJiraAdmin`, checked as the calling user) |
+| Build or remove the demo, set up the projects for your own data, keep the projects and remove the demo data, add film data, import data (`runImport`), save settings, change synonyms, remove an imported item (`removeItem`), look people up for Settings | Jira admins (`isJiraAdmin`, checked as the calling user) |
 | Check an import without writing it (`previewImport`), open or finish a label-check Label update, record a precautionary reason, change statement dates, request or record a reconfirmation, check a supplier's reply, request a reconfirmation from a recall, export the audit record | A coordinator: a Jira admin, or anyone who can browse the Label print project (`requireCoordinator`) |
-| Read the label check, precautionary register, allergen matrix, questionnaire, supplier statements, recall watch; run the proof check, what-if preview or a pasted recall check | Any user who can open the app; the label check and statements hide issue keys in projects the user cannot browse. These reads create nothing |
+| Read the label check, precautionary register, allergen matrix, questionnaire, supplier statements, recall watch; run the proof check, what-if preview, a pasted recall check or the on-site re-run | A coordinator. These pages show recipes, labels and supplier statements. They create nothing, and issue keys in projects the person cannot browse are hidden |
+| Look up one product by its barcode in the packet check (`lookupGtin`) | Any user who can open the app. It returns that product's name, printed label and recipe text |
+| Link a print job to a product (`linkPrintJob`), see what is loaded (`getInventory`), send a supplier change from the app, save a packet check that is not tied to a print job, save a photo | A coordinator; linking also needs to be able to browse the job |
 | Read settings | Any user (returns backup owner ids and names) |
-| Fix a field, confirm an extraction, retry a change | Any user who can invoke the resolver; every fix and confirmation is audited |
-| Rovo agent and MCP tools | Anyone who can use the agent or the MCP tools; the four actions are read-only and read SQL as the app |
+| Fix a field, confirm an extraction, retry a change, add text that could not be read, record a check by hand | People who can edit the supplier request in Jira, or a Jira admin; every one is audited |
+| Rovo agent and MCP tools | Anyone who can use the agent or the MCP tools; every action is read-only. Holds are filtered by what the asking person can browse; answers about recipes, supplier switches and recalls need a coordinator. Checking a pasted text uses no site data |
 
 ## What is sent to the model
 
@@ -52,8 +55,9 @@ Stage 3 calls `chat()` from `@forge/llm` (manifest module `llm`). Forge LLM runs
 platform; the app makes no call to an outside model provider.
 
 **Sent:** a fixed instruction prompt and the note text, wrapped as `Supplier note: <<< … >>>`. The note text
-is what stage 2 assembled: the request summary and description, `text/*` attachments under 200 KB, and the
-text layer of PDF attachments (up to 5 MB, first 20 pages). If the reply does not validate, one repair
+is what stage 2 assembled: the request summary and description, text attachments under 200 KB, the text of Word
+and Excel files up to 5 MB, the text layer of PDF attachments (up to 5 MB, first 20 pages), and text a person pasted
+in the change panel. At most 50,000 characters are kept; anything left out is listed on the request. If the reply does not validate, one repair
 request also sends back the model's own reply and the validation error.
 
 **Never sent:** recipes, ingredient lists, label texts, products or GTINs, other notes, account ids, display
@@ -142,19 +146,13 @@ page calls `listHolds` again through a resolver.
 | `read:jira-user` (impersonation allowed) | Display names, and account type and active flag for owner picking |
 | `manage:jira-configuration` | Create and delete the demo's statuses, workflows (with the validator), issue types, schemes, and screen fields |
 | `manage:jira-project` | Create and delete projects SUP and LP |
-| `manage:jira-webhook` | No code path that needs it was found (see the note below) |
 | `read:servicedesk-request`, `write:servicedesk-request` | Find the service desk, create requests, public reply on Reject |
-| `manage:servicedesk-customer` | No code path that needs it was found (see the note below) |
 | `read:requesttype:jira-service-management`, `write:requesttype:jira-service-management` | List, create and delete the "Supplier change" request type |
 | `read:servicedesk:jira-service-management` | Service desk lookup and the Assets workspace id (`/rest/servicedeskapi/assets/workspace`) |
 | `read/write:cmdb-schema`, `read/write:cmdb-type`, `read/write:cmdb-attribute`, `read/write:cmdb-object`, `read:cmdb-config`, `delete:cmdb-schema` | Create the demo schema, object types, attributes and objects; AQL reads for the hourly sync; reference types; delete the schema on removal |
 | `delete:cmdb-object:jira` | No direct call; objects are removed with the schema |
 | `read:graph:issue:jira`, `read:graph:project:jira`, `read:graph:user:atlassian` (impersonation allowed) | Teamwork Graph queries for owner picking and escalation, run as a person |
 | `storage:app` | KVS, Forge SQL and Object Store |
-
-Note: `manage:jira-webhook`, `manage:servicedesk-customer` and `delete:cmdb-object:jira` have no matching
-call in `src/`. They are candidates for removal before the production deploy; removing a scope changes the
-app's permissions, so it should be tested on a fresh install.
 
 ### Content security
 
@@ -174,7 +172,6 @@ developer's machine, not in the app.
 
 ## Runs on Atlassian
 
-`npx forge eligibility -e development` on 15 Dec 2026 reported that version 4.6.0 deployed to development is
-**not eligible**, for one reason: "App is using a webtrigger module that can egress data". That module is
-`mc-dev`, the development-only web trigger, which is removed before the production deploy. The production
-version's eligibility has not been checked yet.
+`npx forge eligibility -e production` on 15 Dec 2026 reported that version 2.2.0, deployed to production, is
+**eligible**. The development build is not, for one reason: `mc-dev`, a development-only web trigger that
+`scripts/deploy-release.mjs` leaves out of every release.

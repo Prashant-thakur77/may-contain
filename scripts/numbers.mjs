@@ -54,6 +54,16 @@ const V = {
   rules_sha1: readFileSync(join(root, 'eval', 'rules.frozen.sha1'), 'utf8').trim().split(/\s+/)[0].slice(0, 8),
 };
 
+// The rule tables the app runs (packages/rules), scored once on the same test half.
+const v2 = j('eval/results_v2_test.json');
+if (v2) {
+  const a = v2.may_contain_rules_v2, b = v2.may_contain_rules_v2_declare_refined_oils;
+  Object.assign(V, {
+    v2_found: int(a.found), v2_recall: pct(a.recall), v2_missed: String(a.missed), v2_extra: String(a.extra_per_100), v2_hard_found: String(a.hard_found),
+    v2_ro_recall: pct(b.recall), v2_ro_missed: String(b.missed), v2_ro_extra: String(b.extra_per_100),
+  });
+}
+
 const e5 = j('eval/results/eval5_recalls.json');
 if (e5) {
   const c = e5.counts.query_used;

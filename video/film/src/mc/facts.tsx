@@ -112,7 +112,7 @@ export const Split: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs }> =
       <div style={{ position: "absolute", left: 1000, top: 100, width: 800, clipPath: `inset(0 ${100 - wipe * 100}% 0 0)` }}>
         <div style={{ display: "inline-block", background: C.release, color: C.raised, padding: "10px 22px 8px", fontFamily: F.sans, fontWeight: 800, fontSize: 32 }}>Rules package · decides</div>
         <div style={{ marginTop: 26, padding: "26px 30px", background: C.raised, border: `2px solid ${C.ink}`, fontFamily: F.sans, fontSize: 32, lineHeight: 1.45 }}>
-          <div style={{ fontFamily: F.dots, fontWeight: 800, fontSize: 30, letterSpacing: "0.04em" }}>RULE peanut.name</div>
+          <div style={{ fontFamily: F.dots, fontWeight: 800, fontSize: 30, letterSpacing: "0.04em" }}>RULE peanut.name.peanut</div>
           <div>matched “<b>PEANUTS</b>” in the new ingredient</div>
           <div style={{ marginTop: 12, ...PACKET, fontSize: 44 }}>New: Peanut · Gone: Soy</div>
           <div style={{ marginTop: 12, fontSize: 26, color: C.quiet }}>Source: FDA Food Allergies (FALCPA, FASTER Act)</div>

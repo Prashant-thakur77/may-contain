@@ -1,4 +1,4 @@
-// The product's own design system (.design/DESIGN.md): proof paper, warm ink, one red that only means held.
+// The product's own design system: proof paper, warm ink, one red that only means held.
 import { loadFont } from "@remotion/fonts";
 import { staticFile } from "remotion";
 

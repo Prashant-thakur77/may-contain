@@ -22,20 +22,20 @@ customer with a peanut allergy died. Fault is disputed
 
 Eleven people were told. Nobody was asked.
 
-It is not rare. FDA staff who studied allergen recalls named "allergen information not carried from an
-ingredient to the final label, often because a supplier changed its formulation" as the third most common root
-cause ([Food Safety Magazine](https://food-safety.com/articles/4312-learning-from-fda-food-allergen-recalls-and-reportable-foods)).
+It is not rare. FDA staff who studied allergen recalls ranked "failure to carry forward allergen
+information from an ingredient to the final product label" as the third most common cause ([Food Safety Magazine](https://food-safety.com/articles/4312-learning-from-fda-food-allergen-recalls-and-reportable-foods)).
 Recall tools start after the food ships. We wanted something that starts before the label prints, in the place
 where supplier requests and print jobs already live.
 
 ## What it does
 
-A supplier change arrives in Jira Service Management as typed text, a pasted email or a PDF. The model copies
+A supplier change arrives in Jira Service Management as typed text, a pasted email, or a PDF, Word or Excel file. The model copies
 out what changed, and every field must quote the note word for word; code drops any field whose quote is not
 there. A rule table with a source for every row then compares the recipe before and after with the printed
 Contains line. If an allergen is new and undeclared, every affected print job goes On hold, one owner is picked
 (label owner, last approver, a recent contributor found through Teamwork Graph, then the line's backup), and
-that person gets one question with the evidence attached. Send to print is blocked until they answer.
+that person gets one question with the evidence attached. Jira refuses Send to print until they answer. Anything the app could not read is listed, and the change waits for a
+person instead of passing.
 
 The answer panel offers three answers. Change the label comes with the new Contains line already written by
 the rules; a label that only adds "may contain peanuts" is refused when the recipe contains peanut. Reject the
@@ -85,7 +85,7 @@ outside egress, and the packet check's OCR and barcode reader ship as app resour
 
 The model and the rules have separate jobs. The model reads the note into fields with quotes, and its schema
 has no allergen field. `packages/rules` is plain TypeScript with no Forge imports, so the same code runs in the
-functions, in the browser and in the evaluations. A golden test checks it against the frozen evaluation rules
+functions, in the browser and in the evaluations. It also holds an exact port of the frozen evaluation rules, which a golden test checks
 on 2,645 labels.
 
 The pipeline is a queue consumer with eight stages, each logged on the change's timeline. When the model is
@@ -98,11 +98,14 @@ events are insert-only.
 The rules were tuned on half of a public set of real US labels, frozen (sha1 <!-- n:rules_sha1 -->2dd05ac3<!-- /n -->)
 and run once on the other <!-- n:test_labels -->1,322<!-- /n -->.
 
-| | Keyword list | May Contain rules |
+| | Keyword list | Frozen rules |
 | --- | --- | --- |
 | Declared allergens found (of <!-- n:test_declared -->2,956<!-- /n -->) | <!-- n:kw_recall -->93.5%<!-- /n --> | <!-- n:mc_recall -->98.0%<!-- /n --> |
-| Hidden names found, like casein or semolina (of <!-- n:hard_declared -->191<!-- /n -->) | <!-- n:kw_hard_found -->0<!-- /n --> | <!-- n:mc_hard_found -->176<!-- /n --> |
+| Allergens the keyword list misses, like casein or semolina (of <!-- n:hard_declared -->191<!-- /n -->) | <!-- n:kw_hard_found -->0<!-- /n -->, by definition | <!-- n:mc_hard_found -->176<!-- /n --> |
 | New allergen caught in the supplier swap test | <!-- n:swap_kw_caught -->76.6% to 81.0%<!-- /n --> | <!-- n:swap_mc_caught -->93.8% to 95.0%<!-- /n --> |
+
+The app runs a later version of those tables, improved on the tuning half and then run on the test half once:
+<!-- n:v2_recall -->99.1%<!-- /n --> of declared allergens, <!-- n:v2_extra -->2.9<!-- /n --> extra flags per 100 labels.
 
 A model alone found <!-- n:llm_recall -->99.4%<!-- /n --> of declared allergens, more than the rules, but gave a
 different answer on <!-- n:llm_disagree_labels -->30<!-- /n --> labels across three identical runs and cites no
@@ -114,7 +117,7 @@ On <!-- n:e4_test -->80<!-- /n --> held-out supplier notes the app made the righ
 <!-- n:soak_notes -->525<!-- /n --> notes through the live app ended with <!-- n:soak_wrong -->0<!-- /n --> wrong
 outcomes, <!-- n:soak_lost -->0<!-- /n --> lost and <!-- n:soak_dup_holds -->0<!-- /n --> duplicate holds.
 
-The result against us: the rules still miss <!-- n:mc_missed -->59<!-- /n --> declared allergens on the test
+The result against us: the frozen rules miss <!-- n:mc_missed -->59<!-- /n --> declared allergens on the test
 labels, <!-- n:mc_missed_soy -->33<!-- /n --> of them soy from refined soybean oil, which US law exempts. Turning
 on Declare refined oils raises recall to <!-- n:ro_recall -->99.2%<!-- /n --> and extra flags to
 <!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. The app shows both and leaves the choice to the user.
@@ -151,7 +154,7 @@ evaluation could count invented fields, and the answer was zero.
 
 ## What's next
 
-Reading supplier portal attachments directly, linking the label update to the artwork file, and measuring
+Linking the label update to the artwork file, and measuring
 the packet check's camera flow on real phones. A scheduled reminder for overdue supplier statements, checking
 supplier replies as they arrive instead of on a button, and writing imported data to Assets.
 
@@ -161,7 +164,7 @@ supplier replies as they arrive instead of on a button, and writing imported dat
 2. Open Apps → May Contain. Expected: the self-test lines are green.
 3. Click Build the Hartwell Bakehouse demo. Expected after about a minute: "Ready", with links to the two new
    projects.
-4. Click Send a supplier change → Peanut swap. Expected within about 20 seconds: Labels on hold shows Harvest
+4. Click Send a supplier change → Peanut swap. Expected within about 30 seconds: Labels on hold shows Harvest
    Crunch Cookies and Honey Oat Bars on hold, with you as the owner.
 5. Open the first held print job and try Send to print. Expected: blocked, naming who must answer.
 6. In the May Contain panel, choose Change the label and try "may contain peanuts" only. Expected: refused,
@@ -172,13 +175,15 @@ supplier replies as they arrive instead of on a button, and writing imported dat
 8. Send Harmless change. Expected: nothing held, and a comment giving the reason.
 9. Write your own note. Create a request in the Supplier changes desk and paste any of these, or your own words:
    "From March our Seasoning 44 (item OST-644) will include whey powder for a creamier taste." (holds Sea Salt Crackers for
-   milk), "Vanilla extract is being replaced by natural flavouring in item OST-610." (asks the supplier),
+   milk), "Vanilla extract is being replaced by natural flavouring in item OST-610." (holds: the owner is told to
+   get a breakdown from the supplier),
    "Our cane sugar now comes from the second mill; nothing else changes." (passes, with the reason).
 10. Optional: open Label check and click Check all labels again. Expected: Cocoa Crunch Bars and Ginger Snaps
     red (a gluten-free claim with barley malt in the recipe; egg only in the "may contain" line), with the rule
     for each. Open Allergen matrix and click any cell to see why.
 11. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?"
-12. Remove demo deletes everything the demo created.
+12. Remove demo deletes the two projects and the demo's data. Answers and the audit record are kept. It is refused
+    once the site holds imported data.
 
 ## Bonus prizes
 

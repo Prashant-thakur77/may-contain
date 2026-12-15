@@ -9,7 +9,7 @@ Run on 14 Dec 2026 against the development environment on a Forge demo site
 - `forge site provision` creates a demo site with **Jira, Jira Service Management, Jira Customer Service and Product Discovery** licences, an **Assets workspace** (`GET /rest/servicedeskapi/assets/workspace` returns one id) and 25 sample projects (11 service desks).
 - The app user (`asApp()`) holds **Administer Jira** (`GET /rest/api/3/mypermissions?permissions=ADMINISTER`).
 - Project keys `SUP` and `LP` were free; `MC` was taken, so the demo never uses it.
-- A judge's free site may lack Assets: the builder checks the workspace endpoint and falls back to SQL-only master data (designed in PLAN.md).
+- A free site may lack Assets: the builder checks the workspace endpoint and falls back to SQL-only master data.
 
 ## S7: JSM from the app (PARTIAL PASS, fallback used for one step)
 
@@ -41,7 +41,7 @@ says so with exact clicks. The in-app path never depends on it.
 
 - `GET /jsm/assets/workspace/{wid}/v1/objectschema/list` as app: 200.
 - `POST …/objectschema/create` as app: **201**. The schema the app creates is usable by the app without any role grant: object types (`POST …/objecttype/create`), attributes (`POST …/objecttypeattribute/{typeId}`), objects (`POST …/object/create`) and `POST …/object/aql` all succeed as app.
-- So the role-grant step from PLAN.md is only needed when an admin wants May Contain to read a schema it did not create. The admin page still checks access and falls back to SQL-only mode on any failure.
+- So the role-grant step is only needed when an admin wants May Contain to read a schema it did not create. The admin page still checks access and falls back to SQL-only mode on any failure.
 
 ## S8: @forge/llm extraction (PASS)
 

@@ -8,8 +8,8 @@ the code that does it), a manual checklist that still needs a person, and the ga
 `static/ui/e2e/surfaces.spec.ts` (run with `npm run test:e2e -w @may-contain/ui`) loads each screen below in
 Chromium, in **light and dark** colour modes, with `prefers-reduced-motion: reduce` emulated. It runs axe
 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and fails on any **serious or
-critical** violation (moderate and minor ones are not failures) or any page error. 44 screens × 2 modes =
-88 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
+critical** violation (moderate and minor ones are not failures) or any page error. 46 screens × 2 modes =
+92 tests; the last run on 15 Dec 2026 passed all of them.
 
 | Screen | Surface (module) | State |
 | --- | --- | --- |
