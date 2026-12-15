@@ -51,6 +51,8 @@ modules:
           route: labels
         - title: Allergen matrix
           route: matrix
+        - title: Audit record
+          route: audit
         - title: Scan a packet
           route: scan
         - title: Results

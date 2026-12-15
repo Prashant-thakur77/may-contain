@@ -1,6 +1,6 @@
 // The coordinator's registers on the Hartwell demo data, exactly as "Build demo" writes it.
 import { describe, expect, it } from 'vitest';
-import { allergenMatrix, keepPal, labelCheck, labelCheckCsv, matrixCsv, palRegister, printedStyle, questionnaire, questionnaireCsv, statementRegister, toCsv, whatIf, NOT_A_CLAIM } from '../src/shared/registers';
+import { allergenMatrix, keepPal, labelCheck, labelCheckCsv, matrixCsv, palRegister, printedStyle, questionnaire, questionnaireCsv, statementRegister, toCsv, whatIf, NOT_A_CLAIM, auditCsv, auditDetail, AUDIT_NOTE } from '../src/shared/registers';
 import { demoSiteData } from '../src/shared/demoSiteData';
 import { PRODUCTS } from '../src/shared/catalog';
 
@@ -166,5 +166,44 @@ describe('statement register', () => {
 describe('CSV', () => {
   it('quotes commas and quotes, and neutralises formula cells', () => {
     expect(toCsv(['a', 'b'], [['x, y', 'say "hi"'], ['=1+1', '-2']])).toBe('a,b\r\n"x, y","say ""hi"""\r\n\'=1+1,\'-2\r\n');
+  });
+});
+
+describe('audit record', () => {
+  const view = {
+    from: '2026-12-01',
+    to: '2026-12-15',
+    generatedAt: '2026-12-15T10:00:00Z',
+    note: AUDIT_NOTE,
+    changes: [
+      {
+        requestKey: 'SC-1', receivedAt: '2026-12-15T09:00:00Z', status: 'held', supplier: 'Calder Ingredients', summary: 'Adds peanut',
+        fields: [{ label: 'New ingredient', value: 'roasted peanuts', quote: 'roasted peanuts' }],
+        rules: [{ allergen: 'Peanut', words: 'PEANUTS', ruleId: 'peanut.name.peanut', source: 'FDA' }],
+        holds: [{ issueKey: 'LP-1', product: 'Harvest Crunch Cookies', allergen: 'Peanut', owner: 'Jordan Reyes', openedAt: '2026-12-15T09:01:00Z', answers: [{ by: 'Jordan Reyes', at: '2026-12-15T09:05:00Z', choice: 'change_label', reason: 'Declare it', containsLine: 'Contains: Wheat, Peanut' }], labelUpdate: 'LP-9', releasedAt: '2026-12-15T09:30:00Z', state: 'answered' }],
+      },
+      { requestKey: 'SC-2', receivedAt: '2026-12-15T09:10:00Z', status: 'passed', supplier: 'Calder', summary: 'No allergen change', fields: [], rules: [], holds: [], passReason: 'No allergen change' },
+    ],
+    other: [{ at: '2026-12-15T09:20:00Z', kind: 'pal_register', by: 'Jordan Reyes', detail: 'Maple Pecan Bars: reason "shared line"' }],
+  };
+
+  it('writes one row per answer, pass and decision, every row the same width', () => {
+    const lines = auditCsv(view).trim().split('\r\n');
+    expect(lines).toHaveLength(5); // header, the answer, the pass, the decision, the note
+    expect(lines[1]).toContain('[quote: ""roasted peanuts""]');
+    expect(lines[1]).toContain('peanut.name.peanut');
+    expect(lines[1]).toContain('Change the label');
+    expect(lines[1]).toContain('LP-9');
+    expect(lines[2]).toContain('No allergen change');
+    expect(lines[3]).toContain('Precautionary line reason recorded');
+    expect(lines[4]).toContain('A record of each change and decision for your auditor');
+    const width = (l: string) => l.replace(/"(?:[^"]|"")*"/g, 'x').split(',').length;
+    for (const l of lines) expect(width(l)).toBe(20);
+  });
+
+  it('describes each decision in words and never claims more than it checks', () => {
+    expect(auditDetail('refused_fix', { contains: 'CONTAINS: WHEAT', precautionary: 'MAY CONTAIN PEANUTS', reason: 'Peanut is in the recipe' })).toBe('Contains "CONTAINS: WHEAT", precautionary "MAY CONTAIN PEANUTS": Peanut is in the recipe');
+    expect(auditDetail('label_fix_done', { issueKey: 'LP-9', containsLine: 'CONTAINS: WHEAT, EGG.' })).toBe('LP-9: new Contains line CONTAINS: WHEAT, EGG.');
+    expect(AUDIT_NOTE).not.toMatch(/compliant|audit-ready|guarantee|BRCGS|FSMA/i);
   });
 });

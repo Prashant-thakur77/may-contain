@@ -13,10 +13,10 @@ npm install
 
 | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- |
-| Backend (vitest, Node) | `npm run test:backend` | 68 in 11 files | 15 Dec 2026: all pass |
+| Backend (vitest, Node) | `npm run test:backend` | 70 in 11 files | 15 Dec 2026: all pass |
 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,154 in 7 files | 15 Dec 2026: all pass |
-| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 61 in 10 files | 15 Dec 2026: all pass |
-| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 57 | 15 Dec 2026: all pass |
+| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 64 in 11 files | 15 Dec 2026: all pass |
+| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 61 | 15 Dec 2026: all pass |
 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | Not re-run for this document |
 | Type check | `npm run typecheck` | | |
@@ -55,7 +55,7 @@ calls Jira or a model.
 | `pdf.test.ts` | 1 | Reads the text layer of a small generated PDF |
 | `complete.test.ts` | 10 | Breakdowns read from a later sentence ("The lemon paste contains sugar, lemon oil and egg white") are quoted spans and hold for egg; a given breakdown is left alone; a compound food with no breakdown is an open question; walnut replacing pecan holds even though tree nuts are declared; the same nut in another form holds nothing; a change the model marked "other" that names an ingredient is checked; an addition that names no item goes to the one item the rest of the note is about |
 | `film.test.ts` | 3 | Film data: 40 products with unique GTINs; every film label declares what the rules find today; the five film notes hold exactly nine film print jobs and no base demo product |
-| `registers.test.ts` | 18 | The coordinator's registers on the demo data as built: the label check finds exactly the seeded problems (Ginger Snaps egg only in "may contain", Oat & Raisin soy no longer in the recipe, Cheddar Rounds natural flavor, Cocoa Crunch gluten-free with barley malt, Maple Pecan precautionary line with no reason) and leaves every print-job product green; matched words name their ingredient; a supplier change turns a label red; CSV quoting and formula cells; the PAL register; the allergen matrix, its filters and the questionnaire; the what-if preview changes nothing; the statement register |
+| `registers.test.ts` | 20 | The coordinator's registers on the demo data as built: the label check finds exactly the seeded problems (Ginger Snaps egg only in "may contain", Oat & Raisin soy no longer in the recipe, Cheddar Rounds natural flavor, Cocoa Crunch gluten-free with barley malt, Maple Pecan precautionary line with no reason) and leaves every print-job product green; matched words name their ingredient; a supplier change turns a label red; CSV quoting and formula cells; the PAL register; the allergen matrix, its filters and the questionnaire; the what-if preview changes nothing; the statement register; the audit CSV (one row per answer, pass and decision, all the same width) and its wording |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |
 
 ## Rules package: `packages/rules/test/`
@@ -88,6 +88,7 @@ mock backend (`src/mocks/backend.ts`).
 
 | File | Tests | What it checks |
 | --- | --- | --- |
+| `src/__tests__/audit.test.tsx` | 3 | The audit record lists the peanut change with the fields read, both holds, the answer, reason and Label update; the live region announces the counts; the CSV has the quotes and rule ids; an empty range teaches; a reversed range is refused |
 | `src/__tests__/EvidenceCard.test.tsx` | 4 | Splitting a list into top-level ingredients; the changed ingredient is highlighted and matched words underlined at the hit span; fallback search inside the changed part; change-panel quote highlights at their spans |
 | `src/__tests__/answerFlow.test.tsx` | 2 | "May contain" is refused for a recipe allergen, the declared line is accepted, and the job is released after the label update; "Not affected" needs a reason and keeps it in the history |
 | `src/__tests__/filters.test.tsx` | 3 | Labels on hold filters by allergen, line and supplier; both names show on an escalated question; the empty state lists passes |
@@ -98,12 +99,12 @@ mock backend (`src/mocks/backend.ts`).
 
 ## UI end to end: Playwright
 
-### `npm run test:e2e -w @may-contain/ui` (57 tests)
+### `npm run test:e2e -w @may-contain/ui` (61 tests)
 
 Config `static/ui/playwright.config.ts`: starts Vite on `127.0.0.1:${MC_PORT:-5179}` (reuses a server that is
 already running), Chromium, the UI in mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
 
-- `e2e/surfaces.spec.ts`, 56 tests: 28 screens × light and dark. Each loads the screen with reduced motion,
+- `e2e/surfaces.spec.ts`, 60 tests: 30 screens × light and dark. Each loads the screen with reduced motion,
   checks `data-color-mode`, runs axe (WCAG 2.0/2.1 A and AA, 2.2 AA) and fails on any serious or critical
   violation or any page error, and saves a screenshot to `test-results/screens/`. Screens are listed in
   `docs/accessibility.md`.

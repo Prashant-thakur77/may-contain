@@ -426,6 +426,8 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 .mc-cell--unknown { background: ${s.discoveryBg}; color: ${s.discovery}; border-style: dashed; border-color: ${s.discovery}; }
 .mc-cell--none { color: ${s.subtlest}; cursor: default; }
 .mc-cell[aria-pressed='true'] { outline: 2px solid ${s.focus}; outline-offset: 1px; }
+.mc-list { margin: 0; padding-left: ${s.sp250}; }
+.mc-list li { margin: ${s.sp050} 0; }
 .mc-why { border: 1px solid ${s.border}; border-radius: ${s.r2}; padding: ${s.sp150}; background: ${s.sunken}; }
 .mc-qa td:nth-child(2) { white-space: nowrap; font-weight: ${s.wBold}; }
 .mc-errors li { margin: 0 0 ${s.sp050}; }

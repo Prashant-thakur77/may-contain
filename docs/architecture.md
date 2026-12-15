@@ -47,7 +47,7 @@ flowchart TD
 | `jira:issuePanel` | `mc-answer` | Answer panel on a print job: the question, evidence card, three answers, history, QR to the packet check | resource `ui`, function `resolver` |
 | `jira:issuePanel` | `mc-change` | Supplier change panel on a request: note with quote highlights, fields, dropped fields, diff, impact, stage timeline, Fix / Confirm / Retry | `ui`, `resolver` |
 | `jira:issueContext` | `mc-glance` | One-line status ("Allergen hold: Peanut · ask …") and a "Check packet" link; the surface the Jira mobile app shows | `ui`, `resolver` |
-| `jira:globalPage` | `mc-app` | Routes `start`, `holds`, `labels`, `matrix`, `scan`, `results` (`layout: blank`, own header and tabs in `AppShell.tsx`) | `ui`, `resolver` |
+| `jira:globalPage` | `mc-app` | Routes `start`, `holds`, `labels`, `matrix`, `audit`, `scan`, `results` (`layout: blank`, own header and tabs in `AppShell.tsx`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-setup` | Settings: market, refined oils, escalation time, backup owners, trusted domains, synonyms, self-test (`useAsConfig`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-start` | "Get started" page: renders the Start view (`useAsGetStarted`) | `ui`, `resolver` |
 | `jira:workflowValidator` | `mc-print-gate` | Expression validator on "Send to print": passes when `maycontain.hold` is missing or `open == 0`, otherwise returns the property's `message` | expression only, no function |
@@ -184,10 +184,11 @@ pipeline and decide nothing themselves: every allergen decision is a call into `
 | Piece | Where | What it does |
 | --- | --- | --- |
 | `checkLabel`, `parseClaims` | `packages/rules/src/claims.ts` | One label against a recipe: missing allergens, allergens only in "may contain" (FDA Q&A D.14), allergens declared but not in the recipe, vague ingredients, precautionary lines that name no allergen or have no recorded reason, free-from claims contradicted by the recipe or by "may contain", gluten-free claims with a gluten source (21 CFR 101.91 / Regulation (EU) 828/2014, below 20 ppm). Each finding has a rule id and a citation |
-| Pure register functions | `src/shared/registers.ts` | `labelCheck`, `palRegister`, `allergenMatrix`, `questionnaire` and CSV builders over `SiteData` (`src/shared/registerTypes.ts`). The same code runs in the resolvers and in the UI's mock backend |
+| Pure register functions | `src/shared/registers.ts` | `labelCheck`, `palRegister`, `allergenMatrix`, `questionnaire`, the audit wording (`auditDetail`) and CSV builders over `SiteData` (`src/shared/registerTypes.ts`). The same code runs in the resolvers and in the UI's mock backend |
 | Loader | `src/registers/data.ts` | Reads `SiteData` from Forge SQL in one go |
 | Label check resolvers | `src/registers/labelCheck.ts` | `getLabelCheck`, `openLabelFix` (a Label update work item in the Label print project with the findings and the Contains line from today's recipe), `completeLabelFix` (the new label version becomes current; a precautionary line that names a recipe allergen is dropped), `getPalRegister`, `savePalEntry` (each change is also an `audit` row). The `avi:jira:updated:issue` trigger completes a label-check Label update moved to Done |
 | Matrix resolvers | `src/resolvers/index.ts` | `getMatrix` (filters by line and supplier) and `getQuestionnaire` (one product: Contains, May contain, Ask the supplier, Not in recipe, each with the matched words, rule and source). Read-only |
+| Audit record | `src/registers/audit.ts` | `getAudit(from, to)`: supplier changes in the range (from `supplier_change.result_json`: fields with quotes, rule hits with sources, unknown parts), their holds and answers (`hold`, `answer`), the Label update key and the release time (`hold.answered_at`), and the `audit` rows in words. At most 400 days per request. Coordinators only; issue keys in projects the caller cannot browse are left out. Note that removing the demo clears `supplier_change` and `hold`, while `answer` and `audit` are kept |
 | Tables | `src/db/schema.ts` v015-v017 | `label_register` (precautionary-line reason, cross-contact source and claims per product), `statement_review` (supplier statement dates and reconfirmation requests), `label_fix` (Label updates opened from the label check) |
 
 Writes (Label update, register entries) need a Jira admin or someone who can browse the Label print

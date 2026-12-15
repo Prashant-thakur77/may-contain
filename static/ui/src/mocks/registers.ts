@@ -3,7 +3,7 @@
 import { analyze } from '@may-contain/rules';
 import { PRODUCTS } from '@shared/catalog';
 import { demoSiteData } from '@shared/demoSiteData';
-import { addDays, allergenMatrix, keepPal, labelCheck, palRegister, printedStyle, questionnaire, recipeOf, statementRegister, whatIf } from '@shared/registers';
+import { AUDIT_NOTE, addDays, allergenMatrix, keepPal, labelCheck, palRegister, printedStyle, questionnaire, recipeOf, statementRegister, whatIf } from '@shared/registers';
 import { contextFrom, validateImport, type ImportOp } from '@shared/importCsv';
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
@@ -152,7 +152,7 @@ function audit(w: MockWorld, from: string, to: string): AuditView {
         supplier: p.fields.find((f) => f.path === 'supplier')?.value ?? '',
         summary: p.passReason ?? (p.diff.added.length ? `Adds ${p.diff.added.map((a) => a.allergenLabel.toLowerCase()).join(', ')}` : p.diff.unknown.length ? 'Needs a breakdown' : p.status),
         fields: p.fields.map((f) => ({ label: f.label, value: f.value, quote: f.quote })),
-        rules: p.diff.added.flatMap((a) => a.hits.map((h) => ({ allergen: a.allergenLabel, words: h.matchedText, ruleId: h.ruleId, source: h.citation.label }))),
+        rules: [...p.diff.added.flatMap((a) => a.hits.map((h) => ({ allergen: a.allergenLabel, words: h.matchedText, ruleId: h.ruleId, source: h.citation.label }))), ...p.diff.unknown.map((u) => ({ allergen: 'Unknown', words: u.term, ruleId: 'unknown', source: u.reason }))],
         holds: hs.map((h) => {
           const as = answers.filter((a) => a.holdId === h.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
           return {
@@ -171,7 +171,7 @@ function audit(w: MockWorld, from: string, to: string): AuditView {
       };
     });
   const other = R().audit.filter((a) => Date.parse(a.at) >= lo && Date.parse(a.at) < hi);
-  return { from, to, generatedAt: new Date().toISOString(), changes, other, note: 'A record of each change and decision for your auditor. It covers allergen declarations only.' };
+  return { from, to, generatedAt: new Date().toISOString(), changes, other, note: AUDIT_NOTE };
 }
 
 type Handler = (p: Record<string, unknown>) => unknown;
@@ -226,7 +226,12 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
     },
     getMatrix: (p) => allergenMatrix(siteData(w), { line: (p.line as string) || undefined, supplier: (p.supplier as string) || undefined }),
     getQuestionnaire: (p) => questionnaire(siteData(w), String(p.productId)) ?? w.fail('not_found', 'That product is not in May Contain.'),
-    getAudit: (p) => audit(w, String(p.from), String(p.to)),
+    getAudit: (p) => {
+      if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can export the audit record.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(p.from)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.to))) w.fail('bad_date', 'Use dates in the form YYYY-MM-DD.');
+      if (String(p.to) < String(p.from)) w.fail('bad_range', 'The end date is before the start date.');
+      return audit(w, String(p.from), String(p.to));
+    },
     whatIf: (p) => {
       const statement = String(p.statement ?? '').trim();
       if (statement.length < 2) w.fail('empty', "Paste the alternate supplier's ingredient statement first.");

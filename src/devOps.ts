@@ -131,3 +131,9 @@ registerDevOp('matrix', async ({ line, supplier }) => {
   return { allergens: m.allergens.map((a) => a.id), products: m.products.map((r) => ({ name: r.name, cells: cell(r) })), ingredients: m.ingredients.length };
 });
 registerDevOp('questionnaire', async ({ productId }) => questionnaire(await loadSiteData(), productId));
+
+import { getAudit } from './registers/audit';
+registerDevOp('audit', async ({ accountId, from, to }) => {
+  const v = await getAudit(accountId, from, to);
+  return { changes: v.changes.map((c) => ({ key: c.requestKey, status: c.status, summary: c.summary, fields: c.fields.length, rules: c.rules.map((r) => r.ruleId), holds: c.holds.map((h) => ({ key: h.issueKey, allergen: h.allergen, answers: h.answers.map((a) => `${a.choice}:${a.by}`), labelUpdate: h.labelUpdate, releasedAt: h.releasedAt })) })), other: v.other.map((o) => `${o.kind}: ${o.detail}`) };
+});

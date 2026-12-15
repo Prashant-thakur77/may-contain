@@ -23,6 +23,7 @@ import type { Settings } from '../shared/types';
 import { loadSiteData } from '../registers/data';
 import { allergenMatrix, questionnaire } from '../shared/registers';
 import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry } from '../registers/labelCheck';
+import { getAudit } from '../registers/audit';
 
 const resolver = new Resolver();
 
@@ -304,5 +305,6 @@ define('getQuestionnaire', async (p) => {
   if (!q) throw new UserError('not_found', 'That product is not in May Contain.');
   return q;
 });
+define('getAudit', async (p, ctx) => getAudit(ctx.accountId, p.from, p.to));
 
 export const handler = resolver.getDefinitions();

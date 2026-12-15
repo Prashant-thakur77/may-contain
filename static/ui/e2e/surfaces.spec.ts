@@ -91,6 +91,8 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
     },
   },
   { name: 'matrix-empty', url: '?mock=mc-app&route=/matrix&seed=none', ready: '[data-testid=matrix-empty]' },
+  { name: 'audit', url: '?mock=mc-app&route=/audit&seed=answered-change', ready: '[data-testid=audit-change]' },
+  { name: 'audit-empty', url: '?mock=mc-app&route=/audit&seed=ready', ready: '[data-testid=audit-empty]' },
   {
     name: 'settings',
     url: '?mock=mc-setup&seed=ready',

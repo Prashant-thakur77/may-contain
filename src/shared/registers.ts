@@ -24,6 +24,7 @@ import type {
   StatementStatus,
   StatementView,
   WhatIfView,
+  AuditView,
 } from './registerTypes';
 
 export const NOT_A_CLAIM =
@@ -452,4 +453,80 @@ export function questionnaireCsv(q: QuestionnaireView): string {
 
 export function statementCsv(v: Pick<StatementView, 'rows'>): string {
   return toCsv(['Ingredient', 'Item code', 'Supplier', 'Statement', 'Statement date', 'Review by', 'Days left', 'Status', 'Products using it', 'Last request'], v.rows.map((r) => [r.ingredient, r.itemCode, r.supplier, r.statement, r.statementDate ?? '', r.reviewBy ?? '', r.daysLeft ?? '', r.status, r.usedIn, r.request?.key ?? '']));
+}
+
+// ---------- audit evidence ----------
+
+export const AUDIT_NOTE = 'A record of each change and decision for your auditor. It covers allergen declarations only, not the rest of the label.';
+
+const ANSWER_TEXT: Record<string, string> = { change_label: 'Change the label', reject: 'Reject the ingredient', not_affected: 'Not affected', override: 'Override by a Jira admin' };
+export const answerText = (choice: string) => ANSWER_TEXT[choice] ?? choice;
+
+const AUDIT_KIND: Record<string, string> = {
+  refused_fix: 'Proposed label refused',
+  fix_field: 'Read field corrected',
+  confirm_extraction: 'Read fields confirmed',
+  settings: 'Settings changed',
+  synonym_add: 'Custom synonym added',
+  synonym_remove: 'Custom synonym removed',
+  pal_register: 'Precautionary line reason recorded',
+  label_fix_opened: 'Label update opened from the label check',
+  label_fix_done: 'Label update from the label check done',
+  statement_dates: 'Statement dates changed',
+  reconfirm_requested: 'Supplier asked to reconfirm',
+  reconfirm_reply: 'Supplier reply checked',
+  reconfirmed: 'Statement reconfirmed',
+  import: 'Master data imported',
+};
+export const auditKindLabel = (kind: string) => AUDIT_KIND[kind] ?? kind.replace(/_/g, ' ');
+
+/** One readable line for an audit row's payload. */
+export function auditDetail(kind: string, p: any): string {
+  if (!p || typeof p !== 'object') return String(p ?? '');
+  const t = (v: unknown) => String(v ?? '').trim();
+  switch (kind) {
+    case 'refused_fix':
+      return `Contains "${t(p.contains)}"${p.precautionary ? `, precautionary "${t(p.precautionary)}"` : ''}: ${t(p.reason)}`;
+    case 'fix_field':
+      return `${t(p.path)} set to "${t(p.value)}"${p.requestKey ? ` on ${t(p.requestKey)}` : ''}`;
+    case 'pal_register':
+      return `${t(p.product)}: reason "${t(p.reason) || '(none)'}"${p.source ? `, source ${t(p.source)}` : ''}${p.claims ? `, claims ${t(p.claims)}` : ''}`;
+    case 'label_fix_opened':
+      return `${t(p.issueKey)} for ${t(p.product)}: ${t(p.proposed)}${Array.isArray(p.findings) && p.findings.length ? ` (${p.findings.join('; ')})` : ''}`;
+    case 'label_fix_done':
+      return `${t(p.issueKey)}: new Contains line ${t(p.containsLine)}`;
+    case 'statement_dates':
+      return `${t(p.ingredient || p.ingredientId)}: statement ${t(p.statementDate) || '-'}, review by ${t(p.reviewBy) || '-'}`;
+    case 'reconfirm_requested':
+      return `${t(p.requestKey)}: ${t(p.supplier)} asked to reconfirm ${t(p.ingredient)}`;
+    case 'reconfirm_reply':
+      return `${t(p.requestKey)}: reply checked${p.changeKey ? ` as ${t(p.changeKey)}` : ''}`;
+    case 'reconfirmed':
+      return `${t(p.ingredient || p.ingredientId)}: reconfirmed, review by ${t(p.reviewBy)}`;
+    case 'import':
+      return `${t(p.kind)}: ${t(p.rows)} rows (${t(p.creates)} new, ${t(p.updates)} updated)`;
+    case 'synonym_add':
+      return `"${t(p.term)}" means ${t(p.allergen)}`;
+    default: {
+      const s = JSON.stringify(p);
+      return s.length > 300 ? `${s.slice(0, 300)}...` : s;
+    }
+  }
+}
+
+/** One CSV row per decision: each hold answer, each pass, then each other recorded decision. */
+export function auditCsv(v: AuditView): string {
+  const rows: unknown[][] = [];
+  for (const c of v.changes) {
+    const fields = c.fields.map((f) => `${f.label}: ${f.value} [quote: "${f.quote}"]`).join('; ');
+    const rules = c.rules.map((r) => `${r.allergen}: "${r.words}" ${r.ruleId} (${r.source})`).join('; ');
+    const base = ['Supplier change', c.requestKey, c.receivedAt, c.supplier, c.summary, c.status, fields, rules];
+    if (!c.holds.length) rows.push([...base, '', '', '', '', '', '', '', '', c.passReason ?? '', '', '', '']);
+    for (const h of c.holds) {
+      const as = h.answers.length ? h.answers : [null];
+      for (const a of as) rows.push([...base, h.issueKey, h.product, h.allergen, h.owner, h.openedAt, a?.by ?? '', a?.at ?? '', a ? answerText(a.choice) : `Open (${h.state})`, a?.reason ?? '', a?.containsLine ?? '', h.labelUpdate ?? '', h.releasedAt ?? '']);
+    }
+  }
+  for (const o of v.other) rows.push(['Decision', '', o.at, '', auditKindLabel(o.kind), '', '', '', '', '', '', '', '', o.by, o.at, '', o.detail, '', '', '']);
+  return toCsv(['Record', 'Request', 'Received / at', 'Supplier', 'Change', 'Status', 'Fields read (with quotes)', 'Rule hits (words, rule, source)', 'Print job', 'Product', 'Allergen', 'Owner', 'Hold opened', 'Answered by', 'Answered at', 'Answer', 'Reason', 'New Contains line', 'Label update', 'Released at'], [...rows, ['Note', '', v.generatedAt, '', v.note, '', '', '', '', '', '', '', '', '', '', '', `Range ${v.from} to ${v.to}`, '', '', '']]);
 }
