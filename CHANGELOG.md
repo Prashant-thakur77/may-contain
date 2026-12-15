@@ -4,6 +4,10 @@ Versions are the app's Forge production versions. Dates are UTC.
 
 ## Unreleased
 
+Nothing yet.
+
+## 2.1.0 (production), 15 Dec 2026
+
 - Rovo and MCP action **Check a recall notice**: match a pasted recall notice, or the FDA allergen recalls shipped
   with the release, to your suppliers and ingredients. Read-only.
 - EU and UK label fixes: the fix is now the new ingredient list with each allergen marked **like this**, shown and
