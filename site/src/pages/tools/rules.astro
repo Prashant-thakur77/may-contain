@@ -9,7 +9,7 @@ import { ALLERGENS, MARKETS, MARKET_IDS, ALLERGEN_IDS } from '@may-contain/rules
       <div class="field"><label for="r-q">Look up an ingredient word</label><input id="r-q" value="semolina" autocomplete="off" spellcheck="false" /></div>
       <div class="out" data-out aria-live="polite"></div>
     </div>
-    <div class="table-scroll" style="margin-top:48px">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways" style="margin-top:48px">
       <table class="data grid-t">
         <caption>Allergens by market · ● regulated · ○ deliberately not, with the reason</caption>
         <thead><tr><th scope="col">Allergen</th>{MARKET_IDS.map((m) => <th scope="col" class="m">{m}</th>)}</tr></thead>

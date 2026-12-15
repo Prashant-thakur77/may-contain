@@ -27,7 +27,7 @@ const label = (k: string) => k.replace(/_/g, ' ');
           <div><b>{N.kw_recall}</b><span>found by a plain keyword list</span></div>
           <div><b>{N.mc_hard_found}<small>/{N.hard_declared}</small></b><span>hidden behind another name (keyword list: {N.kw_hard_found})</span></div>
         </div>
-        <div class="table-scroll" style="margin-top:40px">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways" style="margin-top:40px">
           <table class="data">
             <caption>Declared allergens on {N.test_labels} test labels</caption>
             <thead><tr><th></th><th class="num">Keyword list</th><th class="num">May Contain rules</th><th class="num">Rules, refined oils declared</th></tr></thead>
@@ -62,7 +62,7 @@ const label = (k: string) => k.replace(/_/g, ' ');
   <section class="section" id="swap" aria-labelledby="swap-t">
     <div class="wrap cols">
       <div class="side"><p class="label">Evaluation 2</p><h2 id="swap-t">The supplier swap test.</h2><p class="quiet">One ingredient in a real label is replaced by a compound ingredient from another real label that declares one allergen the first lacks. Three seeds of 1,000 changes.</p></div>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
         <table class="data">
           <thead><tr><th></th><th class="num">Keyword list</th><th class="num">May Contain rules</th></tr></thead>
           <tbody>

@@ -109,3 +109,19 @@ if (finale) {
     ScrollTrigger.create({ trigger: finale, start: 'top 70%', once: true, onEnter: () => tl.play() });
   }
 }
+
+// ---------- screen captures open full size ----------
+const zoom = document.getElementById('zoom') as HTMLDialogElement | null;
+if (zoom) {
+  const zi = zoom.querySelector<HTMLImageElement>('[data-zoom-img]')!;
+  document.querySelectorAll<HTMLImageElement>('.fig img[src^="/screens/"]').forEach((img) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'zoom-open'; btn.setAttribute('aria-label', `Open full size: ${img.alt}`);
+    img.parentElement!.style.position = 'relative';
+    img.parentElement!.appendChild(btn);
+    btn.addEventListener('click', () => { zi.src = img.src; zi.alt = img.alt; zoom.showModal(); lenis?.stop(); });
+  });
+  zoom.querySelector('[data-zoom-close]')!.addEventListener('click', () => zoom.close());
+  zoom.addEventListener('click', (e) => { if (e.target === zoom) zoom.close(); });
+  zoom.addEventListener('close', () => lenis?.start());
+}

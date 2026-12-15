@@ -33,10 +33,10 @@ const TOOLS = [
     </div>
   </section>
   <div class="cols wrap">
-    <div><a href="/" class="home" aria-label="Front page"><Logo size="lg" /></a><p class="quiet small">A Jira app that holds the label print job when a supplier change adds an allergen, and asks the one person who must answer.</p></div>
-    <nav aria-label="Pages"><h4>Pages</h4><ul>{PAGES.map((p) => <li><a href={p.href}>{p.title}</a></li>)}<li><a href="/privacy">Privacy and data</a></li></ul></nav>
-    <nav aria-label="Free tools"><h4>Free tools</h4><ul>{TOOLS.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
-    <div><h4>Proof</h4><ul class="facts">
+    <div><a href="/" class="home" aria-label="May Contain, front page"><Logo size="lg" /></a><p class="quiet small">A Jira app that holds the label print job when a supplier change adds an allergen, and asks the one person who must answer.</p></div>
+    <nav aria-label="Pages"><h2 class="fh">Pages</h2><ul>{PAGES.map((p) => <li><a href={p.href}>{p.title}</a></li>)}<li><a href="/privacy">Privacy and data</a></li></ul></nav>
+    <nav aria-label="Free tools"><h2 class="fh">Free tools</h2><ul>{TOOLS.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
+    <div><h2 class="fh">Proof</h2><ul class="facts">
       <li><b>{N.test_labels}</b> real labels tested</li>
       <li><b>{N.mc_hard_found} of {N.hard_declared}</b> hidden allergen names found</li>
       <li><b>{N.soak_notes}</b> notes in the soak, <b>{N.soak_wrong}</b> wrong outcomes</li>

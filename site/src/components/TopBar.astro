@@ -7,7 +7,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 <header class="topbar" style="view-transition-name: topbar">
   <nav class="plates" aria-label="Pages">
     {PAGES.map((p, i) => (
-      <a href={p.href} style={`--plate:${p.plate}`} aria-current={isCurrent(p.href) ? 'page' : undefined}>
+      <a href={p.href} aria-label={p.short} style={`--plate:${p.plate}`} aria-current={isCurrent(p.href) ? 'page' : undefined}>
         <i></i><span>{p.short}</span>
       </a>
     ))}
