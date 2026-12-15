@@ -110,6 +110,8 @@ export const confirmExtraction = (changeId: string) => call<unknown>('confirmExt
 export const fixField = (changeId: string, path: string, value: string) =>
   call<ChangePanel>('fixField', { changeId, path, value });
 export const retryChange = (changeId: string) => call<unknown>('retryChange', { changeId });
+export const addNoteText = (changeId: string, text: string) => call<unknown>('addNoteText', { changeId, text });
+export const checkedByHand = (changeId: string, reason: string) => call<unknown>('checkedByHand', { changeId, reason });
 
 // Glance
 export const getGlance = (issueKey: string) => call<GlanceView>('getGlance', { issueKey });
@@ -190,6 +192,8 @@ export const api = {
   confirmExtraction,
   fixField,
   retryChange,
+  addNoteText,
+  checkedByHand,
   getGlance,
   lookupGtin,
   savePacketCheck,

@@ -35,6 +35,8 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
   { name: 'answer-no-owner', url: '?mock=mc-answer&issue=LP-1&seed=no-owner', ready: '[data-testid=no-owner]' },
   { name: 'holds-no-owner', url: '?mock=mc-app&route=/holds&seed=no-owner', ready: '[data-testid=no-owner]' },
   { name: 'change-no-label', url: '?mock=mc-change&issue=SC-1&seed=no-label', ready: '[data-testid=unlabelled]' },
+  { name: 'change-unread', url: '?mock=mc-change&issue=SC-1&seed=unread', ready: '[data-testid=gaps]' },
+  { name: 'holds-waiting', url: '?mock=mc-app&route=/holds&seed=unread', ready: '[data-testid=waiting]' },
   { name: 'answer-changed-label', url: '?mock=mc-answer&issue=LP-1&seed=answered-change', ready: '[data-testid=label-update]' },
   { name: 'answer-not-affected', url: '?mock=mc-answer&issue=LP-1&seed=answered-not', ready: 'text=No open questions' },
   { name: 'answer-clear', url: '?mock=mc-answer&issue=LP-3&seed=peanut', ready: 'text=No open questions' },

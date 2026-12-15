@@ -6,6 +6,16 @@ import * as api from '../api';
 import { formatWhen } from '../lib/format';
 import { AllergenChip, Banner, ErrorState, JiraLink, Lozenge, Spinner, errorText, useResource } from '../components/ui';
 import { ArrowRight, Check, Pencil, Refresh } from '../components/icons';
+import { FinishReading } from './FinishReading';
+
+type Outcome = Panel['impact'][number]['printJobs'][number]['outcome'];
+const OUTCOME: Record<Outcome, { tone: 'neutral' | 'danger' | 'success'; text: string }> = {
+  held: { tone: 'danger', text: 'Held' },
+  passed: { tone: 'success', text: 'Passed' },
+  already_declared: { tone: 'neutral', text: 'Already declared' },
+  answered: { tone: 'neutral', text: 'Already answered' },
+  failed: { tone: 'danger', text: 'Not held: stop it by hand' },
+};
 
 const STATUS: Record<Panel['status'], { tone: 'neutral' | 'danger' | 'success' | 'warning' | 'info'; text: string }> = {
   queued: { tone: 'neutral', text: 'Queued' },
@@ -150,14 +160,16 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
   if (r.error && !p) return <ErrorState error={r.error} onRetry={r.reload} />;
   if (!p) return <Spinner />;
 
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (fn: () => Promise<unknown>): Promise<boolean> => {
     setBusy(true);
     setErr(null);
     try {
       await fn();
       await r.reload();
+      return true;
     } catch (e) {
       setErr(errorText(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -192,6 +204,13 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
       ) : null}
       {running ? <Spinner label={p.status === 'queued' ? 'Queued' : `Reading the note${p.stage ? `: ${p.stage}` : ''}`} /> : null}
       {err ? <Banner tone="danger" role="alert" title="That did not work">{err}</Banner> : null}
+
+      {p.gaps?.length ? <FinishReading p={p} act={act} busy={busy} /> : null}
+      {p.handChecked ? (
+        <p className="mc-p" data-testid="hand-checked">
+          <Check size={16} /> Checked by hand by {p.handChecked.by}, {formatWhen(p.handChecked.at)}: {p.handChecked.reason}
+        </p>
+      ) : null}
 
       {p.note ? (
         <section className="mc-stack" aria-labelledby="mc-note-h">
@@ -375,9 +394,7 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
                           {row.printJobs.map((j) => (
                             <span key={j.issueKey} className="mc-row" style={{ gap: 6 }}>
                               <JiraLink href={j.url}>{j.issueKey}</JiraLink>
-                              <Lozenge tone={j.outcome === 'held' ? 'danger' : j.outcome === 'passed' ? 'success' : 'neutral'}>
-                                {j.outcome === 'already_declared' ? 'Already declared' : j.outcome === 'held' ? 'Held' : 'Passed'}
-                              </Lozenge>
+                              <Lozenge tone={OUTCOME[j.outcome].tone}>{OUTCOME[j.outcome].text}</Lozenge>
                             </span>
                           ))}
                         </span>
@@ -412,7 +429,7 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
         </section>
       ) : null}
 
-      {p.changeId && !running && p.status !== 'error' && p.status !== 'none' ? (
+      {p.changeId && !running && p.fields.length > 0 && p.status !== 'error' && p.status !== 'none' ? (
         <div className="mc-row">
           {p.confirmed ? (
             <span className="mc-row mc-subtle">

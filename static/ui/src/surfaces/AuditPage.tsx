@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import type { AuditChangeRow, AuditView } from '@shared/registerTypes';
 import { answerText, auditCsv, auditKindLabel } from '@shared/registers';
 import * as api from '../api';
-import { ErrorState, JiraLink, Lozenge, Spinner, useResource } from '../components/ui';
+import { Banner, ErrorState, JiraLink, Lozenge, Spinner, useResource } from '../components/ui';
 import { ExportBar } from '../components/ExportBar';
 import { Info } from '../components/icons';
 import { formatWhen } from '../lib/format';
@@ -34,7 +34,7 @@ function printable(v: AuditView) {
   }
   return printableHtml(
     `Allergen change record, ${v.from} to ${v.to}`,
-    [v.note, `Generated ${formatWhen(v.generatedAt)}. ${v.changes.length} supplier change${v.changes.length === 1 ? '' : 's'}, ${v.other.length} other recorded decision${v.other.length === 1 ? '' : 's'}.`],
+    [...(v.incomplete ? [`INCOMPLETE. ${v.incomplete}`] : []), v.note, `Generated ${formatWhen(v.generatedAt)}. ${v.changes.length} supplier change${v.changes.length === 1 ? '' : 's'}, ${v.other.length} other recorded decision${v.other.length === 1 ? '' : 's'}.`],
     [
       { caption: 'Supplier changes', header: ['Request', 'Received', 'Supplier', 'Change', 'Fields read (quotes)', 'Rule hits', 'Print job', 'Allergen', 'Answers', 'Label update and release'], rows: changeRows },
       { caption: 'Other decisions', header: ['When', 'What', 'Who', 'Detail'], rows: v.other.map((o) => [formatWhen(o.at), auditKindLabel(o.kind), o.by, o.detail]) },
@@ -242,6 +242,11 @@ export function AuditPage({ nav }: { nav?: Nav }) {
                 </table>
               </div>
             </section>
+          ) : null}
+          {v.incomplete ? (
+            <Banner tone="warning" title="This export is incomplete" role="alert">
+              {v.incomplete}
+            </Banner>
           ) : null}
           <p className="mc-small mc-subtle" role="note">
             {v.note} The quotes are the supplier&apos;s own words; each allergen decision names the rule and its source.

@@ -6,7 +6,7 @@ import { subscribeHolds } from '../realtime';
 import { allergenName, formatAge, formatWhen } from '../lib/format';
 import { EvidenceCard } from '../components/EvidenceCard';
 import { AllergenChip, Banner, ErrorState, JiraLink, Lozenge, Spinner, useResource } from '../components/ui';
-import { CheckCircle } from '../components/icons';
+import { CheckCircle, Warning } from '../components/icons';
 
 export interface Filters {
   line: string;
@@ -152,6 +152,32 @@ export function PassList({ passes }: { passes: HoldList['passes'] }) {
   );
 }
 
+/** Supplier changes nobody can rely on yet: not fully read, or stopped by an error. */
+export function WaitingList({ waiting }: { waiting: HoldList['waiting'] }) {
+  return (
+    <section className="mc-stack" aria-labelledby="mc-waiting-h" data-testid="waiting">
+      <h2 id="mc-waiting-h" className="mc-h3">
+        Supplier changes to finish ({waiting.length})
+      </h2>
+      <p className="mc-p mc-subtle">May Contain could not check these completely. They are not passes.</p>
+      <ul className="mc-passes">
+        {waiting.map((w) => (
+          <li key={w.changeId} className="mc-pass">
+            <Warning size={18} />
+            <span className="mc-grow">
+              <JiraLink href={w.requestUrl} className="mc-link">
+                {w.requestKey}
+              </JiraLink>{' '}
+              {w.reason} <span className="mc-small mc-muted">· {formatWhen(w.at)}</span>
+            </span>
+            <Lozenge tone={w.status === 'error' ? 'danger' : 'warning'}>{w.status === 'error' ? 'Error' : 'Needs input'}</Lozenge>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function HoldsPage() {
   const [filters, setFilters] = useState<Filters>({ line: '', supplier: '', allergen: '' });
   const r = useResource(() => api.listHolds({ ...filters }), [filters.line, filters.supplier, filters.allergen]);
@@ -214,6 +240,7 @@ export function HoldsPage() {
       {!data && !r.error ? <Spinner /> : null}
       {data ? (
         <>
+          {data.waiting.length ? <WaitingList waiting={data.waiting} /> : null}
           {data.holds.length || filtered ? <FilterBar filters={data.filters} value={filters} onChange={setFilters} /> : null}
           {data.holds.length ? (
             <ul className="mc-holds" aria-label="Held print jobs">

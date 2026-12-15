@@ -35,13 +35,17 @@ export function LoadedItems() {
       setBusy(false);
     }
   };
+  const count = (kind: 'ingredient' | 'product') => {
+    const n = view.items.filter((i) => i.kind === kind).length;
+    return `${n} ${kind}${n === 1 ? '' : 's'}`;
+  };
   return (
     <section className="mc-stack" aria-labelledby="mc-loaded-h" data-testid="loaded-items">
       <h2 className="mc-h2" id="mc-loaded-h">
         What is loaded
       </h2>
       <p className="mc-p mc-subtle">
-        {view.items.filter((i) => i.kind === 'ingredient').length} ingredients and {view.items.filter((i) => i.kind === 'product').length} products. To correct one, import it again. To take out one
+        {count('ingredient')} and {count('product')}. To correct one, import it again. To take out one
         you no longer use, remove it here: past answers and the audit record stay.
       </p>
       <div className="mc-field">

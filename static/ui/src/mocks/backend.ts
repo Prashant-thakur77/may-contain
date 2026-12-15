@@ -1,7 +1,7 @@
 // In-memory mock of every resolver in docs/api.md, built from the Hartwell Bakehouse catalog.
 // Used by `vite dev`, Playwright and unit tests. State lives in sessionStorage so that moving
 // between mock surfaces in one tab (holds page -> answer panel) keeps the same world.
-// URL params: ?seed=none|ready|peanut|busy|unknown|passes|answered-change|answered-not|error|advisory|eu-peanut|uk-peanut|no-owner|no-label|demo-imported  ?admin=0
+// URL params: ?seed=none|ready|peanut|busy|unknown|passes|answered-change|answered-not|error|advisory|eu-peanut|uk-peanut|no-owner|no-label|unread|demo-imported  ?admin=0
 
 import { INGREDIENTS, PRODUCTS, SAMPLE_NOTES, SUPPLIERS, printedIngredients } from '@shared/catalog';
 import { analyze, checkProposedLabelFix, declaresByEmphasis, emphasizeAllergens, formatContainsLine, parseContainsLine, parseEmphasis, type AllergenId } from '@may-contain/rules';
@@ -58,6 +58,9 @@ interface Change {
   spec: ChangeSpec;
   fieldEdits: Record<string, { value: string; by: string; at: string }>;
   confirmed?: { by: string; at: string };
+  handChecked?: { by: string; at: string; reason: string };
+  /** Attachments that could not be read (seed unread). */
+  unread?: string[];
   error?: boolean;
   outcome?: { held: string[]; passed: string[]; already: string[] };
   /** Products with no current label on file: not checked (seed no-label). */
@@ -578,6 +581,14 @@ function applySeed(seed: string) {
     c.unlabelled = [{ product: product.name, printJobs: job ? [job.key] : [], message: `${product.name} has no current label on file: import or set its label to check it.` }];
     return;
   }
+  if (seed === 'unread') {
+    // A harmless note with a scan attached that could not be read: not a pass until a person deals with it.
+    seedChange('harmless', 4);
+    const c = s.changes[s.changes.length - 1];
+    c.unread = ['new-spec-scan.pdf: a PDF with no text in it (a scan?)'];
+    s.passes = [];
+    return;
+  }
   seedChange('peanut', 4);
   if (seed === 'no-owner') {
     // No label owner, approver, contributor or backup, and no admin who set up the app on file.
@@ -604,6 +615,16 @@ function applySeed(seed: string) {
 
 // ---------------------------------------------------------------- panels
 
+/** What the real pipeline would list as not covered. */
+function gapsOf(c: Change): { code: string; text: string }[] {
+  if (c.handChecked) return [];
+  return [
+    ...(c.spec.needsInput ? [{ code: 'no_item', text: 'A change in this note does not say which ingredient it is about.' }] : []),
+    ...(c.unread ?? []).map((u) => ({ code: 'unread', text: `Not read: ${u}. Paste its text below.` })),
+    ...(c.unlabelled ?? []).map((u) => ({ code: 'no_label', text: u.message })),
+  ];
+}
+
 function holdList(p: { line?: string; supplier?: string; allergen?: string; includeAnswered?: boolean }): HoldList {
   const s = S();
   const live = s.holds.filter((h) => p.includeAnswered || h.state !== 'answered');
@@ -615,6 +636,7 @@ function holdList(p: { line?: string; supplier?: string; allergen?: string; incl
   return {
     holds,
     passes: s.passes.slice(0, 7),
+    waiting: s.changes.filter((c) => c.error || (c.processed && gapsOf(c).length)).map((c) => ({ changeId: c.id, requestKey: c.key, requestUrl: mockUrl('mc-change', { issue: c.key }), at: new Date(c.processAt).toISOString(), status: c.error ? ('error' as const) : ('needs_input' as const), reason: c.error ? 'The check stopped with an error. Retry it.' : gapsOf(c).map((g) => g.text).join(' ') })),
     filters: {
       lines: uniq(live.map((h) => h.line)),
       suppliers: uniq(live.map((h) => h.supplier)),
@@ -751,7 +773,7 @@ function changePanel(issueKey: string): ChangePanel {
   } else if (!c.processed) {
     status = now - c.createdAt < 0.1 * (c.processAt - c.createdAt) ? 'queued' : 'running';
     stage = visible[visible.length - 1]?.stage;
-  } else if (spec.needsInput || (c.unlabelled?.length && !c.outcome?.held.length)) {
+  } else if (gapsOf(c).length) {
     status = 'needs_input';
   } else if (c.outcome?.held.length) {
     status = 'held';
@@ -796,6 +818,8 @@ function changePanel(issueKey: string): ChangePanel {
     events: visible.map(({ stage: st, summary, f }) => ({ stage: st, at: t(f), summary })).filter((e) => e.summary),
     llm: done ? { model: 'Forge LLM', ms: 1180 } : undefined,
     confirmed: c.confirmed,
+    gaps: done && gapsOf(c).length ? gapsOf(c) : undefined,
+    handChecked: c.handChecked,
     unlabelled: done && c.unlabelled?.length ? c.unlabelled : undefined,
   };
 }
@@ -1061,6 +1085,30 @@ const handlers: Record<string, Handler> = {
     c.fieldEdits[String(p.path)] = { value: String(p.value), by: YOU.displayName, at: new Date().toISOString() };
     save();
     return changePanel(c.key);
+  },
+  addNoteText: (p) => {
+    const c = S().changes.find((x) => x.id === p.changeId);
+    if (!c) throw new MockError('not_found', 'Unknown change.');
+    const text = String(p.text ?? '').trim();
+    if (text.length < 3) throw new MockError('empty', 'Paste the text first.');
+    c.note = `${c.note.split('\n\n--- Added by hand ---\n')[0]}\n\n--- Added by hand ---\n${text}`;
+    c.unread = undefined;
+    if (c.spec.needsInput) c.spec = readFreeText(c.note);
+    c.processed = false;
+    c.createdAt = Date.now();
+    c.processAt = c.createdAt + mockConfig.processMs;
+    save();
+    scheduleAdvance(mockConfig.processMs);
+    return { ok: true };
+  },
+  checkedByHand: (p) => {
+    const c = S().changes.find((x) => x.id === p.changeId);
+    if (!c) throw new MockError('not_found', 'Unknown change.');
+    const reason = String(p.reason ?? '').trim();
+    if (reason.length < 5) throw new MockError('reason_required', 'Say what you checked; it is kept for audit.');
+    c.handChecked = { by: YOU.displayName, at: new Date().toISOString(), reason };
+    save();
+    return { ok: true };
   },
   retryChange: (p) => {
     const c = S().changes.find((x) => x.id === p.changeId);

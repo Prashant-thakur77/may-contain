@@ -113,6 +113,11 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
 
       {choice === 'change_label' ? (
         <div className="mc-stack">
+          {hold.alsoDeclares?.length ? (
+            <p className="mc-p" data-testid="also-declares">
+              This job also has an open question about <strong>{hold.alsoDeclares.join(', ')}</strong>. One label answers them all, so the proposal below declares every one.
+            </p>
+          ) : null}
           {emphasis ? (
             <div className="mc-field">
               <label className="mc-label" htmlFor={`${base}-line`}>

@@ -58,3 +58,40 @@ describe('a product with no current label', () => {
     expect(screen.getByTestId('change-status').textContent).not.toMatch(/Passed/);
   });
 });
+
+describe('a reading that is not complete', () => {
+  it('is listed on Labels on hold, names what was not read, and is not a pass', async () => {
+    resetMock('unread');
+    render(<HoldsPage />);
+    const w = await screen.findByTestId('waiting');
+    expect(w.textContent).toMatch(/Supplier changes to finish \(1\)/);
+    expect(w.textContent).toMatch(/new-spec-scan\.pdf/);
+  });
+
+  it('adding the missing text runs the check again and clears the list', async () => {
+    resetMock('unread');
+    render(<ChangePanel issueKey="SC-1" />);
+    const gaps = await screen.findByTestId('gaps');
+    expect(gaps.textContent).toMatch(/Not read: new-spec-scan\.pdf/);
+    expect(screen.getByTestId('change-status').textContent).toMatch(/Needs input/);
+    const add = screen.getByRole('button', { name: 'Add and check again' }) as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/Words from the attachment/), { target: { value: 'Ingredients: cane sugar.' } });
+    fireEvent.click(add);
+    await waitFor(() => expect(screen.getByTestId('note').textContent).toMatch(/Added by hand[\s\S]*cane sugar/), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByTestId('gaps')).toBeNull(), { timeout: 4000 });
+  });
+
+  it('"checked by hand" asks for a reason, then shows who checked it', async () => {
+    resetMock('unread');
+    render(<ChangePanel issueKey="SC-1" />);
+    await screen.findByTestId('gaps');
+    fireEvent.click(screen.getByText('I checked it by hand'));
+    fireEvent.click(screen.getByRole('button', { name: 'Record and finish' }));
+    await screen.findByText(/Say what you checked/);
+    fireEvent.change(screen.getByLabelText(/What did you check/), { target: { value: 'Read the scan: same sugar, no allergen' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record and finish' }));
+    expect((await screen.findByTestId('hand-checked')).textContent).toMatch(/same sugar, no allergen/);
+    expect(screen.queryByTestId('gaps')).toBeNull();
+  });
+});
