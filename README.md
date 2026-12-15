@@ -1,57 +1,236 @@
 # May Contain
 
-**Holds the label print job in Jira when a supplier change adds an allergen, and asks the one person who must answer.**
+**Holds the label print job in Jira when a supplier change adds an allergen, and asks one named person to answer.**
 
-A supplier emails that soy nuts are now peanuts. Within seconds the cookie's label print job is on hold in Jira with one named owner, and a phone held over the packet draws PEANUT where the label says nothing.
+A supplier emails that soy nuts are now peanuts. Within minutes the cookie's label print job is on hold in Jira with one named owner, and a phone held over the packet draws PEANUT where the label says nothing.
 
-May Contain is an Atlassian Forge app for Jira, Jira Service Management and Assets. It is built for the label coordinator at a small or mid-size food maker.
+May Contain is an Atlassian Forge app for Jira, Jira Service Management and Assets. It is built for the label coordinator or quality lead at a small or mid-size food maker, and it covers one thing: whether the allergens on a label still match the recipe after a supplier changes an ingredient.
 
-## Why
+- Website: https://may-contain.prashantthakur.dev
+- Install and first use: [docs/install.md](docs/install.md), or the [Get started](https://may-contain.prashantthakur.dev/get-started) page
+- Help: [Support](https://may-contain.prashantthakur.dev/support), [Changelog](https://may-contain.prashantthakur.dev/changelog) ([CHANGELOG.md](CHANGELOG.md)), [Research](https://may-contain.prashantthakur.dev/research)
+
+## Quick facts
+
+| | |
+| --- | --- |
+| Allergens hidden behind another name, found on held-out real labels | <!-- n:mc_hard_found -->176<!-- /n --> of <!-- n:hard_declared -->191<!-- /n -->. "Hidden" means a declared allergen that a keyword list misses, so the keyword list finds <!-- n:kw_hard_found -->0<!-- /n --> by definition |
+| Declared allergens found | <!-- n:mc_recall -->98.0%<!-- /n --> vs <!-- n:kw_recall -->93.5%<!-- /n --> for a keyword list, on <!-- n:test_labels -->1,322<!-- /n --> labels the rules never saw |
+| New allergens caught in the supplier-swap test | <!-- n:swap_mc_caught -->93.8% to 95.0%<!-- /n --> (a model on its own: <!-- n:llm_swap_caught -->87.1% to 89.4%<!-- /n -->) |
+| Fields invented by the model that reached the panel | <!-- n:e4_halluc -->0<!-- /n --> across the <!-- n:e4_test -->80<!-- /n --> held-out test notes |
+| Median time from supplier note to hold or pass, burst of <!-- n:soak_notes -->525<!-- /n --> notes | <!-- n:soak_p50 -->10.9<!-- /n --> s, with <!-- n:soak_errors -->0<!-- /n --> errors and <!-- n:soak_lost -->0<!-- /n --> lost |
+| Outside calls from the app | None: the manifest has no external permissions. The staging release build was reported eligible for Runs on Atlassian |
+
+Every evaluation number in this file sits between `<!-- n:… -->` markers and is written by `scripts/readme-numbers.mjs` from the committed results in `eval/`; CI fails if they drift. The real-label numbers (the first three rows) measure the frozen evaluation rules in `eval/rules.py`. The app runs the YAML rule tables in `packages/rules`, which have so far been scored only on the development half of the labels (see [Two rule sets](docs/rules-format.md#two-rule-sets-the-yaml-tables-and-the-frozen-evaluation-rules)).
+
+## Contents
+
+- [The problem](#the-problem)
+- [What May Contain does](#what-may-contain-does)
+- [Key features](#key-features)
+- [How it works](#how-it-works)
+  - [Architecture](#architecture)
+  - [The supplier change pipeline, step by step](#the-supplier-change-pipeline-step-by-step)
+  - [Who gets asked](#who-gets-asked)
+  - [The packet check pipeline](#the-packet-check-pipeline)
+- [Technical highlights](#technical-highlights)
+- [Models, rules and frameworks](#models-rules-and-frameworks)
+- [Proof](#proof)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Performance](#performance)
+- [Privacy and security](#privacy-and-security)
+- [Limits](#limits)
+- [Roadmap](#roadmap)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Development](#development)
+- [Contributing](#contributing)
+- [Licence](#licence)
+
+## The problem
 
 In July 2023 a cookie supplier switched a soy-nut ingredient to peanuts. The supplier's lawyer says 11 staff at the retailer got the email; the retailer says its safety lead was never told. The label never changed, and a customer with a peanut allergy died. Fault is disputed ([NBC New York](https://www.nbcnewyork.com/news/national-international/cookie-company-says-it-alerted-stew-leonards-about-recipe-change-before-customers-death/5071186/?amp=1)).
 
 Eleven people were told. Nobody was asked.
 
-This is not a one-off. FDA staff who analysed allergen recalls named "allergen information not carried from an ingredient to the final label, often because a supplier changed its formulation" as the third most common root cause ([Food Safety Magazine](https://food-safety.com/articles/4312-learning-from-fda-food-allergen-recalls-and-reportable-foods)). In 2025, 115 of 251 FDA food and beverage recalls were for undeclared allergens ([Esko](https://www.esko.com/en/blog/fda-food-and-beverage-recalls-2025)).
+It is not a one-off. FDA staff who analysed allergen recalls ranked a failure to carry allergen information from an ingredient to the final label, often because a supplier changed its formulation or the firm switched suppliers, as the third most common root cause ([Food Safety Magazine](https://food-safety.com/articles/4312-learning-from-fda-food-allergen-recalls-and-reportable-foods)). Esko counted 115 undeclared-allergen recalls among 251 FDA food and beverage recalls in 2025 ([Esko](https://www.esko.com/en/blog/fda-food-and-beverage-recalls-2025)).
+
+We classified every undeclared-allergen recall in openFDA with phrase rules and checked a sample by hand ([Why recalls happen](#why-recalls-happen)): <!-- n:rs_records -->6,416<!-- /n --> records, <!-- n:rs_events -->2,160<!-- /n --> allergen recall events from <!-- n:rs_years -->2008 to 2026<!-- /n -->. Only <!-- n:rs_stated_pct -->13.3%<!-- /n --> say why it happened, and of those <!-- n:rs_stated -->287<!-- /n -->, <!-- n:rs_covered -->281<!-- /n --> name a kind of failure one of this app's checks looks for. That is a kind of failure, not a claim that the app would have stopped them.
+
+Why it keeps happening at small and mid-size food makers:
+
+| Where the information lives | Who sees it | What goes wrong |
+| --- | --- | --- |
+| The supplier's note (email, PDF statement, portal message) | Purchasing, sometimes quality, often a shared inbox | It is read and forwarded, and nobody owns the answer |
+| The recipe (spreadsheet or ERP) | R&D or quality | It is not linked to the label versions that are printing |
+| The label artwork and print queue | The label coordinator, the printer | The print run goes ahead with the old Contains line |
 
 Recall tools start after the food ships. May Contain starts before the label prints.
 
-## What it does
+## What May Contain does
 
 | Surface | What it does |
 | --- | --- |
 | **Supplier change** request type (JSM) | Takes the supplier's note as text, a pasted email or a PDF |
-| **Change panel** on the request | Shows each field read from the note with its exact quote highlighted, the allergen difference, and every affected product, label and print job |
-| **Answer panel** on a held print job | One question, three answers: **Change the label** (with the exact new Contains line), **Reject the ingredient** (replies to the supplier), **Not affected** (reason required, kept for audit) |
+| **Change panel** on the request | Shows each field read from the note with its exact quote highlighted, any dropped fields, the allergen difference, and every affected product, label and print job |
+| **Answer panel** on a held print job | One question, three answers: **Change the label** (with the new Contains line), **Reject the ingredient** (replies to the supplier), **Not affected** (reason required, kept for audit) |
 | **Send to print** guard | A workflow validator blocks the print job while a question is open, and says who must answer |
 | **Labels on hold** page | Every held job, live, with the evidence and the owner; filters by line, supplier and allergen |
-| **Label check** page | One button compares every current label with today's recipe: red when an allergen is missing from the Contains line, only in "may contain", or a free-from claim is contradicted; amber for a vague ingredient, an allergen no longer in the recipe or a precautionary line with no recorded reason. Each finding shows the matched words, the ingredient, the rule and its source, and a failing row can open a Label update. Also the register of precautionary lines and claims with their reasons, and a printer's proof check: the proof's ingredient list, Contains line and precautionary line against the approved label and today's recipe (PDF with text, or pasted text) |
+| **Label check** page | One button compares every current label with today's recipe. Red when an allergen is missing from the Contains line, only in "may contain", or a free-from or gluten-free claim is contradicted. Amber for a vague ingredient, an allergen no longer in the recipe, a precautionary line that names an ingredient allergen, names no allergen or has no recorded reason, and gluten-free with oats. Each finding shows the matched words, the ingredient, the rule and its source, and a failing row can open a Label update. Also the register of precautionary lines and claims with their reasons, and a printer's proof check: the proof's ingredient list, Contains line and precautionary line against the approved label and today's recipe (PDF with text, or pasted text) |
 | **Allergen matrix** page | Raw material × allergen and product × allergen. Each cell says why (the words, the ingredient, the rule and its source); "?" means the supplier must give a breakdown. Filters by line and supplier, CSV and a printable page, and a per-product customer questionnaire (contains / may contain / not in recipe, with evidence). "Not in recipe" is not a free-from claim |
-| **Supplier statements** page | Each ingredient's statement date and review-by date, with overdue and due-soon first. **Request reconfirmation** opens a request in the Supplier changes project asking the supplier to confirm or send the current statement; their reply goes through the same check as any supplier note. It reminds and records; it does not verify suppliers. Also a what-if preview: paste an alternate supplier's statement to see the allergens it adds, the products whose Contains line would change and what to ask first. The preview creates nothing. **Recall watch** lists the FDA undeclared-allergen recalls that name one of your suppliers or are for the same kind of ingredient you buy, and checks any recall notice you paste; a match offers the same reconfirmation request, with the recall named in it. The recalls ship with each release, so the app makes no outside calls |
+| **Supplier statements** page | Each ingredient's statement date and review-by date, with overdue and due-soon first. **Request reconfirmation** opens a request in the Supplier changes project asking the supplier to confirm or send the current statement; when a coordinator checks the reply, it goes through the same pipeline as any supplier note. It reminds and records; it does not verify suppliers. Also a what-if preview: paste an alternate supplier's statement to see the allergens it adds, the products whose Contains line would change and what to ask first. The preview creates nothing |
+| **Recall watch** (on Supplier statements) | Lists the FDA undeclared-allergen recalls that name one of your suppliers or are for the same kind of ingredient you buy, and checks any recall notice you paste; a match offers the same reconfirmation request, with the recall named in it. The recalls ship with each release, so the app makes no outside calls |
 | **Audit record** page | A record of each change and decision for your auditor: for a date range, every supplier change with the fields read and their quotes, the rule and source, the holds, who answered, when and why, the linked Label update and the release time, plus other recorded decisions. CSV and a printable page |
-| **Import** page | Your own ingredients (with statement dates), products, recipes and current labels from CSV, with a documented template and a sample for each. Every row is checked first, with the row, column and problem; nothing is written while any row has a problem. Then run the label check |
-| **Packet check** | A phone reads the barcode and the printed ingredient panel and draws what is missing over the packet. No phone? Upload a photo |
-| **Settings** and **Results** | Market, refined-oil policy, backup owners, escalation time, custom synonyms; the evaluation, with a re-run on your own labels |
-| **Rovo agent, skill and MCP tools** | Read-only: what's on hold and why, who must answer, which products use an ingredient, check an ingredient list; the agent can also preview another supplier's statement |
-
-What makes the hold trustworthy:
-
-- **Quotes or nothing.** The model only reads the note into fields, and each field must be an exact quote from the note. Code checks every quote; a field without one is dropped.
-- **The rule table decides.** Allergen names, hidden names (whey → milk, tahini → sesame, anchovy → fish) and exceptions come from a versioned rule table with a source for every rule. The model never decides an allergen.
-- **The question is about the difference.** Allergens the label already declares are not news.
-- **Unknown is not safe.** A vague new ingredient ("spice blend") holds the job and asks the supplier for a breakdown.
-- **"May contain" is not a fix.** If the recipe contains peanut, the app refuses a label that only says "may contain peanuts" (FDA allergen Q&A, D.14).
-- **One owner, always.** The label owner, then the last approver, then a recent contributor found through Teamwork Graph, then the line's backup. The panel says why that person was chosen.
+| **Import** page | Your own ingredients (with statement dates), products, recipes, current labels and print jobs from CSV, with a documented template and a sample for each. Every row is checked first, with the row, column and problem; nothing is written while any row has a problem |
+| **Packet check** | A phone reads the barcode and the printed ingredient panel and draws what is missing over the packet. No phone? Upload a photo or paste the text |
+| **Settings** and **Results** | Market, refined-oil policy, backup owners, escalation time, trusted supplier domains, custom synonyms; the evaluation, with a re-run on your own labels |
+| **Rovo agent, skill and MCP tools** | Read-only: what's on hold and why, who must answer, which products use an ingredient, check an ingredient list, check a recall notice. The agent can also preview another supplier's statement (not an MCP tool) |
 
 It is not a recall tool, not cross-contact management, and it does not judge a whole label against a market's labelling law. It covers allergen declarations.
 
+## Key features
+
+- A hold, not a report. The affected print job moves to On hold, the app's hold field is set, and a workflow validator blocks **Send to print** until the question is answered. The block message names the person who must answer.
+- Quotes or nothing. The model only copies fields out of the note, and each field must be an exact quote from it. Code checks every quote against the source text; a field without one is dropped, never feeds a decision, and is shown in the change panel marked as dropped.
+- A versioned rule table decides. Allergen names, hidden names (whey → milk, tahini → sesame, anchovy → fish, praline → tree nut) and exceptions (wheat glucose syrup in the EU and UK, fully refined soybean oil in the US, EU and UK) come from `packages/rules`, with a source on every row. The model never decides an allergen. How each decision is made: [docs/how-it-decides.md](docs/how-it-decides.md).
+- Five markets, one per site. US (9 major allergens, the 2025 tree nut list), EU and UK (14 allergens, declared by emphasis in the ingredient list), Canada (priority allergens including mustard and sesame) and Australia/New Zealand (PEAL).
+- The question is about the difference. Allergens the label already declares are not news; only what the change adds is asked about.
+- Unknown is not a pass. A vague new ingredient ("spice blend", "natural flavour") holds the job, and the question asks the owner to get a breakdown from the supplier. The app sends nothing to the supplier by itself.
+- "May contain" is not a fix. If the recipe contains peanut, the app refuses a label that only says "may contain peanuts" (FDA allergen Q&A, D.14, in the US; Regulation (EU) 1169/2011 Article 21 in the EU).
+- One named owner, with a reason. The panel says why that person was chosen, and an unanswered hold escalates to a backup after the time you set. If no rule finds anyone, the hold says so and asks for a backup owner in Settings.
+- Phone packet check. Barcode and ingredient panel are read on the device (zxing-wasm and tesseract.js, bundled), with a confidence gate: a poor photo gets no verdict instead of a wrong one.
+- Recall watch. FDA allergen recalls matched to your own suppliers and ingredients, plus any pasted notice, without any outside call from the app.
+- Your own data. CSV import for ingredients, products, recipes, labels and print jobs, checked row by row before anything is written ([docs/import-formats.md](docs/import-formats.md)).
+- An audit record of every change, quote, rule, hold, answer and release. Answers and pipeline events are insert-only in Forge SQL.
+- Rovo and MCP. Ask "what's on hold?" in Rovo chat, or call the read-only tools from an outside agent ([docs/skill.md](docs/skill.md)).
+- Accessibility. Light and dark themes and keyboard paths, with axe checks on every screen, targeting WCAG 2.2 AA ([docs/accessibility.md](docs/accessibility.md)).
+
+## How it works
+
+### Architecture
+
+```mermaid
+flowchart LR
+  subgraph JSM["Jira Service Management"]
+    N[Supplier note<br/>portal, email or PDF] --> R[Supplier change request]
+  end
+  subgraph Forge["Forge app (Node 24, runs on Atlassian)"]
+    T[Trigger mc-on-issue] --> Q[[Queue mc-change]]
+    S[In-app Send button] --> Q
+    Q --> C[Consumer: read, verify, match, decide, act]
+    C --> LLM[Forge LLM<br/>copies quoted fields]
+    C --> RULES[packages/rules<br/>allergen decisions]
+    C --> SQL[(Forge SQL<br/>recipes, labels, holds, audit)]
+    C --> TG[Jira history and Teamwork Graph<br/>owner candidates]
+    KVS[(KVS<br/>settings)] -.-> C
+  end
+  subgraph Jira["Jira"]
+    H[Print job: On hold<br/>hold field, comment, owner]
+    V{{Validator mc-print-gate<br/>blocks Send to print}}
+    P[Answer panel]
+  end
+  R --> T
+  C --> H
+  H --> V
+  P -->|Change the label / Reject / Not affected| SQL
+  A[(Assets<br/>demo supply chain)] -.->|hourly: ingredient statements| SQL
+  ROVO[Rovo agent and MCP] --> SQL
+  PHONE[Phone packet check<br/>OCR + barcode on device] --> RULES
+```
+
+The module map and data model are in [docs/architecture.md](docs/architecture.md); every resolver, with its inputs and who may call it, is in [docs/api.md](docs/api.md).
+
+### The supplier change pipeline, step by step
+
+1. **Intake.** A supplier note arrives as a JSM request in the app's Supplier changes project (portal form, email channel, or the app's own Send button). The `avi:jira:created:issue` trigger puts the request on the queue; the app's own Send button queues it at once. The consumer then writes a `supplier_change` row with an idempotency key (a hash of the normalised note), so a note is processed once even if the event arrives twice.
+2. **Queue.** The `mc-change` consumer has up to 900 s. When the model is busy or rate-limited, the note is put back on the queue and retried up to three times, waiting longer each time.
+3. **Text.** The request summary and description, `text/*` attachments, and the text layer of PDF attachments (up to 5 MB, first 20 pages) are joined into one source text.
+4. **Extract.** Forge LLM reads the text into a fixed schema: supplier, item, old ingredient, new ingredient, effective date, each with the exact words it came from. Notes up to 2,000 characters go to `claude-haiku-5-5`, longer ones to `claude-sonnet-5-5`. If the model stays busy after the retries, or its output fails validation after one repair, a pattern reader fills what it can.
+5. **Verify.** `src/pipeline/verify.ts` checks every quote against the source text, and that the value sits inside its quote. A field that fails is dropped; the panel shows what was kept and what was dropped.
+6. **Match.** The item is matched to an ingredient on file: exact item code, then supplier and exact name. An every-word match within the supplier, or a fuzzy name match, is used too, but the hold then asks a person to confirm the item.
+7. **Decide.** The old and new ingredient statements go through the rules package. The result is the allergen difference: added, removed (no longer in the recipe but still declared, noted and not held) and unknown (a vague ingredient that needs a breakdown).
+8. **Impact.** Forge SQL finds every product whose recipe uses the ingredient, its current label version and its open print jobs (Draft, Ready or On hold). The rules read compound ingredients inside the label text, and the printed Contains line is compared with what the recipe now needs.
+9. **Act.** For each print job whose label no longer declares everything: the hold issue property, the Allergen hold field, the On hold status, assignment to the owner, one comment and one notification. A change with nothing new to declare, or with no print job scheduled, holds nothing and the request gets a comment saying why.
+10. **Answer.** The owner answers in the panel. **Change the label** creates a linked Label update with the new Contains line, and the job is released when that is done. **Reject** replies to the supplier on the request and releases the job. **Not affected** needs a reason. Every answer is an insert-only row in the `answer` table.
+
+Every stage, with the code that runs it: [docs/how-it-decides.md](docs/how-it-decides.md).
+
+### Who gets asked
+
+The owner is chosen in this order, and the panel says which rule picked them:
+
+1. the label version's owner on file (set by the demo or by Import), if that account is an active person;
+2. the last person who moved this print job or its label to Ready, Approved or Printed in the last 90 days, read from the Jira issue history;
+3. a recent contributor, scored from the issue history and Teamwork Graph (approvals, edits, comments, teammates of the line backup);
+4. the product line's backup owner from Settings;
+5. the site's default backup owner;
+6. nobody: the hold says "No owner found: set a backup owner in May Contain settings".
+
+If nobody answers within the escalation time (checked every five minutes), the job is reassigned to the backup, and both are notified. The backup is the line's backup, else the default backup, else a Teamwork Graph teammate of the owner.
+
+### The packet check pipeline
+
+1. The QR code on the answer panel (or the link on the Start page) opens the packet check on a phone.
+2. The camera finds the barcode (BarcodeDetector where the browser has it, zxing-wasm otherwise) and looks up the product's current label.
+3. A guide box and a sharpness and stillness check wait for a usable frame.
+4. tesseract.js reads the ingredient panel on the device. The OCR files ship with the app, so nothing is fetched from outside at run time.
+5. The text is cleaned, cut to the ingredient list and Contains line, and run through the same rules package.
+6. Missing allergens are drawn next to the Contains line on the live picture. Below the confidence gate, the page shows no verdict and offers a better photo, an upload, or pasted text.
+7. **Report to owner** saves the text (and the photo only if the user ticks **Save photo (30 days)**) and, when the check was opened from a print job, comments on that job.
+
+Details: [docs/packet-check.md](docs/packet-check.md).
+
+## Technical highlights
+
+### A model for copying, rules for deciding
+
+Supplier notes are messy: forwarded email chains, PDFs, half sentences. Reading them into fields is what a language model is good at. Deciding whether "praline" means tree nuts in the US is not: it is a lookup with a legal source. So the model's output is treated as a claim to check. Each field carries its quote, `verify.ts` finds the quote in the source text (after Unicode, whitespace, case, quote and dash normalisation), and a field without a matching quote never reaches a decision. On the <!-- n:e4_test -->80<!-- /n --> held-out test notes, <!-- n:e4_halluc -->0<!-- /n --> invented fields reached the panel.
+
+### Why the rules beat a model on this job
+
+A model on its own finds more declared allergens on a single label (<!-- n:llm_recall -->99.4%<!-- /n -->), but this app's job is the difference a change makes. In the swap test the model caught <!-- n:llm_swap_caught -->87.1% to 89.4%<!-- /n --> of added allergens, mostly because it had already flagged them on the unchanged label. It gave different answers on <!-- n:llm_disagree_labels -->30<!-- /n --> labels across identical runs, and it cites no source. The frozen rules caught <!-- n:swap_mc_caught -->93.8% to 95.0%<!-- /n -->, give the same answer every time, and cite a source for every hit.
+
+### Word boundaries, hidden names and exceptions
+
+The ablation shows what each part of the frozen rules is worth: without hidden names recall falls to <!-- n:abl_nohidden_recall -->92.0%<!-- /n -->; without exceptions extra flags rise to <!-- n:abl_noexc_extra -->10.3<!-- /n --> per 100 labels; without word boundaries ("butternut" is not butter) extra flags reach <!-- n:abl_nobound_extra -->21.0<!-- /n --> per 100 labels.
+
+### A difference, not a verdict
+
+The app never says a label is right. It says what a change adds that the printed label does not declare, which is a narrower claim that can be checked.
+
+### No outside calls
+
+The FDA recalls for Recall watch are fetched on the developer's machine at release time by `scripts/recall-snapshot.mjs` and ship inside the app, so the manifest has no external permissions. The development build is not eligible for Runs on Atlassian because of its development-only web trigger; `scripts/deploy-release.mjs` removes that trigger for staging and production, and staging was reported eligible.
+
+### Processed once
+
+Triggers can arrive late or twice. The idempotency key on intake, a unique key on each hold (change, print job, allergen), and insert-only answer and event tables keep one note to one set of holds. In the soak of <!-- n:soak_notes -->525<!-- /n --> notes, <!-- n:soak_twice -->0<!-- /n --> were processed twice and there were <!-- n:soak_dup_holds -->0<!-- /n --> duplicate holds.
+
+## Models, rules and frameworks
+
+| Part | What it does | Runs on |
+| --- | --- | --- |
+| Forge LLM, `claude-haiku-5-5` (notes up to 2,000 characters) and `claude-sonnet-5-5` (longer notes) | Copies supplier, item and ingredient fields out of a note, each with its quote | Atlassian (Forge LLM) |
+| Pattern reader (`src/llm/extract.ts`) | Fallback reader when the model stays busy after retries, or its output fails validation | Forge function |
+| `packages/rules` | Allergen names, hidden names, exceptions and sources for US, EU, UK, CA and ANZ; label parsing; ingredient trees inside label text | Forge function and the browser |
+| Forge SQL | Ingredients, recipes, label versions, print jobs, holds, answers, audit | Atlassian |
+| Jira Assets | The demo's suppliers, ingredients, recipes, products and label versions as browsable objects | Atlassian |
+| Jira issue history and Teamwork Graph | Approvals and edits from the history; comments, teams and activity from the Graph; for choosing the owner | Atlassian |
+| Forge KVS, Object Store, Realtime, queues, scheduled triggers | Settings, saved photos, live hold list, processing, escalation | Atlassian |
+| Rovo agent, actions, skill and MCP | Read-only questions and tools | Atlassian |
+| tesseract.js + `eng.traineddata` | Reads the ingredient panel | The user's browser |
+| zxing-wasm / BarcodeDetector | Reads the barcode | The user's browser |
+| React (Custom UI), Atlaskit tokens | All app screens | The user's browser |
+| unpdf (PDF.js) | Text layer of PDF attachments and printer's proofs | Forge function |
+
 ## Proof
 
-Every number below is written into this file by `scripts/readme-numbers.mjs` from the committed results in `eval/`. CI fails if they differ.
+Every number below is written into this file by `scripts/readme-numbers.mjs` from the committed results in `eval/`. CI fails if they differ. The test plan, with how each evaluation is run and what counts as a pass, is in [docs/testing.md](docs/testing.md).
 
 ### Real labels
 
-<!-- n:test_labels -->1,322<!-- /n --> real US branded food labels from USDA FoodData Central (public domain). Each prints its own Contains line, which is the answer key. The rules were tuned on a separate half, frozen (sha1 `<!-- n:rules_sha1 -->2dd05ac3<!-- /n -->`) and run once on these.
+<!-- n:test_labels -->1,322<!-- /n --> real US branded food labels from USDA FoodData Central (public domain). Each prints its own Contains line, which is the answer key. The rules were tuned on a separate half, frozen (sha1 `<!-- n:rules_sha1 -->2dd05ac3<!-- /n -->`) and then scored on these. These are the frozen evaluation rules in `eval/rules.py` (US only); the YAML tables the app runs are scored on the development half with `npm run eval:v2 -w @may-contain/rules`.
 
 | | Keyword list | May Contain rules |
 | --- | --- | --- |
@@ -76,17 +255,17 @@ But it is worse at the job this app does. In the swap test it caught <!-- n:llm_
 
 ### Reading supplier notes
 
-The model's only job is to copy fields out of the note, each with the words it came from. <!-- n:e4_notes -->120<!-- /n --> hand-labelled notes (clear, messy and harmless), <!-- n:e4_test -->80<!-- /n --> held out for testing. The full pipeline made the right hold decision on <!-- n:e4_haiku_correct -->79 to 80<!-- /n --> of them across three Haiku runs (<!-- n:e4_app_correct -->80<!-- /n --> as the app routes long notes; the pattern reader alone gets <!-- n:e4_pattern_correct -->43<!-- /n -->). Fields that are not in the note and reached the panel: <!-- n:e4_halluc -->0<!-- /n -->. Harmless notes wrongly held: <!-- n:e4_harmless_held -->0<!-- /n --> of <!-- n:e4_harmless_n -->20<!-- /n -->. Median <!-- n:e4_p50 -->4.5 s<!-- /n --> per note. Test notes whose decision changed across identical runs: <!-- n:e4_repeat_decision -->1<!-- /n -->. Every miss is listed in `eval/results/eval4_failures.md`.
+The model's only job is to copy fields out of the note, each with the words it came from. <!-- n:e4_notes -->120<!-- /n --> synthetic notes for the demo catalogue, labelled by hand (clear, messy and harmless), <!-- n:e4_test -->80<!-- /n --> held out for testing. The full pipeline made the right hold decision on <!-- n:e4_haiku_correct -->79 to 80<!-- /n --> of them across three Haiku runs (<!-- n:e4_app_correct -->80<!-- /n --> as the app routes long notes; the pattern reader alone gets <!-- n:e4_pattern_correct -->43<!-- /n -->). Fields that are not in the note and reached the panel: <!-- n:e4_halluc -->0<!-- /n -->. Harmless notes wrongly held: <!-- n:e4_harmless_held -->0<!-- /n --> of <!-- n:e4_harmless_n -->20<!-- /n -->. Median <!-- n:e4_p50 -->4.5 s<!-- /n --> per note. Test notes whose decision changed across identical runs: <!-- n:e4_repeat_decision -->1<!-- /n -->. Every miss is listed in `eval/results/eval4_failures.md`.
 
 ### The negative result
 
-<!-- n:mc_missed_soy -->33<!-- /n --> of the <!-- n:mc_missed -->59<!-- /n --> misses are soy: makers often declare highly refined soybean oil, which US law exempts. With the **Declare refined oils** setting on, recall rises to <!-- n:ro_recall -->99.2%<!-- /n -->, and extra flags rise to <!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. Both numbers are shown in the app; the trade-off is the user's call.
+<!-- n:mc_missed_soy -->33<!-- /n --> of the <!-- n:mc_missed -->59<!-- /n --> misses are soy. Many misses are labels that declare highly refined soybean or peanut oil, which US law exempts. With the **Declare refined oils** setting on, misses fall to <!-- n:ro_missed -->25<!-- /n --> and recall rises to <!-- n:ro_recall -->99.2%<!-- /n -->, and extra flags rise to <!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. Both numbers are shown in the app; the trade-off is the user's call.
 
 ### More evaluations
 
 - **Recall replay.** <!-- n:recall_events -->36<!-- /n --> FDA undeclared-allergen recall events whose reason names a supplier or vendor. A supplier note could be written from <!-- n:recall_notes -->12<!-- /n --> of them, and the pipeline holds all <!-- n:recall_held -->12<!-- /n -->. <!-- n:recall_no_ingredient -->17<!-- /n --> name no ingredient at all, so no note could catch them. Small numbers: the full table is in `eval/results/eval5_recalls.md`.
 - **Packet check.** Synthetic set: <!-- n:packet_images -->44<!-- /n --> <!-- n:packet_kind -->synthetic renders of the demo packets<!-- /n -->. Flat packets: the verdict matched the transcription on <!-- n:packet_flat_same -->12 of 12<!-- /n -->. Unsafe verdicts: <!-- n:packet_unsafe -->0<!-- /n -->; when the photo is too poor, the app shows no verdict rather than a wrong one (<!-- n:packet_grey -->17<!-- /n --> images). Real photos: <!-- n:photo_n -->45<!-- /n --> public photos of real ingredient panels from Open Food Facts, each compared with the ingredient text typed for the same product. The app gave a verdict on <!-- n:photo_verdicts -->16<!-- /n --> and no verdict on <!-- n:photo_grey -->29<!-- /n --> (blurred or small in the frame, another language, or a clear panel that the OCR step lost). <!-- n:photo_same -->10 of 16<!-- /n --> verdicts listed exactly the allergens of the typed text. Unsafe verdicts (an allergen missing): <!-- n:photo_unsafe -->3<!-- /n -->. On <!-- n:photo_unsafe_ref -->2<!-- /n --> of them the photo was read right and the reference was wrong (the rules engine took a "may contain" sentence in the typed text for ingredients); <!-- n:photo_unsafe_ocr -->1<!-- /n --> came from the photo reading, where OCR lost the bottom half of a blurred panel. Verdicts with an extra allergen: <!-- n:photo_extra -->3<!-- /n -->. Every miss: `eval/results/eval8_real_photos.md`.
-- **Soak.** <!-- n:soak_notes -->525<!-- /n --> notes sent in a burst through the full pipeline on a development site: median <!-- n:soak_p50 -->10.9<!-- /n --> s from send to hold or pass (p95 <!-- n:soak_p95 -->221.3<!-- /n --> s), <!-- n:soak_errors -->0<!-- /n --> errors, <!-- n:soak_lost -->0<!-- /n --> lost, <!-- n:soak_twice -->0<!-- /n --> notes processed twice, <!-- n:soak_dup_holds -->0<!-- /n --> duplicate holds. The burst exceeds the model's per-minute limit, so busy notes wait and retry; <!-- n:soak_fallback -->5<!-- /n --> were read by the pattern reader, and <!-- n:soak_wrong -->0<!-- /n --> ended with a different outcome than expected.
+- **Soak.** <!-- n:soak_notes -->525<!-- /n --> notes sent in a burst through the full pipeline on a development site, with notifications off. Over the notes that were not repeats: median <!-- n:soak_p50 -->10.9<!-- /n --> s from send to hold or pass (p95 <!-- n:soak_p95 -->221.3<!-- /n --> s), <!-- n:soak_errors -->0<!-- /n --> errors, <!-- n:soak_lost -->0<!-- /n --> lost, <!-- n:soak_twice -->0<!-- /n --> notes processed twice, <!-- n:soak_dup_holds -->0<!-- /n --> duplicate holds. The burst exceeds the model's per-minute limit, so busy notes wait and retry; <!-- n:soak_fallback -->5<!-- /n --> were read by the pattern reader. Of the notes that ended held or passed, <!-- n:soak_wrong -->0<!-- /n --> had a different outcome than expected.
 
 Scripts: `eval/score.py`, `eval/swap.py`, `eval/eval3_llm.py`, `eval/eval4_extraction.ts`, `eval/eval5_recalls.ts`, `eval/eval6_packets/`, `eval/eval8_real_photos.mjs`, `eval/soak.py`, `eval/ablation.py`, `eval/eval7_recall_study.ts`. The in-app **Results** page reads the same files.
 
@@ -98,29 +277,19 @@ Scripts: `eval/score.py`, `eval/swap.py`, `eval/eval3_llm.py`, `eval/eval4_extra
 
 `eval/eval7_recall_study.ts` reads all <!-- n:rs_records -->6,416<!-- /n --> openFDA food recall records whose reason says "undeclared" and keeps the <!-- n:rs_events -->2,160<!-- /n --> recall events about allergens (<!-- n:rs_years -->2008 to 2026<!-- /n -->). Milk is named in <!-- n:rs_milk -->800<!-- /n --> of them (<!-- n:rs_milk_share -->37%<!-- /n -->). Only <!-- n:rs_stated -->287<!-- /n --> events (<!-- n:rs_stated_pct -->13.3%<!-- /n -->) say why it happened. Of those, <!-- n:rs_packaging -->128<!-- /n --> were the wrong package or label, <!-- n:rs_label -->104<!-- /n --> a label that left the allergen out, <!-- n:rs_supplier -->39<!-- /n --> a supplier or supplied ingredient, <!-- n:rs_recipe -->10<!-- /n --> a recipe change and <!-- n:rs_cross -->6<!-- /n --> cross-contact. <!-- n:rs_covered -->281<!-- /n --> name a cause that one of the app's checks looks for (packet check, label check, proof check, supplier change hold); cross-contact is not checked. That is a kind of failure, not a claim the app would have stopped them. The causes come from plain phrase rules; on <!-- n:rs_audit_n -->100<!-- /n --> events read by a person, the rules gave the same cause for <!-- n:rs_audit_agree -->92<!-- /n -->. Most records never say why, which is one reason the app keeps its own audit record. Full tables, every event and its matched words: `eval/results/eval7_recall_study.md` and `.json`.
 
-## How it is built
+## Getting started
 
-```mermaid
-flowchart LR
-  N[Supplier note] --> R[JSM request]
-  R --> Q[Queue]
-  Q --> X[Model reads fields with quotes]
-  X --> V[Quote check]
-  V --> M[Match ingredient]
-  M --> D[Rules: allergen difference]
-  D --> I[Impact: products, labels, print jobs]
-  I --> H[Hold: issue property, status, owner, comment]
-  H --> G[Send to print validator]
-  H --> L[Labels on hold page, live]
-```
+### Requirements
 
-- **Forge modules:** Jira issue panels, issue glance, global page, admin pages, workflow validator, custom fields, entity property, triggers, queues, scheduled jobs, Forge SQL, KVS, Object Store, Realtime, Forge LLM, Rovo agent, actions, skill and MCP.
-- **Data:** the demo writes suppliers, ingredients, recipes and label versions to an Assets schema the app creates (so people can browse the supply chain) and to Forge SQL, which the pipeline reads. Holds, answers and the audit trail live in Forge SQL; answers and events are insert-only.
-- **The model's one job** is reading a messy note into fields, each with its quote. Allergen decisions come only from `packages/rules`, a pure TypeScript package with its own tests and a golden test against the frozen evaluation rules.
+| Need | Why |
+| --- | --- |
+| A Jira Cloud site and a Jira admin to install | The app adds a workflow validator, custom fields and admin pages |
+| Jira Service Management (the Free plan is enough) | Supplier notes arrive as requests in a service project |
+| Jira Assets (optional) | The demo's supply chain as browsable objects; without it the data lives only in Forge SQL |
+| Rovo (optional) | The agent and actions |
+| A phone browser with a camera (optional) | The packet check; upload and paste work without one |
 
-More: [architecture](docs/architecture.md), [data handling](docs/data-handling.md), [testing](docs/testing.md), [accessibility](docs/accessibility.md), [spikes](docs/spikes.md), [skill for outside agents](docs/skill.md).
-
-## Install and first use
+### Install and first use
 
 You need Jira Cloud with Jira Service Management (its Free plan is enough). Assets and Rovo are optional. A Jira admin does the setup; anyone May Contain asks can answer.
 
@@ -135,38 +304,162 @@ A note that adds an allergen a printed label does not declare puts that product'
 
 Tried the demo first? **Keep the projects, remove the demo data** switches the same projects to your own data. Neither that nor **Remove demo** deletes anything you imported.
 
-The full guide, with what you should see at each step and what to do when a step is skipped: [docs/install.md](docs/install.md).
+The full guide, with what you should see at each step and what to do when a step is skipped: [docs/install.md](docs/install.md). The same steps on the website: [Get started](https://may-contain.prashantthakur.dev/get-started).
 
-## Try it
+### Try the demo
 
 1. Install the app on a Jira site with Jira Service Management.
-2. Open **Apps → May Contain** and click **Build the Hartwell Bakehouse demo** (about a minute). It creates a fictional bakery: a Supplier changes service project, a Label print project with print jobs, and the supplier data. **Remove demo** deletes all of it.
-3. Click **Send a supplier change → Peanut swap**. Within about 20 seconds two print jobs go **On hold**, with you as the owner.
-4. Open the held print job and try **Send to print**: Jira blocks it and says why.
+2. Open **Apps → May Contain** and click **Build the Hartwell Bakehouse demo** (about a minute). It creates a fictional bakery: a Supplier changes service project, a Label print project with print jobs, and the supplier data. **Remove demo** deletes it; answers, pipeline events and the audit record are kept.
+3. Under the supplier notes, **Peanut swap** is selected: click **Send this note**. In about 30 seconds two print jobs go **On hold**, with you as the owner of one and as the line's backup owner on the other.
+4. Open the held print job and try **Send to print**: Jira blocks it and says who must answer.
 5. In the May Contain panel, try to fix the label with "may contain peanuts" only: refused. Accept the proposed Contains line: a linked Label update is created, and the job stays held until it is done.
-6. Scan the QR code on the panel with a phone, or **upload a photo** of the sample card from the welcome page: PEANUT is shown as not declared.
-7. Send the **Harmless change**: nothing is held, and the reason is posted.
+6. Scan the QR code on the panel with a phone, or **upload a photo** of the sample card from the Start page: PEANUT is shown as not declared.
+7. Click **Send a harmless change**: nothing is held, and the reason is posted on the request.
 
 For screenshots, **Settings → Film data** adds 28 more products and nine holds of different ages; they send no notifications, and **Remove demo** deletes them too.
 
-The full manual test, with expected results, is in [docs/testing.md](docs/testing.md).
+The manual tests, with expected results for every step, are in [docs/testing.md](docs/testing.md).
+
+## Project structure
+
+```
+├── manifest.yml                 Forge modules, scopes, functions (no external permissions)
+├── src/                         Forge backend (Node 24)
+│   ├── index.ts                 Function entry points: resolvers, triggers, consumers, jobs, Rovo actions
+│   ├── resolvers/               Every Custom UI resolver (docs/api.md), results and self-test
+│   ├── pipeline/                process.ts (stages), verify.ts (quote check), evaluate.ts (match, diff, impact), pdf.ts, complete.ts
+│   ├── llm/                     extract.ts (Forge LLM call and pattern reader), schema.ts
+│   ├── jira/                    holds.ts (hold, status, comment), access.ts (permission checks), fields.ts, client.ts
+│   ├── graph/teamwork.ts        Owner choice from the issue history and Teamwork Graph
+│   ├── db/                      Forge SQL schema, migrations and queries
+│   ├── registers/               Label check, statements, recall watch, audit, CSV import
+│   ├── rovo/actions.ts          Read-only Rovo and MCP actions
+│   ├── demo/                    Demo, film data and own-data setup, demo removal
+│   ├── assets/client.ts         Jira Assets client (demo schema and hourly sync)
+│   ├── shared/                  Types and pure logic shared with the UI
+│   ├── generated/recalls.json   FDA recall snapshot shipped with the release
+│   └── answers.ts, jobs.ts, settings.ts, triggers.ts, views.ts, realtime.ts
+├── packages/rules/              The allergen rules package (pure TypeScript, own tests, golden test)
+│   ├── data/                    Rule tables, one file per allergen with per-market names, plus _markets.yaml and _sources.yaml
+│   └── src/                     engine, label parsing, ingredient trees, claims, the frozen-rules port
+├── static/ui/                   Custom UI (React): panels, pages, packet check
+│   ├── src/surfaces/            One file per screen
+│   ├── src/scan/                Camera, OCR and barcode for the packet check
+│   ├── e2e/                     Playwright end to end with axe, light and dark
+│   └── tests/                   Packet check with a fake camera
+├── resource/agent/              Rovo agent prompt
+├── skills/allergen-check/       Rovo skill
+├── eval/                        Every evaluation script, its data and committed results
+├── scripts/                     numbers.mjs, readme-numbers.mjs, collect-results.mjs, recall-snapshot.mjs, deploy-release.mjs, third-party-licenses.mjs
+├── site/                        The website (Astro, static, Cloudflare)
+├── video/                       The demo film, built from code
+├── test/                        Backend unit tests
+└── docs/                        Install, import formats, how it decides, rule format, architecture, API, data handling, test plan, accessibility, packet check
+```
+
+## Performance
+
+| Measure | Value | How it was measured |
+| --- | --- | --- |
+| Supplier note to hold or pass, median | <!-- n:soak_p50 -->10.9<!-- /n --> s | Soak of <!-- n:soak_notes -->525<!-- /n --> notes sent in a burst on a development site (`eval/soak.py`), timed over the notes that were not repeats |
+| Same, 95th percentile | <!-- n:soak_p95 -->221.3<!-- /n --> s | The burst exceeds the model's per-minute limit, so notes wait and retry |
+| Errors, lost notes, duplicate holds | <!-- n:soak_errors -->0<!-- /n -->, <!-- n:soak_lost -->0<!-- /n -->, <!-- n:soak_dup_holds -->0<!-- /n --> | Same soak |
+| Notes read by the fallback pattern reader | <!-- n:soak_fallback -->5<!-- /n --> | Same soak; <!-- n:soak_wrong -->0<!-- /n --> of the notes that ended held or passed had the wrong outcome |
+| Model time per note, median | <!-- n:e4_p50 -->4.5 s<!-- /n --> | `eval/eval4_extraction.ts`, test split |
+| Model cost if it checked labels on its own | <!-- n:llm_cost_1000 -->$0.42<!-- /n --> per 1,000 labels | `eval/eval3_llm.py` |
+
+Jira triggers can take up to 3 minutes to arrive (documented platform behaviour), so the app's own Send button queues the note directly instead of waiting for the event. Notes that come in by email or the portal go through the trigger.
+
+## Privacy and security
+
+- No outside calls: the manifest has no external permissions, and the recall data ships with each release. The development build is not eligible for Runs on Atlassian because of its development-only web trigger; the staging release build, which leaves it out, was reported eligible. Production has not been checked yet.
+- The model runs through Forge LLM on Atlassian. It receives a fixed prompt and the supplier note text only.
+- A packet photo leaves the phone only if the user ticks **Save photo (30 days)**; otherwise only the read text is saved, and only when they tap Report.
+- Answers, pipeline events and the audit record are insert-only. A test scans the backend code and fails the build on any `UPDATE`, `DELETE` or `TRUNCATE` against those tables.
+- Building or removing the demo, importing data and saving settings need a Jira admin. Answering a hold needs its owner, its backup (set when the hold escalates) or a Jira admin, whose answer is recorded as an override.
+- Every table, field, scope and retention period is listed in [docs/data-handling.md](docs/data-handling.md). Report a security problem as described in [SECURITY.md](SECURITY.md).
+
+## Limits
+
+- It checks allergen declarations only. It does not manage cross-contact, judge a whole label against a market's law, or verify what a supplier says.
+- It is only as good as the recipes and statements on file. "Not in recipe" is not a free-from claim.
+- The frozen rules miss some declared allergens on real labels (<!-- n:mc_missed -->59<!-- /n --> of <!-- n:test_declared -->2,956<!-- /n -->), many of them refined soybean or peanut oil, which US law exempts. Counts by allergen are in `eval/results_test.json`; per-label predictions are in `eval/preds_py.json`.
+- The rule tables the app runs have been scored on the development half only. The held-out numbers above are for the frozen evaluation rules.
+- EU and UK: the rule tables carry the 14 allergens and the emphasis declaration style, and the label check says when a label declares by emphasis rather than a Contains line (it cannot see bold type in stored text, so it asks you to check the artwork). The label-fix flow is not finished for these markets: the answer panel pre-fills an emphasis note instead of a line and then refuses it, so the owner has to type a Contains-style line naming every allergen. This is being fixed.
+- The owner choice can end with nobody when no rule finds a person and no backup owner is set; the hold then asks for one in Settings.
+- The packet check reads English text. Curved, glossy or very small print can fail the confidence gate.
+- Recall watch covers US FDA recalls in the snapshot shipped with each release (a 90-day window), not live recalls.
+- Model calls go through Forge LLM, which has no free allowance and is billed to whoever deploys the app.
+
+## Roadmap
+
+Done:
+
+- Supplier change pipeline with quoted fields, rules, holds, the Send to print guard and a named owner
+- Answer panel with Change the label, Reject and Not affected, and linked Label updates
+- Label check, proof check, allergen matrix, customer questionnaire, supplier statements and what-if
+- Recall watch and the Rovo recall check
+- Phone packet check with upload and paste fallbacks
+- Setup for your own data, CSV import, audit record, Rovo agent, skill and MCP tools
+- Five markets, evaluations, ablation and the recall study
+
+Next:
+
+- The EU and UK label-fix flow (see [Limits](#limits))
+- Field testing of the packet check on more phones and real packets
+- More label languages for the packet check
+- Supplier portal replies that update the statement on file directly
+- Listing on the Atlassian Marketplace
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| No print job went on hold after a supplier note | Open the request: the change panel shows each stage. If it says no known ingredient matched, fix the item code or ingredient in the change panel, or add the ingredient in Import. If it passed, the reason says whether the change added nothing the label lacks or no print job is scheduled for the affected products |
+| The hold took minutes, not seconds | Jira trigger events can take up to 3 minutes. Notes sent with the app's own Send button start at once. When the model is busy, the note also waits and retries |
+| "Model busy … trying again" on a change | The note waits and retries. If the model stays busy, the pattern reader fills what it can and the panel marks the reading "(fallback)". Check the fields, then use Fix or Confirm extraction |
+| Send to print is not blocked | The validator must be on the transition in your print workflow. The app's setup adds it to the Label print project; if that step was skipped, the panel says "Holds are advisory on this project" |
+| A non-admin sees "Ask a Jira admin" on the Start page | Building the demo or setting up the projects needs a Jira admin. Importing and saving settings do too |
+| The camera does not open on the phone | Use **Upload a photo** or **Paste text**: both run the same check |
+| The packet check shows no verdict | The photo was below the confidence gate. Hold the packet flat, fill the guide box, avoid glare, or paste the text |
+| Import refuses the file | Nothing is written while any row has a problem. The page lists the row, column and problem for each; [docs/import-formats.md](docs/import-formats.md) explains every message |
+| Remove demo left something behind | The Start page lists anything that could not be deleted |
+
+More help: [Support](https://may-contain.prashantthakur.dev/support), or open a [GitHub issue](https://github.com/Prashant-thakur77/may-contain/issues).
+
+## FAQ
+
+**Does the AI decide whether a product contains an allergen?** No. The model only copies words out of the supplier's note. Every allergen decision comes from the rules package, which lists its source for each rule ([docs/how-it-decides.md](docs/how-it-decides.md)).
+
+**What happens to a harmless change, like a sugar swap?** Nothing is held. The request gets a comment saying why it passed.
+
+**Can someone release a hold without answering?** Not through Send to print, as long as the validator is on the print workflow's transition. Only the owner, the backup or a Jira admin can answer; an admin's answer is recorded as an override, and every answer is recorded.
+
+**Does it work for the EU or UK?** Partly. The rules and the label check cover the 14 EU/UK allergens and their emphasis style, but the pre-filled label fix in the answer panel does not work yet for these markets (see [Limits](#limits)).
+
+**What does it cost?** The code is open source (MIT). Model calls go through Forge LLM, which is billed to whoever deploys the app.
 
 ## Development
 
 ```sh
 npm install
 npm test                                  # backend, rules and UI unit tests
-npm run test:e2e -w @may-contain/ui       # Playwright with axe, light and dark
+npm run test:e2e -w @may-contain/ui       # Playwright with axe, light and dark (mock backend)
 npm run test:scan -w @may-contain/ui      # packet check with a fake camera
-npm run golden -w @may-contain/rules      # rules vs the frozen Python rules on 2,645 labels
+npm run golden -w @may-contain/rules      # TypeScript port of the frozen rules vs the Python rules
+npm run eval:v2 -w @may-contain/rules     # the app's rule tables on the development half of the labels
 npm run build:ui && npx forge deploy      # build the Custom UI, then deploy to development
-npm run deploy:release -- staging         # staging or production, without the development trigger
+npm run deploy:release -- staging         # refresh the recall snapshot, then deploy staging or production without the development trigger
 node scripts/collect-results.mjs          # Results page data from eval/results
-node scripts/readme-numbers.mjs           # README numbers from eval/results
+node scripts/readme-numbers.mjs           # README numbers from the results files (--check to verify)
 ```
 
-Requires Node 24 and the Forge CLI (`npx forge`).
+Requires Node 24 and the Forge CLI (`npx forge`). More: [test plan](docs/testing.md), [rule table format](docs/rules-format.md), [resolver contract](docs/api.md), [architecture](docs/architecture.md), [skill for outside agents](docs/skill.md), [spikes](docs/spikes.md).
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The most useful help: real packet photos for the packet check evaluation, rule rows for markets and hidden names we miss (each with its source, see [docs/rules-format.md](docs/rules-format.md)), and testing by people who manage food labels. Security problems: [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The licences of the packages and data the app and the website ship are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+MIT, see [LICENSE](LICENSE). The licences of the packages and data the app and the website ship, and the reuse terms of the rule and recall sources, are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
