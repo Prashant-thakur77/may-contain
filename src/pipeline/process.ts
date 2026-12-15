@@ -17,7 +17,7 @@ import { jira } from '../jira/client';
 import { perSite } from '../env';
 import { loadManifest } from '../demo/manifest';
 import { publish, HOLDS_CHANNEL } from '../realtime';
-import type { AllergenId } from '@may-contain/rules';
+import { analyze, type AllergenId } from '@may-contain/rules';
 import type { Evidence, RuleHit } from '../shared/types';
 
 export const changeQueue = () => new Queue({ key: 'mc-change' });
@@ -403,7 +403,10 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
     if (!held) {
       const r0 = resolved.find((r) => r.ingredient);
       const answered = result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'answered'));
-      const summary = r0 ? applyChange(r0.ingredient!, r0.change).summary : 'no ingredient changes';
+      const a0 = r0 ? applyChange(r0.ingredient!, r0.change) : null;
+      const summary = a0?.summary ?? 'no ingredient changes';
+      const named = a0?.stated ? analyze(a0.stated, opts).allergens : [];
+      const onFile = !!a0 && named.length > 0 && named.every((x) => analyze(a0.before, opts).allergens.includes(x));
       const addedDeclared = result.diff.added.map((a) => allergenLabel(a.allergen, market));
       result.passReason = result.unscheduled?.length
         ? `No print job is waiting for the affected products, so nothing is held yet. New on the label: ${result.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}${u.atPrinter?.length ? ` (${u.atPrinter.join(', ')} already sent to print: stop it by hand)` : ''}`).join('; ')} (${summary}). Update these labels; a print job added before that is held`
@@ -411,8 +414,13 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
           ? `Every question from this note already has an answer (${summary})`
           : addedDeclared.length
           ? `Already declared: ${addedDeclared.join(', ')} (${summary})`
+          : onFile && result.impact.length
+          ? `Nothing new: the recipe on file already has ${named.map((x) => allergenLabel(x, market)).join(', ')} from this ingredient, and the labels declare it (${summary})`
           : `No allergen change: ${summary}`;
-      for (const k of [...new Set(passed)]) await comment(k, `May Contain checked supplier note ${key}: ${result.passReason}. Nothing is held.`);
+      for (const k of [...new Set(passed)]) {
+        const open = (await repo.holdsForIssue(k)).some((h) => ['open', 'escalated', 'awaiting_label'].includes(h.state));
+        await comment(k, `May Contain checked supplier note ${key}: ${result.passReason}. ${open ? 'It adds no question to this job; the one already open stays.' : 'Nothing is held.'}`);
+      }
       await comment(key, `Checked by May Contain: ${result.passReason}. No label print job was held.`);
     }
     await repo.updateChange(changeId, { status: held ? 'held' : 'passed', stage: 'act', result_json: JSON.stringify(result) });

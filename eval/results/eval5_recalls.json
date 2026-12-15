@@ -29,7 +29,7 @@
    "would_hold_unknown": "The allergen is not found, but the change adds a vague term the rules hold as unknown.",
    "would_not_hold": "No note can be written from the reason, or the pipeline does not flag the allergen."
   },
-  "rules_version": "e9a1145a"
+  "rules_version": "867f7bb1"
  },
  "counts": {
   "query_used": {

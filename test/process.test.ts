@@ -16,6 +16,7 @@ const st = vi.hoisted(() => ({
   assigned: [] as string[],
   notified: [] as string[][],
   breakHold: '',
+  onFile: {} as Record<string, string>,
   issueText: '',
   manifest: null as any,
   settings: { market: 'US', declareRefinedOils: false, escalationMinutes: 240, backupOwners: {} as Record<string, string>, defaultBackup: '', trustedSupplierDomains: [] as string[] },
@@ -39,14 +40,14 @@ vi.mock('../src/db/repo', async () => {
     allIngredients: async () =>
       INGREDIENTS.map((i) => {
         const s = SUPPLIERS.find((x) => x.id === i.supplierId)!;
-        return { id: i.id, name: i.name, item_code: i.itemCode, label_text: i.label, supplier_name: s.name, supplier_code: s.code };
+        return { id: i.id, name: i.name, item_code: i.itemCode, label_text: st.onFile[i.id] ?? i.label, supplier_name: s.name, supplier_code: s.code };
       }),
     productsUsing: async (ingId: string) => PRODUCTS.filter((p) => p.recipe.includes(ingId)).map((p) => ({ id: p.id, name: p.name, gtin: p.gtin, line: p.line, recipe_id: p.id })),
     currentLabel: async (productId: string) => st.labels[productId] ?? null,
     recipeIngredients: async (productId: string) =>
       PRODUCTS.find((p) => p.id === productId)!.recipe.map((id) => {
         const i = INGREDIENTS.find((x) => x.id === id)!;
-        return { id: i.id, label_text: i.label };
+        return { id: i.id, label_text: st.onFile[i.id] ?? i.label };
       }),
     savePending: async (q: any) => void st.pending.push(q),
     dropStalePending: async () => undefined,
@@ -61,6 +62,7 @@ vi.mock('../src/db/repo', async () => {
     setHoldEvidence: async (id: string, e: string) => void (st.holds.find((x) => x.id === id).evidence_json = e),
     updateHold: async (id: string, f: any) => void Object.assign(st.holds.find((x) => x.id === id), { state: f.state }),
     setPrintJob: async () => undefined,
+    holdsForIssue: async (k: string) => st.holds.filter((x) => x.issue_key === k),
   };
 });
 vi.mock('../src/settings', () => ({
@@ -106,6 +108,7 @@ beforeEach(() => {
   st.assigned = [];
   st.notified = [];
   st.breakHold = '';
+  st.onFile = {};
   st.manifest = null;
   st.settings = { ...st.settings, backupOwners: {}, defaultBackup: '' };
 });
@@ -270,5 +273,33 @@ describe('a check that is not complete is never a pass', () => {
     expect(st.holds[0].state).toBe('answered');
     expect(st.comments.filter((c) => c.key === 'LP-1' && /put this print job on hold/.test(c.text))).toHaveLength(said);
     expect(st.change.status).toBe('passed');
+  });
+});
+
+describe('a note about a change that is in the recipe on file already', () => {
+  const peanuts = { 'ing-soynuts': 'ROASTED PEANUTS (PEANUTS, PEANUT OIL)' };
+  beforeEach(() => {
+    st.onFile = peanuts;
+    st.labels = { 'prd-harvest': label('prd-harvest'), 'prd-honeyoat': label('prd-honeyoat') };
+    st.jobs = { 'prd-harvest': [{ issue_key: 'LP-1', issue_id: '1', status: 'Ready' }], 'prd-honeyoat': [{ issue_key: 'LP-2', issue_id: '2', status: 'Ready' }] };
+  });
+
+  it('still holds the product whose printed label does not declare it', async () => {
+    st.labels['prd-harvest'].contains_line = 'CONTAINS: WHEAT, MILK, SOY, PEANUT.';
+    await processChange('chg-1');
+    expect(st.holds.map((h) => [h.issue_key, h.allergen])).toEqual([['LP-2', 'peanut']]);
+    expect(JSON.parse(st.holds[0].evidence_json).hits[0].matchedText).toMatch(/PEANUT/i);
+    expect(st.change.status).toBe('held');
+  });
+
+  it('says so, instead of "no allergen change", when every label declares it', async () => {
+    for (const l of Object.values(st.labels) as any[]) l.contains_line = 'CONTAINS: WHEAT, MILK, SOY, PEANUT.';
+    st.holds = [{ id: 'h9', issue_key: 'LP-2', allergen: 'milk', state: 'open' }];
+    await processChange('chg-1');
+    expect(st.change.status).toBe('passed');
+    expect(JSON.parse(st.change.result_json).passReason).toMatch(/^Nothing new: the recipe on file already has Peanut from this ingredient/);
+    expect(st.comments.find((c) => c.key === 'LP-1')?.text).toContain('Nothing is held.');
+    // Never "nothing is held" on a job that another note holds
+    expect(st.comments.find((c) => c.key === 'LP-2')?.text).toContain('the one already open stays');
   });
 });

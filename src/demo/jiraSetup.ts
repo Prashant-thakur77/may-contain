@@ -344,8 +344,9 @@ export async function validatorAttached(workflowName: string): Promise<boolean> 
     const res = await jira('POST', '/rest/api/3/workflows', { workflowNames: [workflowName] });
     const wf = (res.workflows ?? [])[0];
     const t = (wf?.transitions ?? []).find((x: any) => x.name === 'Send to print');
-    // Another app's expression, or ours switched off, blocks nothing
-    return !!t?.validators?.some((v: any) => v.ruleKey === 'forge:expression-validator' && String(v.parameters?.key ?? '').endsWith('/static/mc-print-gate') && String(v.parameters?.disabled ?? 'false') !== 'true');
+    // Another app's expression, another installation's copy of ours, or ours switched off, blocks nothing
+    const gate = validatorExtensionKey();
+    return !!t?.validators?.some((v: any) => v.ruleKey === 'forge:expression-validator' && v.parameters?.key === gate && String(v.parameters?.disabled ?? 'false') !== 'true');
   } catch (e) {
     if (e instanceof JiraError) return false;
     throw e;

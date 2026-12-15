@@ -180,10 +180,17 @@ export interface Applied {
   after: string;
   summary: string; // "roasted soy nuts → roasted peanuts"
   quote: string; // the note's words for the change
+  /** The new ingredient and breakdown as the note words them, apart from what the recipe on file already says. */
+  stated?: string;
 }
 
 /** Apply one verified change to the ingredient's label text. */
 export function applyChange(ing: IngredientLike, c: Change): Applied {
+  const stated = c.kind === 'remove' ? '' : [c.new_ingredient?.value, ...(c.new_sub_ingredients ?? []).map((s) => s.value)].filter(Boolean).join(', ');
+  return { ...applied(ing, c), ...(stated ? { stated } : {}) };
+}
+
+function applied(ing: IngredientLike, c: Change): Applied {
   const before = ing.label_text;
   const subs = (c.new_sub_ingredients ?? []).map((s) => s.value);
   const quote = c.new_ingredient?.quote ?? c.old_ingredient?.quote ?? c.new_sub_ingredients?.[0]?.quote ?? c.item_code?.quote ?? '';
@@ -233,8 +240,8 @@ export function applyChange(ing: IngredientLike, c: Change): Applied {
     case 'other': {
       // The reader could not name the kind, but if the note names a new ingredient or a breakdown, that is
       // what gets checked: an unnamed kind is not a reason to pass.
-      if (c.new_ingredient?.value) return applyChange(ing, { ...c, kind: c.old_ingredient?.value ? 'substitute' : 'add' });
-      if (subs.length) return applyChange(ing, { ...c, kind: 'reformulate' });
+      if (c.new_ingredient?.value) return applied(ing, { ...c, kind: c.old_ingredient?.value ? 'substitute' : 'add' });
+      if (subs.length) return applied(ing, { ...c, kind: 'reformulate' });
       return { before, after: before, summary: 'no ingredient change', quote };
     }
     default:
@@ -295,24 +302,30 @@ export function evaluateProduct(recipeLabels: string[], changedIndex: number, ap
   const afterAll = analyze(recipeAfter, recipeOpts);
   const beforeAll = analyze(recipeBefore, recipeOpts);
   const addedByChange = ingDiff.added.map((a) => a.allergen);
-  const newAllergens = addedByChange.filter((a) => !declared.includes(a));
+  // The recipe on file may have this change already (an earlier label update, or a recipe file loaded first) while
+  // this product's label does not: what the note names is compared with the label, not only with the recipe.
+  const afterIng = analyze(applied.after, opts);
+  const named = applied.stated ? analyze(applied.stated, opts) : null;
+  const undeclared = (named?.allergens ?? []).filter((a) => afterIng.allergens.includes(a) && !declared.includes(a) && !addedByChange.includes(a));
+  const newAllergens = [...addedByChange.filter((a) => !declared.includes(a)), ...undeclared];
   const alreadyDeclared = addedByChange.filter((a) => declared.includes(a));
   const removedAllergens = beforeAll.allergens.filter((a) => !afterAll.allergens.includes(a) && declared.includes(a));
   const hitsByAllergen: Record<string, Hit[]> = {};
   for (const a of ingDiff.added) hitsByAllergen[a.allergen] = a.hits;
+  for (const a of undeclared) hitsByAllergen[a] = afterIng.hits.filter((h) => h.allergen === a);
   // Nuts, fish and crustaceans are declared by member ("Contains: tree nuts (pecans)"), and the EU and UK name
   // the cereal. A new member of an already declared group is still a new allergen on the label.
-  const [was, now, onLabel] = [speciesIn(applied.before, opts), speciesIn(applied.after, opts), speciesIn(declarationText(label.contains_line), opts)];
+  const [was, now, onLabel, inNote] = [applied.before, applied.after, declarationText(label.contains_line), applied.stated ?? ''].map((t) => speciesIn(t, opts));
   const newSpecies: Partial<Record<AllergenId, string[]>> = {};
   for (const [a, set] of now) {
-    const fresh = [...set].filter((sp) => !was.get(a)?.has(sp) && !onLabel.get(a)?.has(sp));
+    const fresh = [...set].filter((sp) => (!was.get(a)?.has(sp) || inNote.get(a)?.has(sp)) && !onLabel.get(a)?.has(sp));
     if (!fresh.length) continue;
     newSpecies[a] = fresh;
     if (newAllergens.includes(a)) continue;
     newAllergens.push(a);
     const i = alreadyDeclared.indexOf(a);
     if (i >= 0) alreadyDeclared.splice(i, 1);
-    hitsByAllergen[a] = analyze(applied.after, opts).hits.filter((h) => h.allergen === a && fresh.includes(speciesOf(h) ?? ''));
+    hitsByAllergen[a] = afterIng.hits.filter((h) => h.allergen === a && fresh.includes(speciesOf(h) ?? ''));
   }
   // Keep the printed order, drop what is gone, append what is new
   const ordered = [...declared.filter((a) => afterAll.allergens.includes(a)), ...afterAll.allergens.filter((a) => !declared.includes(a))];

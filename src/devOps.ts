@@ -111,6 +111,18 @@ registerDevOp('pdfNote', async ({ key, line }) => {
   return { attach: res.status, note: await noteFromIssue(key) };
 });
 
+/** Put a file on a request (base64), and hand a request to the same consumer the issue trigger uses. */
+registerDevOp('attach', async ({ key, name, type, base64 }) => {
+  const form = new FormData();
+  form.append('file', new Blob([new Uint8Array(Buffer.from(base64, 'base64'))], { type }), name);
+  const res = await api.asApp().requestJira(assumeTrustedRoute(`/rest/api/3/issue/${key}/attachments`), { method: 'POST', headers: { 'X-Atlassian-Token': 'no-check' }, body: form } as any);
+  return { status: res.status };
+});
+registerDevOp('intake', async ({ key }) => new Queue({ key: 'mc-change' }).push({ body: { intakeKey: key } }));
+
+import { checkGate } from './jobs';
+registerDevOp('checkGate', async () => checkGate());
+
 import { kvs } from '@forge/kvs';
 registerDevOp('quiet', async ({ on }) => (on ? kvs.set('dev:quiet', true) : kvs.delete('dev:quiet')).then(() => ({ quiet: !!on })));
 

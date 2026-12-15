@@ -29,7 +29,7 @@ openFDA food enforcement, fetched 2026-12-14T18:47:23.737Z (dataset last updated
 - The notes are written in phrasings the pattern reader handles, so this measures the quote check, resolution, change application and rules, not free-text extraction (that is Eval 4).
 - Method: Written by hand from reason_for_recall only, in the phrasings the pattern reader handles ("we are adding X to the Y", "we are replacing X with Y"). A note is written only when the reason names the carrier ingredient or the component AND states the allergen as present. Nothing is invented for the other rows. The model extractor (@forge/llm) is not used here.
 - Recipe: One ingredient: the supplied ingredient the reason names (or a generic name when it names only the component), with the placeholder item code ING-001. Declared allergens: The recalled product's printed Contains line is unknown, so it is taken as empty: the undeclared allergen was not declared.
-- Rules version e9a1145a.
+- Rules version 867f7bb1.
 
 ## Every event
 

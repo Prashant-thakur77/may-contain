@@ -1,6 +1,6 @@
 {
   "eval": "Eval 4: extraction accuracy (supplier note -> fields -> quote check -> hold decision)",
-  "generated_at": "2026-12-14T20:00:30.765Z",
+  "generated_at": "2026-12-15T17:50:07.767Z",
   "script": "eval/eval4_extraction.ts (replays eval/cassettes/eval4; recorder eval/eval4_record.ts)",
   "counts": {
     "notes": 120,
