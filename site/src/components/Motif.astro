@@ -1,0 +1,37 @@
+---
+// A drawn object printed in two plates: a tint screen clipped to the object's shape, set a few pixels
+// out of register, and an ink line plate on top. Drawn on a 200 x 200 grid; sharp at any size.
+import { platePath } from '../lib/halftone';
+import { MOTIFS } from '../lib/motifs';
+interface Props { name: string; tint?: string; size?: number; cell?: number; label?: string; class?: string }
+const { name, tint = 'var(--plate-m)', cell = 8, label, class: cls } = Astro.props;
+const m = MOTIFS[name] ?? MOTIFS.tag;
+const id = `mf-${name}-${Math.random().toString(36).slice(2, 7)}`;
+// light from the top left: dense in the far corner, open near the light
+const shade = (x: number, y: number) => Math.min(1, 0.22 + 0.85 * Math.max(0, (x + y) / 2 - 0.18));
+const tintDots = platePath(shade, 200, cell, { colour: '', angle: 75 });
+---
+<svg class:list={['halftone', 'motif', cls]} viewBox="-8 -8 216 216" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} data-halftone>
+  <defs><clipPath id={id}><path d={m.fill} /></clipPath></defs>
+  <g class="mf-body">
+  <g class="plate plate-0" style={`color:${tint}`}>
+    <path d={tintDots} fill="currentColor" clip-path={`url(#${id})`} style="mix-blend-mode: multiply" />
+  </g>
+  <g class="plate plate-1 line" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square">
+    <path d={m.line} />
+    {m.solid && <path d={m.solid} fill="var(--ink)" stroke="none" />}
+  </g>
+  </g>
+  {(m.accent || m.text) && (
+    <g class="plate plate-2 accent">
+      {m.accent && <path d={m.accent} fill="none" stroke="var(--hold)" stroke-width="5" stroke-linejoin="miter" />}
+      {m.text && <text x={m.text.x} y={m.text.y} font-size={m.text.size} text-anchor="middle" fill="var(--hold)">{m.text.s}</text>}
+    </g>
+  )}
+</svg>
+<style>
+  .motif { width: 100%; height: auto; overflow: visible; display: block; }
+  .motif .plate-0 { transform: translate(5px, 4px); transition: transform var(--t-ui) var(--e-press); }
+  :global(a:hover) > .motif .plate-0, :global(a:hover) .motif .plate-0, :global(a:focus-visible) .motif .plate-0 { transform: translate(0, 0); }
+  .motif text { font-family: var(--packet, var(--sans)); font-weight: 900; font-stretch: 62%; letter-spacing: .02em; }
+</style>

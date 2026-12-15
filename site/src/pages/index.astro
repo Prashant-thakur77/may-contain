@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import SwapPlay from '../components/SwapPlay.astro';
 import PressStops from '../components/PressStops.astro';
 import HoldTag from '../components/HoldTag.astro';
-import Halftone from '../components/Halftone.astro';
+import Motif from '../components/Motif.astro';
 import { N } from '../lib/numbers';
 import { INSTALL_HREF, TOOLS } from '../lib/site';
 
@@ -140,7 +140,7 @@ const FEATURES = [
         {TOOLS.map((t) => (
           <li>
             <a class="tool" href={t.href}>
-              <Halftone shape={t.shape} size={220} cell={9} />
+              <Motif name={t.motif} tint={t.tint} />
               <span class="h">{t.h}</span>
               <span class="p">{t.p}</span>
               <span class="go" aria-hidden="true">Open →</span>
@@ -162,7 +162,7 @@ const FEATURES = [
           <a class="btn" href="/how-it-works">How it works</a>
         </div>
       </div>
-      <div class="cta-art"><Halftone shape="peanut" size={420} cell={12} label="A peanut, printed as a two-colour halftone" /></div>
+      <div class="cta-art"><Motif name="stamp" tint="var(--plate-y)" cell={4.5} label="A rubber stamp and its print, reading HELD" /></div>
     </div>
   </section>
 </Base>
@@ -238,7 +238,7 @@ const FEATURES = [
   .tool-grid li { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
   .tool { display: grid; grid-template-rows: auto auto 1fr auto; padding: 20px; height: 100%; text-decoration: none; background: var(--paper); transition: background var(--t-feedback); }
   .tool:hover { background: var(--paper-raised); text-decoration: none; }
-  .tool :global(.halftone) { width: 72px; margin-bottom: 14px; transition: transform var(--t-ui) var(--e-press); }
+  .tool :global(.halftone) { width: 84px; margin-bottom: 14px; transition: transform var(--t-ui) var(--e-press); }
   .tool:hover :global(.halftone) { transform: rotate(-6deg) scale(1.06); }
   .tool .h { font-family: var(--serif); font-size: 26px; line-height: 1.05; }
   .tool .p { font-size: 15px; color: var(--ink-quiet); margin-top: 6px; }
@@ -273,9 +273,19 @@ const FEATURES = [
     };
     btns.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('mouseenter', () => !m?.touch && pick(i)); });
   }
-  // halftone plates drift into register as they enter
+  // the install stamp comes down once and leaves its print
   if (m && !m.reduce) {
-    document.querySelectorAll<SVGElement>('.cta-art [data-halftone] .plate-0').forEach((p) =>
-      m.gsap.fromTo(p, { x: 14, y: -10 }, { x: 0, y: 0, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'center 45%', scrub: 0.8 } }));
+    const art = document.querySelector<SVGElement>('.cta-art .motif');
+    if (art) {
+      const body = art.querySelector('.mf-body');
+      const print = art.querySelector('.plate-2');
+      m.gsap.set(body, { y: -46 });
+      m.gsap.set(print, { opacity: 0, rotation: -4, svgOrigin: '100 172', scale: 1.06 });
+      const tl = m.gsap.timeline({ paused: true });
+      tl.to(body, { y: 8, duration: 0.32, ease: 'power3.in' })
+        .to(print, { opacity: 1, scale: 1, duration: 0.18, ease: 'stamp' }, '>-0.02')
+        .to(body, { y: -18, duration: 0.6, ease: 'press' }, '>0.12');
+      m.ScrollTrigger.create({ trigger: art, start: 'top 70%', once: true, onEnter: () => tl.play() });
+    }
   }
 </script>

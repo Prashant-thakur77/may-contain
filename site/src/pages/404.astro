@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Halftone from '../components/Halftone.astro';
+import Motif from "../components/Motif.astro";
 ---
 <Base title="Not found" description="This page may contain nothing." plate="var(--plate-k)" job="404 · NOTHING TO HOLD">
   <section class="section nf">
@@ -11,7 +11,7 @@ import Halftone from '../components/Halftone.astro';
         <p class="lead">We checked every ingredient. There is no page at this address.</p>
         <div class="btn-row"><a class="btn primary" href="/">Back to the front page <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="/tools">Free tools</a></div>
       </div>
-      <div class="nf-art"><Halftone shape="tag" size={360} cell={11} /><span class="stamp release">Nothing found</span></div>
+      <div class="nf-art"><Motif name="tag" tint="var(--plate-m)" /><span class="stamp release">Nothing found</span></div>
     </div>
   </section>
 </Base>

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import Halftone from '../../components/Halftone.astro';
+import Motif from '../../components/Motif.astro';
 import { TOOLS, TOOL_COUNT_WORD } from '../../lib/site';
 const W = TOOL_COUNT_WORD[0].toUpperCase() + TOOL_COUNT_WORD.slice(1);
 ---
@@ -15,7 +15,7 @@ const W = TOOL_COUNT_WORD[0].toUpperCase() + TOOL_COUNT_WORD.slice(1);
           <li>
             <a href={t.href}>
               <span class="no dots">{String(i + 1).padStart(2, '0')}</span>
-              <span class="art"><Halftone shape={t.shape} size={200} cell={9} /></span>
+              <span class="art"><Motif name={t.motif} tint={t.tint} /></span>
               <span class="txt"><span class="h">{t.h}</span><span class="p">{t.p}</span></span>
               <span class="who label">{t.who}</span>
               <span class="go" aria-hidden="true">→</span>

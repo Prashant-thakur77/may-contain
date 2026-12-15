@@ -20,16 +20,16 @@ export const pageNo = (href: string) => {
 export const INSTALL_HREF = '/try-it#install';
 
 // The free tools, in order. Every list of tools on the site reads from here.
-export interface ToolInfo { href: string; h: string; p: string; who: string; shape: string }
+export interface ToolInfo { href: string; h: string; p: string; who: string; motif: string; tint: string }
 export const TOOLS: ToolInfo[] = [
-  { href: '/tools/label-check', h: 'Label checker', p: 'Today’s recipe against the printed Contains line, “may contain” line and free-from claims. Each finding names its rule.', who: 'Before a reprint', shape: 'tag' },
-  { href: '/tools/ingredients', h: 'Ingredient checker', p: 'Paste any list. Every allergen word is marked, hidden names included, with vague ingredients flagged.', who: 'Reading a new spec', shape: 'wheat' },
-  { href: '/tools/compare', h: 'Compare two statements', p: 'A supplier’s old and new statement side by side. Only the allergen difference is shown.', who: 'When a supplier writes in', shape: 'hazelnut' },
-  { href: '/tools/ask-supplier', h: 'Ask the supplier', p: 'Paste a spec. Every vague ingredient becomes one clear question, ready to send to the supplier.', who: 'When a spec is vague', shape: 'tag' },
-  { href: '/tools/matrix', h: 'Allergen matrix', p: 'Many recipes in, one product-by-allergen grid out, to print or download as CSV.', who: 'For customers and audits', shape: 'sesame' },
-  { href: '/tools/declaration', h: 'Declaration builder', p: 'One recipe, the declaration for the US, EU, UK, Canada and Australia and New Zealand, each with its source.', who: 'Selling abroad', shape: 'milk' },
-  { href: '/tools/pal', h: '“May contain” action levels', p: 'Is a cross-contact level high enough to call for a precautionary line? From the reference dose and the serving.', who: 'Shared lines', shape: 'peanut' },
-  { href: '/tools/rules', h: 'The rule table', p: 'Which allergens each market regulates, where markets differ, and the source behind every rule.', who: 'Checking our working', shape: 'wash' },
+  { href: '/tools/label-check', h: 'Label checker', p: 'Today’s recipe against the printed Contains line, “may contain” line and free-from claims. Each finding names its rule.', who: 'Before a reprint', motif: 'tag', tint: 'var(--plate-m)' },
+  { href: '/tools/ingredients', h: 'Ingredient checker', p: 'Paste any list. Every allergen word is marked, hidden names included, with vague ingredients flagged.', who: 'Reading a new spec', motif: 'loupe', tint: 'var(--plate-y)' },
+  { href: '/tools/compare', h: 'Compare two statements', p: 'A supplier’s old and new statement side by side. Only the allergen difference is shown.', who: 'When a supplier writes in', motif: 'sheets', tint: 'var(--plate-c)' },
+  { href: '/tools/ask-supplier', h: 'Ask the supplier', p: 'Paste a spec. Every vague ingredient becomes one clear question, ready to send to the supplier.', who: 'When a spec is vague', motif: 'envelope', tint: 'var(--plate-g)' },
+  { href: '/tools/matrix', h: 'Allergen matrix', p: 'Many recipes in, one product-by-allergen grid out, to print or download as CSV.', who: 'For customers and audits', motif: 'matrix', tint: 'var(--plate-m)' },
+  { href: '/tools/declaration', h: 'Declaration builder', p: 'One recipe, the declaration for the US, EU, UK, Canada and Australia and New Zealand, each with its source.', who: 'Selling abroad', motif: 'globe', tint: 'var(--plate-c)' },
+  { href: '/tools/pal', h: '“May contain” action levels', p: 'Is a cross-contact level high enough to call for a precautionary line? From the reference dose and the serving.', who: 'Shared lines', motif: 'scale', tint: 'var(--plate-y)' },
+  { href: '/tools/rules', h: 'The rule table', p: 'Which allergens each market regulates, where markets differ, and the source behind every rule.', who: 'Checking our working', motif: 'book', tint: 'var(--plate-g)' },
 ];
 export const toolNo = (href: string) => String(TOOLS.findIndex((t) => t.href === href) + 1).padStart(2, '0');
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
