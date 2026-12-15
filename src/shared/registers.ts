@@ -344,7 +344,7 @@ export function whatIf(data: SiteData, ingredientId: string, statement: string, 
   const unknowns = a.unknowns.filter((u) => !known.has(u.term.toLowerCase())).map((u) => ({ term: u.term, ruleId: u.rule_id, why: `Ask ${ing.supplierName || 'the supplier'} for the sub-ingredients of "${u.term}".` }));
   const changing = products.filter((p) => p.changesLabel).length;
   const summary = added.length
-    ? `This statement adds ${added.map((x) => allergenName(x, market).toLowerCase()).join(', ')}: ${changing} of ${products.length} product label${products.length === 1 ? '' : 's'} would need a new Contains line.`
+    ? `This statement adds ${added.map((x) => allergenName(x, market).toLowerCase()).join(', ')} to ${ing.name}: ${changing} of the ${products.length} product label${products.length === 1 ? '' : 's'} using it would need a new Contains line${changing < products.length ? ' (the others already declare it)' : ''}.`
     : unknowns.length
       ? `No new allergen found, but ${unknowns.length} part${unknowns.length === 1 ? '' : 's'} need a breakdown before you can switch.`
       : `No allergen difference for the ${products.length} product${products.length === 1 ? '' : 's'} that use it.`;
