@@ -20,7 +20,8 @@ Choco Chunk Cookies: wheat flour, dark chocolate (sugar, chocolate liquor, cocoa
   </ToolShell>
 </Base>
 <style>
-  .mx :global(table) { min-width: 640px; }
+  .mx :global(table) { width: auto; min-width: min(100%, 520px); }
+  .mx :global(tbody th), .mx :global(thead th:first-child) { min-width: 200px; padding-right: 28px; vertical-align: bottom; }
   .mx :global(th.a) { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 12.5px; padding: 8px 4px; text-align: left; }
   .mx :global(td.c) { text-align: center; font-weight: 800; width: 34px; padding: 8px 2px; }
   .mx :global(td.c.y) { background: var(--mark); }

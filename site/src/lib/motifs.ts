@@ -1,6 +1,6 @@
 // Line drawings for the motif kit, on a 200 x 200 grid.
 // fill: the shape the tint screen is clipped to. line: the ink plate. solid: ink areas.
-// accent / text: drawn in the hold red. deep: an extra ink screen inside the fill (0..1 coords).
+// accent / text: a third plate, cyan ink unless the page asks for another; red stays for holds only. deep: an extra ink screen inside the fill (0..1 coords).
 
 export interface MotifDef {
   fill: string;

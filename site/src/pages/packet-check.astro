@@ -42,7 +42,7 @@ CONTAINS: WHEAT, MILK, SOY.`;
 
   <section class="section" aria-labelledby="steps-title">
     <div class="wrap cols">
-      <div class="side"><p class="label">How it reads</p><h2 id="steps-title">Six steps, <em>all on the phone.</em></h2></div>
+      <div class="side"><p class="label">How it reads</p><h2 id="steps-title">Six steps, all on the phone.</h2></div>
       <ol class="rows">
         {STEPS.map((s, i) => (
           <li data-reveal><span class="n">{String(i + 1).padStart(2, '0')}</span><div><span class="label">{s.k}</span><h3>{s.h}</h3><p>{s.p}</p></div></li>
@@ -75,7 +75,7 @@ CONTAINS: WHEAT, MILK, SOY.`;
 
   <section class="section honest" aria-labelledby="honest-title">
     <div class="wrap cols">
-      <div class="side"><p class="label">Measured, and not yet</p><h2 id="honest-title">What we know <em>and what we don’t.</em></h2></div>
+      <div class="side"><p class="label">Measured, and not yet</p><h2 id="honest-title">What we know and what we don’t.</h2></div>
       <div>
         <div class="stats" style="--n:3">
           <div><b>{N.packet_images}</b><span>packet images in the evaluation: {N.packet_kind}</span></div>

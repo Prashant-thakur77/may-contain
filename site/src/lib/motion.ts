@@ -16,10 +16,20 @@ export const motion = {
 };
 
 /** The job line in the bottom bar. state: true or 'held' shows red, 'released' shows green. */
-export function setJob(text: string, state: boolean | 'held' | 'released' = false) {
+type JobState = boolean | 'held' | 'released';
+let jobState: JobState = false;
+/** The slug line's job status. Phones show only the first two parts ("LP-1 · HELD"). */
+export function setJob(text: string, state: JobState = false) {
   const job = document.querySelector<HTMLElement>('[data-job]');
   if (!job) return;
-  job.textContent = text;
+  const parts = text.split(' · ');
+  job.textContent = parts.slice(0, 2).join(' · ');
+  if (parts.length > 2) { const rest = document.createElement('span'); rest.className = 'rest'; rest.textContent = ' · ' + parts.slice(2).join(' · '); job.append(rest); }
+  jobState = state;
   job.classList.toggle('held', state === true || state === 'held');
   job.classList.toggle('released', state === 'released');
+}
+export function getJob(): { text: string; state: JobState } | null {
+  const job = document.querySelector<HTMLElement>('[data-job]');
+  return job ? { text: job.textContent ?? '', state: jobState } : null;
 }

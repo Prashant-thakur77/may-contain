@@ -110,7 +110,7 @@ const ALSO = [
   <section class="section features" aria-labelledby="features-title">
     <div class="wrap">
       <p class="label">In Jira</p>
-      <h2 id="features-title">Everything a label coordinator needs, <em>where the supplier notes already are.</em></h2>
+      <h2 id="features-title">Everything a label coordinator needs, where the supplier notes already are.</h2>
     </div>
     <div class="wrap feat-grid" data-feat>
       <ol class="feat-list">
@@ -139,7 +139,7 @@ const ALSO = [
   <section class="section proof" aria-labelledby="proof-title">
     <div class="wrap">
       <p class="label">Proof, from the evaluation scripts</p>
-      <h2 id="proof-title">Measured on {N.test_labels} real labels, <em>including where it misses.</em></h2>
+      <h2 id="proof-title">Measured on {N.test_labels} real labels, including where it misses.</h2>
       <div class="stats" style="--n:4" data-reveal="children">
         <div><b>{N.mc_recall}</b><span>of {N.test_declared} declared allergens found by the rules (a plain keyword search finds {N.kw_recall})</span></div>
         <div><b data-count>{N.mc_hard_found}</b><span>of {N.hard_declared} hidden allergens found, like casein or semolina (keyword search: {N.kw_hard_found})</span></div>
@@ -173,7 +173,7 @@ const ALSO = [
   <section class="section tools" aria-labelledby="tools-title">
     <div class="wrap">
       <p class="label">Free tools, no sign-in</p>
-      <h2 id="tools-title">The same rules, <em>in your browser.</em></h2>
+      <h2 id="tools-title">The same rules, in your browser.</h2>
       <p class="lead">Nothing you paste is sent anywhere. Each result names the rule and its source.</p>
       <ul class="tool-grid" data-reveal="children">
         {TOOLS.map((t) => (
@@ -202,7 +202,7 @@ const ALSO = [
         </div>
         {!INSTALL.released && <p class="small quiet cta-note">The install link opens when the app is released. Until then, every screen is on the In Jira page, captured from the running app.</p>}
       </div>
-      <div class="cta-art"><Motif name="stamp" tint="var(--plate-y)" cell={4.5} label="A rubber stamp and its print, reading HELD" /></div>
+      <div class="cta-art"><Motif name="stamp" tint="var(--plate-y)" accent="var(--release)" word="PASSED" cell={4.5} label="A rubber stamp and its print, reading PASSED" /></div>
     </div>
   </section>
 </Base>

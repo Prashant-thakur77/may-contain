@@ -116,7 +116,7 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
           show('pass');
           foot.textContent = 'No allergen difference between the old and the new recipe.';
           verdict.innerHTML = `<b>Passed, with a reason.</b> The change adds no allergen, so the job prints as planned and the request says why.`;
-          setJob('LP-1 · PRINTING · THU 06:00', false);
+          setJob('LP-1 · PRINTING · THU 06:00', 'released');
         }
       }),
     );

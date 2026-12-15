@@ -5,6 +5,9 @@ interface Props { job?: string }
 const { job = 'PROOF · READY' } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const cta = !INSTALL.released && here === INSTALL.href ? { href: '/try-it', short: 'Try it' } : INSTALL;
+const jobParts = job.split(' · ');
+const jobHead = jobParts.slice(0, 2).join(' · ');
+const jobRest = jobParts.length > 2 ? ' · ' + jobParts.slice(2).join(' · ') : '';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const no = pageNo(path);
 const page = no ? PAGES[no - 1] : null;
@@ -19,7 +22,7 @@ const page = no ? PAGES[no - 1] : null;
       <span class="plus" aria-hidden="true">+</span>
     </button>
     <div class="progress" aria-hidden="true"><i data-progress></i></div>
-    <span class="job dots" data-job aria-live="polite">{job}</span>
+    <span class="job dots" data-job aria-live="polite">{jobHead}{jobRest && <span class="rest">{jobRest}</span>}</span>
     <a class="install" href={cta.href}>{cta.short}</a>
   </div>
 </div>
@@ -39,5 +42,8 @@ const page = no ? PAGES[no - 1] : null;
   :global(.job.held) { color: var(--hold); }
   :global(.job.released) { color: var(--release); }
   .install { font: 700 13px/1 var(--sans); text-decoration: none; padding: 9px 12px; background: var(--ink); color: var(--paper); }
-  @media (max-width: 760px) { .mark, .job { display: none; } .where { display: none; } }
+  @media (max-width: 760px) {
+    .mark, .where, .progress, .job :global(.rest) { display: none; }
+    .job { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; font-size: 12px; }
+  }
 </style>

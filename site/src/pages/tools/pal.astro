@@ -35,7 +35,7 @@ const RFD: [string, number][] = [
   .out :global(.big) { font: 400 clamp(44px, 5vw, 72px)/1 var(--serif); margin: 0 0 4px; }
   .out :global(.meter) { position: relative; height: 14px; background: var(--paper-inset); margin: 16px 0 6px; }
   .out :global(.meter i) { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
-  .out :global(.meter b) { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--hold); }
+  .out :global(.meter b) { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--ink); }
 </style>
 <script>
   import { esc } from '../../lib/mark';
@@ -56,7 +56,7 @@ const RFD: [string, number][] = [
     out.innerHTML = `<p class="verdict ${over ? 'red' : 'green'}">${over ? 'Precautionary statement indicated' : 'Below the reference dose'}</p>
       <p class="big">${esc(fmt(dose))} mg</p><p class="quiet">of allergen protein in ${esc(fmt(serv))} g, against a reference dose of ${esc(fmt(rfd))} mg.</p>
       <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i><b style="left:50%"></b></div>
-      <p class="small quiet">The red mark is the reference dose.</p>
+      <p class="small quiet">The black mark is the reference dose.</p>
       <p>Action level for this serving: <b>${esc(fmt(action))} mg/kg</b>. ${over ? 'Reduce the cross-contact below this, or label it.' : 'Below this, a serving stays under the reference dose.'}</p>`;
   };
   [sel, rfdIn, ppmIn, servIn].forEach((e) => e.addEventListener('input', run)); run();
