@@ -1,7 +1,7 @@
 // Built from data/*.yaml by scripts/gen-table.mjs. Edit the YAML, then run `npm run gen`.
 import type { RuleTable } from '../types.js';
 
-export const RULES_VERSION = '428e90cc';
+export const RULES_VERSION = '867f7bb1';
 
 export const TABLE: RuleTable = {
  "sources": {
@@ -173,6 +173,22 @@ export const TABLE: RuleTable = {
      "patterns": [],
      "markets": null,
      "cite": "fare_label",
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "dairy",
+     "rule_id": "milk.derived.dairy",
+     "kind": "derived",
+     "terms": [
+      "dairy",
+      "dairy solids",
+      "dairy powder"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
      "node_only": false,
      "compound": false,
      "parent": null
@@ -738,6 +754,33 @@ export const TABLE: RuleTable = {
      "parent": null
     },
     {
+     "id": "other_cheeses",
+     "rule_id": "milk.derived.other_cheeses",
+     "kind": "derived",
+     "terms": [
+      "gorgonzola",
+      "stilton",
+      "roquefort",
+      "manchego",
+      "halloumi",
+      "haloumi",
+      "cotija",
+      "burrata",
+      "fontina",
+      "taleggio",
+      "jarlsberg",
+      "limburger",
+      "neufchatel",
+      "queso fresco"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
      "id": "quark",
      "rule_id": "milk.derived.quark",
      "kind": "derived",
@@ -890,6 +933,10 @@ export const TABLE: RuleTable = {
      "terms": [
       "milk solids",
       "milk powder",
+      "milkpowder",
+      "skimmilk",
+      "wholemilk",
+      "wheypowder",
       "dried milk",
       "dry milk",
       "milk proteins",
@@ -986,6 +1033,7 @@ export const TABLE: RuleTable = {
       "seed butter",
       "soy butter",
       "soy nut butter",
+      "soynut butter",
       "sesame butter"
      ],
      "markets": null,
@@ -1033,6 +1081,18 @@ export const TABLE: RuleTable = {
      "markets": null,
      "cite": null,
      "why": "Plant drinks named milk; they carry their plant source, not dairy."
+    },
+    {
+     "id": "non_dairy",
+     "rule_id": "milk.exception.non_dairy",
+     "terms": [
+      "non dairy",
+      "nondairy",
+      "dairy free"
+     ],
+     "markets": null,
+     "cite": null,
+     "why": "A free-from claim; caseinate and other milk parts are still caught."
     },
     {
      "id": "milk_thistle",
@@ -1812,6 +1872,79 @@ export const TABLE: RuleTable = {
      "parent": null
     },
     {
+     "id": "perch",
+     "rule_id": "fish.derived.perch",
+     "kind": "derived",
+     "terms": [
+      "perch"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "pike",
+     "rule_id": "fish.derived.pike",
+     "kind": "derived",
+     "terms": [
+      "pike",
+      "walleye"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "carp",
+     "rule_id": "fish.derived.carp",
+     "kind": "derived",
+     "terms": [
+      "carp"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "bream",
+     "rule_id": "fish.derived.bream",
+     "kind": "derived",
+     "terms": [
+      "bream",
+      "sea bream"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "smelt",
+     "rule_id": "fish.derived.smelt",
+     "kind": "derived",
+     "terms": [
+      "smelt",
+      "capelin"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
      "id": "eel",
      "rule_id": "fish.derived.eel",
      "kind": "derived",
@@ -1977,7 +2110,9 @@ export const TABLE: RuleTable = {
      "rule_id": "crustacean.derived.crawfish",
      "kind": "derived",
      "terms": [
-      "crawfish"
+      "crawfish",
+      "crawdads",
+      "crawdad"
      ],
      "patterns": [],
      "markets": null,
@@ -2587,6 +2722,8 @@ export const TABLE: RuleTable = {
       "pine nut",
       "pinenuts",
       "pinenut",
+      "pine kernels",
+      "pine kernel",
       "pignoli",
       "pignolia",
       "pinon nuts",
@@ -2604,6 +2741,26 @@ export const TABLE: RuleTable = {
       "CA",
       "ANZ"
      ],
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "mixed_nuts",
+     "rule_id": "tree_nut.derived.mixed_nuts",
+     "kind": "derived",
+     "terms": [
+      "mixed nuts",
+      "mixed nut",
+      "chopped nuts",
+      "chopped nut",
+      "assorted nuts",
+      "assorted nut",
+      "ground nuts and seeds"
+     ],
+     "patterns": [],
+     "markets": null,
      "cite": null,
      "node_only": false,
      "compound": false,
@@ -2844,7 +3001,9 @@ export const TABLE: RuleTable = {
      "kind": "derived",
      "terms": [
       "peanut butter",
+      "peanutbutter",
       "peanut flour",
+      "peanutflour",
       "peanut protein"
      ],
      "patterns": [],
@@ -3234,6 +3393,24 @@ export const TABLE: RuleTable = {
      "parent": null
     },
     {
+     "id": "wholewheat",
+     "rule_id": "wheat.derived.wholewheat",
+     "kind": "derived",
+     "terms": [
+      "wholewheat",
+      "wholemeal",
+      "wheatflour",
+      "wheatstarch",
+      "wheatgluten"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
      "id": "malted_wheat",
      "rule_id": "wheat.derived.malted_wheat",
      "kind": "derived",
@@ -3332,7 +3509,35 @@ export const TABLE: RuleTable = {
      "kind": "derived",
      "terms": [
       "noodles",
-      "noodle"
+      "noodle",
+      "vermicelli",
+      "ramen"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": true,
+     "parent": null
+    },
+    {
+     "id": "bread",
+     "rule_id": "wheat.derived.bread",
+     "kind": "derived",
+     "terms": [
+      "breads",
+      "bread",
+      "tortillas",
+      "tortilla",
+      "rusks",
+      "rusk",
+      "brioche",
+      "croissants",
+      "croissant",
+      "pitas",
+      "pita",
+      "pittas",
+      "pitta"
      ],
      "patterns": [],
      "markets": null,
@@ -3477,6 +3682,10 @@ export const TABLE: RuleTable = {
       "carob flour",
       "lupin flours",
       "lupin flour",
+      "lupin seed flours",
+      "lupin seed flour",
+      "lupinseed flours",
+      "lupinseed flour",
       "mustard flours",
       "mustard flour",
       "sunflower seed flours",
@@ -3512,6 +3721,11 @@ export const TABLE: RuleTable = {
       "quinoa pasta",
       "rice crackers",
       "rice cracker",
+      "rice vermicelli",
+      "corn tortillas",
+      "corn tortilla",
+      "rice breads",
+      "rice bread",
       "corn crackers",
       "corn cracker",
       "cauliflower crackers",
@@ -3786,7 +4000,16 @@ export const TABLE: RuleTable = {
       "soy beans",
       "soy bean",
       "soya beans",
-      "soya bean"
+      "soya bean",
+      "soyabeans",
+      "soyabean",
+      "soynuts",
+      "soynut",
+      "soymilk",
+      "soyamilk",
+      "soyflour",
+      "soyprotein",
+      "soylecithin"
      ],
      "patterns": [],
      "markets": null,
@@ -4389,6 +4612,8 @@ export const TABLE: RuleTable = {
       "lupin flour",
       "lupin seeds",
       "lupin seed",
+      "lupinseeds",
+      "lupinseed",
       "lupin beans",
       "lupin bean",
       "lupin protein",
@@ -4496,6 +4721,35 @@ export const TABLE: RuleTable = {
      ],
      "markets": null,
      "cite": "quebec",
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "sulphured",
+     "rule_id": "sulphite.derived.sulphured",
+     "kind": "derived",
+     "terms": [
+      "sulphured",
+      "sulfured"
+     ],
+     "patterns": [],
+     "markets": null,
+     "cite": null,
+     "node_only": false,
+     "compound": false,
+     "parent": null
+    },
+    {
+     "id": "preservative_code",
+     "rule_id": "sulphite.derived.preservative_code",
+     "kind": "derived",
+     "terms": [],
+     "patterns": [
+      "(?:preservatives?|antioxidants?)\\s*:?\\s*22[0-8]"
+     ],
+     "markets": null,
+     "cite": "fsanz",
      "node_only": false,
      "compound": false,
      "parent": null
@@ -4767,12 +5021,100 @@ export const TABLE: RuleTable = {
     "crumbles",
     "crumble",
     "inclusions",
-    "inclusion"
+    "inclusion",
+    "pesto",
+    "hummus",
+    "houmous",
+    "aioli",
+    "dashi",
+    "mixed nuts",
+    "mixed nut",
+    "chopped nuts",
+    "chopped nut",
+    "assorted nuts",
+    "assorted nut",
+    "marinades",
+    "marinade",
+    "gravy"
    ],
    "patterns": [],
    "qualifiers": [],
    "cite": "fda_qa",
    "why": "A made-up food (margarine, shortening, a filling, a coating) is several ingredients; without its breakdown any allergen can hide in it."
+  },
+  {
+   "id": "other_language",
+   "rule_id": "unknown.other_language",
+   "terms": [
+    "lait",
+    "leche",
+    "milch",
+    "milchpulver",
+    "magermilchpulver",
+    "vollmilchpulver",
+    "latte",
+    "fromage",
+    "queso en polvo",
+    "beurre",
+    "mantequilla",
+    "oeufs",
+    "oeuf",
+    "œufs",
+    "œuf",
+    "huevos",
+    "huevo",
+    "eier",
+    "blé",
+    "trigo",
+    "weizen",
+    "weizenmehl",
+    "farine de blé",
+    "soja",
+    "sojabohnen",
+    "arachides",
+    "arachide",
+    "cacahuètes",
+    "cacahuète",
+    "cacahuetes",
+    "cacahuete",
+    "cacahuates",
+    "cacahuate",
+    "erdnuss",
+    "erdnüsse",
+    "noix",
+    "noisettes",
+    "noisette",
+    "haselnuss",
+    "haselnüsse",
+    "walnüsse",
+    "mandeln",
+    "amandes",
+    "amande",
+    "almendras",
+    "almendra",
+    "nuez",
+    "nueces",
+    "ajonjolí",
+    "ajonjoli",
+    "sésamo",
+    "sesam",
+    "poissons",
+    "poisson",
+    "pescado",
+    "crevettes",
+    "crevette",
+    "camarón",
+    "camarones",
+    "moutarde",
+    "mostaza",
+    "senf",
+    "céleri",
+    "sellerie"
+   ],
+   "patterns": [],
+   "qualifiers": [],
+   "cite": "fda_qa",
+   "why": "The name of an allergen in another language. The rules read English: confirm what it is and how the label names it."
   }
  ],
  "refinedOils": {

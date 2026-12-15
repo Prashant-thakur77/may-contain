@@ -13,5 +13,7 @@ rules:
   - {id: sulphite, kind: name, terms: [sulphite(s), sulfite(s), sulphur dioxide, sulfur dioxide]}
   - {id: metabisulphite, terms: [metabisulphite(s), metabisulfite(s), bisulphite(s), bisulfite(s), sulphiting agent(s), sulfiting agent(s)], cite: quebec}
   - {id: e_number, patterns: ['e\s?-?22[0-8]', 'ins\s?22[0-8]'], cite: quebec, example: E223}
+  - {id: sulphured, terms: [sulphured, sulfured]}
+  - {id: preservative_code, patterns: ['(?:preservatives?|antioxidants?)\s*:?\s*22[0-8]'], cite: fsanz, example: "Preservative 223"}
   - {id: code_number, patterns: ['22[0-8]'], node_only: true, parent: 'preservatives?|antioxidants?|improvers?', cite: fsanz, example: "Preservative (223)"}
 exceptions: []

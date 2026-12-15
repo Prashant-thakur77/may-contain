@@ -33,6 +33,11 @@ rules:
   - {id: snapper, terms: [snapper, grouper]}
   - {id: mahi, terms: [mahi, mahi mahi]}
   - {id: sea_bass, terms: [sea bass, barramundi, branzino, monkfish, orange roughy, sablefish]}
+  - {id: perch, terms: [perch]}
+  - {id: pike, terms: [pike, walleye]}
+  - {id: carp, terms: [carp]}
+  - {id: bream, terms: [bream, sea bream]}
+  - {id: smelt, terms: [smelt, capelin]}
   - {id: eel, terms: [eel(s)]}
   - {id: shark, terms: [shark]}
 exceptions: []

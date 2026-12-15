@@ -14,7 +14,8 @@ import ToolShell from '../../components/ToolShell.astro';
     <div class="tool-grid2" data-lc>
       <form data-form onsubmit="return false">
         <div class="field"><label for="lc-recipe">Today’s recipe (ingredient list)</label>
-          <textarea id="lc-recipe" rows="6" name="recipe" spellcheck="false"></textarea></div>
+          <textarea id="lc-recipe" rows="6" name="recipe" spellcheck="false"></textarea>
+          <p class="hint" data-emph hidden>In the EU and UK the list itself is the declaration. Mark each bold word as **word**, so the emphasis can be checked.</p></div>
         <div class="field"><label for="lc-contains">Printed Contains line</label>
           <input id="lc-contains" name="contains" autocomplete="off" /></div>
         <div class="field"><label for="lc-pal">Printed “may contain” line <span class="hint">(optional)</span></label>
@@ -32,7 +33,7 @@ import ToolShell from '../../components/ToolShell.astro';
   </ToolShell>
 </Base>
 <script>
-  import { checkLabel, MARKETS, type Market } from '@may-contain/rules';
+  import { checkLabel, declaresByEmphasis, parseEmphasis, MARKETS, type Market } from '@may-contain/rules';
   import { esc, markSpans, cite } from '../../lib/mark';
   const EX: Record<string, Record<string, string>> = {
     peanut: { recipe: 'Enriched wheat flour (wheat flour, niacin, reduced iron, thiamine mononitrate, riboflavin, folic acid), cane sugar, butter (cream, salt), rolled oats, roasted peanuts (peanuts, peanut oil, salt), dark brown sugar, soy lecithin, baking soda, sea salt, vanilla extract', contains: 'Contains: wheat, milk, soy.', pal: '', claims: '' },
@@ -45,19 +46,27 @@ import ToolShell from '../../components/ToolShell.astro';
   const out = root.querySelector<HTMLElement>('[data-out]')!;
   const f = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
   const SEV: Record<string, string> = { red: 'Must fix', amber: 'Check', info: 'Note' };
-  const VERDICT = { red: 'The label does not match the recipe', amber: 'Check before printing', green: 'The declaration matches' };
+  const VERDICT: Record<string, string> = { red: 'The label does not match the recipe', amber: 'Check before printing', green: 'The declaration matches' };
   const run = () => {
-    const recipe = f('recipe').value.trim();
+    const typed = f('recipe').value.trim();
+    const market = f('market').value as Market;
+    const byEmphasis = declaresByEmphasis(market);
+    root.querySelector<HTMLElement>('[data-emph]')!.hidden = !byEmphasis;
+    const recipe = parseEmphasis(typed).text;
     if (!recipe) { out.innerHTML = '<p class="verdict grey">Paste a recipe first</p>'; return; }
-    const r = checkLabel({ recipe, containsLine: f('contains').value.trim() || null, precautionary: f('pal').value.trim() || null, claims: f('claims').value.trim() || null }, { market: f('market').value as Market });
-    let html = `<p class="verdict ${r.status}">${VERDICT[r.status]}</p>`;
+    if (/^\s*(?:from|to|subject|sent|dear)\b\s*:?/im.test(recipe)) {
+      out.innerHTML = '<p class="verdict amber">This looks like an email</p><p>Paste the ingredient list only. In a sentence such as “there is no milk in it”, this check would count milk as an ingredient. To read a supplier’s note, use the note demo on the home page.</p>';
+      return;
+    }
+    const r = checkLabel({ recipe, printedIngredients: typed, emphasisKnown: true, containsLine: f('contains').value.trim() || null, precautionary: f('pal').value.trim() || null, claims: f('claims').value.trim() || null }, { market });
+    let html = `<p class="verdict ${r.status === 'green' && !r.recipeAllergens.length ? 'grey' : r.status}">${r.status === 'green' && !r.recipeAllergens.length ? 'No allergen word found' : VERDICT[r.status]}</p>`;
     html += `<p class="hl">${markSpans(recipe, r.analysis.hits.map((h) => h.span), r.analysis.unknowns.map((u) => u.span))}</p>`;
     for (const x of r.findings) {
       html += `<div class="finding"><span class="chip ${x.severity} sev">${SEV[x.severity]}</span><b>${esc(x.message)}</b>`;
       if (x.hits?.length) html += `<p>Matched: ${[...new Set(x.hits.map((h) => h.matched_text.toLowerCase()))].slice(0, 4).map((t) => `<mark>${esc(t)}</mark>`).join(', ')}</p>`;
       html += `<p class="cite">${cite(x.ruleId, x.citation, f('market').value, (MARKETS as any)[f('market').value].law)}</p></div>`;
     }
-    if (!r.findings.length) html += `<p>Every allergen the rules find in the recipe is on the Contains line, and nothing else on the label conflicts.</p>`;
+    if (!r.findings.length) html += r.recipeAllergens.length ? `<p>Every allergen the rules find in the recipe is on the Contains line, and nothing else on the label conflicts.</p>` : `<p>The rules find no allergen word in this list. They read English ingredient names only: a word they do not know is not flagged.</p>`;
     out.innerHTML = html;
   };
   form.addEventListener('submit', run);

@@ -15,10 +15,14 @@ export type {
 export { ALLERGEN_IDS, MARKET_IDS } from './types.js';
 export { ALLERGENS, MARKETS, type AllergenInfo, type MarketInfo } from './catalog.js';
 export { analyze, diff, unknownKey, marketAllergens, type Diff, type DiffEntry } from './engine.js';
+export { speciesIn, speciesOf, namesSpecies, speciesLabel, withSpecies } from './species.js';
+export { cleanText } from './text.js';
 export { parseTree } from './tree.js';
 export {
   splitLabel,
   parseContainsLine,
+  allergensNamed,
+  declarationText,
   formatContainsLine,
   emphasize,
   emphasizeAllergens,

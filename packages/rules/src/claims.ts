@@ -1,12 +1,16 @@
 // Checks a printed label against today's recipe: the Contains line, the precautionary ("may contain")
 // line and any free-from claims. Every finding names the rule and its source. Pure: no I/O.
 import { analyze, citation, marketAllergens } from './engine.js';
-import { isPrecautionaryOnly, parseContainsLine } from './label.js';
+import { allergensNamed, isPrecautionaryOnly, parseContainsLine, parseEmphasis, readEmphasis } from './label.js';
+import { speciesIn, speciesLabel } from './species.js';
 import { TABLE } from './generated/table.js';
 import type { AllergenId, Analysis, AnalyzeOptions, Citation, Hit, Market } from './types.js';
 
 export type LabelFindingKind =
   | 'missing'
+  | 'species'
+  | 'not_emphasised'
+  | 'emphasis_unchecked'
   | 'pal_only'
   | 'not_in_recipe'
   | 'unknown'
@@ -38,6 +42,13 @@ export interface LabelCheckInput {
   recipe: string;
   /** The printed Contains statement, if any. */
   containsLine: string | null;
+  /**
+   * The printed ingredient list, with emphasised words as **WORD** when known. Where the list is the
+   * declaration (EU, UK), it is compared with the recipe.
+   */
+  printedIngredients?: string | null;
+  /** The emphasis in `printedIngredients` is known, so a word that is not marked is reported. */
+  emphasisKnown?: boolean;
   /** The printed precautionary statement, if any ("May contain peanuts"). */
   precautionary: string | null;
   /** Printed claims such as "Gluten-free" or "Peanut free". */
@@ -97,7 +108,7 @@ export function parseClaims(text: string | null | undefined): Claims {
         glutenFree = true;
         continue;
       }
-      const mapped = CLAIM_WORDS[w] ?? parseContainsLine(w);
+      const mapped = CLAIM_WORDS[w] ?? allergensNamed(w);
       for (const a of mapped) freeFrom.add(a);
     }
   };
@@ -134,7 +145,7 @@ export function checkLabel(input: LabelCheckInput, opts: AnalyzeOptions = {}): L
   const declared = containsText ? parseContainsLine(containsText, market) : [];
   const declaredSet = new Set<AllergenId>(declared);
   if (declaredSet.has('wheat') && keep.has('gluten')) declaredSet.add('gluten');
-  const palAllergens = palText ? parseContainsLine(palText, market) : [];
+  const palAllergens = palText ? allergensNamed(palText, market) : [];
   const palSet = new Set(palAllergens);
   const emphasisMarket = (market === 'EU' || market === 'UK') && !containsText;
 
@@ -143,6 +154,10 @@ export function checkLabel(input: LabelCheckInput, opts: AnalyzeOptions = {}): L
       finding('emphasis_market', 'info', `${TABLE.markets[market].label} labels declare allergens by emphasis in the ingredient list, so there is no Contains line to compare. Check the emphasis on the artwork.`, 'label.emphasis', market === 'EU' ? 'eu_art21' : 'fsa_guidance'),
     );
   }
+
+  const printed = emphasisMarket ? (input.printedIngredients ?? '').trim() : '';
+  const inList = new Set<AllergenId>(printed ? analyze(parseEmphasis(printed).text, { ...opts, market }).allergens : []);
+  const emphasis = printed && input.emphasisKnown ? readEmphasis(printed, { ...opts, market }) : null;
 
   const hitsFor = (a: AllergenId): Hit[] => analysis.hits.filter((h) => h.allergen === a);
   for (const a of recipeAllergens) {
@@ -153,6 +168,24 @@ export function checkLabel(input: LabelCheckInput, opts: AnalyzeOptions = {}): L
       );
     } else if (!emphasisMarket) {
       findings.push(finding('missing', 'red', `${name(a, market)} is in the recipe and not on the Contains line.`, 'label.missing', LAW_SOURCE[market], { allergen: a, hits: hitsFor(a) }));
+    } else if (printed && !inList.has(a)) {
+      findings.push(finding('missing', 'red', `${name(a, market)} is in the recipe and not in the printed ingredient list.`, 'label.missing', LAW_SOURCE[market], { allergen: a, hits: hitsFor(a) }));
+    }
+  }
+  if (emphasis?.gaps.length) {
+    if (emphasis.declared.length) {
+      for (const g of emphasis.gaps) findings.push(finding('not_emphasised', 'red', `${name(g.allergen, market)} is in the list but not emphasised everywhere it appears (${g.words.join(', ')}).`, 'label.emphasis', LAW_SOURCE[market], { allergen: g.allergen, term: g.words.join(', '), hits: hitsFor(g.allergen) }));
+    } else {
+      findings.push(finding('emphasis_unchecked', 'amber', `No emphasis is marked in the list, so the declaration was not checked. These words must stand out on the label: ${emphasis.gaps.flatMap((g) => g.words).join(', ')}.`, 'label.emphasis', LAW_SOURCE[market]));
+    }
+  }
+  // The group is declared, but by another member: "Fish (cod)" does not declare the anchovy in the recipe.
+  if (containsText) {
+    const onLine = speciesIn(containsText, { ...opts, market });
+    for (const [a, set] of speciesIn(input.recipe, { ...opts, market })) {
+      const named = onLine.get(a);
+      const other = named && declaredSet.has(a) ? [...set].filter((s) => !named.has(s)) : [];
+      if (other.length) findings.push(finding('species', 'red', `${name(a, market)} on the Contains line names ${[...named!].map(speciesLabel).join(', ')}, but the recipe has ${other.map(speciesLabel).join(', ')}.`, 'label.species', LAW_SOURCE[market], { allergen: a, term: other.map(speciesLabel).join(', '), hits: hitsFor(a) }));
     }
   }
   for (const a of declared) {

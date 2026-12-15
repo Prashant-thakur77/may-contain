@@ -21,13 +21,15 @@ rules:
   - {id: farina, terms: [farina]}
   - {id: graham, terms: [graham]}
   - {id: wheat_gluten, terms: [wheat gluten, vital wheat gluten]}
+  - {id: wholewheat, terms: [wholewheat, wholemeal, wheatflour, wheatstarch, wheatgluten]}
   - {id: malted_wheat, terms: [malted wheat]}
   - {id: matzo, terms: [matzo, matzoh, matzah, matza], cite: fare_label}
   - {id: bread_crumbs, terms: [bread crumb(s), breadcrumb(s), cracker meal], cite: fare_label, compound: true}
   - {id: panko, terms: [panko], compound: true}
   - {id: crackers, terms: [cracker(s)], compound: true}
   - {id: pasta, terms: [pasta(s)], cite: fare_label, compound: true}
-  - {id: noodles, terms: [noodle(s)], compound: true}
+  - {id: noodles, terms: [noodle(s), vermicelli, ramen], compound: true}
+  - {id: bread, terms: [bread(s), tortilla(s), rusk(s), brioche, croissant(s), pita(s), pitta(s)], compound: true}
   - {id: macaroni, terms: [macaroni, spaghetti, orzo, udon], compound: true}
 exceptions:
   - {id: buckwheat, terms: [buckwheat, buckwheat flour(s)], why: "Buckwheat is not wheat."}
@@ -85,10 +87,12 @@ exceptions:
       - macadamia flour(s)
       - carob flour(s)
       - lupin flour(s)
+      - lupin seed flour(s)
+      - lupinseed flour(s)
       - mustard flour(s)
       - sunflower seed flour(s)
       - pumpkin seed flour(s)
   - id: non_wheat_noodles
     why: "Noodles, pasta or crackers named from a non-wheat source."
-    terms: [rice noodle(s), bean thread noodle(s), glass noodle(s), shirataki noodle(s), kelp noodle(s), konjac noodle(s), rice pasta, corn pasta, chickpea pasta, lentil pasta, bean pasta, quinoa pasta, rice cracker(s), corn cracker(s), cauliflower cracker(s)]
+    terms: [rice noodle(s), bean thread noodle(s), glass noodle(s), shirataki noodle(s), kelp noodle(s), konjac noodle(s), rice pasta, corn pasta, chickpea pasta, lentil pasta, bean pasta, quinoa pasta, rice cracker(s), rice vermicelli, corn tortilla(s), rice bread(s), corn cracker(s), cauliflower cracker(s)]
   - {id: wheat_free, terms: [wheat free], why: "A free-from claim, not an ingredient."}

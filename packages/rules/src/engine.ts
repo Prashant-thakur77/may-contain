@@ -176,7 +176,7 @@ interface OilContext {
  * a phrase ("partially hydrogenated soybean and/or canola oil"), a sub-ingredient of an oil
  * ("vegetable oil (soybean, canola)"), and a run of list items ending in oil ("soybean, canola oil").
  */
-function oilContext(text: string, scan: string, start: number, end: number, chain: ParsedNode[], siblings: ParsedNode[]): OilContext {
+function oilContext(text: string, scan: string, start: number, end: number, chain: ParsedNode[], siblings: ParsedNode[], separateItems: boolean): OilContext {
   const matched = tokens(scan.slice(start, end));
   if (matched.length === 0 || !matched.every((t) => OIL_VOCAB.has(t))) return { inOil: false, neverExempt: false };
   const phrase: string[] = [...matched];
@@ -219,8 +219,9 @@ function oilContext(text: string, scan: string, start: number, end: number, chai
       inOil = true;
       phrase.push(...tokens(ownText(text, parent)), ...mine);
     }
-    // 3. a run of list items that ends in "oil"
-    if (!inOil && allVocab) {
+    // 3. a run of list items that ends in "oil" (never across a recipe's own items: "peanut" next to "canola oil"
+    // there is two things in two bags)
+    if (!inOil && allVocab && !(separateItems && !parent)) {
       const idx = siblings.indexOf(node);
       for (let j = idx + 1; j >= 1 && j < siblings.length; j++) {
         const sib = ownTokens(text, siblings[j] as ParsedNode);
@@ -313,7 +314,7 @@ export function analyze(text: string, opts: AnalyzeOptions = {}): Analysis {
       const cite = citation(row.cite ?? (a.law[market] as string));
       let reason = a.reason[market];
       if (matcher.allergen === 'soy' || matcher.allergen === 'peanut') {
-        const oil = oilContext(text, scan, span[0], span[1], chain, siblingsOf(tree, chain));
+        const oil = oilContext(text, scan, span[0], span[1], chain, siblingsOf(tree, chain), opts.separateItems ?? false);
         if (oil.inOil && oil.neverExempt) {
           reason = OIL.neverExempt.why;
         } else if (oil.inOil && exempt?.allergens.includes(matcher.allergen)) {

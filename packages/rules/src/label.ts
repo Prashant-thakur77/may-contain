@@ -47,12 +47,13 @@ function tokenToAllergen(token: string): AllergenId | null {
 }
 
 /**
- * Allergens named in a printed "Contains" statement (port of eval/build_set.py `norm()`, in v2 ids).
+ * Allergens named anywhere in a statement (port of eval/build_set.py `norm()`, in v2 ids), whatever it says
+ * about them. Use it for precautionary lines; for what a label declares, use parseContainsLine().
  * Tree nut names, fish species, crustaceans and molluscs map to their group; "TREE NUTS (COCONUT)"
  * declares nothing. With a market, ids are mapped to that market (wheat counts as cereals containing
  * gluten in the EU/UK) and allergens the market does not regulate are dropped.
  */
-export function parseContainsLine(line: string, market?: Market): AllergenId[] {
+export function allergensNamed(line: string, market?: Market): AllergenId[] {
   const t = line.toUpperCase().replace(/SULPHUR DIOXIDE|SULFUR DIOXIDE/g, 'SULPHITES');
   const found: AllergenId[] = [];
   const add = (a: AllergenId): void => {
@@ -81,6 +82,15 @@ export function parseContainsLine(line: string, market?: Market): AllergenId[] {
     } else push(a);
   }
   return out;
+}
+
+/**
+ * Allergens a printed "Contains" statement declares. Wording that declares nothing is left out first, so
+ * "May contain peanuts", "made in a facility that also handles peanuts" and "peanut free" are not read as
+ * declaring peanut.
+ */
+export function parseContainsLine(line: string, market?: Market): AllergenId[] {
+  return allergensNamed(declarationText(line), market);
 }
 
 export interface ContainsLineFormat {
@@ -193,6 +203,39 @@ const PRECAUTIONARY = new RegExp(PRECAUTIONARY_SOURCE, 'i');
 // "Contains" as a declaration, not "may contain" and not "a facility that also contains"
 const DECLARATION = /(?<!\b(?:THAT|WHICH)\s+(?:ALSO\s+)?)\bCONTAINS\b/i;
 
+// Wording that names an allergen without declaring it: precautionary sentences, other sites' habits, and "free
+// from". Wider than PRECAUTIONARY on purpose: it is only used on a statement that should be a declaration, where
+// leaving a word out costs a question and counting it would let an undeclared allergen through.
+const NOT_DECLARED = new RegExp(
+  PRECAUTIONARY_SOURCE +
+    '|\\bMAY\\s+(?:ALSO\\s+)?(?:BE|HAVE|INCLUDE)\\b' +
+    '|\\b(?:PEUT\\s+CONTENIR|PUEDE\\s+CONTENER)\\b' +
+    '|\\b(?:FACILITY|FACTORY|PLANT|SITE|KITCHEN|BAKERY|EQUIPMENT|LINES?)\\s+(?:THAT|WHICH|WHERE)\\b' +
+    '|\\bALSO\\s+(?:HANDLES?|PROCESS(?:ES)?|USES?|PACKS?|MAKES?|PRODUCES?|STORES?)\\b' +
+    '|\\bFREE\\s+(?:FROM|OF)\\b' +
+    "|\\b(?:CONTAINS?\\s+NO|DOES\\s+NOT|DO\\s+NOT|DOESN'T|NOT|NO|WITHOUT)\\b",
+  'i',
+);
+const DECLARES = /(?<!\b(?:THAT|WHICH)\s+(?:ALSO\s+)?)\bCONTAINS\b(?!\s+NO\b)/i;
+const X_FREE = /\b(?:[A-Z]+\s+(?:AND|OR|&)\s+)*(?:TREE\s+NUT|[A-Z]+)[\s-]+FREE\b(?![\s-]*(?:RANGE|FROM\b|OF\b))/gi;
+
+/** The part of a statement that declares something: each sentence up to wording that declares nothing. */
+export function declarationText(statement: string): string {
+  const out: string[] = [];
+  for (const sentence of statement.replace(X_FREE, ' ').split(/(?<=[.;!])\s+|\n+/)) {
+    let rest = sentence;
+    for (let m = NOT_DECLARED.exec(rest); m; m = NOT_DECLARED.exec(rest)) {
+      out.push(rest.slice(0, m.index).replace(LEAD_BEFORE, ''));
+      // "May contain nuts, contains milk": a declaration can start again in the same sentence
+      const tail = rest.slice(m.index + m[0].length);
+      const again = DECLARES.exec(tail);
+      rest = again ? tail.slice(again.index) : '';
+    }
+    out.push(rest);
+  }
+  return out.map((x) => x.trim()).filter(Boolean).join(' ');
+}
+
 /** True when the text uses precautionary ("may contain") wording and declares nothing outright. */
 export function isPrecautionaryOnly(text: string): boolean {
   return PRECAUTIONARY.test(text) && !DECLARATION.test(text);
@@ -233,7 +276,7 @@ function advisoryAt(text: string, pos: number): Span | null {
   const end = statementEnd(text, pos, false);
   const sentence = text.slice(pos, end);
   if (isPointer) return [pos, end];
-  if (parseContainsLine(sentence).length > 0 || analyze(sentence).allergens.length > 0) return null;
+  if (allergensNamed(sentence).length > 0 || analyze(sentence).allergens.length > 0) return null;
   return [pos, end];
 }
 
@@ -274,8 +317,8 @@ function looksLikeAllergenList(content: string): boolean {
     .filter((x) => x.length > 0);
   if (items.length === 0) return false;
   if (items.some((x) => x.split(/\s+/).length > 4)) return false;
-  const named = items.filter((x) => parseContainsLine(x).length > 0 || /^COCONUTS?$/i.test(x)).length;
-  return parseContainsLine(content).length > 0 && named / items.length >= 0.7;
+  const named = items.filter((x) => allergensNamed(x).length > 0 || /^COCONUTS?$/i.test(x)).length;
+  return allergensNamed(content).length > 0 && named / items.length >= 0.7;
 }
 
 /** A Contains statement starting exactly at `pos`, or null. */
@@ -511,14 +554,18 @@ export function checkProposedLabelFix(fix: ProposedLabelFix, market: Market, opt
     if (typeof fix.proposedContains === 'string' && isPrecautionaryOnly(fix.proposedContains)) precautionaryText += ` ${fix.proposedContains}`;
   } else if (typeof fix.proposedContains === 'string') {
     if (isPrecautionaryOnly(fix.proposedContains)) precautionaryText += ` ${fix.proposedContains}`;
-    else declared = parseContainsLine(fix.proposedContains, market);
+    else {
+      declared = parseContainsLine(fix.proposedContains, market);
+      // "Contains milk. May contain peanuts." declares milk; the rest is named only as a precaution
+      if (PRECAUTIONARY.test(fix.proposedContains)) precautionaryText += ` ${fix.proposedContains}`;
+    }
   } else if (fix.proposedContains) {
     declared = [...fix.proposedContains];
   }
   const declaredSet = new Set<AllergenId>(declared);
   // a declared wheat also declares the gluten it carries
   if (declaredSet.has('wheat') && keep.has('gluten')) declaredSet.add('gluten');
-  const precautionarySet = new Set(precautionaryText.trim() ? parseContainsLine(precautionaryText, market) : []);
+  const precautionarySet = new Set(precautionaryText.trim() ? allergensNamed(precautionaryText, market) : []);
 
   const recipe = [...new Set(fix.recipeAllergens)].filter((a) => keep.has(a));
   const precautionaryOnly = recipe.filter((a) => !declaredSet.has(a) && precautionarySet.has(a));

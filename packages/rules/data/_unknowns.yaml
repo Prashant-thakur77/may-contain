@@ -46,6 +46,10 @@ rows:
     cite: fare_label
     why: "Hydrolysed protein must name its source (soy, wheat, milk and others)."
   - id: compound_food
-    terms: [margarine(s), shortening(s), fat spread(s), vegetable spread(s), egg replacer(s), egg substitute(s), milk replacer(s), creamer(s), compound coating(s), compound chocolate, chocolate coating(s), coating(s), filling(s), glaze(s), topping(s), cluster(s), crumble(s), inclusion(s)]
+    terms: [margarine(s), shortening(s), fat spread(s), vegetable spread(s), egg replacer(s), egg substitute(s), milk replacer(s), creamer(s), compound coating(s), compound chocolate, chocolate coating(s), coating(s), filling(s), glaze(s), topping(s), cluster(s), crumble(s), inclusion(s), pesto, hummus, houmous, aioli, dashi, mixed nut(s), chopped nut(s), assorted nut(s), marinade(s), gravy]
     cite: fda_qa
     why: "A made-up food (margarine, shortening, a filling, a coating) is several ingredients; without its breakdown any allergen can hide in it."
+  - id: other_language
+    terms: [lait, leche, milch, milchpulver, magermilchpulver, vollmilchpulver, latte, fromage, queso en polvo, beurre, mantequilla, oeuf(s), œuf(s), huevo(s), eier, blé, trigo, weizen, weizenmehl, farine de blé, soja, sojabohnen, arachide(s), cacahuète(s), cacahuete(s), cacahuate(s), erdnuss, erdnüsse, noix, noisette(s), haselnuss, haselnüsse, walnüsse, mandeln, amande(s), almendra(s), nuez, nueces, ajonjolí, ajonjoli, sésamo, sesam, poisson(s), pescado, crevette(s), camarón, camarones, moutarde, mostaza, senf, céleri, sellerie]
+    cite: fda_qa
+    why: "The name of an allergen in another language. The rules read English: confirm what it is and how the label names it."

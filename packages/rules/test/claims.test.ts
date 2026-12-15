@@ -100,3 +100,26 @@ describe('parseClaims', () => {
     expect(c.glutenFree).toBe(gluten);
   });
 });
+
+describe('checkLabel: species and emphasis', () => {
+  const check = (recipe: string, containsLine: string, market: any, more = {}) => checkLabel({ recipe, containsLine, precautionary: null, ...more }, { market });
+  it('cod on the line does not declare anchovy', () => {
+    const r = check('INGREDIENTS: ANCHOVY, SALT.', 'CONTAINS: FISH (COD).', 'US');
+    expect(r.status).toBe('red');
+    expect(r.findings[0]!.message).toBe('Fish on the Contains line names cod, but the recipe has anchovy.');
+    expect(check('INGREDIENTS: ANCHOVIES.', 'CONTAINS: FISH (ANCHOVY).', 'US').status).toBe('green');
+  });
+  it('a UK label with nothing emphasised is not a match', () => {
+    const list = 'Wheat flour, sugar, butter, mustard';
+    const r = check(list, '', 'UK', { printedIngredients: list, emphasisKnown: true });
+    expect(r.status).toBe('amber');
+    expect(r.findings.map((f) => f.kind)).toContain('emphasis_unchecked');
+    const part = check(list, '', 'UK', { printedIngredients: '**Wheat** flour, sugar, butter, mustard', emphasisKnown: true });
+    expect(part.status).toBe('red');
+    expect(check(list, '', 'UK', { printedIngredients: '**Wheat** flour, sugar, **butter**, **mustard**', emphasisKnown: true }).status).toBe('green');
+  });
+  it('an EU list that lacks an allergen of the recipe is red', () => {
+    const r = check('INGREDIENTS: OATS, PEANUTS.', '', 'EU', { printedIngredients: 'OATS, SUGAR' });
+    expect(r.findings.filter((f) => f.severity === 'red').map((f) => f.message)).toEqual(['Peanuts is in the recipe and not in the printed ingredient list.']);
+  });
+});

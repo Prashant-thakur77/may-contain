@@ -1,5 +1,5 @@
 // Reading → verdict. Pure functions so they can be unit tested without a browser.
-import { ALLERGENS, analyze, parseContainsLine, splitLabel, type AllergenId, type Market } from '@may-contain/rules';
+import { ALLERGENS, allergensNamed, analyze, parseContainsLine, splitLabel, type AllergenId, type Market } from '@may-contain/rules';
 import type { GtinLookup } from '@shared/types';
 import { cleanOcrText, wordsOf } from './clean';
 import type { Box } from './frame';
@@ -297,7 +297,7 @@ function unknownNotes(text: string, market: Market): UnknownNote[] {
 
 function inPrecautionary(precautionary: string | null, ids: AllergenId[], market: Market): AllergenId[] {
   if (!precautionary) return [];
-  const p = new Set(parseContainsLine(precautionary.replace(/^.*?CONTAINS?:?/i, ''), market));
+  const p = new Set(allergensNamed(precautionary.replace(/^.*?CONTAINS?:?/i, ''), market));
   return ids.filter((a) => p.has(a));
 }
 

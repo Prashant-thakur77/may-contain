@@ -18,7 +18,8 @@ rules:
   - {id: pistachio, kind: name, terms: [pistachio(s)]}
   - {id: walnut, kind: name, terms: [walnut(s), black walnut(s), english walnut(s), persian walnut(s), california walnut(s), japanese walnut(s)]}
   - {id: heartnut, kind: name, terms: [heartnut(s)], markets: [US], cite: fda_qa}
-  - {id: pine_nut, kind: name, terms: [pine nut(s), pinenut(s), pignoli, pignolia, pinon nut(s), piñon nut(s), pinon(s), piñon(s)], markets: [US, CA, ANZ]}
+  - {id: pine_nut, kind: name, terms: [pine nut(s), pinenut(s), pine kernel(s), pignoli, pignolia, pinon nut(s), piñon nut(s), pinon(s), piñon(s)], markets: [US, CA, ANZ]}
+  - {id: mixed_nuts, terms: [mixed nut(s), chopped nut(s), assorted nut(s), ground nuts and seeds]}
   - {id: marzipan, terms: [marzipan], cite: quebec}
   - {id: praline, terms: [praline(s)], cite: quebec, compound: true}
   - {id: gianduja, terms: [gianduja], cite: quebec}

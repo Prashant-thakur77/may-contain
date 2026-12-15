@@ -9,6 +9,7 @@ import {
   readEmphasis,
   isPrecautionaryOnly,
   parseContainsLine,
+  allergensNamed,
   splitLabel,
   toLegacyIds,
 } from '../src/index.js';
@@ -258,8 +259,32 @@ describe('parseContainsLine', () => {
     ['Contains: Peanuts, Sesame.', 'US', ['peanut', 'sesame']],
     ['', undefined, []],
     ['NONE', undefined, []],
+    // wording that names an allergen without declaring it
+    ['MAY CONTAIN PEANUTS', 'US', []],
+    ['CONTAINS: MILK. MAY CONTAIN PEANUTS.', 'US', ['milk']],
+    ['CONTAINS: MILK, MAY ALSO CONTAIN PEANUTS AND SESAME', 'US', ['milk']],
+    ['MAY CONTAIN PEANUTS, CONTAINS MILK', 'US', ['milk']],
+    ['CONTAINS: WHEAT. MADE IN A FACILITY THAT ALSO HANDLES PEANUTS.', 'US', ['wheat']],
+    ['CONTAINS: WHEAT; BAKERY THAT ALSO USES PEANUTS', 'US', ['wheat']],
+    ['CONTAINS: WHEAT. DUE TO SHARED LINES WITH PEANUTS, MAY CONTAIN TRACES OF THEM', 'US', ['wheat']],
+    ['CONTAINS: MILK, PEANUT FREE', 'US', ['milk']],
+    ['CONTAINS: MILK. PEANUT AND TREE NUT-FREE.', 'US', ['milk']],
+    ['CONTAINS: MILK. NO PEANUTS.', 'US', ['milk']],
+    ['CONTAINS NO PEANUTS', 'US', []],
+    ['CONTAINS MILK. FREE FROM PEANUTS, SOY', 'US', ['milk']],
+    ['CONTAINS: FREE RANGE EGGS, MILK', 'US', ['egg', 'milk']],
+    ['CONTAINS: MILK. PEUT CONTENIR: PEANUT', 'CA', ['milk']],
   ] as const)('%j (%s) -> %j', (line, market, expected) => {
     expect(parseContainsLine(line, market)).toEqual(expected);
+  });
+
+  it('allergensNamed still reads a precautionary line', () => {
+    expect(allergensNamed('MAY CONTAIN PEANUTS AND SESAME', 'US')).toEqual(['peanut', 'sesame']);
+  });
+
+  it('refuses a fix that names the new allergen only as "may contain" or "free from"', () => {
+    for (const proposedContains of ['Contains: milk. May contain peanuts.', 'Contains: milk, peanut free', 'Contains: milk. No peanuts.'])
+      expect(checkProposedLabelFix({ recipeAllergens: ['milk', 'peanut'], proposedContains }, 'US').ok, proposedContains).toBe(false);
   });
 
   it('agrees with the frozen answer key on all 2,645 statements', () => {

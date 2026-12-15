@@ -4,5 +4,5 @@ names: {EU: Lupin, UK: Lupin, ANZ: Lupin}
 sources: [eu_annex2, uk_annex2, fsanz, auk_lupin]
 rules:
   - {id: lupin, kind: name, terms: [lupin(s), lupine(s)]}
-  - {id: lupin_flour, terms: [lupin flour, lupin seed(s), lupin bean(s), lupin protein, lupini], cite: auk_lupin}
+  - {id: lupin_flour, terms: [lupin flour, lupin seed(s), lupinseed(s), lupin bean(s), lupin protein, lupini], cite: auk_lupin}
 exceptions: []

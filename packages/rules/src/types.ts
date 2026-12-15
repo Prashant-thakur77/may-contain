@@ -113,6 +113,11 @@ export interface AnalyzeOptions {
   market?: Market;
   declareRefinedOils?: boolean;
   customSynonyms?: readonly CustomSynonym[];
+  /**
+   * The text is a recipe joined from ingredients bought separately, not a printed list: "peanuts, canola oil"
+   * is then two things, not the start of "peanut and canola oil".
+   */
+  separateItems?: boolean;
 }
 
 export interface Analysis {

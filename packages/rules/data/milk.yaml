@@ -9,6 +9,7 @@ sources: [fda_allergies, fda_faq, eu_annex2, uk_annex2, cfia, fsanz, fare_label]
 rules:
   - {id: milk, kind: name, terms: [milk(s)]}
   - {id: butter, terms: [butter], cite: fare_label}
+  - {id: dairy, terms: [dairy, dairy solids, dairy powder]}
   - {id: buttermilk, terms: [buttermilk]}
   - {id: cream, terms: [cream], cite: fare_label}
   - {id: cheese, terms: [cheese(s)], cite: fare_label}
@@ -48,6 +49,7 @@ rules:
   - {id: colby, terms: [colby]}
   - {id: monterey_jack, terms: [monterey jack]}
   - {id: queso, terms: [queso]}
+  - {id: other_cheeses, terms: [gorgonzola, stilton, roquefort, manchego, halloumi, haloumi, cotija, burrata, fontina, taleggio, jarlsberg, limburger, neufchatel, queso fresco]}
   - {id: quark, terms: [quark]}
   - {id: skyr, terms: [skyr]}
   - {id: labneh, terms: [labneh]}
@@ -58,17 +60,18 @@ rules:
   - {id: ice_cream, terms: [ice cream]}
   - {id: custard, terms: [custard], compound: true}
   - {id: milkfat, terms: [milkfat, milk fat, butterfat, butter fat, butteroil, butter oil]}
-  - {id: milk_solids, terms: [milk solids, milk powder, dried milk, dry milk, milk protein(s)]}
+  - {id: milk_solids, terms: [milk solids, milk powder, milkpowder, skimmilk, wholemilk, wheypowder, dried milk, dry milk, milk protein(s)]}
   - {id: whey_protein, terms: [whey protein(s), whey protein concentrate, whey protein isolate]}
   - {id: nougat, terms: [nougat], compound: true}
 exceptions:
   - {id: cocoa_butter, terms: [cocoa butter, cacao butter, cocoa butter equivalent(s)], why: "Fat pressed from cocoa beans; no milk."}
   - {id: plant_butters, terms: [shea butter, mango butter, kokum butter, illipe butter], why: "Plant fats called butter; no milk."}
   - {id: fruit_butters, terms: [apple butter, fruit butter, pumpkin butter], why: "Fruit spreads called butter; no milk."}
-  - {id: nut_seed_butters, terms: [peanut butter, nut butter, almond butter, cashew butter, sunflower butter, sunflower seed butter, seed butter, soy butter, soy nut butter, sesame butter], why: "Nut and seed butters; they carry their nut or seed, not milk."}
+  - {id: nut_seed_butters, terms: [peanut butter, nut butter, almond butter, cashew butter, sunflower butter, sunflower seed butter, seed butter, soy butter, soy nut butter, soynut butter, sesame butter], why: "Nut and seed butters; they carry their nut or seed, not milk."}
   - {id: butter_beans, terms: [butter bean(s)], why: "Lima beans; no milk."}
   - {id: cream_of_tartar, terms: [cream of tartar], why: "Potassium bitartrate; no milk."}
   - {id: plant_milks, terms: [coconut milk, coconut cream, cream of coconut, coconut milk powder, oat milk, almond milk, rice milk, soy milk, soya milk, cashew milk, hemp milk, pea milk], why: "Plant drinks named milk; they carry their plant source, not dairy."}
+  - {id: non_dairy, terms: [non dairy, nondairy, dairy free], why: "A free-from claim; caseinate and other milk parts are still caught."}
   - {id: milk_thistle, terms: [milk thistle], why: "A plant; no milk."}
   - {id: cream_soda, terms: [cream soda], why: "A soft drink flavour; no milk."}
   - {id: creamer, terms: [creamer], why: "A product name; its own sub-ingredients decide (caseinate is still caught)."}

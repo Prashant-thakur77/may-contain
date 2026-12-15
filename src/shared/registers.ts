@@ -1,7 +1,7 @@
 // The coordinator's registers as pure functions of the site's master data (SiteData). The resolvers load
 // SiteData from Forge SQL; the mock backend builds it from the Hartwell catalog. Every allergen decision
 // comes from @may-contain/rules (checkLabel, analyze, evaluateProduct); nothing here guesses one.
-import { ALLERGENS, analyze, checkLabel, formatContainsLine, marketAllergens, parseContainsLine, type AllergenId, type AnalyzeOptions, type Hit, type LabelFinding, type Market } from '@may-contain/rules';
+import { ALLERGENS, allergensNamed, analyze, checkLabel, formatContainsLine, marketAllergens, parseContainsLine, withSpecies, type AllergenId, type AnalyzeOptions, type Hit, type LabelFinding, type Market } from '@may-contain/rules';
 import { evaluateProduct } from '../pipeline/evaluate';
 import type {
   CheckStatus,
@@ -42,6 +42,7 @@ export function analyzeOptions(data: SiteData): AnalyzeOptions {
   return {
     market: data.market,
     declareRefinedOils: data.declareRefinedOils,
+    separateItems: true, // recipes here are joined from the site's own ingredients
     customSynonyms: data.synonyms.filter((s) => (ALLERGENS as Record<string, unknown>)[s.allergen]).map((s) => ({ allergen: s.allergen as AllergenId, term: s.term })),
   };
 }
@@ -106,16 +107,14 @@ function findingView(f: LabelFinding, market: Market, parts: { ing: SiteIngredie
   };
 }
 
-/** The Contains line the rules would print today, keeping the printed order and naming tree nut species. */
+/** The Contains line the rules would print today, keeping the printed order and naming the species a market asks for. */
 export function proposedLine(recipe: string, containsLine: string, opts: AnalyzeOptions): string {
   const market = opts.market ?? 'US';
   const a = analyze(recipe, opts);
   const declared = parseContainsLine(containsLine, market);
   const ordered = [...declared.filter((x) => a.allergens.includes(x)), ...a.allergens.filter((x) => !declared.includes(x))];
   const f = formatContainsLine(ordered, market);
-  const species = [...new Set(a.hits.map((h) => h.rule_id.match(/^tree_nut\.name\.([a-z_]+)$/)?.[1]).filter((x): x is string => !!x && x !== 'tree_nut'))].map((s) => s.replace(/_/g, ' '));
-  if (f.line && species.length) return f.line.replace(/\bTree nuts\b/, `Tree nuts (${species.join(', ')})`);
-  return f.line ?? f.note ?? '';
+  return f.line ? withSpecies(f.line, recipe, opts) : (f.note ?? '');
 }
 
 const RANK: Record<CheckStatus, number> = { red: 0, amber: 1, green: 2 };
@@ -148,7 +147,7 @@ export function labelCheck(data: SiteData, now = new Date()): Omit<LabelCheckVie
       rows.push({ ...base, labelId: '', labelVersion: 0, containsLine: '', palLine: '', status: 'amber', proposedContainsLine: proposedLine(r.text, '', opts), findings: [{ kind: 'no_label', severity: 'amber', message: 'No current label version is on file for this product.', ruleId: 'label.none', citation: { label: 'May Contain', url: '' }, matched: [] }] });
       continue;
     }
-    const res = checkLabel({ recipe: r.text, containsLine: label.containsLine, precautionary: label.palLine, claims: reg?.claims ?? '', palReason: reg?.reason ?? '', checkPalReason: true }, opts);
+    const res = checkLabel({ recipe: r.text, containsLine: label.containsLine, printedIngredients: label.ingredientsText, precautionary: label.palLine, claims: reg?.claims ?? '', palReason: reg?.reason ?? '', checkPalReason: true }, opts);
     const fix = data.labelFixes.find((f) => f.labelId === label.id && f.state !== 'done');
     rows.push({
       ...base,
@@ -197,7 +196,7 @@ export function printedStyle(line: string): string {
 /** A precautionary line that names an allergen now in the recipe is dropped (FDA Q&A D.14); others stay. */
 export function keepPal(pal: string, recipeAllergens: string[], market: Market): string {
   if (!pal) return '';
-  return parseContainsLine(pal, market).some((a) => recipeAllergens.includes(a)) ? '' : pal;
+  return allergensNamed(pal, market).some((a) => recipeAllergens.includes(a)) ? '' : pal;
 }
 
 // ---------- feature 2: allergen matrix and questionnaire ----------
@@ -250,7 +249,7 @@ export function allergenMatrix(data: SiteData, filters: { line?: string; supplie
       const label = labels.get(p.id);
       if (label?.palLine) {
         const reg = pal.get(p.id);
-        for (const x of parseContainsLine(label.palLine, market)) {
+        for (const x of allergensNamed(label.palLine, market)) {
           if (cells[x] && cells[x].state !== 'contains') cells[x] = { state: 'may_contain', why: [{ words: label.palLine, ruleId: 'pal.statement' }], note: reg?.reason ? `Reason on record: ${reg.reason}` : 'No reason on record' };
         }
       }
@@ -275,7 +274,7 @@ export function questionnaire(data: SiteData, productId: string, now = new Date(
   const a = analyze(r.text, opts);
   const label = data.labels.find((l) => l.productId === p.id);
   const reg = data.pal.find((x) => x.productId === p.id);
-  const palSet = new Set(label?.palLine ? parseContainsLine(label.palLine, market) : []);
+  const palSet = new Set(label?.palLine ? allergensNamed(label.palLine, market) : []);
   const rows: QuestionnaireRow[] = marketAllergens(market).map((id) => {
     const hs = a.hits.filter((h) => h.allergen === id);
     const allergenLabel = allergenName(id, market);
@@ -639,7 +638,7 @@ export function proofCheck(data: SiteData, productId: string, proofText: string)
   const approvedPal = label?.palLine ?? '';
   const samePal = squash(approvedPal).replace(/\.$/, '') === squash(found.pal ?? '').replace(/\.$/, '');
   checks.push({ id: 'precautionary', title: 'Precautionary line', status: samePal ? 'green' : 'amber', approved: approvedPal, found: found.pal, detail: samePal ? (approvedPal ? 'Same as the approved label.' : 'None on either.') : !found.pal ? 'The approved label has a precautionary line; the proof does not.' : !approvedPal ? 'The proof has a precautionary line the approved label does not.' : 'Worded differently from the approved label.' });
-  const res = checkLabel({ recipe: r.text, containsLine: found.contains ?? '', precautionary: found.pal ?? '', claims: reg?.claims ?? '', palReason: reg?.reason ?? '', checkPalReason: false }, opts);
+  const res = checkLabel({ recipe: r.text, containsLine: found.contains ?? '', printedIngredients: found.ingredients, precautionary: found.pal ?? '', claims: reg?.claims ?? '', palReason: reg?.reason ?? '', checkPalReason: false }, opts);
   const findings = res.findings.filter((x) => x.severity !== 'info').map((x) => findingView(x, market, r.parts, r.text));
   const worst = [...checks.map((c) => c.status), res.status].reduce<CheckStatus>((w, s) => (RANK[s] < RANK[w] ? s : w), 'green');
   return {

@@ -19,3 +19,15 @@ export function normaliseTerm(s: string): string {
 export function wordRegex(source: string, flags = 'giu'): RegExp {
   return new RegExp(`${B_START}(?:${source})${B_END}`, flags);
 }
+
+/**
+ * Undo what PDFs and copy-paste do to words: ligatures and full-width letters, soft hyphens and zero-width
+ * characters inside a word, and a word split over two lines ("pea-" / "nuts"). Run it on text before it is
+ * stored or analysed: positions refer to the cleaned text.
+ */
+export function cleanText(s: string): string {
+  return s
+    .normalize('NFKC')
+    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/(\p{L})[-‐‑][ \t]*\r?\n[ \t]*(?!(?:free|based|fat|salt|sugar|rich)\b)(?=\p{L})/giu, '$1');
+}

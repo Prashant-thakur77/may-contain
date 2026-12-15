@@ -2,15 +2,15 @@
  "may_contain_rules_v2": {
   "products": 1323,
   "declared": 3004,
-  "found": 2968,
-  "missed": 36,
-  "recall": 0.988,
+  "found": 2969,
+  "missed": 35,
+  "recall": 0.9883,
   "extra_flags": 39,
   "extra_per_100": 2.9,
   "hard_declared": 210,
-  "hard_found": 196,
+  "hard_found": 197,
   "missed_by_allergen": {
-   "soy": 12,
+   "soy": 11,
    "peanut": 14,
    "milk": 4,
    "tree_nut": 2,
@@ -21,18 +21,18 @@
  "may_contain_rules_v2_declare_refined_oils": {
   "products": 1323,
   "declared": 3004,
-  "found": 2990,
-  "missed": 14,
-  "recall": 0.9953,
+  "found": 2991,
+  "missed": 13,
+  "recall": 0.9957,
   "extra_flags": 268,
   "extra_per_100": 20.3,
   "hard_declared": 210,
-  "hard_found": 196,
+  "hard_found": 197,
   "missed_by_allergen": {
    "milk": 4,
-   "soy": 4,
    "tree_nut": 2,
    "sesame": 2,
+   "soy": 3,
    "fish": 2
   }
  }

@@ -5,7 +5,7 @@ icon: soy
 names: {US: Soy, EU: Soybeans, UK: Soya, CA: Soy, ANZ: Soy}
 sources: [fda_allergies, eu_annex2, uk_annex2, cfia, fsanz, fare_label]
 rules:
-  - {id: soy, kind: name, terms: [soy, soya, soybean(s), soy bean(s), soya bean(s)]}
+  - {id: soy, kind: name, terms: [soy, soya, soybean(s), soy bean(s), soya bean(s), soyabean(s), soynut(s), soymilk, soyamilk, soyflour, soyprotein, soylecithin]}
   - {id: edamame, terms: [edamame], cite: fare_label}
   - {id: miso, terms: [miso], cite: fare_label}
   - {id: natto, terms: [natto], cite: fare_label}

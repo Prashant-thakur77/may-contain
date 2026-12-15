@@ -354,14 +354,14 @@ describe('unknowns', () => {
 
 describe('custom synonyms', () => {
   const customSynonyms = [
-    { allergen: 'milk' as const, term: 'Dairy Blend 7' },
+    { allergen: 'milk' as const, term: 'Golden Blend 7' },
     { allergen: 'mollusc' as const, term: 'sea mix' },
   ];
 
   it('hits are tagged custom with a custom rule id', () => {
-    const r = analyze('WATER, DAIRY BLEND 7', { customSynonyms });
+    const r = analyze('WATER, GOLDEN BLEND 7', { customSynonyms });
     const hit = r.hits.find((h) => h.custom);
-    expect(hit).toMatchObject({ allergen: 'milk', custom: true, rule_id: 'custom.milk.dairy_blend_7', matched_text: 'DAIRY BLEND 7' });
+    expect(hit).toMatchObject({ allergen: 'milk', custom: true, rule_id: 'custom.milk.golden_blend_7', matched_text: 'GOLDEN BLEND 7' });
     expect(hit?.citation.url).toMatch(/^https:\/\//);
   });
 
@@ -371,7 +371,7 @@ describe('custom synonyms', () => {
   });
 
   it('without the option the term is not an allergen', () => {
-    expect(analyze('DAIRY BLEND 7').allergens).toEqual([]);
+    expect(analyze('GOLDEN BLEND 7').allergens).toEqual([]);
   });
 
   it('table hits are never tagged custom', () => {

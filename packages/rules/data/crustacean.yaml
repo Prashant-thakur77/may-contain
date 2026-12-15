@@ -10,7 +10,7 @@ rules:
   - {id: crab, terms: [crab(s), crabmeat], cite: fare_label}
   - {id: lobster, terms: [lobster(s)], cite: fare_label}
   - {id: prawn, terms: [prawn(s)], cite: fare_label}
-  - {id: crawfish, terms: [crawfish], cite: fare_label}
+  - {id: crawfish, terms: [crawfish, crawdad(s)], cite: fare_label}
   - {id: crayfish, terms: [crayfish], cite: quebec}
   - {id: krill, terms: [krill], cite: fare_label}
   - {id: langoustine, terms: [langoustine(s), langostino(s)]}
