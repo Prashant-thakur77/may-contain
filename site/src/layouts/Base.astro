@@ -8,6 +8,7 @@ import serifUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-
 import sansUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 interface Props { title: string; description: string; plate?: string; job?: string }
 const { title, description, plate = 'var(--plate-k)', job } = Astro.props;
+const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
 const full = title === 'May Contain' ? 'May Contain — the label waits for one answer' : `${title} — May Contain`;
 ---
 <!doctype html>
@@ -24,6 +25,11 @@ const full = title === 'May Contain' ? 'May Contain — the label waits for one 
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="May Contain: a print job held on the label of Harvest Crunch Cookies after a supplier changes one ingredient." />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body style={`--plate:${plate}`}>
