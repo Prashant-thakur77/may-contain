@@ -40,7 +40,7 @@ export async function processChange(event: any, context: any) {
   if (!changeId && event.body.intakeKey) {
     // From the issue trigger: read the request, then the same intake as the in-app send.
     const key = String(event.body.intakeKey);
-    if (await repo.changeByRequest(key)) return;
+    if ((await repo.changeByRequest(key)) || (await repo.changeRepeatedBy(key))) return;
     // A request that cannot be read is still recorded: it then waits for a person instead of vanishing.
     const note: NoteText = await noteFromIssue(key).catch((e) => {
       console.error('request not read', key, e);

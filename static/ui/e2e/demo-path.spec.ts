@@ -1,7 +1,7 @@
-// The judge's two-minute path, end to end against the mock backend.
+// The demo path in the README, end to end against the mock backend.
 import { expect, test } from '@playwright/test';
 
-const shot = (name: string) => ({ path: `test-results/screens/judge-${name}.png`, fullPage: true });
+const shot = (name: string) => ({ path: `test-results/screens/demo-${name}.png`, fullPage: true });
 
 test('build, send peanut, answer with the refusal, release; harmless change passes', async ({ page }) => {
   test.setTimeout(90_000);
@@ -63,6 +63,11 @@ test('build, send peanut, answer with the refusal, release; harmless change pass
   await expect(result).toContainText('No allergen change: cane sugar → cane sugar');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot(shot('6-harmless'));
+
+  // 6. The same note again is not checked twice: the second request points at the first.
+  await page.getByRole('button', { name: 'Send a harmless change' }).click();
+  await expect(page.getByTestId('send-repeat')).toContainText('so it was not checked twice', { timeout: 10_000 });
+  await page.screenshot(shot('7-repeat'));
 
   await page.getByRole('link', { name: 'Labels on hold' }).first().click();
   await expect(page.getByTestId('hold-row')).toHaveCount(1);

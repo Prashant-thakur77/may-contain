@@ -185,6 +185,8 @@ export interface ChangePanel {
   /** What the check could not cover. A person finishes these; until then the change is not a pass. */
   gaps?: { code: string; text: string }[];
   handChecked?: { by: string; at: string; reason: string };
+  /** This request sent the same note as an earlier one; everything here is about that one. */
+  repeats?: { requestKey: string; url: string };
   /** Why nothing was held, e.g. "No allergen change: cane sugar → cane sugar". */
   passReason?: string;
   unscheduled?: { product: string; allergens: string[]; atPrinter?: string[] }[];

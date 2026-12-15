@@ -27,6 +27,11 @@ export async function deleteSchema(wid: string, id: string): Promise<boolean> {
   return r.status < 300;
 }
 
+export async function typeIds(wid: string, schemaId: string): Promise<Record<string, string>> {
+  const r = await jira<any[]>('GET', `${base(wid)}/objectschema/${enc(schemaId)}/objecttypes/flat`);
+  return Object.fromEntries((r ?? []).map((t) => [t.name, String(t.id)]));
+}
+
 export async function createType(wid: string, schemaId: string, name: string, description: string): Promise<string> {
   const r = await jira('POST', `${base(wid)}/objecttype/create`, { name, description, iconId: '1', objectSchemaId: schemaId });
   return String(r.id);

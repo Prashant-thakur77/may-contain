@@ -7,11 +7,11 @@ import type { DemoState, DemoStepState } from '../shared/types';
 import * as repo from '../db/repo';
 import { removeDemoRefusal } from '../shared/importCsv';
 import { migrate } from '../db/sql';
-import { jira, jiraStatus, enc } from '../jira/client';
+import { jira, jiraStatus, enc, resumed, isTransient } from '../jira/client';
 import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
 import { addFieldsToProjectScreens, removeFieldsFromScreens } from '../jira/fields';
 import * as assets from '../assets/client';
-import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, clearFilmState, type DemoManifest } from './manifest';
+import { emptyManifest, starting, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, clearFilmState, type DemoManifest } from './manifest';
 import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, chooseKeys, supKey, lpKey, OWN_MARK } from './jiraSetup';
 import { getSettings, saveSettings } from '../settings';
 import { publish, DEMO_CHANNEL } from '../realtime';
@@ -78,13 +78,13 @@ async function jiraSide(p: Progress, m: DemoManifest, ownerAccountId: string, sa
   await p.set('service', 'doing');
   await chooseKeys(m);
   await save();
-  await ensureServiceProject(m, ownerAccountId);
+  await resumed(() => ensureServiceProject(m, ownerAccountId));
   await save();
   await p.set('service', 'done', m.sup?.created ? `Created ${supKey(m)}` : `Reusing ${supKey(m)}`);
   at('requesttype');
   await p.set('requesttype', 'doing');
   try {
-    await ensureRequestType(m);
+    await resumed(() => ensureRequestType(m));
     await save();
     await p.set('requesttype', 'done', 'Add it to a portal group to show it to suppliers (Project settings → Request types).');
   } catch {
@@ -95,7 +95,7 @@ async function jiraSide(p: Progress, m: DemoManifest, ownerAccountId: string, sa
 async function printSide(p: Progress, m: DemoManifest, ownerAccountId: string, save: () => Promise<void>, at: (id: string) => void) {
   at('project');
   await p.set('project', 'doing');
-  await ensureLabelPrintProject(m, ownerAccountId);
+  await resumed(() => ensureLabelPrintProject(m, ownerAccountId));
   await save();
   if (m.lp?.projectId && !m.screenFields?.length) {
     m.screenFields = await addFieldsToProjectScreens(m.lp.projectId).catch((e) => {
@@ -160,13 +160,15 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     // 3 Master data: Assets when available, else SQL only
     current = 'schema';
     await p.set('schema', 'doing');
-    const assetIds = await buildAssets(m).catch((e) => {
+    let noAssets = 'Assets not available on this site';
+    const assetIds = await resumed(() => buildAssets(m)).catch((e) => {
       console.warn('Assets unavailable, using app storage', String(e));
+      if (isTransient(e)) noAssets = 'Assets did not answer';
       return null;
     });
     m.masterData = assetIds ? 'assets' : 'sql';
     await save();
-    await p.set('schema', 'done', assetIds ? 'Jira Assets schema "May Contain"' : 'App storage (Assets not available on this site)');
+    await p.set('schema', 'done', assetIds ? 'Jira Assets schema "May Contain"' : `App storage (${noAssets})`);
 
     current = 'suppliers';
     await p.set('suppliers', 'doing');
@@ -245,18 +247,29 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
 /** Creates a print job for a product's current label, records it in the manifest first, then moves it to Ready. */
 export async function createPrintJob(m: DemoManifest, pr: DemoProduct, printed: string): Promise<string> {
   const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
-  const created = await jira('POST', '/rest/api/3/issue', {
-    fields: {
-      project: { id: m.lp!.projectId },
-      issuetype: { id: m.lp!.printJobTypeId },
-      summary: `Print run: ${pr.name} (label v${pr.labelVersion})`,
-      description: adf(`Product: ${pr.name}, GTIN ${pr.gtin}, line ${pr.line}.`, `Label v${pr.labelVersion}: ${printed} ${pr.contains}`),
-    },
+  const summary = `Print run: ${pr.name} (label v${pr.labelVersion})`;
+  let asked = false;
+  const created = await resumed(async () => {
+    if (asked) {
+      // Jira did not confirm the first try: use the job if it was made after all
+      const r = await jira('GET', `/rest/api/3/search/jql?jql=${enc(`project = ${m.lp!.projectId} ORDER BY created DESC`)}&fields=summary&maxResults=50`);
+      const made = (r.issues ?? []).find((i: any) => i.fields?.summary === summary && !m.issues.includes(i.key));
+      if (made) return made;
+    }
+    asked = true;
+    return jira('POST', '/rest/api/3/issue', {
+      fields: {
+        project: { id: m.lp!.projectId },
+        issuetype: { id: m.lp!.printJobTypeId },
+        summary,
+        description: adf(`Product: ${pr.name}, GTIN ${pr.gtin}, line ${pr.line}.`, `Label v${pr.labelVersion}: ${printed} ${pr.contains}`),
+      },
+    });
   });
   m.issues.push(created.key);
   await saveManifest(m);
   await repo.upsertPrintJob({ issue_key: created.key, issue_id: String(created.id), label_version_id: lid, product_id: pr.id, status: 'Draft' });
-  if (await transitionTo(created.key, 'Ready')) await repo.setPrintJob(created.key, { status: 'Ready' });
+  if (await resumed(() => transitionTo(created.key, 'Ready'))) await repo.setPrintJob(created.key, { status: 'Ready' });
   await syncHoldProperty(created.key);
   return created.key;
 }
@@ -276,8 +289,10 @@ async function buildAssets(m: DemoManifest): Promise<Record<string, string> | nu
   if (!wid) return null;
   if (!m.assets) {
     let key = 'MAYC';
-    for (let n = 2; await assets.findSchema(wid, key); n++) key = `MAYC${n}`;
-    const schemaId = await assets.createSchema(wid, key === 'MAYC' ? 'May Contain' : `May Contain ${key.slice(4)}`, key);
+    let found = await assets.findSchema(wid, key);
+    for (let n = 2; found && !m.started?.includes(`schema ${key}`); n++) found = await assets.findSchema(wid, (key = `MAYC${n}`));
+    await starting(m, `schema ${key}`);
+    const schemaId = found ?? await assets.createSchema(wid, key === 'MAYC' ? 'May Contain' : `May Contain ${key.slice(4)}`, key);
     m.assets = { workspaceId: wid, schemaId, created: true, typeIds: {}, objectIds: [] };
     await saveManifest(m);
   }
@@ -289,7 +304,8 @@ async function buildAssets(m: DemoManifest): Promise<Record<string, string> | nu
     ['Product', 'Finished products and their barcodes'],
     ['Label version', 'Printed label text, Contains line and owner'],
   ];
-  for (const [name, desc] of types) if (!a.typeIds[name]) a.typeIds[name] = await assets.createType(wid, a.schemaId, name, desc);
+  const haveTypes = await assets.typeIds(wid, a.schemaId);
+  for (const [name, desc] of types) if (!a.typeIds[name]) a.typeIds[name] = haveTypes[name] ?? await assets.createType(wid, a.schemaId, name, desc);
   await saveManifest(m);
   const attrsFor = async (type: string, list: { name: string; text?: 'text' | 'int' | 'url' | 'textarea'; refTypeId?: string }[]) => {
     const have = await assets.attributeIds(wid, a.typeIds[type]);

@@ -3,7 +3,7 @@
 // issue types and the May Contain validator on "Send to print".
 import { getAppContext } from '@forge/api';
 import { jira, jiraStatus, JiraError, enc } from '../jira/client';
-import type { DemoManifest } from './manifest';
+import { starting, type DemoManifest } from './manifest';
 
 // Project key pairs, tried in order. A judge's site may already hold projects called SUP or LP; the demo
 // never reuses a project it did not make (marked by DEMO_MARK in its description), it moves to the next pair.
@@ -67,8 +67,9 @@ export async function ensureServiceProject(m: DemoManifest, leadAccountId: strin
     const existing = await jiraStatus('GET', `/rest/servicedeskapi/servicedesk/projectKey:${SUP_KEY}`);
     // chooseKeys has already checked that a project with this key, if any, is one this app made.
     if (existing.status === 200) {
-      m.sup = { projectId: String(existing.body.projectId), serviceDeskId: String(existing.body.id), created: false };
+      m.sup = { projectId: String(existing.body.projectId), serviceDeskId: String(existing.body.id), created: !!m.started?.includes(SUP_KEY) };
     } else {
+      await starting(m, SUP_KEY);
       const created = await jira('POST', '/rest/api/3/project', {
         key: SUP_KEY,
         name: 'Supplier changes',
@@ -92,9 +93,11 @@ export async function ensureRequestType(m: DemoManifest): Promise<void> {
   if (found) {
     m.sup.requestTypeId = String(found.id);
     m.sup.issueTypeId = String(found.issueTypeId);
+    if (m.started?.includes('request type')) m.sup.requestTypeCreated = true;
     return;
   }
   const support = (list.values ?? []).find((r: any) => r.name === 'Emailed request') ?? list.values?.[0];
+  await starting(m, 'request type');
   const rt = await jira(
     'POST',
     `/rest/servicedeskapi/servicedesk/${sd}/requesttype`,
@@ -113,24 +116,61 @@ export async function ensureRequestType(m: DemoManifest): Promise<void> {
 
 // ---------- Label print (company-managed) ----------
 
-async function findStatus(name: string): Promise<{ id: string; category: string } | null> {
+const STATUS_NOTE = 'May Contain demo';
+
+async function findStatus(name: string): Promise<{ id: string; category: string; ours: boolean } | null> {
   const res = await jira('GET', `/rest/api/3/statuses/search?searchString=${enc(name)}&maxResults=50`);
   const hit = (res.values ?? []).find((s: any) => s.name.toLowerCase() === name.toLowerCase() && s.scope?.type === 'GLOBAL');
-  return hit ? { id: String(hit.id), category: hit.statusCategory } : null;
+  return hit ? { id: String(hit.id), category: hit.statusCategory, ours: hit.description === STATUS_NOTE } : null;
 }
 
 async function ensureIssueType(name: string, description: string, m: DemoManifest): Promise<string> {
   const all = await jira<any[]>('GET', '/rest/api/3/issuetype');
   const hit = all.find((t) => t.name === name && !t.scope);
-  if (hit) return String(hit.id);
+  if (hit) {
+    const id = String(hit.id);
+    if (m.started?.includes(`type ${name}`) && !m.issueTypesCreated.includes(id)) m.issueTypesCreated.push(id);
+    return id;
+  }
+  await starting(m, `type ${name}`);
   const created = await jira('POST', '/rest/api/3/issuetype', { name, description, type: 'standard' });
   m.issueTypesCreated.push(String(created.id));
   return String(created.id);
 }
 
-async function workflowExists(name: string): Promise<boolean> {
-  const res = await jiraStatus('GET', `/rest/api/3/workflow/search?workflowName=${enc(name)}`);
-  return res.status === 200 && (res.body?.values ?? []).some((w: any) => w.id?.name === name);
+async function workflowId(name: string): Promise<string | null> {
+  const res = await jira('GET', `/rest/api/3/workflow/search?workflowName=${enc(name)}`);
+  const hit = (res.values ?? []).find((w: any) => w.id?.name === name);
+  return hit ? String(hit.id.entityId ?? '') : null;
+}
+
+async function typeSchemeId(name: string): Promise<string | null> {
+  const res = await jira('GET', `/rest/api/3/issuetypescheme?queryString=${enc(name)}&maxResults=100`);
+  return String((res.values ?? []).find((x: any) => x.name === name)?.id ?? '') || null;
+}
+
+async function workflowSchemeId(name: string): Promise<string | null> {
+  for (let startAt = 0; ; ) {
+    const res = await jira('GET', `/rest/api/3/workflowscheme?startAt=${startAt}&maxResults=50`);
+    const hit = (res.values ?? []).find((x: any) => x.name === name);
+    if (hit) return String(hit.id);
+    startAt += (res.values ?? []).length;
+    if (res.isLast !== false || !res.values?.length) return null;
+  }
+}
+
+const PRINT = (m: DemoManifest) => `May Contain label print${m.suffix}`;
+const UPDATE = (m: DemoManifest) => `May Contain label update${m.suffix}`;
+
+/** Names left behind by an earlier install are not ours to change: number this build's copies instead. */
+async function freeSuffix(m: DemoManifest): Promise<void> {
+  if (m.workflows || m.started?.includes('names')) return;
+  for (let n = 2; ; n++) {
+    const taken = (await Promise.all([workflowId(PRINT(m)), workflowId(UPDATE(m)), typeSchemeId(PRINT(m)), workflowSchemeId(PRINT(m))])).some((x) => x !== null);
+    if (!taken) break;
+    m.suffix = ` ${n}`;
+  }
+  await starting(m, 'names');
 }
 
 interface StatusSpec {
@@ -143,8 +183,8 @@ async function resolveStatuses(specs: StatusSpec[], m: DemoManifest) {
   const statuses: any[] = [];
   for (const s of specs) {
     const existing = await findStatus(s.name);
-    if (existing) statuses.push({ id: existing.id, name: s.name, statusCategory: existing.category, statusReference: s.ref });
-    else statuses.push({ name: s.name, statusCategory: s.category, statusReference: s.ref, description: 'May Contain demo' });
+    if (existing) statuses.push({ id: existing.id, name: s.name, statusCategory: existing.category, statusReference: s.ref, ours: existing.ours });
+    else statuses.push({ name: s.name, statusCategory: s.category, statusReference: s.ref, description: STATUS_NOTE });
   }
   return statuses;
 }
@@ -206,9 +246,8 @@ function labelUpdateWorkflowBody(name: string, refs: Record<string, string>) {
 
 export async function ensureWorkflows(m: DemoManifest): Promise<void> {
   if (m.workflows?.print && m.workflows?.update) return;
-  const suffix = m.suffix;
-  const printName = `May Contain label print${suffix}`;
-  const updateName = `May Contain label update${suffix}`;
+  const printName = PRINT(m);
+  const updateName = UPDATE(m);
   const refs: Record<string, string> = {};
   const specs: StatusSpec[] = [
     { ref: uuid(), name: 'Draft', category: 'TODO' },
@@ -228,9 +267,17 @@ export async function ensureWorkflows(m: DemoManifest): Promise<void> {
 
   const statuses = await resolveStatuses([...specs, ...uSpecs], m);
   const workflows: any[] = [];
-  if (!(await workflowExists(printName))) workflows.push(printWorkflowBody(printName, refs, validatorExtensionKey()));
-  if (!(await workflowExists(updateName))) workflows.push(labelUpdateWorkflowBody(updateName, urefs));
+  const [printId, updateId] = [await workflowId(printName), await workflowId(updateName)];
+  if (printId === null) workflows.push(printWorkflowBody(printName, refs, validatorExtensionKey()));
+  if (updateId === null) workflows.push(labelUpdateWorkflowBody(updateName, urefs));
+  if (m.started?.includes('workflows')) {
+    // Made by a try that Jira never confirmed
+    for (const id of [printId, updateId]) if (id && !m.workflowIds.includes(id)) m.workflowIds.push(id);
+    for (const s of statuses) if (s.ours && !m.statusesCreated.includes(String(s.id))) m.statusesCreated.push(String(s.id));
+  }
+  for (const s of statuses) delete s.ours;
   if (workflows.length) {
+    await starting(m, 'workflows');
     const res = await jira('POST', '/rest/api/3/workflows/create', { scope: { type: 'GLOBAL' }, statuses, workflows });
     for (const w of res.workflows ?? []) m.workflowIds.push(String(w.id));
     for (const s of res.statuses ?? []) if (!statuses.find((x) => x.id === String(s.id))) m.statusesCreated.push(String(s.id));
@@ -246,29 +293,38 @@ export async function ensureLabelPrintProject(m: DemoManifest, leadAccountId: st
     const types = await jira('GET', `/rest/api/3/project/${LP_KEY}?expand=issueTypes`);
     const pj = (types.issueTypes ?? []).find((t: any) => t.name === 'Print job');
     const lu = (types.issueTypes ?? []).find((t: any) => t.name === 'Label update');
-    m.lp = { projectId: String(existing.body.id), created: false, printJobTypeId: pj?.id ?? '', labelUpdateTypeId: lu?.id ?? pj?.id ?? '' };
+    m.lp = { projectId: String(existing.body.id), created: !!m.started?.includes(LP_KEY), printJobTypeId: pj?.id ?? '', labelUpdateTypeId: lu?.id ?? pj?.id ?? '' };
     return;
   }
   const printJobTypeId = await ensureIssueType('Print job', 'A label print run for one product (May Contain).', m);
   const labelUpdateTypeId = await ensureIssueType('Label update', 'Change a printed label after a supplier change (May Contain).', m);
+  await freeSuffix(m);
   await ensureWorkflows(m);
 
-  const its = await jira('POST', '/rest/api/3/issuetypescheme', {
-    name: `May Contain label print${m.suffix}`,
-    description: 'Print jobs and label updates.',
-    defaultIssueTypeId: printJobTypeId,
-    issueTypeIds: [printJobTypeId, labelUpdateTypeId],
-  });
-  m.issueTypeSchemeId = String(its.issueTypeSchemeId);
+  // freeSuffix found these names free, so a scheme that has one now was made by this build
+  m.issueTypeSchemeId ??= (await typeSchemeId(PRINT(m))) ?? undefined;
+  if (!m.issueTypeSchemeId) {
+    const its = await jira('POST', '/rest/api/3/issuetypescheme', {
+      name: PRINT(m),
+      description: 'Print jobs and label updates.',
+      defaultIssueTypeId: printJobTypeId,
+      issueTypeIds: [printJobTypeId, labelUpdateTypeId],
+    });
+    m.issueTypeSchemeId = String(its.issueTypeSchemeId);
+  }
 
-  const wfs = await jira('POST', '/rest/api/3/workflowscheme', {
-    name: `May Contain label print${m.suffix}`,
-    description: 'Print jobs use the gated workflow; label updates use a simple one.',
-    defaultWorkflow: m.workflows!.update,
-    issueTypeMappings: { [printJobTypeId]: m.workflows!.print },
-  });
-  m.workflowSchemeId = String(wfs.id);
+  m.workflowSchemeId ??= (await workflowSchemeId(PRINT(m))) ?? undefined;
+  if (!m.workflowSchemeId) {
+    const wfs = await jira('POST', '/rest/api/3/workflowscheme', {
+      name: PRINT(m),
+      description: 'Print jobs use the gated workflow; label updates use a simple one.',
+      defaultWorkflow: m.workflows!.update,
+      issueTypeMappings: { [printJobTypeId]: m.workflows!.print },
+    });
+    m.workflowSchemeId = String(wfs.id);
+  }
 
+  await starting(m, LP_KEY);
   const created = await jira('POST', '/rest/api/3/project', {
     key: LP_KEY,
     name: 'Label print',

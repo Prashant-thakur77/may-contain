@@ -199,6 +199,11 @@ export async function changeByRequest(requestKey: string): Promise<ChangeRow | n
   return (await query<ChangeRow>('SELECT * FROM supplier_change WHERE request_key = ? ORDER BY created_at DESC LIMIT 1', [requestKey]))[0] ?? null;
 }
 
+/** The change whose note this request repeated, when the request was not checked a second time. */
+export async function changeRepeatedBy(requestKey: string): Promise<ChangeRow | null> {
+  return (await query<ChangeRow>("SELECT c.* FROM change_event e JOIN supplier_change c ON c.id = e.change_id WHERE e.request_key = ? AND e.stage = 'duplicate' ORDER BY e.created_at DESC LIMIT 1", [requestKey]))[0] ?? null;
+}
+
 /** Changes a worker started and never finished (a crash or a timeout leaves no other trace). */
 export async function stuckChanges(minutes: number, now = Date.now()): Promise<ChangeRow[]> {
   return query<ChangeRow>("SELECT * FROM supplier_change WHERE status IN ('queued', 'running') AND updated_at < ? ORDER BY updated_at LIMIT 20", [toSqlDate(new Date(now - minutes * 60000))]);

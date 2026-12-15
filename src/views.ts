@@ -153,7 +153,8 @@ export async function answerHistory(holdIds: string[]): Promise<AnswerRow[]> {
 }
 
 export async function changePanel(issueKey: string): Promise<ChangePanel> {
-  const ch = await repo.changeByRequest(issueKey);
+  const own = await repo.changeByRequest(issueKey);
+  const ch = own ?? (await repo.changeRepeatedBy(issueKey));
   const site = await siteUrl();
   if (!ch) return { changeId: null, requestKey: issueKey, status: 'none', note: '', fields: [], dropped: [], unclear: [], diff: { added: [], removed: [], unknown: [] }, impact: [], events: [] };
   const res = repo.safeJson<ChangeResult | null>(ch.result_json, null);
@@ -165,6 +166,7 @@ export async function changePanel(issueKey: string): Promise<ChangePanel> {
   return {
     changeId: ch.id,
     requestKey: ch.request_key,
+    repeats: own ? undefined : { requestKey: ch.request_key, url: `${site}/browse/${ch.request_key}` },
     status: (ch.status as ChangePanel['status']) ?? 'queued',
     stage: ch.stage,
     note: ch.note_text,

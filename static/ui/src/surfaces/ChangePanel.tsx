@@ -188,6 +188,11 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
         <span className="mc-small mc-muted">Agents only. The requester sees a receipt and “Under review”.</span>
       </div>
 
+      {p.repeats ? (
+        <Banner tone="info" title="Already being checked">
+          This request sent the same note as <JiraLink href={p.repeats.url}>{p.repeats.requestKey}</JiraLink>. It is checked once, there, and shown below.
+        </Banner>
+      ) : null}
       {p.status === 'none' ? <Banner tone="info" title="Not processed yet">May Contain has not read this request. It will as soon as the request is created through the Supplier change request type.</Banner> : null}
 
       {p.status === 'error' ? (

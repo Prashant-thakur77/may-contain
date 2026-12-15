@@ -80,7 +80,7 @@ comparison over many notes is Eval 4 (`eval/extraction/`), not this spike: a web
 ## S10: Fresh install (PASS on the development site; second site not run)
 
 - `forge site provision` creates one developer site per account at a time, so a second site was not used.
-- **Instead, 15 Dec 2026:** Remove demo, `forge uninstall`, `forge install`, a new development trigger URL, then `python3 eval/judge_path.py --build`: build 69 s, peanut hold in 15.5 s, Send to print blocked with the owner's name, "may contain" refused, Label update releases the job, harmless note passes with a reason, Rovo lists holds only for the caller. 8 of 8 steps.
+- **Instead, 15 Dec 2026:** Remove demo, `forge uninstall`, `forge install`, a new development trigger URL, then `python3 eval/demo_path.py --build`: build 69 s, peanut hold in 15.5 s, Send to print blocked with the owner's name, "may contain" refused, Label update releases the job, harmless note passes with a reason, Rovo lists holds only for the caller. 8 of 8 steps.
 - **Found and fixed on the way:** Jira deletes a large project in the background and answers 403 "You cannot delete this project" until it is gone. Remove demo now waits for each project to disappear, then deletes the schemes and workflows Jira generated for it (it keeps a list in the manifest), and keeps its record if anything is left so a second click finishes.
 - Still worth doing once before submission: install the production deployment on a second, clean site and run the same path.
 

@@ -280,6 +280,11 @@ function SendResult({ sent, nav, holdsUrl }: { sent: Sent; nav?: Nav; holdsUrl: 
         {p?.status === 'needs_input' ? <Lozenge tone="warning">Needs input</Lozenge> : null}
         {p?.status === 'error' ? <Lozenge tone="danger">Error</Lozenge> : null}
       </div>
+      {p?.repeats ? (
+        <p className="mc-p" data-testid="send-repeat">
+          The same note is already on <JiraLink href={p.repeats.url}>{p.repeats.requestKey}</JiraLink>, so it was not checked twice. This is its result.
+        </p>
+      ) : null}
       {p?.status === 'held' ? (
         <div className="mc-stack">
           <p className="mc-p">
@@ -305,7 +310,7 @@ function SendResult({ sent, nav, holdsUrl }: { sent: Sent; nav?: Nav; holdsUrl: 
           {p.passReason ?? p.events.find((e) => e.stage === 'Rules')?.summary ?? 'Passed'}. Nothing is held.
         </p>
       ) : null}
-      {p?.status === 'needs_input' ? <p className="mc-p">{p.unclear[0] ?? 'The note needs more detail.'}</p> : null}
+      {p?.status === 'needs_input' ? <p className="mc-p">{p.gaps?.[0]?.text ?? p.unclear[0] ?? 'The note needs more detail.'} Finish it on the request’s Supplier change panel.</p> : null}
     </div>
   );
 }

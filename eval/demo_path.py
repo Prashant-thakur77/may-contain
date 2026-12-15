@@ -1,7 +1,7 @@
 """The judge's two-minute path (docs/PLAN.md), run against the development site through the dev trigger.
 
-    python3 eval/judge_path.py --account <accountId>            # demo already built
-    python3 eval/judge_path.py --account <accountId> --build    # build the demo first (fresh install)
+    python3 eval/demo_path.py --account <accountId>            # demo already built
+    python3 eval/demo_path.py --account <accountId> --build    # remove the demo, then build it from nothing
 
 Each step prints PASS or FAIL with what it saw and how long it took. Exit code 1 if any step fails.
 Uses scripts/dev.sh, which reads the trigger URL and key from .forge/ (never printed).
@@ -61,8 +61,15 @@ def main():
     ap.add_argument('--build', action='store_true')
     a = ap.parse_args()
     if a.build:
+        # Start from nothing: an old demo still holds the sample note, and a second copy is not checked twice.
+        t0 = time.time()
+        dev('remove')
+        time.sleep(5)
+        st = wait(lambda: (lambda s: s if (s or {}).get('status') in ('none', 'error', 'ready') else None)(dev('demoState')), 400, 5) or {}
+        step('0 Remove the old demo', st.get('status') == 'none', f"status {st.get('status')}; left: {st.get('leftovers') or 'nothing'}", t0)
         t0 = time.time()
         dev('build', accountId=a.account)
+        time.sleep(5)
         st = wait(lambda: (lambda s: s if s.get('status') in ('ready', 'error') else None)(dev('demoState')), 240)
         st = st or {}
         step('1 Build the demo', st.get('status') == 'ready', f"status {st.get('status')}; " + '; '.join(f"{s['id']}={s['state']}" for s in st.get('steps', []) if s['state'] != 'done'), t0)

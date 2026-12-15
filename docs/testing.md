@@ -22,7 +22,7 @@ the rule tables and their tests are specified in [rules-format.md](rules-format.
   - [A8. Published numbers check](#a8-published-numbers-check)
   - [CI](#ci)
 - [Against the development site](#against-the-development-site)
-  - [D1. Judge path script](#d1-judge-path-script)
+  - [D1. Judge path script](#d1-demo-path-script)
   - [D2. Soak](#d2-soak)
   - [D3. Eval 4 recording](#d3-eval-4-recording)
 - [Evaluations](#evaluations)
@@ -187,7 +187,7 @@ mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
   checks `data-color-mode`, runs axe (WCAG 2.0/2.1 A and AA, 2.2 AA) and fails on any serious or critical
   violation or any page error, and saves a screenshot to `test-results/screens/`. Screens are listed in
   `docs/accessibility.md`.
-- `e2e/judge-path.spec.ts`, 1 test: build the demo, send the peanut note, see two holds arrive live with the
+- `e2e/demo-path.spec.ts`, 1 test: build the demo, send the peanut note, see two holds arrive live with the
   announcement "Harvest Crunch Cookies on hold: peanut", try "may contain" and get refused, use the proposed
   line, finish the label update and see the job released, then send the harmless change and see it pass.
   This runs against the mock backend, whose wording differs in places from the real backend: the
@@ -257,7 +257,7 @@ which reads the URL and key from `.forge/`).
 
 **Objective.** Run the judge's two-minute path on a real site, through the same backend as the UI.
 
-**How to run.** `python3 eval/judge_path.py --account <id> [--build]`
+**How to run.** `python3 eval/demo_path.py --account <id> [--build]`
 
 **Expected result.** The judge's two-minute path through the dev trigger: build, peanut hold, Send to print
 blocked, "may contain" refused, Label update releases the job, harmless pass, Rovo scoped to the caller.

@@ -57,6 +57,8 @@ interface Change {
   processed: boolean;
   spec: ChangeSpec;
   fieldEdits: Record<string, { value: string; by: string; at: string }>;
+  /** This request repeated the note of an earlier one, which holds the result. */
+  repeats?: string;
   confirmed?: { by: string; at: string };
   handChecked?: { by: string; at: string; reason: string };
   /** Attachments that could not be read (seed unread). */
@@ -699,7 +701,9 @@ function answerPanel(issueKey: string): AnswerPanel {
 
 function changePanel(issueKey: string): ChangePanel {
   const s = S();
-  const c = s.changes.find((x) => x.key === issueKey);
+  const asked = s.changes.find((x) => x.key === issueKey);
+  if (asked?.repeats) return { ...changePanel(asked.repeats), repeats: { requestKey: asked.repeats, url: mockUrl('mc-change', { issue: asked.repeats }) } };
+  const c = asked;
   if (!c) {
     return {
       changeId: null,
@@ -1059,7 +1063,9 @@ const handlers: Record<string, Handler> = {
     const text = sample?.text ?? String(p.text ?? '').trim();
     if (!text) throw new MockError('empty', 'Paste or type a supplier note first.');
     const spec = sample ? SAMPLE_SPECS[sample.id] : readFreeText(text, p.supplier as string | undefined);
+    const same = s.changes.find((x) => !x.repeats && x.note === text && (!x.processed || s.holds.some((h) => h.requestKey === x.key && h.state !== 'answered') || Date.now() - x.createdAt < 10 * MIN));
     const c = newChange(text, spec);
+    if (same) Object.assign(c, { repeats: same.key, processed: true });
     save();
     scheduleAdvance(mockConfig.processMs);
     return { requestKey: c.key, requestUrl: mockUrl('mc-change', { issue: c.key }), changeId: c.id };

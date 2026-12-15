@@ -31,7 +31,7 @@ export async function handleIssueEvent(event: any, context: any) {
     }
     if (project !== supKey(m)) return;
     if (m?.requests.includes(key)) return; // created by the in-app send, already queued
-    if (await repo.changeByRequest(key)) return;
+    if ((await repo.changeByRequest(key)) || (await repo.changeRepeatedBy(key))) return;
     if (await repo.statementByRequest(key).catch(() => null)) return; // our own reconfirmation request
     // Only enqueue here: reading the note (and any PDF) happens in the consumer, away from the
     // trigger's time limit.

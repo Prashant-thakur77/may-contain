@@ -8,6 +8,29 @@ export class JiraError extends Error {
   }
 }
 
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const GATEWAY = [502, 503, 504];
+/** Jira was busy or did not answer: the same call may work in a moment. */
+export const isTransient = (e: unknown): boolean => e instanceof JiraError && (e.status === 429 || GATEWAY.includes(e.status));
+
+// POST calls that only read
+const READS = /\/(object\/aql|search\/jql|workflows)(\?|$)/;
+
+/**
+ * Two more tries when Jira is busy. "Too many requests" was refused, so it can always be sent again; after a
+ * gateway error the work may have been done, so only calls that are the same when repeated are sent again.
+ */
+async function send(r: ReturnType<typeof requester>, method: string, path: string, init: Record<string, unknown>) {
+  const repeatable = method !== 'POST' || READS.test(path);
+  for (let i = 0; ; i++) {
+    const res = await r.requestJira(assumeTrustedRoute(path), { method, ...init } as any);
+    if (i >= 2 || !(res.status === 429 || (repeatable && GATEWAY.includes(res.status)))) return res;
+    const after = Number(res.headers?.get?.('retry-after') ?? 0) * 1000;
+    if (after > 8000) return res; // longer than a person will wait for a click
+    await pause(after || 600 * 3 ** i);
+  }
+}
+
 function requester(as: As, accountId?: string) {
   if (as === 'user') return accountId ? api.asUser(accountId) : api.asUser();
   return api.asApp();
@@ -24,12 +47,11 @@ export async function jira<T = any>(
   opts: { as?: As; accountId?: string; okStatuses?: number[]; headers?: Record<string, string> } = {},
 ): Promise<T> {
   const r = requester(opts.as ?? 'app', opts.accountId);
-  const res = await r.requestJira(assumeTrustedRoute(path), {
-    method,
+  const res = await send(r, method, path, {
     headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers ?? {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,
     redirect: 'manual',
-  } as any);
+  });
   const text = await res.text();
   if (!res.ok && !(opts.okStatuses ?? []).includes(res.status)) throw new JiraError(res.status, path, text);
   if (!text) return undefined as T;
@@ -41,11 +63,10 @@ export async function jira<T = any>(
 }
 
 export async function jiraStatus(method: string, path: string, body?: unknown, as: As = 'app', headers: Record<string, string> = {}): Promise<{ status: number; body: any }> {
-  const res = await requester(as).requestJira(assumeTrustedRoute(path), {
-    method,
+  const res = await send(requester(as), method, path, {
     headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-  } as any);
+  });
   const text = await res.text();
   let parsed: any = text;
   try {
@@ -54,6 +75,19 @@ export async function jiraStatus(method: string, path: string, body?: unknown, a
     /* plain text */
   }
   return { status: res.status, body: parsed };
+}
+
+/** For steps that look before they create: run the whole step again when Jira was busy. */
+export async function resumed<T>(step: () => Promise<T>, waits = [4000, 10000, 20000]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await step();
+    } catch (e) {
+      if (i >= waits.length || !isTransient(e)) throw e;
+      console.warn('Jira was busy; doing the step again', String(e).slice(0, 160));
+      await pause(waits[i]);
+    }
+  }
 }
 
 export const enc = encodeURIComponent;

@@ -227,10 +227,6 @@ export async function sendSupplierChange(accountId: string, input: { sampleId?: 
   m.requests.push(key);
   await saveManifest(m);
   const { changeId, duplicate } = await intake(key, text, accountId);
-  if (duplicate) {
-    const prior = await repo.change(changeId);
-    await comment(key, `Duplicate of ${prior?.request_key}: May Contain already handled this exact note, so no second hold was opened.`);
-  }
   return { requestKey: key, requestUrl: `${await siteUrl()}/browse/${key}`, changeId, duplicate };
 }
 

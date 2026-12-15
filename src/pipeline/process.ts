@@ -53,18 +53,27 @@ export async function idemKeyFor(note: string): Promise<string> {
   }
 }
 
+/** The same words again: say on the new request where they are being handled, and let its panel follow the first one. */
+async function repeatOf(prior: repo.ChangeRow, requestKey: string): Promise<{ changeId: string; duplicate: boolean }> {
+  if (prior.request_key !== requestKey) {
+    await repo.addEvent(prior.id, requestKey, 'duplicate', { summary: `${requestKey} sent the same note again; not checked twice` });
+    await comment(requestKey, `Same note as ${prior.request_key}. May Contain checks it there, so nothing is held twice.`);
+  }
+  return { changeId: prior.id, duplicate: true };
+}
+
 /** Stage 1 (both doors): record the change and enqueue it. Returns the existing change for duplicates. */
 export async function intake(requestKey: string, noteIn: string | NoteText, createdBy: string | null): Promise<{ changeId: string; duplicate: boolean }> {
   const { text: note, unread } = typeof noteIn === 'string' ? limitNote({ text: noteIn, unread: [] }) : noteIn;
   // Two requests with nothing readable, or with different unread files, are not the same note
   const idem = await idemKeyFor(note.length < 10 || unread.length ? `${requestKey}\n${note}` : note);
   const existing = await repo.changeByIdem(idem);
-  if (existing) return { changeId: existing.id, duplicate: true };
+  if (existing) return repeatOf(existing, requestKey);
   const id = newId('chg');
   const inserted = await repo.insertChange({ id, request_key: requestKey, idem_key: idem, note_text: note, created_by: createdBy, unread });
   if (!inserted) {
     const again = await repo.changeByIdem(idem);
-    return { changeId: again!.id, duplicate: true };
+    return repeatOf(again!, requestKey);
   }
   await repo.addEvent(id, requestKey, 'intake', { summary: `Received ${requestKey}`, by: createdBy });
   await changeQueue().push({ body: { changeId: id } });

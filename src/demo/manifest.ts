@@ -13,6 +13,11 @@ export interface DemoManifest {
   sup?: { projectId: string; serviceDeskId: string; created: boolean; requestTypeId?: string; issueTypeId?: string; requestTypeCreated?: boolean };
   lp?: { projectId: string; created: boolean; printJobTypeId: string; labelUpdateTypeId: string };
   workflows?: { print: string; update: string };
+  /**
+   * What this build has begun to create. Jira can make something and still answer with a gateway error, so a
+   * thing found later under one of these names is this build's own, and "Remove demo" deletes it.
+   */
+  started?: string[];
   workflowIds: string[];
   statusesCreated: string[];
   issueTypesCreated: string[];
@@ -41,6 +46,13 @@ export async function loadManifest(): Promise<DemoManifest | null> {
 
 export async function saveManifest(m: DemoManifest): Promise<void> {
   await kvs.set(KEY, m);
+}
+
+/** Note a creation before it is asked for. */
+export async function starting(m: DemoManifest, what: string): Promise<void> {
+  if (m.started?.includes(what)) return;
+  m.started = [...(m.started ?? []), what];
+  await saveManifest(m);
 }
 
 export async function clearManifest(): Promise<void> {

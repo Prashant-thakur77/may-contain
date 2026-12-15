@@ -19,7 +19,7 @@ Dev site: a Jira Cloud development site (Jira, JSM, Assets). Environment: develo
 ## Tests
 
 - `npm test` runs the backend (85), rules (1,154) and UI unit (73) suites.
-- `python3 eval/judge_path.py --build` runs the judge's path on the development site: 8 of 8 after a fresh install.
+- `python3 eval/demo_path.py --build` runs the judge's path on the development site: 8 of 8 after a fresh install.
 - `python3 eval/soak.py --n 500` on a freshly built demo: 525 notes, 0 wrong outcomes, 0 errors, 0 lost, 0 duplicate holds (numbers in `eval/results/soak.json`).
 - `npm run test:e2e -w @may-contain/ui` runs 75 Playwright tests (37 screens with axe in light and dark, plus the judge's path); `npm run test:scan -w @may-contain/ui` runs the 4 packet-check tests with a fake camera.
 
