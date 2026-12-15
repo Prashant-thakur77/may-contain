@@ -8,14 +8,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
+      # npm ci also builds packages/rules (the root "prepare" script); the app imports the built package
       - run: npm ci
       - name: Typecheck
-        run: npx tsc --noEmit -p . && (cd static/ui && npx tsc --noEmit -p .)
+        run: npx tsc --noEmit -p . && (cd packages/rules && npx tsc --noEmit) && (cd static/ui && npx tsc --noEmit -p .)
       - name: Backend, rules and UI unit tests
         run: npm test
       - name: Rules match the frozen Python rules on all 2,645 labels
@@ -29,3 +30,22 @@ jobs:
           npm run test:scan -w @may-contain/ui
       - name: Manifest lint
         run: npx forge lint --non-interactive
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      # the site imports packages/rules, so the root install comes first
+      - run: npm ci
+      - run: npm ci
+        working-directory: site
+      - name: Build the website
+        run: npx astro build
+        working-directory: site

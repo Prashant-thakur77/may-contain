@@ -1,6 +1,6 @@
 {
   "name": "may-contain",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "private": true,
   "license": "MIT",
   "workspaces": [
@@ -9,9 +9,11 @@
   ],
   "scripts": {
     "forge": "forge",
+    "prepare": "npm run build:rules",
+    "build:rules": "npm run build -w @may-contain/rules",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run && npm test -w @may-contain/rules && npm test -w @may-contain/ui",
-    "build:ui": "npm run build -w @may-contain/ui",
+    "build:ui": "npm run build:rules && npm run build -w @may-contain/ui",
     "predeploy": "npm run build:ui",
     "test:backend": "vitest run",
     "results": "node scripts/collect-results.mjs && node scripts/readme-numbers.mjs",
