@@ -113,7 +113,7 @@ export function formatContainsLine(allergens: readonly AllergenId[], market: Mar
         line: null,
         note:
           'No separate Contains line when there is an ingredient list: emphasise each allergen inside the list ' +
-          '(bold, for example), as Regulation (EU) 1169/2011 Article 21 requires. Use emphasize() on the analysed list.',
+          '(bold, for example), as Regulation (EU) 1169/2011 Article 21 requires.',
         citation: citation(market === 'EU' ? 'eu_art21' : 'fsa_guidance'),
       };
   }
