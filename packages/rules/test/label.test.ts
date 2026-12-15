@@ -3,7 +3,10 @@ import {
   analyze,
   checkProposedLabelFix,
   emphasize,
+  emphasizeAllergens,
   formatContainsLine,
+  parseEmphasis,
+  readEmphasis,
   isPrecautionaryOnly,
   parseContainsLine,
   splitLabel,
@@ -402,5 +405,145 @@ describe('checkProposedLabelFix', () => {
 
   it('a declared wheat covers gluten in Canada', () => {
     expect(checkProposedLabelFix({ recipeAllergens: ['wheat', 'gluten'], proposedContains: 'Contains: Wheat', proposedPrecautionary: null }, 'CA').ok).toBe(true);
+  });
+});
+
+describe('splitLabel: "may contain" joined to the list by a comma', () => {
+  it('splits a closing may-contain sentence that follows a comma', () => {
+    expect(splitLabel('Ingredients: wheat flour, sugar, salt, may contain peanuts and egg.')).toEqual({
+      ingredients: 'wheat flour, sugar, salt',
+      containsLine: null,
+      precautionary: 'may contain peanuts and egg',
+    });
+  });
+
+  it('reads the held-out shape: other nuts, cereals containing gluten, other milk products', () => {
+    const r = splitLabel('Ingredients: hazelnuts, whole milk powder, soya lecithin, may contain peanuts, other nuts, cereals containing gluten, other milk products and egg.');
+    expect(r.ingredients).toBe('hazelnuts, whole milk powder, soya lecithin');
+    expect(r.precautionary).toBe('may contain peanuts, other nuts, cereals containing gluten, other milk products and egg');
+    expect(analyze(r.ingredients).allergens.sort()).toEqual(['milk', 'soy', 'tree_nut']);
+  });
+
+  it('keeps a Contains statement that follows the comma-joined sentence', () => {
+    expect(splitLabel('INGREDIENTS: WHEAT FLOUR, SALT, MAY CONTAIN PEANUTS. CONTAINS: WHEAT.')).toEqual({
+      ingredients: 'WHEAT FLOUR, SALT',
+      containsLine: 'CONTAINS: WHEAT',
+      precautionary: 'MAY CONTAIN PEANUTS',
+    });
+  });
+
+  it('splits a facility sentence that follows a comma', () => {
+    expect(splitLabel('INGREDIENTS: OATS, HONEY, MADE IN A FACILITY THAT ALSO PROCESSES PEANUTS.').precautionary).toBe('MADE IN A FACILITY THAT ALSO PROCESSES PEANUTS');
+  });
+
+  it.each([
+    ['an and/or list', 'INGREDIENTS: SALT, VEGETABLE OIL, MAY CONTAIN ONE OR MORE OF THE FOLLOWING: SOYBEAN OIL, CANOLA OIL.'],
+    ['an and/or list joined by and/or', 'INGREDIENTS: SALT, MAY CONTAIN CANOLA AND/OR SOYBEAN OIL.'],
+    ['ingredient names after may contain', 'INGREDIENTS: SUGAR, MAY CONTAIN MILK, WHEAT FLOUR, EGGS.'],
+    ['a may contain inside brackets', 'INGREDIENTS: CHOCOLATE (SUGAR, COCOA, MAY CONTAIN MILK), SALT.'],
+    ['a may contain inside brackets at the end', 'INGREDIENTS: SALT, CHOCOLATE (SUGAR, MAY CONTAIN MILK).'],
+    ['a may contain that is not the closing statement', 'INGREDIENTS: SUGAR, MAY CONTAIN SULPHITES, RAISINS, WALNUTS.'],
+  ])('does not swallow real declarations: %s', (_why, text) => {
+    const r = splitLabel(text);
+    expect(r.precautionary).toBeNull();
+    expect(r.ingredients).toBe(text.replace(/^INGREDIENTS:\s*/, '').replace(/\.$/, ''));
+  });
+
+  it('still needs a sentence boundary for "traces of" and "shared equipment" wording', () => {
+    expect(splitLabel('INGREDIENTS: SUGAR, TRACES OF PEANUTS.').precautionary).toBeNull();
+  });
+});
+
+describe('emphasis in the ingredient list (EU, UK)', () => {
+  it('emphasizeAllergens marks every allergen word the rules find', () => {
+    expect(emphasizeAllergens('Wheat flour, sugar, butter (milk), salt', { market: 'EU' }).text).toBe('**Wheat flour**, sugar, **butter** (**milk**), salt');
+  });
+
+  it('emphasizeAllergens uses site synonyms', () => {
+    const text = 'Sugar, marlo paste, salt';
+    expect(emphasizeAllergens(text, { market: 'UK' }).text).toBe(text);
+    expect(emphasizeAllergens(text, { market: 'UK', customSynonyms: [{ allergen: 'peanut', term: 'marlo paste' }] }).text).toBe('Sugar, **marlo paste**, salt');
+  });
+
+  it('parseEmphasis reads the markers back and ignores an unpaired one', () => {
+    expect(parseEmphasis('**Wheat** flour, **milk**')).toEqual({ text: 'Wheat flour, milk', spans: [[0, 5], [13, 17]] });
+    expect(parseEmphasis('sugar, **milk')).toEqual({ text: 'sugar, milk', spans: [] });
+  });
+
+  it('readEmphasis: declared only when every mention is emphasised', () => {
+    const r = readEmphasis('**Milk** chocolate (sugar, whole milk powder), **peanuts**. May contain egg.', { market: 'EU' });
+    expect(r.declared).toEqual(['peanut']);
+    expect(r.gaps).toEqual([{ allergen: 'milk', words: ['milk powder'] }]);
+    expect(r.precautionary).toBe('May contain egg');
+  });
+});
+
+describe('checkProposedLabelFix with an emphasised list', () => {
+  const recipe = 'INGREDIENTS: WHEAT FLOUR, SUGAR, BUTTER (CREAM), ROASTED PEANUTS.';
+  const recipeAllergens = (m: 'EU' | 'UK') => analyze(recipe, { market: m }).allergens;
+
+  it.each(['EU', 'UK'] as const)('%s accepts the proposed list with every allergen emphasised', (m) => {
+    const list = emphasizeAllergens(recipe, { market: m }).text;
+    expect(list).toContain('ROASTED **PEANUTS**');
+    const r = checkProposedLabelFix({ recipeAllergens: recipeAllergens(m), proposedContains: null, proposedPrecautionary: null, proposedIngredients: list }, m);
+    expect(r).toMatchObject({ ok: true, missing: [], precautionaryOnly: [], notEmphasised: [] });
+  });
+
+  it.each(['EU', 'UK'] as const)('%s refuses a list where an allergen is not emphasised, and names the words', (m) => {
+    const list = emphasizeAllergens(recipe, { market: m }).text.replace('**PEANUTS**', 'PEANUTS');
+    const r = checkProposedLabelFix({ recipeAllergens: recipeAllergens(m), proposedContains: null, proposedPrecautionary: null, proposedIngredients: list }, m);
+    expect(r.ok).toBe(false);
+    expect(r.missing).toEqual(['peanut']);
+    expect(r.notEmphasised).toEqual([{ allergen: 'peanut', words: ['PEANUTS'] }]);
+    if (!r.ok) {
+      expect(r.reason).toMatch(/not emphasised/);
+      expect(r.reason).toMatch(/\(PEANUTS\)/);
+      expect(r.citation.url).toMatch(m === 'EU' ? /article\/21/ : /allergen-guidance/);
+    }
+  });
+
+  it.each(['EU', 'UK'] as const)('%s still refuses "may contain" only, typed in the list or in the precautionary field', (m) => {
+    const list = emphasizeAllergens('INGREDIENTS: WHEAT FLOUR, SUGAR, BUTTER (CREAM).', { market: m }).text;
+    const inList = checkProposedLabelFix({ recipeAllergens: recipeAllergens(m), proposedContains: null, proposedPrecautionary: null, proposedIngredients: `${list} May contain peanuts.` }, m);
+    expect(inList).toMatchObject({ ok: false, precautionaryOnly: ['peanut'] });
+    const inField = checkProposedLabelFix({ recipeAllergens: recipeAllergens(m), proposedContains: null, proposedPrecautionary: 'May contain peanuts', proposedIngredients: list }, m);
+    expect(inField).toMatchObject({ ok: false, precautionaryOnly: ['peanut'] });
+    if (!inField.ok) expect(inField.reason).toMatch(/precautionary/);
+  });
+
+  it('an allergen left out of the list is reported as not in the list', () => {
+    const r = checkProposedLabelFix({ recipeAllergens: ['peanut', 'milk'], proposedContains: null, proposedPrecautionary: null, proposedIngredients: 'Sugar, **butter** (**cream**)' }, 'EU');
+    expect(r).toMatchObject({ ok: false, missing: ['peanut'] });
+    if (!r.ok) expect(r.reason).toMatch(/not in the proposed ingredient list/);
+  });
+
+  it('a Contains line does not stand in for emphasis when a list is given', () => {
+    const r = checkProposedLabelFix({ recipeAllergens: ['peanut'], proposedContains: 'Contains: Peanuts', proposedPrecautionary: null, proposedIngredients: 'Sugar, peanuts' }, 'UK');
+    expect(r).toMatchObject({ ok: false, missing: ['peanut'] });
+  });
+
+  it('a site synonym makes its allergen required and lets its emphasis declare it', () => {
+    const opts = { customSynonyms: [{ allergen: 'peanut' as const, term: 'marlo paste' }] };
+    const text = 'Sugar, marlo paste';
+    const required = analyze(text, { market: 'EU', ...opts }).allergens;
+    expect(required).toEqual(['peanut']);
+    expect(checkProposedLabelFix({ recipeAllergens: required, proposedContains: null, proposedPrecautionary: null, proposedIngredients: 'Sugar, **marlo paste**' }, 'EU', opts).ok).toBe(true);
+    expect(checkProposedLabelFix({ recipeAllergens: required, proposedContains: null, proposedPrecautionary: null, proposedIngredients: 'Sugar, marlo paste' }, 'EU', opts).ok).toBe(false);
+  });
+});
+
+describe('checkProposedLabelFix: Contains-line markets are unchanged', () => {
+  it.each([
+    ['US', 'Contains: Wheat, Milk, Peanuts'],
+    ['CA', 'Contains: Wheat, Milk, Peanuts'],
+    ['ANZ', 'Contains wheat, milk, peanut'],
+  ] as const)('%s accepts the Contains line formatContainsLine proposes and refuses one without peanut', (m, _shown) => {
+    const recipe = 'INGREDIENTS: WHEAT FLOUR, BUTTER (MILK), ROASTED PEANUTS.';
+    const allergens = analyze(recipe, { market: m }).allergens;
+    const line = formatContainsLine(allergens, m).line!;
+    expect(line).toBeTruthy();
+    expect(checkProposedLabelFix({ recipeAllergens: allergens, proposedContains: line, proposedPrecautionary: null }, m).ok).toBe(true);
+    const without = formatContainsLine(allergens.filter((a) => a !== 'peanut'), m).line!;
+    expect(checkProposedLabelFix({ recipeAllergens: allergens, proposedContains: without, proposedPrecautionary: 'May contain peanuts' }, m)).toMatchObject({ ok: false, precautionaryOnly: ['peanut'] });
   });
 });

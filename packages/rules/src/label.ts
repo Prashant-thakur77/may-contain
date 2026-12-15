@@ -1,13 +1,15 @@
 // Reading and writing what is printed on a label, apart from the ingredient list itself:
 //   - parseContainsLine / formatContainsLine: "Contains: wheat, milk, soy" to allergen ids and back, in
 //     each market's wording (the EU and UK fix is emphasis in the ingredient list, not a Contains line).
-//   - emphasize: the spans to set in bold where the declaration is emphasis inside the list (EU, UK, ANZ).
+//   - emphasize / emphasizeAllergens / parseEmphasis: the allergen words to set in bold where the declaration
+//     is emphasis inside the list (EU, UK, ANZ), written as **WORD** in stored text, and reading them back.
 //   - isPrecautionaryOnly / splitLabel: tell a declaration ("Contains") from precautionary wording ("may
 //     contain", "made in a facility that also handles") and split a whole panel into its parts.
-//   - checkProposedLabelFix: refuse a fix that only adds "may contain" for an allergen in the recipe.
+//   - checkProposedLabelFix: refuse a fix that only adds "may contain" for an allergen in the recipe, or
+//     that leaves an allergen undeclared (off the Contains line, or not emphasised in an EU/UK list).
 import { analyze, citation, marketAllergens } from './engine.js';
 import { TABLE } from './generated/table.js';
-import type { AllergenId, Citation, Hit, Market, Span } from './types.js';
+import type { AllergenId, AnalyzeOptions, Citation, Hit, Market, Span } from './types.js';
 
 // ---------------------------------------------------------------------------------------------
 // Contains lines
@@ -149,6 +151,32 @@ export function emphasize(text: string, hits: readonly Pick<Hit, 'span'>[]): Emp
     pos = e;
   }
   return { text: out + text.slice(pos), spans };
+}
+
+/** True where the market declares allergens by emphasis inside the ingredient list, with no Contains line (EU, UK). */
+export function declaresByEmphasis(market: Market): boolean {
+  return market === 'EU' || market === 'UK';
+}
+
+/** Emphasise every allergen the rules find in an ingredient list (site synonyms included when given). */
+export function emphasizeAllergens(text: string, opts: AnalyzeOptions = {}): Emphasis {
+  return emphasize(text, analyze(text, opts).hits);
+}
+
+/**
+ * Read **WORD** emphasis back: the text without the markers and the emphasised spans in it. A marker with
+ * no partner is dropped and emphasises nothing.
+ */
+export function parseEmphasis(text: string): Emphasis {
+  const parts = text.split('**');
+  const paired = parts.length % 2 === 1 ? parts.length : parts.length - 1;
+  let plain = '';
+  const spans: Span[] = [];
+  parts.forEach((part, i) => {
+    if (i % 2 === 1 && i < paired && part.length) spans.push([plain.length, plain.length + part.length]);
+    plain += part;
+  });
+  return { text: plain, spans };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -304,6 +332,62 @@ const clean = (s: string): string => s.replace(/\s+/g, ' ').trim().replace(/[.;,
  * the panel: a "CONTAINS: MILK" inside a component's ingredient list stays in the ingredients.
  */
 export function splitLabel(text: string): SplitLabel {
+  const { begin, contains, precautionary } = splitSpans(text);
+  const cut = Math.min(contains?.[0] ?? text.length, precautionary?.[0] ?? text.length);
+  return {
+    ingredients: clean(text.slice(begin, Math.max(begin, cut))),
+    containsLine: contains ? clean(text.slice(contains[0], contains[1])) : null,
+    precautionary: precautionary ? clean(text.slice(precautionary[0], precautionary[1])) || null : null,
+  };
+}
+
+// After a comma, only "may (also) contain" and "made/produced in a facility / on shared equipment" start a
+// precautionary sentence, and never "may contain one or more of …" or a list joined by "and/or": those name
+// ingredients that are (or may be) in the product, so they are declarations, not cross-contact wording.
+const COMMA_PRECAUTIONARY = /^(?:MAY\s+(?:ALSO\s+)?CONTAIN\b|(?:PRODUCED|MANUFACTURED|MADE|PROCESSED|PACKED|PACKAGED|PREPARED|BAKED)\s+(?:IN|ON|AT|USING)\b)/i;
+const AND_OR_LIST = /\bMAY\s+(?:ALSO\s+)?CONTAIN\s*:?\s*(?:ONE\s+OR\s+MORE|ANY\s+(?:ONE\s+)?OF|EITHER|SOME\s+OR\s+ALL|LESS\s+THAN|\d|(?:ONE|TWO|THREE|FOUR)\s+OF|THE\s+FOLLOWING)\b|\bAND\s*\/\s*OR\b/i;
+
+// Words a "may contain" sentence uses around the allergen names ("traces of other nuts", "cereals containing gluten").
+const PAL_FILLER = new Set(
+  'A AN AND OR OF THE TRACES TRACE OTHER SMALL AMOUNTS AMOUNT PIECES PRODUCTS PRODUCT DERIVATIVES CONTAINING INCLUDING SUCH AS TREE NUTS NUT SEEDS SEED CEREALS CEREAL GRAINS ALSO VARIOUS SOME'.split(' '),
+);
+
+/** True when every word of a "may contain" sentence's content is an allergen name or one of PAL_FILLER. */
+function namesOnlyAllergens(content: string): boolean {
+  const t = content.toUpperCase().replace(/SULPHUR DIOXIDE|SULFUR DIOXIDE/g, 'SULPHITES').replace(/\([^)]*\)/g, ' ');
+  let named = false;
+  for (const tok of t.match(/[A-Z]+(?: NUTS?)?/g) ?? []) {
+    if (tokenToAllergen(tok) || /^TREE ?NUTS?$/.test(tok)) named = true;
+    else if (!PAL_FILLER.has(tok) && !PAL_FILLER.has(tok.replace(/ NUTS?$/, ''))) return false;
+  }
+  return named;
+}
+
+/**
+ * A precautionary sentence joined to the list by a comma, starting at `s` (its own wording at `at`). Only
+ * "may (also) contain" naming nothing but allergens, and "made/produced in a facility …", count: a "may
+ * contain" followed by ingredient names ("may contain wheat flour, eggs") or an and/or list stays in the list.
+ */
+function precautionaryAfterComma(text: string, s: number, at: number, wording: string): boolean {
+  if (!COMMA_PRECAUTIONARY.test(wording)) return false;
+  const sentence = text.slice(s, statementEnd(text, s, false));
+  if (AND_OR_LIST.test(sentence)) return false;
+  if (!/^MAY\b/i.test(wording)) return true;
+  return namesOnlyAllergens(text.slice(at + wording.length, statementEnd(text, at, false)));
+}
+
+/** Brackets opened and not closed in `s`. */
+function openDepth(s: string): number {
+  let depth = 0;
+  for (const ch of s) {
+    if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+    else if ((ch === ')' || ch === ']' || ch === '}') && depth > 0) depth -= 1;
+  }
+  return depth;
+}
+
+/** Where splitLabel cuts: the start of the list, and the spans of the closing Contains and precautionary statements. */
+function splitSpans(text: string): { begin: number; contains: Span | null; precautionary: Span | null } {
   const prefix = INGREDIENTS_PREFIX.exec(text);
   const begin = prefix ? prefix.index + prefix[0].length : 0;
 
@@ -331,7 +415,9 @@ export function splitLabel(text: string): SplitLabel {
     if (lead) s -= lead[0].length;
     const prev = text.slice(begin, s).trimEnd();
     const atBoundary = prev.length === 0 || /[.;!\n]$/.test(prev) || (contains !== null && begin + prev.length <= contains[1] && s >= contains[1]);
-    if (!atBoundary) continue;
+    // Typed text often joins the closing "may contain" sentence to the list with a comma ("…, salt, may contain peanuts.")
+    const afterComma = !atBoundary && /,$/.test(prev) && openDepth(prev) === 0 && precautionaryAfterComma(text, s, m.index, m[0]);
+    if (!atBoundary && !afterComma) continue;
     const at = precautionaryAt(text, s);
     if (at && onlyStatementsFrom(text, at[1])) {
       precautionary = at;
@@ -339,12 +425,7 @@ export function splitLabel(text: string): SplitLabel {
     }
   }
 
-  const cut = Math.min(contains?.[0] ?? text.length, precautionary?.[0] ?? text.length);
-  return {
-    ingredients: clean(text.slice(begin, Math.max(begin, cut))),
-    containsLine: contains ? clean(text.slice(contains[0], contains[1])) : null,
-    precautionary: precautionary ? clean(text.slice(precautionary[0], precautionary[1])) || null : null,
-  };
+  return { begin, contains, precautionary };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -357,23 +438,78 @@ export interface ProposedLabelFix {
   proposedContains: string | readonly AllergenId[] | null;
   /** The proposed precautionary statement, e.g. "May contain peanuts". */
   proposedPrecautionary: string | null;
+  /**
+   * The proposed ingredient list with each allergen emphasised as **WORD** (the EU and UK declaration).
+   * When given, the declaration is read from the emphasis in this list and the Contains line is not used.
+   */
+  proposedIngredients?: string | null;
 }
 
 export type LabelFixCheck =
-  | { ok: true; precautionaryOnly: AllergenId[]; missing: AllergenId[] }
-  | { ok: false; reason: string; citation: Citation; precautionaryOnly: AllergenId[]; missing: AllergenId[] };
+  | { ok: true; precautionaryOnly: AllergenId[]; missing: AllergenId[]; notEmphasised: EmphasisGap[] }
+  | { ok: false; reason: string; citation: Citation; precautionaryOnly: AllergenId[]; missing: AllergenId[]; notEmphasised: EmphasisGap[] };
 
-const PAL_CITATION: Record<Market, string> = { US: 'fda_qa', EU: 'eu_art21', UK: 'fsa_pal', CA: 'cfia', ANZ: 'fsanz' };
+/** An allergen that is in a proposed list but not emphasised everywhere it appears. */
+export interface EmphasisGap {
+  allergen: AllergenId;
+  /** The words naming it that are not emphasised. */
+  words: string[];
+}
+
+export interface EmphasisReading {
+  /** Allergens emphasised wherever the list names them. */
+  declared: AllergenId[];
+  /** Allergens the list names somewhere without emphasis. */
+  gaps: EmphasisGap[];
+  /** Precautionary wording that closes the list, if any (it declares nothing). */
+  precautionary: string | null;
+}
 
 /**
- * Refuse a label fix that covers an ingredient allergen only with precautionary wording.
- * "May contain" is for unintentional cross-contact; an allergen in the recipe must be declared.
+ * Which allergens an ingredient list declares by emphasis. Words are found by the rules (site synonyms
+ * included when given); an allergen counts only when every word naming it overlaps a **marked** span.
+ * A closing "may contain" or Contains sentence is not part of the list and declares nothing here.
  */
-export function checkProposedLabelFix(fix: ProposedLabelFix, market: Market): LabelFixCheck {
+export function readEmphasis(list: string, opts: AnalyzeOptions = {}): EmphasisReading {
+  const { text, spans } = parseEmphasis(list);
+  const cut = splitSpans(text);
+  const end = Math.min(cut.contains?.[0] ?? text.length, cut.precautionary?.[0] ?? text.length);
+  const hits = analyze(text.slice(0, end), opts).hits;
+  const marked = (h: Hit): boolean => spans.some(([s, e]) => s < h.span[1] && h.span[0] < e);
+  const byAllergen = new Map<AllergenId, Hit[]>();
+  for (const h of hits) byAllergen.set(h.allergen, [...(byAllergen.get(h.allergen) ?? []), h]);
+  const declared: AllergenId[] = [];
+  const gaps: EmphasisGap[] = [];
+  for (const [a, hs] of byAllergen) {
+    const bare = hs.filter((h) => !marked(h));
+    if (!bare.length) declared.push(a);
+    else gaps.push({ allergen: a, words: [...new Set(bare.map((h) => h.matched_text))] });
+  }
+  const precautionary = cut.precautionary ? clean(text.slice(cut.precautionary[0], cut.precautionary[1])) || null : null;
+  return { declared, gaps, precautionary };
+}
+
+const PAL_CITATION: Record<Market, string> = { US: 'fda_qa', EU: 'eu_art21', UK: 'fsa_pal', CA: 'cfia', ANZ: 'fsanz' };
+const EMPHASIS_CITATION: Partial<Record<Market, string>> = { EU: 'eu_art21', UK: 'fsa_guidance' };
+
+/**
+ * Refuse a label fix that covers an ingredient allergen only with precautionary wording, or leaves one
+ * undeclared. "May contain" is for unintentional cross-contact; an allergen in the recipe must be declared:
+ * on the Contains line, or (with `proposedIngredients`) emphasised in the ingredient list.
+ */
+export function checkProposedLabelFix(fix: ProposedLabelFix, market: Market, opts: Omit<AnalyzeOptions, 'market'> = {}): LabelFixCheck {
   const keep = new Set(marketAllergens(market));
   let declared: AllergenId[] = [];
   let precautionaryText = fix.proposedPrecautionary ?? '';
-  if (typeof fix.proposedContains === 'string') {
+  let notEmphasised: EmphasisGap[] = [];
+  const byEmphasis = typeof fix.proposedIngredients === 'string' && fix.proposedIngredients.trim() !== '';
+  if (byEmphasis) {
+    const read = readEmphasis(fix.proposedIngredients as string, { ...opts, market });
+    declared = read.declared;
+    notEmphasised = read.gaps.filter((g) => keep.has(g.allergen));
+    if (read.precautionary) precautionaryText += ` ${read.precautionary}`;
+    if (typeof fix.proposedContains === 'string' && isPrecautionaryOnly(fix.proposedContains)) precautionaryText += ` ${fix.proposedContains}`;
+  } else if (typeof fix.proposedContains === 'string') {
     if (isPrecautionaryOnly(fix.proposedContains)) precautionaryText += ` ${fix.proposedContains}`;
     else declared = parseContainsLine(fix.proposedContains, market);
   } else if (fix.proposedContains) {
@@ -387,17 +523,30 @@ export function checkProposedLabelFix(fix: ProposedLabelFix, market: Market): La
   const recipe = [...new Set(fix.recipeAllergens)].filter((a) => keep.has(a));
   const precautionaryOnly = recipe.filter((a) => !declaredSet.has(a) && precautionarySet.has(a));
   const missing = recipe.filter((a) => !declaredSet.has(a) && !precautionarySet.has(a));
-  if (precautionaryOnly.length === 0 && missing.length === 0) return { ok: true, precautionaryOnly, missing };
+  notEmphasised = notEmphasised.filter((g) => recipe.includes(g.allergen) && !declaredSet.has(g.allergen));
+  if (precautionaryOnly.length === 0 && missing.length === 0) return { ok: true, precautionaryOnly, missing, notEmphasised };
 
   const name = (ids: AllergenId[]): string => ids.map((a) => TABLE.allergens[a].names[market] ?? a).join(', ');
+  const are = (ids: unknown[]): string => (ids.length > 1 ? 'are' : 'is');
   const parts: string[] = [];
   if (precautionaryOnly.length) {
     parts.push(
-      `${name(precautionaryOnly)} ${precautionaryOnly.length > 1 ? 'are' : 'is'} in the recipe but only covered by precautionary ("may contain") wording. ` +
+      `${name(precautionaryOnly)} ${are(precautionaryOnly)} in the recipe but only covered by precautionary ("may contain") wording. ` +
         'Precautionary labelling is for unintentional cross-contact; an allergen used as an ingredient must be declared.',
     );
   }
-  if (missing.length) parts.push(`${name(missing)} ${missing.length > 1 ? 'are' : 'is'} in the recipe and not declared.`);
+  if (byEmphasis) {
+    const gapIds = new Set(notEmphasised.map((g) => g.allergen));
+    const unmarked = missing.filter((a) => gapIds.has(a));
+    const absent = missing.filter((a) => !gapIds.has(a));
+    if (unmarked.length) {
+      const words = notEmphasised.filter((g) => unmarked.includes(g.allergen)).flatMap((g) => g.words);
+      parts.push(`${name(unmarked)} ${are(unmarked)} in the list but not emphasised everywhere it appears (${[...new Set(words)].join(', ')}). Mark each one as **WORD**.`);
+    }
+    if (absent.length) parts.push(`${name(absent)} ${are(absent)} in the recipe and not in the proposed ingredient list.`);
+  } else if (missing.length) {
+    parts.push(`${name(missing)} ${are(missing)} in the recipe and not declared.`);
+  }
   parts.push(
     market === 'US'
       ? 'FDA Q&A D.1/D.6: a Contains statement must list every major allergen in the food; D.14: do not use an advisory statement for an allergen that is an ingredient; D.15: advisory statements cannot replace CGMP.'
@@ -405,5 +554,6 @@ export function checkProposedLabelFix(fix: ProposedLabelFix, market: Market): La
         ? 'Regulation (EU) 1169/2011 Article 21: allergens used as ingredients are emphasised in the ingredient list; precautionary wording covers only unintentional presence.'
         : 'Precautionary statements are only for allergens that may be unintentionally present.',
   );
-  return { ok: false, reason: parts.join(' '), citation: citation(PAL_CITATION[market]), precautionaryOnly, missing };
+  const cite = precautionaryOnly.length || !byEmphasis ? PAL_CITATION[market] : (EMPHASIS_CITATION[market] ?? PAL_CITATION[market]);
+  return { ok: false, reason: parts.join(' '), citation: citation(cite), precautionaryOnly, missing, notEmphasised };
 }

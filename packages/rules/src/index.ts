@@ -21,6 +21,10 @@ export {
   parseContainsLine,
   formatContainsLine,
   emphasize,
+  emphasizeAllergens,
+  parseEmphasis,
+  readEmphasis,
+  declaresByEmphasis,
   checkProposedLabelFix,
   isPrecautionaryOnly,
   type SplitLabel,
@@ -28,6 +32,8 @@ export {
   type Emphasis,
   type ProposedLabelFix,
   type LabelFixCheck,
+  type EmphasisGap,
+  type EmphasisReading,
 } from './label.js';
 export {
   checkLabel,

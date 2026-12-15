@@ -42,7 +42,7 @@ describe('checkLabel', () => {
     const r = checkLabel({ recipe: 'INGREDIENTS: WHEAT FLOUR, NATURAL FLAVOR.', containsLine: 'CONTAINS: WHEAT.', precautionary: null });
     expect(r.status).toBe('amber');
     const f = r.findings.find((x) => x.kind === 'unknown')!;
-    expect(f.term.toUpperCase()).toBe('NATURAL FLAVOR');
+    expect(f.term?.toUpperCase()).toBe('NATURAL FLAVOR');
     expect(f.ruleId).toBeTruthy();
   });
 
