@@ -88,7 +88,11 @@ The model's only job is to copy fields out of the note, each with the words it c
 - **Packet check.** <!-- n:packet_images -->44<!-- /n --> <!-- n:packet_kind -->synthetic renders (real photos pending)<!-- /n -->. Flat packets: the verdict matched the transcription on <!-- n:packet_flat_same -->12 of 12<!-- /n -->. Unsafe verdicts: <!-- n:packet_unsafe -->0<!-- /n -->; when the photo is too poor, the app shows no verdict rather than a wrong one (<!-- n:packet_grey -->17<!-- /n --> images).
 - **Soak.** <!-- n:soak_notes -->525<!-- /n --> notes sent in a burst through the full pipeline on a development site: median <!-- n:soak_p50 -->10.9<!-- /n --> s from send to hold or pass (p95 <!-- n:soak_p95 -->221.3<!-- /n --> s), <!-- n:soak_errors -->0<!-- /n --> errors, <!-- n:soak_lost -->0<!-- /n --> lost, <!-- n:soak_twice -->0<!-- /n --> notes processed twice, <!-- n:soak_dup_holds -->0<!-- /n --> duplicate holds. The burst exceeds the model's per-minute limit, so busy notes wait and retry; <!-- n:soak_fallback -->5<!-- /n --> were read by the pattern reader, and <!-- n:soak_wrong -->0<!-- /n --> ended with a different outcome than expected.
 
-Scripts: `eval/score.py`, `eval/swap.py`, `eval/eval3_llm.py`, `eval/eval4_extraction.ts`, `eval/eval5_recalls.ts`, `eval/eval6_packets/`, `eval/soak.py`. The in-app **Results** page reads the same files.
+Scripts: `eval/score.py`, `eval/swap.py`, `eval/eval3_llm.py`, `eval/eval4_extraction.ts`, `eval/eval5_recalls.ts`, `eval/eval6_packets/`, `eval/soak.py`, `eval/ablation.py`. The in-app **Results** page reads the same files.
+
+### Ablation
+
+`eval/ablation.py` switches off one part of the frozen rules at a time and reruns both tests above. Without hidden names, recall falls from <!-- n:mc_recall -->98.0%<!-- /n --> to <!-- n:abl_nohidden_recall -->92.0%<!-- /n --> and the swap test catches <!-- n:abl_nohidden_swap -->84.6% to 87.5%<!-- /n --> of new allergens instead of <!-- n:swap_mc_caught -->93.8% to 95.0%<!-- /n -->. Without exceptions, extra flags rise from <!-- n:mc_extra -->5.3<!-- /n --> to <!-- n:abl_noexc_extra -->10.3<!-- /n --> per 100 labels. Without word boundaries, extra flags rise to <!-- n:abl_nobound_extra -->21.0<!-- /n --> per 100 labels and the swap test reports <!-- n:abl_nobound_swap_other -->94 to 123<!-- /n --> other allergens. The full table is in `eval/results/ablation.md`.
 
 ## How it is built
 

@@ -82,6 +82,32 @@ if (e6) {
   };
 }
 
+// Ablation: one part of the frozen rules switched off at a time
+const abl = load('ablation.json');
+if (abl) {
+  const range = (r, f) => (r[0] === r[1] ? f(r[0]) : `${f(r[0])} to ${f(r[1])}`);
+  out.ablation = {
+    title: 'Ablation: what each part of the rules adds',
+    lede: `Each row switches off one named part of the frozen rules (${abl.rules_sha1.slice(0, 8)}) and reruns the ${abl.test_labels.toLocaleString('en-US')} test labels and the swap test (seeds ${abl.swap_seeds.join(', ')}). Run ${abl.date}.`,
+    tables: [
+      {
+        caption: 'Test half and swap test',
+        columns: ['Variant', 'Declared found', 'Hidden names found', 'Extra flags per 100', 'Swap: new allergen caught', 'Swap: other allergens'],
+        rows: abl.variants.map((v) => [
+          v.name,
+          pct(v.labels.recall),
+          frac(v.labels.hard_found, v.labels.hard_declared),
+          num(v.labels.extra_per_100),
+          range(v.swap.caught_range, pct),
+          range(v.swap.other_allergens_range, String),
+        ]),
+      },
+    ],
+    notes: [...abl.variants.map((v) => `${v.name}: ${v.what}`), abl.not_ablated],
+    source: 'eval/ablation.py · eval/results/ablation.json',
+  };
+}
+
 // Soak
 const soak = load('soak.json');
 if (soak) {

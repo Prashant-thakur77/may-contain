@@ -356,6 +356,83 @@
     "notes": [],
     "source": "eval/eval6_packets/run.mjs · eval/results/eval6_packets*.json"
   },
+  "ablation": {
+    "title": "Ablation: what each part of the rules adds",
+    "lede": "Each row switches off one named part of the frozen rules (2dd05ac3) and reruns the 1,322 test labels and the swap test (seeds 7, 11, 23). Run 2026-12-15.",
+    "tables": [
+      {
+        "caption": "Test half and swap test",
+        "columns": [
+          "Variant",
+          "Declared found",
+          "Hidden names found",
+          "Extra flags per 100",
+          "Swap: new allergen caught",
+          "Swap: other allergens"
+        ],
+        "rows": [
+          [
+            "Full rules",
+            "98.0%",
+            "176 / 191",
+            "5.3",
+            "93.8% to 95.0%",
+            "16 to 28"
+          ],
+          [
+            "Without hidden names",
+            "92.0%",
+            "0 / 191",
+            "2.6",
+            "84.6% to 87.5%",
+            "10 to 18"
+          ],
+          [
+            "Without exceptions",
+            "98.9%",
+            "176 / 191",
+            "10.3",
+            "91.4% to 93.8%",
+            "49 to 65"
+          ],
+          [
+            "Without the refined-oil exemption",
+            "99.2%",
+            "176 / 191",
+            "21.5",
+            "86.3% to 88.5%",
+            "69 to 72"
+          ],
+          [
+            "Without word boundaries",
+            "98.2%",
+            "177 / 191",
+            "21.0",
+            "90.4% to 92.6%",
+            "94 to 123"
+          ],
+          [
+            "Keyword list",
+            "93.5%",
+            "0 / 191",
+            "18.9",
+            "76.6% to 81.0%",
+            "58 to 68"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "Full rules: The frozen rule table as published.",
+      "Without hidden names: Only each allergen's own names (rules.KEYWORD); the hidden-name list (rules.DERIVED: whey, tahini, anchovy, ...) is off.",
+      "Without exceptions: The exception list (rules.EXCEPT: cocoa butter, nutmeg, coconut, buckwheat, rice flour, ...) is off.",
+      "Without the refined-oil exemption: Highly refined soybean and peanut oils (rules.REFINED) are flagged like any other soy or peanut ingredient; same as the Declare refined oils setting.",
+      "Without word boundaries: Allergen names and hidden names match anywhere inside a word (the \\b anchors in rules._rx are off), so til matches until and cod matches code.",
+      "Keyword list: The baseline: search for the allergen's own name only, with no exceptions and no refined-oil exemption (rules.keyword).",
+      "The frozen Python rules list plural forms as separate words and have no compound-ingredient or stemming step, so neither can be switched off here."
+    ],
+    "source": "eval/ablation.py · eval/results/ablation.json"
+  },
   "soak": {
     "title": "Soak: 525 supplier notes through the full pipeline",
     "lede": "Synthetic supplier notes sent through the full pipeline on a development site (JSM request, queue, extraction, quote check, rules, holds).",

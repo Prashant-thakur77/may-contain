@@ -85,6 +85,19 @@ if (soak) {
     soak_fallback: String(soak.read_by_pattern_reader ?? 0),
   });
 }
+const abl = j('eval/results/ablation.json');
+if (abl) {
+  const a = Object.fromEntries(abl.variants.map((v) => [v.key, v]));
+  const swapPct = (r) => (r[0] === r[1] ? pct(r[0]) : `${pct(r[0])} to ${pct(r[1])}`);
+  const swapInt = (r) => (r[0] === r[1] ? String(r[0]) : `${r[0]} to ${r[1]}`);
+  Object.assign(V, {
+    abl_nohidden_recall: pct(a.no_hidden_names.labels.recall),
+    abl_nohidden_swap: swapPct(a.no_hidden_names.swap.caught_range),
+    abl_noexc_extra: a.no_exceptions.labels.extra_per_100.toFixed(1),
+    abl_nobound_extra: a.no_word_boundaries.labels.extra_per_100.toFixed(1),
+    abl_nobound_swap_other: swapInt(a.no_word_boundaries.swap.other_allergens_range),
+  });
+}
 for (const [f, mod] of [['eval/results/eval3_llm_baseline.json', 'eval3'], ['eval/results/eval4_extraction.json', 'eval4']]) {
   const data = j(f);
   const m = join(root, 'scripts', 'results', `${mod}.mjs`);

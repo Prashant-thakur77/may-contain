@@ -48,6 +48,7 @@ describe('Results page', () => {
     const f = fixture();
     f.files.results_test.may_contain_rules = { ...f.files.results_test.may_contain_rules, recall: 0.4321, hard_found: 77, missed: 4242, extra_per_100: 66.6 };
     f.files.soak = { p50_ms: 1234, p95_ms: 5678, errors: 0 };
+    f.files.ablation = { title: 'Ablation', tables: [{ caption: 'Test half', columns: ['Variant', 'Declared found'], rows: [['Without hidden names', '12.3%']] }] };
     current = f;
     render(<ResultsPage />);
     await screen.findByTestId('results-page');
@@ -58,5 +59,6 @@ describe('Results page', () => {
     expect(t).toContain('66.6');
     expect(t).not.toContain('98.0%');
     expect(screen.getByTestId('file-soak').textContent).toContain('5678');
+    expect(screen.getByTestId('file-ablation').textContent).toContain('12.3%');
   });
 });

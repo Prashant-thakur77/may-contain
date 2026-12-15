@@ -389,7 +389,7 @@ export function ResultsPage() {
   const v2 = scoreSystems(files.results_v2_dev);
   const mc = test.find(([k]) => k === 'may_contain_rules')?.[1];
   const ro = test.find(([k]) => k === 'may_contain_rules_declare_refined_oils')?.[1];
-  const optional: [string, unknown][] = (['llm_baseline', 'extraction', 'replay', 'packet', 'soak'] as const)
+  const optional: [string, unknown][] = (['llm_baseline', 'extraction', 'replay', 'packet', 'soak', 'ablation'] as const)
     .map((k) => [k, files[k]] as [string, unknown])
     .filter(([, v]) => v !== undefined && v !== null);
 

@@ -1,0 +1,377 @@
+{
+ "what": "Ablation of the frozen rules: one named part switched off at a time, on the real-label test half and the supplier-change swap test.",
+ "rules_sha1": "2dd05ac3284d7395ac861f1d547b2b205595388d",
+ "labels_file": "eval/labels.json",
+ "test_labels": 1322,
+ "swap_seeds": [
+  7,
+  11,
+  23
+ ],
+ "swap_trials_per_seed": 1000,
+ "date": "2026-12-15",
+ "reproduces_published_results": true,
+ "hidden_names_definition": "declared allergens the keyword list misses on that label",
+ "not_ablated": "The frozen Python rules list plural forms as separate words and have no compound-ingredient or stemming step, so neither can be switched off here.",
+ "variants": [
+  {
+   "key": "full",
+   "name": "Full rules",
+   "what": "The frozen rule table as published.",
+   "labels": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2897,
+    "missed": 59,
+    "recall": 0.98,
+    "extra_flags": 70,
+    "extra_per_100": 5.3,
+    "hard_declared": 191,
+    "hard_found": 176,
+    "missed_by_allergen": {
+     "fish": 6,
+     "tree_nut": 5,
+     "milk": 5,
+     "peanut": 9,
+     "soy": 33,
+     "shellfish": 1
+    }
+   },
+   "swap": {
+    "caught_range": [
+     0.938,
+     0.95
+    ],
+    "other_allergens_range": [
+     16,
+     28
+    ],
+    "by_seed": {
+     "7": {
+      "trials": 1000,
+      "caught": 945,
+      "catch_rate": 0.945,
+      "other_allergens_reported": 21,
+      "hard_trials": 145,
+      "hard_caught": 105
+     },
+     "11": {
+      "trials": 1000,
+      "caught": 938,
+      "catch_rate": 0.938,
+      "other_allergens_reported": 28,
+      "hard_trials": 109,
+      "hard_caught": 68
+     },
+     "23": {
+      "trials": 1000,
+      "caught": 950,
+      "catch_rate": 0.95,
+      "other_allergens_reported": 16,
+      "hard_trials": 132,
+      "hard_caught": 100
+     }
+    }
+   }
+  },
+  {
+   "key": "no_hidden_names",
+   "name": "Without hidden names",
+   "what": "Only each allergen's own names (rules.KEYWORD); the hidden-name list (rules.DERIVED: whey, tahini, anchovy, ...) is off.",
+   "labels": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2720,
+    "missed": 236,
+    "recall": 0.9202,
+    "extra_flags": 34,
+    "extra_per_100": 2.6,
+    "hard_declared": 191,
+    "hard_found": 0,
+    "missed_by_allergen": {
+     "milk": 160,
+     "fish": 25,
+     "wheat": 3,
+     "tree_nut": 5,
+     "peanut": 9,
+     "soy": 33,
+     "shellfish": 1
+    }
+   },
+   "swap": {
+    "caught_range": [
+     0.846,
+     0.875
+    ],
+    "other_allergens_range": [
+     10,
+     18
+    ],
+    "by_seed": {
+     "7": {
+      "trials": 1000,
+      "caught": 846,
+      "catch_rate": 0.846,
+      "other_allergens_reported": 15,
+      "hard_trials": 145,
+      "hard_caught": 0
+     },
+     "11": {
+      "trials": 1000,
+      "caught": 875,
+      "catch_rate": 0.875,
+      "other_allergens_reported": 18,
+      "hard_trials": 109,
+      "hard_caught": 0
+     },
+     "23": {
+      "trials": 1000,
+      "caught": 855,
+      "catch_rate": 0.855,
+      "other_allergens_reported": 10,
+      "hard_trials": 132,
+      "hard_caught": 0
+     }
+    }
+   }
+  },
+  {
+   "key": "no_exceptions",
+   "name": "Without exceptions",
+   "what": "The exception list (rules.EXCEPT: cocoa butter, nutmeg, coconut, buckwheat, rice flour, ...) is off.",
+   "labels": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2922,
+    "missed": 34,
+    "recall": 0.9885,
+    "extra_flags": 136,
+    "extra_per_100": 10.3,
+    "hard_declared": 191,
+    "hard_found": 176,
+    "missed_by_allergen": {
+     "fish": 6,
+     "tree_nut": 5,
+     "milk": 5,
+     "peanut": 9,
+     "soy": 8,
+     "shellfish": 1
+    }
+   },
+   "swap": {
+    "caught_range": [
+     0.914,
+     0.938
+    ],
+    "other_allergens_range": [
+     49,
+     65
+    ],
+    "by_seed": {
+     "7": {
+      "trials": 1000,
+      "caught": 914,
+      "catch_rate": 0.914,
+      "other_allergens_reported": 57,
+      "hard_trials": 145,
+      "hard_caught": 103
+     },
+     "11": {
+      "trials": 1000,
+      "caught": 924,
+      "catch_rate": 0.924,
+      "other_allergens_reported": 65,
+      "hard_trials": 109,
+      "hard_caught": 68
+     },
+     "23": {
+      "trials": 1000,
+      "caught": 938,
+      "catch_rate": 0.938,
+      "other_allergens_reported": 49,
+      "hard_trials": 132,
+      "hard_caught": 100
+     }
+    }
+   }
+  },
+  {
+   "key": "no_refined_oil_exemption",
+   "name": "Without the refined-oil exemption",
+   "what": "Highly refined soybean and peanut oils (rules.REFINED) are flagged like any other soy or peanut ingredient; same as the Declare refined oils setting.",
+   "labels": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2931,
+    "missed": 25,
+    "recall": 0.9915,
+    "extra_flags": 284,
+    "extra_per_100": 21.5,
+    "hard_declared": 191,
+    "hard_found": 176,
+    "missed_by_allergen": {
+     "fish": 6,
+     "tree_nut": 2,
+     "milk": 5,
+     "soy": 11,
+     "shellfish": 1
+    }
+   },
+   "swap": {
+    "caught_range": [
+     0.863,
+     0.885
+    ],
+    "other_allergens_range": [
+     69,
+     72
+    ],
+    "by_seed": {
+     "7": {
+      "trials": 1000,
+      "caught": 863,
+      "catch_rate": 0.863,
+      "other_allergens_reported": 72,
+      "hard_trials": 145,
+      "hard_caught": 105
+     },
+     "11": {
+      "trials": 1000,
+      "caught": 869,
+      "catch_rate": 0.869,
+      "other_allergens_reported": 69,
+      "hard_trials": 109,
+      "hard_caught": 68
+     },
+     "23": {
+      "trials": 1000,
+      "caught": 885,
+      "catch_rate": 0.885,
+      "other_allergens_reported": 69,
+      "hard_trials": 132,
+      "hard_caught": 100
+     }
+    }
+   }
+  },
+  {
+   "key": "no_word_boundaries",
+   "name": "Without word boundaries",
+   "what": "Allergen names and hidden names match anywhere inside a word (the \\b anchors in rules._rx are off), so til matches until and cod matches code.",
+   "labels": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2904,
+    "missed": 52,
+    "recall": 0.9824,
+    "extra_flags": 278,
+    "extra_per_100": 21.0,
+    "hard_declared": 191,
+    "hard_found": 177,
+    "missed_by_allergen": {
+     "fish": 6,
+     "tree_nut": 5,
+     "milk": 5,
+     "peanut": 9,
+     "soy": 27
+    }
+   },
+   "swap": {
+    "caught_range": [
+     0.904,
+     0.926
+    ],
+    "other_allergens_range": [
+     94,
+     123
+    ],
+    "by_seed": {
+     "7": {
+      "trials": 1000,
+      "caught": 904,
+      "catch_rate": 0.904,
+      "other_allergens_reported": 95,
+      "hard_trials": 145,
+      "hard_caught": 105
+     },
+     "11": {
+      "trials": 1000,
+      "caught": 908,
+      "catch_rate": 0.908,
+      "other_allergens_reported": 123,
+      "hard_trials": 109,
+      "hard_caught": 68
+     },
+     "23": {
+      "trials": 1000,
+      "caught": 926,
+      "catch_rate": 0.926,
+      "other_allergens_reported": 94,
+      "hard_trials": 132,
+      "hard_caught": 100
+     }
+    }
+   }
+  },
+  {
+   "key": "keyword_baseline",
+   "name": "Keyword list",
+   "what": "The baseline: search for the allergen's own name only, with no exceptions and no refined-oil exemption (rules.keyword).",
+   "labels": {
+    "products": 1322,
+    "declared": 2956,
+    "found": 2765,
+    "missed": 191,
+    "recall": 0.9354,
+    "extra_flags": 250,
+    "extra_per_100": 18.9,
+    "hard_declared": 191,
+    "hard_found": 0,
+    "missed_by_allergen": {
+     "milk": 159,
+     "fish": 25,
+     "wheat": 3,
+     "tree_nut": 2,
+     "soy": 1,
+     "shellfish": 1
+    }
+   },
+   "swap": {
+    "caught_range": [
+     0.766,
+     0.81
+    ],
+    "other_allergens_range": [
+     58,
+     68
+    ],
+    "by_seed": {
+     "7": {
+      "trials": 1000,
+      "caught": 766,
+      "catch_rate": 0.766,
+      "other_allergens_reported": 68,
+      "hard_trials": 145,
+      "hard_caught": 0
+     },
+     "11": {
+      "trials": 1000,
+      "caught": 810,
+      "catch_rate": 0.81,
+      "other_allergens_reported": 58,
+      "hard_trials": 109,
+      "hard_caught": 0
+     },
+     "23": {
+      "trials": 1000,
+      "caught": 797,
+      "catch_rate": 0.797,
+      "other_allergens_reported": 67,
+      "hard_trials": 132,
+      "hard_caught": 0
+     }
+    }
+   }
+  }
+ ]
+}

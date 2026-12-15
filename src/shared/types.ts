@@ -275,6 +275,7 @@ export interface ResultsView {
     replay?: unknown;
     packet?: unknown;
     soak?: unknown;
+    ablation?: unknown;
   };
 }
 
