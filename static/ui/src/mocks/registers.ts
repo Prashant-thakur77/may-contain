@@ -4,6 +4,7 @@ import { analyze } from '@may-contain/rules';
 import { PRODUCTS } from '@shared/catalog';
 import { demoSiteData } from '@shared/demoSiteData';
 import { AUDIT_NOTE, proofCheck, addDays, allergenMatrix, keepPal, labelCheck, palRegister, printedStyle, questionnaire, recipeOf, statementRegister, whatIf } from '@shared/registers';
+import { inventory, removable } from '@shared/inventory';
 import { IMPORT_ORDER, TEMPLATES, contextFrom, validateImport, type ImportOp } from '@shared/importCsv';
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
@@ -365,6 +366,21 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
       return done(statementsView(w));
     },
     previewImport: (p) => validateImport(p.kind as ImportKind, String(p.csv ?? ''), importContext(w)).preview,
+    getInventory: () => ({ items: inventory(siteData(w)), canRemove: canEdit() }),
+    removeItem: (p) => {
+      if (!canEdit()) w.fail('forbidden', 'Only a Jira admin can remove master data.');
+      const x = removable(siteData(w), p.kind, p.id);
+      if ('refusal' in x) return w.fail('in_use', x.refusal);
+      const r = R();
+      if (x.item.kind === 'ingredient') delete r.ingredients[x.item.id];
+      else {
+        delete r.products[x.item.id];
+        delete r.labels[x.item.id];
+        delete r.pal[x.item.id];
+      }
+      note('remove_item', `${x.item.kind} ${x.item.name} (${x.item.code})`, w);
+      return done({ items: inventory(siteData(w)), canRemove: true });
+    },
     runImport: (p) => {
       if (!canEdit()) w.fail('forbidden', 'Only a Jira admin can import master data.');
       const v = validateImport(p.kind as ImportKind, String(p.csv ?? ''), importContext(w));

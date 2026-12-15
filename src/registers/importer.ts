@@ -13,7 +13,10 @@ import { requireCoordinator } from './labelCheck';
 import { loadManifest } from '../demo/manifest';
 import { lpKey } from '../demo/jiraSetup';
 import { jira, jiraStatus, enc } from '../jira/client';
-import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
+import { adf, transitionTo } from '../jira/holds';
+import { catchUpPrintJob } from '../pipeline/hold';
+import { removable, inventory } from '../shared/inventory';
+import type { InventoryView } from '../shared/registerTypes';
 
 const KINDS: ImportKind[] = ['ingredients', 'products', 'recipes', 'labels', 'printjobs'];
 const MAX_BYTES = 2_000_000;
@@ -77,8 +80,9 @@ async function applyPrintJob(op: Extract<ImportOp, { kind: 'printjob' }>) {
     id = String(created.id);
   }
   await repo.upsertPrintJob({ issue_key: key, issue_id: id, label_version_id: op.labelId, product_id: op.productId, status });
-  if (!op.issueKey && (await transitionTo(key, 'Ready'))) await repo.setPrintJob(key, { status: 'Ready' });
-  await syncHoldProperty(key);
+  // A supplier change that came before this job still counts: ask first, and only then mark the job ready.
+  const held = await catchUpPrintJob(key);
+  if (!held && !op.issueKey && (await transitionTo(key, 'Ready'))) await repo.setPrintJob(key, { status: 'Ready' });
 }
 
 export async function previewImport(accountId: string, kindIn: unknown, csvIn: unknown): Promise<ImportPreview> {
@@ -143,4 +147,22 @@ export async function runImport(accountId: string, kindIn: unknown, csvIn: unkno
   }
   await repo.insertAudit('import', accountId, { kind, rows: v.preview.valid, creates: v.preview.creates, updates: v.preview.updates });
   return { ...v.preview, written: v.preview.valid };
+}
+
+/** What is loaded on this site, each item with the reason it cannot be removed (if any). */
+export async function getInventory(accountId: string): Promise<InventoryView> {
+  await requireCoordinator(accountId, 'see what is loaded');
+  return { items: inventory(await loadSiteData()), canRemove: await isJiraAdmin(accountId) };
+}
+
+/** Takes out one imported ingredient or product that nothing depends on any more. */
+export async function removeItem(accountId: string, kind: unknown, id: unknown): Promise<InventoryView> {
+  if (!(await isJiraAdmin(accountId))) throw new UserError('forbidden', 'Only a Jira admin can remove master data.');
+  const r = removable(await loadSiteData(), kind, id);
+  if ('refusal' in r) throw new UserError('in_use', r.refusal);
+  if (r.item.kind === 'ingredient') {
+    if (!(await repo.deleteIngredient(r.item.id))) throw new UserError('in_use', `${r.item.name} was not removed: a recipe started using it. Reload the page.`);
+  } else await repo.deleteProduct(r.item.id);
+  await repo.insertAudit('remove_item', accountId, { kind: r.item.kind, name: r.item.name, code: r.item.code, id: r.item.id });
+  return getInventory(accountId);
 }

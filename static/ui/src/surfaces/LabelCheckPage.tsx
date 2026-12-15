@@ -126,6 +126,11 @@ function LabelRow({ r, canFix, onChanged }: { r: LabelCheckRow; canFix: boolean;
           </>
         ) : null}
       </dl>
+      {r.fromNotes?.length ? (
+        <p className="mc-p mc-small" data-testid="from-notes">
+          Includes supplier note {r.fromNotes.map((n) => `${n.requestKey} (${n.summary})`).join(', ')}: announced, and not on this label yet. The next print job is held until it is.
+        </p>
+      ) : null}
       {shown.length ? (
         <ul className="mc-findings" aria-label={`What the rules found on ${r.product}`}>
           {shown.map((f, i) => (

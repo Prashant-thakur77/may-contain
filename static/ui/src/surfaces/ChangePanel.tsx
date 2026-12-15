@@ -311,9 +311,16 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
       ) : null}
 
       {p.unscheduled?.length ? (
-        <Banner tone="warning" title="New on the label, but no print job to hold" role="status">
-          {p.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}`).join('; ')}. No print job is scheduled for these products this week, so
-          nothing is held. Update these labels before their next print run.
+        <Banner tone="warning" title="New on the label, with no waiting print job to hold" role="status">
+          <div className="mc-stack">
+            <span>
+              {p.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}`).join('; ')}. Update these labels: the label check opens the Label update. A print job added
+              before that is held with this question.
+            </span>
+            {p.unscheduled.some((u) => u.atPrinter?.length) ? (
+              <strong>Already sent to print, so Jira cannot hold it: {p.unscheduled.flatMap((u) => u.atPrinter ?? []).join(', ')}. Stop the print run by hand.</strong>
+            ) : null}
+          </div>
         </Banner>
       ) : null}
 

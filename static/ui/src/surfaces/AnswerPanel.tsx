@@ -53,6 +53,7 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
   const [ingredients, setIngredients] = useState(hold.proposedIngredients);
   const [precautionary, setPrecautionary] = useState('');
   const [reason, setReason] = useState('');
+  const [laterJobs, setLaterJobs] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [refused, setRefused] = useState<AnswerResult['refused'] | null>(null);
@@ -76,6 +77,7 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
         containsLine: choice === 'change_label' && !emphasis ? containsLine : undefined,
         ingredients: choice === 'change_label' && emphasis ? ingredients : undefined,
         precautionary: choice === 'change_label' && precautionary.trim() ? precautionary : undefined,
+        laterJobs: choice === 'not_affected' && laterJobs ? true : undefined,
       });
       if (res.refused) {
         setRefused(res.refused);
@@ -175,6 +177,18 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
             {choice === 'reject'
               ? `A public reply with this reason goes to the supplier on ${hold.requestKey}. The print job is released on the current recipe.`
               : 'Saved with your name and the time, for audit. It cannot be deleted.'}
+          </span>
+        </div>
+      ) : null}
+
+      {choice === 'not_affected' ? (
+        <div className="mc-field">
+          <label className="mc-row" style={{ gap: 8 }}>
+            <input type="checkbox" checked={laterJobs} onChange={(e) => setLaterJobs(e.target.checked)} aria-describedby={`${base}-later-help`} />
+            Same answer for later print jobs of {hold.product}
+          </label>
+          <span id={`${base}-later-help`} className="mc-help">
+            Leave it off if only this job is unaffected (old stock, say). The next print job is then asked again, until the label declares it.
           </span>
         </div>
       ) : null}
@@ -406,6 +420,67 @@ function History({ rows, holds }: { rows: AnswerRow[]; holds: HoldDetail[] }) {
   );
 }
 
+/** A print job May Contain does not know: a person says which product it prints, and the job is checked. */
+function ChooseProduct({ panel, onDone }: { panel: Panel; onDone: () => void }) {
+  const [id, setId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const products = panel.choose ?? [];
+  return (
+    <form
+      className="mc-stack mc-stack--lg"
+      data-testid="choose-product"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!id) return;
+        setBusy(true);
+        setErr(null);
+        try {
+          await api.linkPrintJob(panel.job.issueKey, id);
+          onDone();
+        } catch (e2) {
+          setErr(errorText(e2));
+          setBusy(false);
+        }
+      }}
+    >
+      <Banner tone="warning" title="Not checked yet: which product does this job print?">
+        May Contain does not know this print job, so no supplier change has been checked for it. Choose the product, and it is checked straight away.
+      </Banner>
+      {products.length ? (
+        <>
+          <div className="mc-field">
+            <label className="mc-label" htmlFor="mc-choose-product">
+              Product
+            </label>
+            <select id="mc-choose-product" className="mc-select" value={id} onChange={(e) => setId(e.target.value)} required>
+              <option value="">Choose a product</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.gtin})
+                </option>
+              ))}
+            </select>
+            <span className="mc-help">Put the product name or its barcode number in the summary of a print job, and May Contain links it for you.</span>
+          </div>
+          {err ? (
+            <Banner tone="danger" role="alert" title="Not linked">
+              {err}
+            </Banner>
+          ) : null}
+          <span>
+            <button type="submit" className="mc-btn mc-btn--primary" disabled={busy || !id}>
+              Link and check this job
+            </button>
+          </span>
+        </>
+      ) : (
+        <p className="mc-p">No products are loaded yet. Import your products first, on the Import page of the May Contain app.</p>
+      )}
+    </form>
+  );
+}
+
 function absolute(url: string): string {
   try {
     return new URL(url, window.location.href).href;
@@ -420,6 +495,13 @@ export function AnswerPanel({ issueKey }: { issueKey: string }) {
   if (r.error && !r.data) return <ErrorState error={r.error} onRetry={r.reload} />;
   if (!r.data) return <Spinner />;
   const p = r.data;
+  if (p.notPrintJob) return <p className="mc-p mc-subtle" data-testid="not-print-job">This is not a print job, so there is nothing to answer here. May Contain asks its questions on Print job work items.</p>;
+  if (p.choose)
+    return (
+      <div className="mc-panel" data-testid="answer-panel">
+        <ChooseProduct panel={p} onDone={r.reload} />
+      </div>
+    );
   const live = p.holds.filter((h) => h.state !== 'answered');
   const answered = p.holds.filter((h) => h.state === 'answered');
 

@@ -7,6 +7,7 @@ import { buildDemo as runBuild, removeDemo, setupOwn, keepProjects } from './dem
 import { buildFilm } from './demo/film';
 import { escalateHolds, syncFromAssets } from './jobs';
 import { handleIssueEvent } from './triggers';
+import { adoptPrintJob } from './printJobs';
 import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction } from './rovo/actions';
 export { handler as resolver } from './resolvers';
 export { devTools } from './dev';
@@ -30,6 +31,10 @@ export async function onIssue(event: any, context: any) {
 export async function processChange(event: any, context: any) {
   await runMigrations();
   if (cid(context)) await cloudId(cid(context));
+  if (event.body.printJobKey) {
+    await adoptPrintJob(String(event.body.printJobKey));
+    return;
+  }
   let changeId: string | undefined = event.body.changeId;
   if (!changeId && event.body.intakeKey) {
     // From the issue trigger: read the request, then the same intake as the in-app send.

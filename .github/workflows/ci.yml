@@ -28,8 +28,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:e2e -w @may-contain/ui
           npm run test:scan -w @may-contain/ui
-      - name: Manifest lint
-        run: npx forge lint --non-interactive
+      # forge lint needs an Atlassian login, so it runs in scripts/deploy-release.mjs before every release instead.
 
   site:
     runs-on: ubuntu-latest

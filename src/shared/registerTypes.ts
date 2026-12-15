@@ -60,6 +60,15 @@ export interface SiteStatement {
   reconfirmedAt: string | null;
 }
 
+export interface SitePending {
+  changeId: string;
+  requestKey: string;
+  productId: string;
+  ingredientId: string;
+  ingredientAfter: string;
+  summary: string;
+}
+
 export interface SiteData {
   market: Market;
   declareRefinedOils: boolean;
@@ -72,6 +81,8 @@ export interface SiteData {
   statements: SiteStatement[];
   openHolds: { productId: string; issueKey: string; allergen: string; kind: string; requestKey: string }[];
   printJobs: { productId: string; issueKey: string; status: string }[];
+  /** Supplier changes the current label does not declare yet and no open hold asks about. */
+  pending?: SitePending[];
   labelFixes: { productId: string; labelId: string; issueKey: string; state: string; containsLine: string }[];
 }
 
@@ -116,6 +127,8 @@ export interface LabelCheckRow {
   openHolds: { issueKey: string; allergen: string }[];
   printJobs: { issueKey: string; status: string }[];
   labelFix?: { issueKey: string; state: string; url?: string };
+  /** Supplier notes the recipe above already includes: announced, not on the label, and no print job is held. */
+  fromNotes?: { requestKey: string; summary: string }[];
 }
 
 export interface LabelCheckView {
@@ -321,6 +334,26 @@ export interface ImportPreview {
 
 export interface ImportResult extends ImportPreview {
   written: number;
+}
+
+// ---------- what is loaded ----------
+
+export type InventoryKind = 'ingredient' | 'product';
+
+export interface InventoryItem {
+  kind: InventoryKind;
+  id: string;
+  name: string;
+  /** Item code or GTIN. */
+  code: string;
+  detail: string;
+  /** Why it cannot be removed now; null when it can. */
+  blocked: string | null;
+}
+
+export interface InventoryView {
+  items: InventoryItem[];
+  canRemove: boolean;
 }
 
 // ---------- proof check ----------

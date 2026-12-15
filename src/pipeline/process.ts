@@ -1,6 +1,5 @@
 // The change pipeline (stages 2–8). Runs in the mc-change queue consumer (900 s).
 // Every stage writes a change_event row so the change panel can replay what happened.
-import { isFilmProduct } from '../shared/catalog';
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import * as repo from '../db/repo';
@@ -11,9 +10,9 @@ import { verifyClaim, norm } from './verify';
 import { completeClaim } from './complete';
 import { resolveChanges, applyChange, evaluateProduct, allergenLabel, type Resolved } from './evaluate';
 import { ruleOptions, getSettings } from '../settings';
-import { syncHoldProperty, transitionTo, comment, notify, assign, person, adfToText } from '../jira/holds';
+import { comment, notify, person, adfToText } from '../jira/holds';
+import { holdJob, questionNames, type Question } from './hold';
 import { jira, enc } from '../jira/client';
-import { pickOwner } from '../graph/teamwork';
 import { loadManifest } from '../demo/manifest';
 import { pdfText, pdfBytes, PDF_MAX_BYTES, PDF_MAX_PAGES } from './pdf';
 import { publish, HOLDS_CHANNEL } from '../realtime';
@@ -127,7 +126,7 @@ export interface ChangeResult {
   }[];
   passReason?: string;
   /** New allergens or unknown parts on products with no open print job: nothing to hold, but someone should know. */
-  unscheduled?: { product: string; allergens: string[] }[];
+  unscheduled?: { product: string; allergens: string[]; atPrinter?: string[] }[];
   /** Products that use the changed ingredient but have no current label on file: not checked, so not a pass. */
   unlabelled?: { product: string; printJobs: string[]; message: string }[];
   sender?: { address: string; verified: boolean };
@@ -236,6 +235,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
     const supplierName = checked.claim.supplier?.value ?? '';
     const holdsOpened: string[] = [];
     const passed: string[] = [];
+    const pending: { product_id: string; allergen: string }[] = [];
     let anyResolved = false;
 
     for (const r of resolved) {
@@ -265,85 +265,74 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
         for (const a of v.removedAllergens) if (!result.diff.removed.includes(a)) result.diff.removed.push(a);
         for (const u of v.unknowns) if (!result.diff.unknown.find((x) => x.term === u.term)) result.diff.unknown.push({ term: u.term, reason: u.reason });
 
-        const jobs = await repo.openPrintJobs(p.id);
         const holdAllergens: { allergen: string; kind: 'allergen' | 'unknown'; hits: RuleHit[]; term?: string }[] = [
           ...v.newAllergens.map((a) => ({ allergen: a as string, kind: 'allergen' as const, hits: toRuleHits(v.hitsByAllergen[a], market) })),
           ...v.unknowns.map((u) => ({ allergen: '?', kind: 'unknown' as const, hits: [] as RuleHit[], term: u.term })),
         ];
         if (r.how === 'fuzzy' && !result.confirmed) holdAllergens.push({ allergen: '?', kind: 'unknown', hits: [], term: `${r.ingredient.name} (please confirm this is the right item)` });
         const impactRow: ChangeResult['impact'][number] = { productId: p.id, product: p.name, gtin: p.gtin, line: p.line, labelVersion: label.version, containsLine: label.contains_line, printJobs: [] };
+        const questions: Question[] = holdAllergens.map((h) => {
+          const evidence: Evidence & Record<string, unknown> = {
+            quote: applied.quote,
+            oldIngredient: r.change.old_ingredient?.value ?? r.ingredient!.name,
+            newIngredient: r.change.new_ingredient?.value ?? r.change.new_sub_ingredients?.map((s) => s.value).join(', '),
+            supplier: supplierName || r.ingredient!.supplier_name,
+            requestKey: key,
+            hits: h.hits,
+            term: h.term,
+            summary: applied.summary,
+            ingredientBefore: v.ingredientBefore,
+            ingredientAfter: v.ingredientAfter,
+            recipeBefore: v.recipeBefore,
+            recipeAfter: v.recipeAfter,
+            proposedContainsLine: v.proposedContainsLine,
+            proposedIngredients: v.proposedIngredients,
+            declared: v.declared,
+            newSpecies: h.allergen === 'tree_nut' ? v.newSpecies : undefined,
+            labelVersionId: label.id,
+            ingredientId: r.ingredient!.id,
+            supplierEmail: r.ingredient!.supplier_code,
+          };
+          return { changeId, requestKey: key, allergen: h.allergen === '?' ? `?${norm(h.term ?? '').slice(0, 28)}` : h.allergen, kind: h.kind, market, evidence };
+        });
+        // The questions go on the product before the jobs are read: a job added at this moment either is in
+        // the list below or finds them there (src/pipeline/hold.ts).
+        for (const q of questions) {
+          await repo.savePending({ change_id: changeId, request_key: key, product_id: p.id, allergen: q.allergen, kind: q.kind, market, evidence_json: JSON.stringify(q.evidence) });
+          pending.push({ product_id: p.id, allergen: q.allergen });
+        }
+        const jobs = await repo.openPrintJobs(p.id);
 
-        if (!jobs.length && holdAllergens.length) {
-          const names = [...new Set(holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))))];
-          const row = (result.unscheduled ??= []).find((x) => x.product === p.name);
-          if (row) row.allergens = [...new Set([...row.allergens, ...names])];
-          else result.unscheduled.push({ product: p.name, allergens: names });
+        if (questions.length) {
+          const atPrinter = await repo.jobsAtPrinter(p.id);
+          if (!jobs.length || atPrinter.length) {
+            const names = [...new Set(holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))))];
+            const row = (result.unscheduled ??= []).find((x) => x.product === p.name);
+            if (row) row.allergens = [...new Set([...row.allergens, ...names])];
+            else result.unscheduled.push({ product: p.name, allergens: names, ...(atPrinter.length ? { atPrinter: atPrinter.map((j) => j.issue_key) } : {}) });
+          }
+          for (const job of atPrinter) {
+            // Jira can no longer stop this one: say so on the job and tell whoever can ring the printer.
+            const what = questionNames(questions);
+            await comment(job.issue_key, `Already sent to print: May Contain cannot hold this job. Supplier note ${key} adds ${what} to ${p.name}, and label v${label.version} does not declare it. Stop the print run and check before these labels are used.`, `Supplier note ${key}: "${applied.quote}"`);
+            await notify(job.issue_key, [label.owner_account || settings.backupOwners[p.line] || settings.defaultBackup || manifest?.ownerAccountId || ''], `Stop the print run: ${p.name} (${job.issue_key})`, `${job.issue_key} was already sent to print. A supplier change adds ${what} to ${p.name}, and label v${label.version} does not declare it.\nSupplier note ${key}: "${applied.quote}"`);
+          }
         }
         for (const job of jobs) {
-          if (!holdAllergens.length) {
+          if (!questions.length) {
             impactRow.printJobs.push({ issueKey: job.issue_key, status: job.status, outcome: v.alreadyDeclared.length ? 'already_declared' : 'passed' });
             passed.push(job.issue_key);
             continue;
           }
-          // 8 Act: one owner, hold rows, property first, then status, comment, notification
-          const owner = await pickOwner({
-            labelOwner: label.owner_account,
-            labelVersion: label.version,
-            product: p.name,
-            line: p.line,
-            issueKeys: [job.issue_key, ...(label.issue_key ? [label.issue_key] : [])],
-            issueIds: [job.issue_id].filter(Boolean),
-            cloudId: await cloudId(ctx.cloudId),
-            impersonate: ch.created_by,
-            lineBackup: settings.backupOwners[p.line],
-            defaultBackup: settings.defaultBackup,
-            setupAdmin: manifest?.ownerAccountId,
-          });
-          for (const h of holdAllergens) {
-            const evidence: Evidence & Record<string, unknown> = {
-              quote: applied.quote,
-              oldIngredient: r.change.old_ingredient?.value ?? r.ingredient.name,
-              newIngredient: r.change.new_ingredient?.value ?? r.change.new_sub_ingredients?.map((s) => s.value).join(', '),
-              supplier: supplierName || r.ingredient.supplier_name,
-              requestKey: key,
-              hits: h.hits,
-              term: h.term,
-              summary: applied.summary,
-              ingredientBefore: v.ingredientBefore,
-              ingredientAfter: v.ingredientAfter,
-              recipeBefore: v.recipeBefore,
-              recipeAfter: v.recipeAfter,
-              proposedContainsLine: v.proposedContainsLine,
-              proposedIngredients: v.proposedIngredients,
-              declared: v.declared,
-              newSpecies: h.allergen === 'tree_nut' ? v.newSpecies : undefined,
-              labelVersionId: label.id,
-              ingredientId: r.ingredient.id,
-              supplierEmail: r.ingredient.supplier_code,
-              candidates: owner.candidates?.slice(0, 5),
-              ownerHow: owner.how,
-            };
-            const id = newId('hold');
-            const created = await repo.insertHold({ id, change_id: changeId, issue_key: job.issue_key, product_id: p.id, allergen: h.allergen === '?' ? `?${norm(h.term ?? '').slice(0, 28)}` : h.allergen, kind: h.kind, market, evidence_json: JSON.stringify(evidence), owner_account: owner.accountId, owner_reason: owner.reason, state: 'open' });
-            if (created) holdsOpened.push(id);
-          }
-          await syncHoldProperty(job.issue_key); // the validator reads this: written before anything else
-          if (job.status !== 'On hold' && (await transitionTo(job.issue_key, 'On hold'))) await repo.setPrintJob(job.issue_key, { status: 'On hold' });
-          if (owner.accountId) await assign(job.issue_key, owner.accountId);
-          const who = await person(owner.accountId);
-          const what = holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))).join(', ');
-          await comment(
-            job.issue_key,
-            `May Contain put this print job on hold: ${what}.`,
-            `Supplier note ${key}: "${applied.quote}"`,
-            owner.accountId ? `Asking ${who.displayName}: ${owner.reason}. Answer in the May Contain panel on this job.` : `${owner.reason}. Answer in the May Contain panel on this job.`,
-          );
-          if (!isFilmProduct(p.id)) await notify(job.issue_key, [owner.accountId], `Allergen question on ${p.name} (${job.issue_key})`, `A supplier change adds ${what} to ${p.name}, and the printed label does not declare it.\nSupplier note ${key}: "${applied.quote}"\nYou were chosen because: ${owner.reason}.\nAnswer in the May Contain panel on ${job.issue_key}.`);
+          // 8 Act
+          holdsOpened.push(...(await holdJob(job, p, label, questions, { cloudId: await cloudId(ctx.cloudId), impersonate: ch.created_by })));
           impactRow.printJobs.push({ issueKey: job.issue_key, status: 'On hold', outcome: 'held' });
         }
         result.impact.push(impactRow);
       }
     }
+
+    await repo.dropStalePending(changeId, pending); // a corrected read may no longer raise some of them
 
     // Outcome
     const held = holdsOpened.length > 0 || result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'held'));
@@ -369,7 +358,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
       const summary = r0 ? applyChange(r0.ingredient!, r0.change).summary : 'no ingredient changes';
       const addedDeclared = result.diff.added.map((a) => allergenLabel(a.allergen, market));
       result.passReason = result.unscheduled?.length
-        ? `No print job is scheduled for the affected products, so nothing is held. New on the label: ${result.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}`).join('; ')} (${summary}). Update these labels before their next print run`
+        ? `No print job is waiting for the affected products, so nothing is held yet. New on the label: ${result.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}${u.atPrinter?.length ? ` (${u.atPrinter.join(', ')} already sent to print: stop it by hand)` : ''}`).join('; ')} (${summary}). Update these labels; a print job added before that is held`
         : addedDeclared.length
           ? `Already declared: ${addedDeclared.join(', ')} (${summary})`
           : `No allergen change: ${summary}`;

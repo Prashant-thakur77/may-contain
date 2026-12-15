@@ -19,6 +19,7 @@ import type {
   SiteData,
   SiteIngredient,
   SiteLabel,
+  SitePending,
   SiteProduct,
   StatementRow,
   StatementStatus,
@@ -60,6 +61,17 @@ export function recipeOf(data: SiteData, p: SiteProduct, ings = byId(data.ingred
   });
   text += '.';
   return { text, parts, labels: parts.map((x) => x.ing.labelText) };
+}
+
+/**
+ * The site's data with a product's announced supplier changes applied to its recipe: changes that were not on
+ * its label when they came, and that no open hold asks about. Other products are untouched.
+ */
+export function withAnnounced(data: SiteData, productId: string): { data: SiteData; notes: SitePending[] } {
+  const notes = (data.pending ?? []).filter((q) => q.productId === productId);
+  if (!notes.length) return { data, notes };
+  const after = new Map(notes.map((q) => [q.ingredientId, q.ingredientAfter]));
+  return { data: { ...data, ingredients: data.ingredients.map((i) => (after.has(i.id) ? { ...i, labelText: after.get(i.id)! } : i)) }, notes };
 }
 
 const ingName = (i: SiteIngredient) => `${i.name} (${i.itemCode}${i.supplierName ? `, ${i.supplierName}` : ''})`;
@@ -117,7 +129,8 @@ export function labelCheck(data: SiteData, now = new Date()): Omit<LabelCheckVie
   const rows: LabelCheckRow[] = [];
   for (const p of data.products) {
     const label = labels.get(p.id);
-    const r = recipeOf(data, p, ings);
+    const ahead = withAnnounced(data, p.id);
+    const r = recipeOf(ahead.data, p, ahead.notes.length ? undefined : ings);
     const reg = pal.get(p.id);
     const base = {
       productId: p.id,
@@ -147,6 +160,7 @@ export function labelCheck(data: SiteData, now = new Date()): Omit<LabelCheckVie
       findings: res.findings.map((f) => findingView(f, data.market, r.parts, r.text)),
       proposedContainsLine: proposedLine(r.text, label.containsLine, opts),
       labelFix: fix ? { issueKey: fix.issueKey, state: fix.state } : undefined,
+      fromNotes: ahead.notes.length ? [...new Map(ahead.notes.map((q) => [q.requestKey, { requestKey: q.requestKey, summary: q.summary }])).values()] : undefined,
     });
   }
   rows.sort((a, b) => RANK[a.status] - RANK[b.status] || a.product.localeCompare(b.product));
@@ -480,6 +494,9 @@ const AUDIT_KIND: Record<string, string> = {
   reconfirm_reply: 'Supplier reply checked',
   reconfirmed: 'Statement reconfirmed',
   import: 'Master data imported',
+  remove_item: 'Master data removed',
+  job_deleted: 'Held print job deleted in Jira',
+  job_linked: 'Print job linked to a product',
 };
 export const auditKindLabel = (kind: string) => AUDIT_KIND[kind] ?? kind.replace(/_/g, ' ');
 
@@ -508,6 +525,12 @@ export function auditDetail(kind: string, p: any): string {
       return `${t(p.ingredient || p.ingredientId)}: reconfirmed, review by ${t(p.reviewBy)}`;
     case 'import':
       return `${t(p.kind)}: ${t(p.rows)} rows (${t(p.creates)} new, ${t(p.updates)} updated)`;
+    case 'remove_item':
+      return `${t(p.kind)} ${t(p.name)} (${t(p.code)})`;
+    case 'job_deleted':
+      return `${t(p.issueKey)} for ${t(p.product)}: ${t(p.questions)} open question${Number(p.questions) === 1 ? '' : 's'} closed with it`;
+    case 'job_linked':
+      return `${t(p.issueKey)} prints ${t(p.product)}`;
     case 'synonym_add':
       return `"${t(p.term)}" means ${t(p.allergen)}`;
     default: {
@@ -527,7 +550,7 @@ export function auditCsv(v: AuditView): string {
     if (!c.holds.length) rows.push([...base, '', '', '', '', '', '', '', '', c.passReason ?? '', '', '', '']);
     for (const h of c.holds) {
       const as = h.answers.length ? h.answers : [null];
-      for (const a of as) rows.push([...base, h.issueKey, h.product, h.allergen, h.owner, h.openedAt, a?.by ?? '', a?.at ?? '', a ? answerText(a.choice) : `Open (${h.state})`, a?.reason ?? '', a?.containsLine ?? '', h.labelUpdate ?? '', h.releasedAt ?? '']);
+      for (const a of as) rows.push([...base, h.issueKey, h.product, h.allergen, h.owner, h.openedAt, a?.by ?? '', a?.at ?? '', a ? answerText(a.choice) : h.state === 'closed' ? 'Closed: the print job was deleted' : `Open (${h.state})`, a?.reason ?? '', a?.containsLine ?? '', h.labelUpdate ?? '', h.releasedAt ?? '']);
     }
   }
   for (const o of v.other) rows.push(['Decision', '', o.at, '', auditKindLabel(o.kind), '', '', '', '', '', '', '', '', o.by, o.at, '', o.detail, '', '', '']);

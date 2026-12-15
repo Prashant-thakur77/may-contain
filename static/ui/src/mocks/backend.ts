@@ -625,10 +625,39 @@ function holdList(p: { line?: string; supplier?: string; allergen?: string; incl
   };
 }
 
+/** A print job somebody made by hand in Jira, which names no product. */
+const UNLINKED = 'LP-30';
+
+function linkPrintJob(issueKey: string, productId: string) {
+  const s = S();
+  const like = s.jobs.find((j) => j.productId === productId);
+  if (s.jobs.some((j) => j.key === issueKey)) throw new MockError('linked', `${issueKey} is already linked to a product.`);
+  if (!like) throw new MockError('not_found', 'That product is not in May Contain. Import it first.');
+  // Whatever the product still carries is asked on this job too
+  const open = s.holds.filter((h) => h.issueKey === like.key && h.state !== 'answered');
+  s.jobs.push({ ...like, key: issueKey, status: open.length ? 'On hold' : 'Draft' });
+  for (const h of open) s.holds.push({ ...h, id: `${h.id}-${issueKey}`, issueKey, issueUrl: `${SITE}/browse/${issueKey}`, state: 'open', labelUpdate: undefined, openedAt: new Date().toISOString(), ageMinutes: 0 });
+  save();
+  mockBus.emit('hold-opened', []);
+  return { held: open.length };
+}
+
 function answerPanel(issueKey: string): AnswerPanel {
   const s = S();
   const job = s.jobs.find((j) => j.key === issueKey);
   const product = PRODUCTS.find((p) => p.id === job?.productId);
+  if (issueKey === UNLINKED && !job) {
+    return {
+      job: { issueKey, status: 'Draft', product: '', gtin: '', labelVersion: 0 },
+      label: { ingredients: '', containsLine: '', palLine: '' },
+      holds: [],
+      history: [],
+      scanUrl: mockUrl('mc-app', { route: '/scan' }),
+      canAnswer: false,
+      enforced: s.enforced,
+      choose: PRODUCTS.map((p) => ({ id: p.id, name: p.name, gtin: p.gtin })).sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }
   if (!job || !product) throw new MockError('not_found', `${issueKey} is not a print job May Contain knows.`);
   const holds = s.holds
     .filter((h) => h.issueKey === issueKey)
@@ -810,7 +839,7 @@ function findHold(id: string): HoldDetail {
   return h;
 }
 
-function answer(p: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; ingredients?: string; precautionary?: string }) {
+function answer(p: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; ingredients?: string; precautionary?: string; laterJobs?: boolean }) {
   const s = S();
   const h = findHold(p.holdId);
   if (h.state === 'answered' || h.state === 'awaiting_label') throw new MockError('already_answered', 'This question already has an answer. Re-open it first.');
@@ -855,7 +884,7 @@ function answer(p: { holdId: string; choice: AnswerChoice; reason?: string; cont
   } else {
     if (reason.length < 5) throw new MockError('reason_required', 'A reason is required for “Not affected”; it is kept for audit.');
     h.state = 'answered';
-    addAnswer(h.id, 'not_affected', reason);
+    addAnswer(h.id, 'not_affected', p.laterJobs ? `${reason} (also for later print jobs of this product)` : reason);
   }
   jobReleaseCheck(h.issueKey);
   save();
@@ -1015,6 +1044,7 @@ const handlers: Record<string, Handler> = {
   getRealtimeToken: () => ({ channel: 'mc-holds', token: 'mock-token' }),
   getAnswerPanel: (p) => answerPanel(String(p.issueKey)),
   answerHold: (p) => answer(p as unknown as Parameters<typeof answer>[0]),
+  linkPrintJob: (p) => linkPrintJob(String(p.issueKey), String(p.productId)),
   completeLabelUpdate: (p) => completeLabel(String(p.holdId)),
   reopenHold: (p) => reopen(String(p.holdId), String(p.reason ?? '')),
   getChangePanel: (p) => changePanel(String(p.issueKey)),

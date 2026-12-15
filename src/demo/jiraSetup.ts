@@ -100,7 +100,7 @@ export async function ensureRequestType(m: DemoManifest): Promise<void> {
     `/rest/servicedeskapi/servicedesk/${sd}/requesttype`,
     {
       name: 'Supplier change',
-      description: own(m) ? 'Tell us about a change to an ingredient you supply.' : 'Tell Hartwell Bakehouse about a change to an ingredient you supply.',
+      description: 'Tell us about a change to an ingredient you supply.', // the same for demo and own data: it stays when the demo data goes
       helpText: 'Paste the supplier notice: item code, what changes, and from when.',
       issueTypeId: String(support?.issueTypeId ?? '10011'),
     },

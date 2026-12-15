@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   answers: [] as any[],
   audits: [] as any[],
   labels: [] as any[],
+  settled: [] as string[][],
   synonyms: [] as { allergen: string; term: string }[],
   market: 'US',
 }));
@@ -26,6 +27,8 @@ vi.mock('../src/db/repo', async () => {
     product: async (id: string) => ({ id, name: 'Harvest Crunch Cookies', gtin: '0', line: 'Cookies' }),
     printJob: async () => null,
     setPrintJob: async () => undefined,
+    settlePending: async (change: string, product: string, allergen?: string) => void db.settled.push([change, product, allergen ?? '*']),
+    unsettlePending: async () => undefined,
     currentLabel: async (productId: string) => ({ id: 'lbl-harvest-v3', product_id: productId, version: 3, ingredients_text: 'old', contains_line: 'CONTAINS: WHEAT, MILK.', pal_line: '', status: 'current' }),
     upsertLabel: async (l: any) => void db.labels.push(l),
     setLabelStatus: async () => undefined,
@@ -74,6 +77,7 @@ beforeEach(() => {
   db.answers = [];
   db.audits = [];
   db.labels = [];
+  db.settled = [];
   db.synonyms = [];
   jira.labelUpdates = [];
   jira.comments = [];
@@ -187,5 +191,29 @@ describe('site synonyms (Settings → custom synonyms) count in a label fix', ()
     const ok = await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label' });
     expect(ok.refused).toBeUndefined();
     expect(db.answers[0].new_ingredients).toContain('**MARLO PASTE**');
+  });
+});
+
+describe('what an answer means for later print jobs of the product', () => {
+  beforeEach(() => void (db.market = 'US'));
+  it('"Not affected" is about this job only, unless the person says it covers later jobs', async () => {
+    addHold('US');
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'not_affected', reason: 'Old stock' });
+    expect(db.settled).toEqual([]);
+    addHold('US');
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'not_affected', reason: 'Wrong item', laterJobs: true });
+    expect(db.settled).toEqual([['chg-1', 'prd-harvest', 'peanut']]);
+    expect(db.answers.at(-1).reason).toBe('Wrong item (also for later print jobs of this product)');
+  });
+  it('rejecting the ingredient, or finishing the new label, settles the change for the product', async () => {
+    addHold('US');
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'reject', reason: 'Keep the soy nuts' });
+    expect(db.settled).toEqual([['chg-1', 'prd-harvest', '*']]);
+    db.settled = [];
+    addHold('US');
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label' });
+    expect(db.settled).toEqual([]);
+    await completeLabelUpdate(OWNER, 'hold-1');
+    expect(db.settled).toEqual([['chg-1', 'prd-harvest', '*']]);
   });
 });

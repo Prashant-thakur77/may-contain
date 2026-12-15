@@ -37,7 +37,8 @@ export interface Evidence {
   market?: string;
 }
 
-export type HoldState = 'open' | 'awaiting_label' | 'answered' | 'escalated';
+/** closed: the print job was deleted in Jira before anyone answered. */
+export type HoldState = 'open' | 'awaiting_label' | 'answered' | 'escalated' | 'closed';
 export type HoldKind = 'allergen' | 'unknown';
 export type AnswerChoice = 'change_label' | 'reject' | 'not_affected';
 
@@ -118,6 +119,10 @@ export interface AnswerPanel {
   scanUrl: string;
   canAnswer: boolean;
   enforced: boolean;
+  /** A print job May Contain does not know: the products to choose from. Absent when the job is linked. */
+  choose?: { id: string; name: string; gtin: string }[];
+  /** Not a print job at all (a Label update, say): there is nothing to check here. */
+  notPrintJob?: boolean;
   /** Where a backup owner is set (Settings), for holds with no owner. */
   settingsUrl?: string;
 }
@@ -165,7 +170,7 @@ export interface ChangePanel {
   confirmed?: { by: string; at: string };
   /** Why nothing was held, e.g. "No allergen change: cane sugar → cane sugar". */
   passReason?: string;
-  unscheduled?: { product: string; allergens: string[] }[];
+  unscheduled?: { product: string; allergens: string[]; atPrinter?: string[] }[];
   /** Products that use the changed ingredient but have no current label on file, so they were not checked. */
   unlabelled?: { product: string; printJobs: string[]; message: string }[];
   /** The note's sender, when the settings list trusted supplier domains. */

@@ -7,6 +7,7 @@ import * as api from '../api';
 import { Banner, errorText } from '../components/ui';
 import { Download } from '../components/icons';
 import { downloadText } from '../lib/download';
+import { LoadedItems } from './LoadedItems';
 
 type Nav = (path: string) => void;
 
@@ -61,6 +62,7 @@ export function ImportPage({ nav, initialKind }: { nav?: Nav; initialKind?: stri
       const r = await api.runImport(kind, csv);
       setResult(r);
       setPreview(null);
+      setLoads((n) => n + 1);
       setAnnounce(`Imported ${r.written} row${r.written === 1 ? '' : 's'}.`);
     } catch (x) {
       setErr(errorText(x));
@@ -68,6 +70,7 @@ export function ImportPage({ nav, initialKind }: { nav?: Nav; initialKind?: stri
       setBusy(false);
     }
   };
+  const [loads, setLoads] = useState(0); // bumps after each import, so the list below is read again
   const ready = preview && !preview.errors.length && checked === csv && preview.valid > 0;
 
   return (
@@ -244,6 +247,7 @@ export function ImportPage({ nav, initialKind }: { nav?: Nav; initialKind?: stri
           </Banner>
         </div>
       ) : null}
+      <LoadedItems key={loads} />
     </div>
   );
 }

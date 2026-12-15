@@ -145,6 +145,11 @@ export async function openPrintJobs(productId: string): Promise<PrintJobRow[]> {
   return query<PrintJobRow>("SELECT * FROM print_job WHERE product_id = ? AND status IN ('Draft', 'Ready', 'On hold')", [productId]);
 }
 
+/** Jobs already handed to the printer: too late to hold in Jira, so a person has to stop them. */
+export async function jobsAtPrinter(productId: string): Promise<PrintJobRow[]> {
+  return query<PrintJobRow>("SELECT * FROM print_job WHERE product_id = ? AND status = 'Sent to print'", [productId]);
+}
+
 export async function printJob(issueKey: string): Promise<PrintJobRow | null> {
   return (await query<PrintJobRow>('SELECT * FROM print_job WHERE issue_key = ?', [issueKey]))[0] ?? null;
 }
@@ -253,6 +258,85 @@ export async function insertHold(h: Omit<HoldRowDb, 'opened_at' | 'escalated_at'
   } catch (e: any) {
     if (/duplicate/i.test(String(e?.message ?? e)) || (await holdExists(h.change_id, h.issue_key, h.allergen).catch(() => false))) return false; // idempotent: same change + job + allergen
     throw e;
+  }
+}
+
+// ---------- questions a product still carries ----------
+
+export interface PendingRow {
+  id: string;
+  change_id: string;
+  request_key: string;
+  product_id: string;
+  allergen: string;
+  kind: string;
+  market: string;
+  evidence_json: string;
+  created_at: string;
+  settled_at: string | null;
+}
+
+/** Record (or refresh) a question on a product. A settled one stays settled. */
+export async function savePending(q: Omit<PendingRow, 'id' | 'created_at' | 'settled_at'>) {
+  const n = await exec('UPDATE pending_question SET evidence_json = ?, kind = ?, market = ? WHERE change_id = ? AND product_id = ? AND allergen = ?', [q.evidence_json, q.kind, q.market, q.change_id, q.product_id, q.allergen]);
+  if (n) return;
+  const exists = () => query('SELECT id FROM pending_question WHERE change_id = ? AND product_id = ? AND allergen = ?', [q.change_id, q.product_id, q.allergen]);
+  if ((await exists()).length) return;
+  try {
+    await exec('INSERT INTO pending_question (id, change_id, request_key, product_id, allergen, kind, market, evidence_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [newId('pq'), q.change_id, q.request_key, q.product_id, q.allergen, q.kind, q.market, q.evidence_json, toSqlDate()]);
+  } catch (e) {
+    if (!(await exists()).length) throw e;
+  }
+}
+
+/** A corrected or repeated read no longer raises these: drop the change's unsettled questions that are not in `keep`. */
+export async function dropStalePending(changeId: string, keep: { product_id: string; allergen: string }[]) {
+  const have = await query<PendingRow>('SELECT * FROM pending_question WHERE change_id = ? AND settled_at IS NULL', [changeId]);
+  for (const r of have) if (!keep.some((k) => k.product_id === r.product_id && k.allergen === r.allergen)) await exec('DELETE FROM pending_question WHERE id = ?', [r.id]);
+}
+
+export async function unsettledPending(productId?: string): Promise<PendingRow[]> {
+  return productId
+    ? query<PendingRow>('SELECT * FROM pending_question WHERE settled_at IS NULL AND product_id = ? ORDER BY created_at, id', [productId])
+    : query<PendingRow>('SELECT * FROM pending_question WHERE settled_at IS NULL ORDER BY created_at, id');
+}
+
+/** A person decided for the product, not only for one job (one allergen, or the whole change). */
+export async function settlePending(changeId: string, productId: string, allergen?: string) {
+  await exec(`UPDATE pending_question SET settled_at = ? WHERE change_id = ? AND product_id = ? AND settled_at IS NULL${allergen ? ' AND allergen = ?' : ''}`, [toSqlDate(), changeId, productId, ...(allergen ? [allergen] : [])]);
+}
+
+export async function unsettlePending(changeId: string, productId: string, allergen: string) {
+  await exec('UPDATE pending_question SET settled_at = NULL WHERE change_id = ? AND product_id = ? AND allergen = ?', [changeId, productId, allergen]);
+}
+
+// ---------- taking one item out ----------
+
+export async function deletePrintJob(issueKey: string) {
+  await exec('DELETE FROM print_job WHERE issue_key = ?', [issueKey]);
+}
+
+export async function deleteLabelFix(issueKey: string) {
+  await exec("DELETE FROM label_fix WHERE issue_key = ? AND state <> 'done'", [issueKey]);
+}
+
+/** Deletes an ingredient no recipe uses. Returns false when one does (checked again in the statement itself). */
+export async function deleteIngredient(id: string): Promise<boolean> {
+  if ((await query('SELECT recipe_id FROM recipe_line WHERE ingredient_id = ? LIMIT 1', [id])).length) return false;
+  await exec('DELETE FROM ingredient WHERE id = ? AND NOT EXISTS (SELECT 1 FROM recipe_line WHERE ingredient_id = ?)', [id, id]);
+  await exec('DELETE FROM statement_review WHERE ingredient_id = ?', [id]);
+  return true;
+}
+
+/** Deletes a product with its recipe, labels and register entry. Holds, answers and the audit trail stay. */
+export async function deleteProduct(id: string) {
+  const p = await product(id);
+  if (!p) return;
+  for (const t of ['print_job', 'label_register', 'label_version', 'label_fix', 'pending_question']) await exec(`DELETE FROM ${t} WHERE product_id = ?`, [id]);
+  await exec('DELETE FROM product WHERE id = ?', [id]);
+  if (p.recipe_id && !(await query('SELECT id FROM product WHERE recipe_id = ? LIMIT 1', [p.recipe_id])).length) {
+    await exec('DELETE FROM recipe_line WHERE recipe_id = ?', [p.recipe_id]);
+    await exec('DELETE FROM recipe WHERE id = ?', [p.recipe_id]);
   }
 }
 
@@ -426,7 +510,7 @@ export async function auditBetween(from: string, to: string) {
 
 // ---------- demo removal ----------
 
-export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix'];
+export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix', 'pending_question'];
 
 // Rows a user imported carry "-imp-" in their ids (src/shared/importCsv.ts); demo and film rows never do.
 const DEMO = (col: string) => `(${col} IS NULL OR ${col} NOT LIKE '%-imp-%')`;
@@ -440,11 +524,12 @@ export function demoRowStatements(scope: 'all' | 'keepProjects', requests: strin
   ];
   if (scope === 'all') {
     // The projects are deleted, so every print job, request, hold, packet check and label fix in them goes too.
-    for (const t of ['print_job', 'supplier_change', 'hold', 'packet_check', 'label_fix']) out.push({ sql: `DELETE FROM ${t}`, params: [] });
+    for (const t of ['print_job', 'supplier_change', 'hold', 'packet_check', 'label_fix', 'pending_question']) out.push({ sql: `DELETE FROM ${t}`, params: [] });
   } else {
     out.push({ sql: `DELETE FROM print_job WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM hold WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM label_fix WHERE ${DEMO('product_id')}`, params: [] });
+    out.push({ sql: `DELETE FROM pending_question WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM packet_check WHERE ${DEMO('label_version_id')}`, params: [] });
     for (let i = 0; i < requests.length; i += 100) {
       const part = requests.slice(i, i + 100);

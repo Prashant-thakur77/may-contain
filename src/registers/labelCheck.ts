@@ -3,7 +3,7 @@
 import { analyze } from '@may-contain/rules';
 import * as repo from '../db/repo';
 import { loadSiteData } from './data';
-import { analyzeOptions, keepPal, labelCheck, palRegister, printedStyle, proofCheck, recipeOf } from '../shared/registers';
+import { analyzeOptions, keepPal, labelCheck, palRegister, printedStyle, proofCheck, recipeOf, withAnnounced } from '../shared/registers';
 import { declaresByEmphasis, emphasizeAllergens } from '@may-contain/rules';
 import { pdfText, PDF_MAX_PAGES } from '../pipeline/pdf';
 import type { LabelCheckView, PalRegisterView } from '../shared/registerTypes';
@@ -88,6 +88,7 @@ export async function openLabelFix(accountId: string, productId: string) {
       summary: `Label update: ${row.product} (label check)`,
       description: adf(
         `The May Contain label check compared label v${row.labelVersion} of ${row.product} with today's recipe.`,
+        ...(row.fromNotes ?? []).map((n) => `The recipe includes supplier note ${n.requestKey} (${n.summary}).`),
         ...findings.map((f) => `${f.severity === 'red' ? 'Must fix' : 'Check'}: ${f.message}${f.matched.length ? ` Matched: ${f.matched.map((x) => `${x.words}${x.ingredient ? ` (${x.ingredient})` : ''}`).join('; ')}.` : ''} Rule ${f.ruleId}, source: ${f.citation.label}.`),
         `Printed Contains line: ${row.containsLine || '(none)'}`,
         ...(declaresByEmphasis(data.market)
@@ -118,7 +119,9 @@ export async function completeLabelFix(accountId: string | null, issueKey: strin
   const data = await loadSiteData();
   const prod = data.products.find((p) => p.id === fix.product_id);
   if (old && prod && old.status === 'current') {
-    const recipe = recipeOf(data, prod).text;
+    // Supplier changes this label was found not to declare are part of the recipe it now prints.
+    const ahead = withAnnounced(data, prod.id);
+    const recipe = recipeOf(ahead.data, prod).text;
     const recipeAllergens = analyze(recipe, analyzeOptions(data)).allergens;
     const id = `${old.id.replace(/-v\d+$/, '')}-v${old.version + 1}`;
     // EU and UK declare by emphasis in the list: the label gets no Contains line (the stored fix is the market's note).
@@ -126,6 +129,11 @@ export async function completeLabelFix(accountId: string | null, issueKey: strin
     const containsLine = emphasis || !fix.contains_line.trim() ? '' : printedStyle(fix.contains_line);
     await repo.upsertLabel({ ...old, id, version: old.version + 1, ingredients_text: recipe, contains_line: containsLine, pal_line: keepPal(old.pal_line, recipeAllergens, data.market), status: 'current', issue_key: issueKey });
     await repo.setLabelStatus(old.id, 'retired');
+    for (const n of ahead.notes) {
+      const ing = await repo.ingredient(n.ingredientId);
+      if (ing) await repo.upsertIngredient({ ...ing, label_text: n.ingredientAfter, allergens_json: JSON.stringify(analyze(n.ingredientAfter, analyzeOptions(data)).allergens), unknowns_json: '[]' } as any);
+      await repo.settlePending(n.changeId, prod.id);
+    }
     for (const j of data.printJobs.filter((x) => x.productId === prod.id && ['Draft', 'Ready', 'On hold'].includes(x.status))) await repo.setPrintJob(j.issueKey, { label_version_id: id });
     await comment(issueKey, `Label v${old.version + 1} is now current for ${prod.name}. ${emphasis ? 'No Contains line: allergens are emphasised in the ingredient list.' : `Contains line: ${containsLine}`}`).catch(() => undefined);
   }

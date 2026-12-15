@@ -41,7 +41,7 @@ async function optionsFor(market: Market): Promise<AnalyzeOptions & { market: Ma
   return { ...(await ruleOptions()), market };
 }
 
-export async function answerHold(accountId: string, input: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; ingredients?: string; precautionary?: string }): Promise<AnswerResult> {
+export async function answerHold(accountId: string, input: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; ingredients?: string; precautionary?: string; laterJobs?: boolean }): Promise<AnswerResult> {
   const h = await repo.hold(input.holdId);
   if (!h) throw new UserError('not_found', 'That question no longer exists.');
   if (!OPEN_STATES.includes(h.state) || h.state === 'awaiting_label') throw new UserError('closed', 'This question already has an answer. Re-open it to answer again.');
@@ -102,15 +102,19 @@ export async function answerHold(accountId: string, input: { holdId: string; cho
       await repo.insertAnswer({ hold_id: s.id, account: accountId, choice: how === 'override' ? 'override' : 'reject', reason });
       await repo.updateHold(s.id, { state: 'answered', answered: true });
     }
+    await repo.settlePending(h.change_id, h.product_id); // the recipe stays as it was, so later jobs are not asked
     const demo = (await loadManifest())?.mode !== 'own' && (await repo.product(h.product_id).then((p) => !!p && !p.id.includes('-imp-')));
     await publicReply(ev.requestKey, `${demo ? 'Hartwell Bakehouse' : 'We'} cannot accept this change (${ev.summary ?? 'ingredient change'}): ${reason}. Please keep supplying the current specification or contact our QA team.`);
     await comment(h.issue_key, `${who.displayName} rejected the ingredient change from ${ev.requestKey}: ${reason}. The job prints on the current recipe.`);
     await maybeRelease(h.issue_key);
   } else if (input.choice === 'not_affected') {
     if (!reason) throw new UserError('reason_required', 'A reason is required for "Not affected"; it is kept for audit.');
-    await repo.insertAnswer({ hold_id: h.id, account: accountId, choice: how === 'override' ? 'override' : 'not_affected', reason });
+    // The answer is about this job. Later jobs of the product are asked again unless the person says otherwise.
+    const scope = input.laterJobs ? ' (also for later print jobs of this product)' : '';
+    await repo.insertAnswer({ hold_id: h.id, account: accountId, choice: how === 'override' ? 'override' : 'not_affected', reason: `${reason}${scope}` });
     await repo.updateHold(h.id, { state: 'answered', answered: true });
-    await comment(h.issue_key, `${who.displayName} answered: not affected. Reason: ${reason}`);
+    if (input.laterJobs) await repo.settlePending(h.change_id, h.product_id, h.allergen);
+    await comment(h.issue_key, `${who.displayName} answered: not affected${scope}. Reason: ${reason}`);
     await maybeRelease(h.issue_key);
   } else {
     throw new UserError('bad_choice', 'Unknown answer.');
@@ -136,6 +140,7 @@ export async function completeLabelUpdate(accountId: string, holdId: string, opt
     await repo.upsertLabel({ ...old, id, version: old.version + 1, ingredients_text: emphasised ? parseEmphasis(emphasised).text : (ev.recipeAfter ?? old.ingredients_text), contains_line: containsLine, status: 'current', issue_key: h.label_update_key });
     await repo.setLabelStatus(old.id, 'retired');
     await repo.setPrintJob(h.issue_key, { label_version_id: id });
+    await repo.settlePending(h.change_id, h.product_id); // the new label answers this change for later jobs too
     // The recipe now uses the new ingredient text
     if (ev.ingredientId && ev.ingredientAfter) {
       const ing = await repo.ingredient(ev.ingredientId);
@@ -159,6 +164,7 @@ export async function reopenHold(accountId: string, holdId: string, reason: stri
   await authorize(h, accountId);
   await repo.insertAnswer({ hold_id: h.id, account: accountId, choice: 'reopen', reason });
   await repo.updateHold(h.id, { state: 'open', reopened: true });
+  await repo.unsettlePending(h.change_id, h.product_id, h.allergen);
   await syncHoldProperty(h.issue_key);
   const job = await repo.printJob(h.issue_key);
   if (job && job.status !== 'On hold' && (await transitionTo(h.issue_key, 'On hold'))) await repo.setPrintJob(h.issue_key, { status: 'On hold' });

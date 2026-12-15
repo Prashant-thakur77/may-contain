@@ -25,7 +25,8 @@ import { loadSiteData } from '../registers/data';
 import { allergenMatrix, questionnaire } from '../shared/registers';
 import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry, checkProof } from '../registers/labelCheck';
 import { getAudit } from '../registers/audit';
-import { previewImport, runImport } from '../registers/importer';
+import { previewImport, runImport, getInventory, removeItem } from '../registers/importer';
+import { linkChoices, linkPrintJob } from '../printJobs';
 import { getRecallWatch, checkRecallNotice, requestFromRecall } from '../registers/recallWatch';
 import { getStatements, saveStatementDates, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from '../registers/statements';
 
@@ -162,7 +163,8 @@ define('getAnswerPanel', async (p, ctx) => {
   const job = await repo.printJob(issueKey);
   const urls = await appUrls();
   if (!job) {
-    return { job: { issueKey, status: await issueStatus(issueKey).catch(() => ''), product: '', gtin: '', labelVersion: 0 }, label: { ingredients: '', containsLine: '', palLine: '' }, holds: [], history: [], scanUrl: urls.scan, canAnswer: false, enforced: await enforced() };
+    const choose = await linkChoices(issueKey);
+    return { ...(choose ? { choose } : { notPrintJob: true }), job: { issueKey, status: await issueStatus(issueKey).catch(() => ''), product: '', gtin: '', labelVersion: 0 }, label: { ingredients: '', containsLine: '', palLine: '' }, holds: [], history: [], scanUrl: urls.scan, canAnswer: false, enforced: await enforced() };
   }
   const label = await repo.labelById(job.label_version_id);
   const prod = await repo.product(job.product_id);
@@ -182,6 +184,7 @@ define('getAnswerPanel', async (p, ctx) => {
   };
 });
 define('answerHold', async (p, ctx) => answerHold(ctx.accountId, p));
+define('linkPrintJob', async (p, ctx) => linkPrintJob(ctx.accountId, p.issueKey, p.productId));
 define('completeLabelUpdate', async (p, ctx) => completeLabelUpdate(ctx.accountId, p.holdId));
 define('reopenHold', async (p, ctx) => reopenHold(ctx.accountId, p.holdId, p.reason));
 
@@ -214,7 +217,7 @@ define('getGlance', async (p, ctx) => {
   const issueKey = await issueFor(p, ctx);
   const urls = await appUrls();
   const job = await repo.printJob(issueKey);
-  if (!job) return { status: 'none', text: 'Not a May Contain print job', scanUrl: urls.scan };
+  if (!job) return (await linkChoices(issueKey)) ? { status: 'held', text: 'Choose the product this job prints', scanUrl: urls.scan } : { status: 'none', text: 'Not a May Contain print job', scanUrl: urls.scan };
   const prod = await repo.product(job.product_id);
   const scanUrl = `${urls.scan}?gtin=${prod?.gtin ?? ''}&job=${issueKey}`;
   const open = (await repo.holdsForIssue(issueKey)).filter((h) => OPEN_STATES.includes(h.state));
@@ -362,5 +365,7 @@ define('markReconfirmed', async (p, ctx) => markReconfirmed(ctx.accountId, Strin
 define('whatIf', async (p) => whatIfPreview(p));
 define('previewImport', async (p, ctx) => previewImport(ctx.accountId, p.kind, p.csv));
 define('runImport', async (p, ctx) => runImport(ctx.accountId, p.kind, p.csv));
+define('getInventory', async (_p, ctx) => getInventory(ctx.accountId));
+define('removeItem', async (p, ctx) => removeItem(ctx.accountId, p.kind, p.id));
 
 export const handler = resolver.getDefinitions();

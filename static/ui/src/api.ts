@@ -26,6 +26,8 @@ import type {
   AuditView,
   ProofView,
   ImportKind,
+  InventoryKind,
+  InventoryView,
   ImportPreview,
   ImportResult,
   LabelCheckView,
@@ -96,7 +98,9 @@ export const answerHold = (p: {
   containsLine?: string;
   ingredients?: string;
   precautionary?: string;
+  laterJobs?: boolean;
 }) => call<AnswerResult>('answerHold', p);
+export const linkPrintJob = (issueKey: string, productId: string) => call<{ held: number }>('linkPrintJob', { issueKey, productId });
 export const completeLabelUpdate = (holdId: string) => call<unknown>('completeLabelUpdate', { holdId });
 export const reopenHold = (holdId: string, reason: string) => call<unknown>('reopenHold', { holdId, reason });
 
@@ -162,6 +166,8 @@ export const requestFromRecall = (p: { ingredientId: string; recallNumber: strin
 // Import
 export const previewImport = (kind: ImportKind, csv: string) => call<ImportPreview>('previewImport', { kind, csv });
 export const runImport = (kind: ImportKind, csv: string) => call<ImportResult>('runImport', { kind, csv });
+export const getInventory = () => call<InventoryView>('getInventory');
+export const removeItem = (kind: InventoryKind, id: string) => call<InventoryView>('removeItem', { kind, id });
 
 export const api = {
   getStart,
@@ -214,4 +220,7 @@ export const api = {
   requestFromRecall,
   previewImport,
   runImport,
+  getInventory,
+  removeItem,
+  linkPrintJob,
 };

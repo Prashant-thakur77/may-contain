@@ -8,6 +8,8 @@ const st = vi.hoisted(() => ({
   updates: [] as any[],
   events: [] as { stage: string; payload: any }[],
   holds: [] as any[],
+  pending: [] as any[],
+  atPrinter: {} as Record<string, any[]>,
   labels: {} as Record<string, any>,
   jobs: {} as Record<string, any[]>,
   comments: [] as { key: string; text: string }[],
@@ -44,6 +46,9 @@ vi.mock('../src/db/repo', async () => {
         const i = INGREDIENTS.find((x) => x.id === id)!;
         return { id: i.id, label_text: i.label };
       }),
+    savePending: async (q: any) => void st.pending.push(q),
+    dropStalePending: async () => undefined,
+    jobsAtPrinter: async (productId: string) => st.atPrinter[productId] ?? [],
     openPrintJobs: async (productId: string) => st.jobs[productId] ?? [],
     insertHold: async (h: any) => (st.holds.push(h), true),
     setPrintJob: async () => undefined,
@@ -84,6 +89,8 @@ beforeEach(() => {
   st.updates = [];
   st.events = [];
   st.holds = [];
+  st.pending = [];
+  st.atPrinter = {};
   st.labels = {};
   st.jobs = {};
   st.comments = [];
@@ -156,5 +163,29 @@ describe('a hold with no owner', () => {
     expect(c).toMatch(/No owner found: set a backup in Settings\. Until then any Jira admin can answer it/);
     expect(c).not.toMatch(/Asking Nobody/);
     expect(noOwner(st.holds[0], JSON.parse(st.holds[0].evidence_json))).toBe(true);
+  });
+});
+
+describe('a change with nothing to hold yet', () => {
+  beforeEach(() => {
+    st.labels['prd-harvest'] = label('prd-harvest', 'owner-1');
+    st.labels['prd-honeyoat'] = label('prd-honeyoat', 'owner-1');
+  });
+
+  it('keeps the question on each product, so a later print job is asked', async () => {
+    await processChange('chg-1');
+    expect(st.holds).toHaveLength(0);
+    expect(new Set(st.pending.map((q) => `${q.product_id}:${q.allergen}`))).toEqual(new Set(['prd-harvest:peanut', 'prd-honeyoat:peanut']));
+    expect(JSON.parse(st.pending[0].evidence_json)).toMatchObject({ requestKey: 'SUP-1', labelVersionId: expect.stringMatching(/^lbl-/) });
+    expect(JSON.parse(st.change.result_json).passReason).toMatch(/a print job added before that is held$/);
+  });
+
+  it('a job already at the printer cannot be held: the job and its label owner are told to stop it', async () => {
+    st.atPrinter['prd-harvest'] = [{ issue_key: 'LP-1', issue_id: '1', status: 'Sent to print' }];
+    await processChange('chg-1');
+    expect(st.holds).toHaveLength(0);
+    expect(st.comments.find((c) => c.key === 'LP-1')?.text).toMatch(/Already sent to print: May Contain cannot hold this job.*Stop the print run/);
+    expect(st.notified).toEqual([['owner-1']]);
+    expect(JSON.parse(st.change.result_json).unscheduled.find((u: any) => u.product === 'Harvest Crunch Cookies').atPrinter).toEqual(['LP-1']);
   });
 });

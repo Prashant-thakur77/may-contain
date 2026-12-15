@@ -89,6 +89,7 @@ modules:
       events:
         - avi:jira:created:issue
         - avi:jira:updated:issue
+        - avi:jira:deleted:issue
       filter:
         ignoreSelf: true
         # Only the Supplier changes and Label print projects matter; the handler checks again. Fails open:

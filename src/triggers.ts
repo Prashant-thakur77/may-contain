@@ -5,6 +5,8 @@ import { changeQueue, cloudId } from './pipeline/process';
 import { completeLabelUpdate } from './answers';
 import { loadManifest } from './demo/manifest';
 import { supKey, lpKey } from './demo/jiraSetup';
+import { onIssueDeleted } from './printJobs';
+import { UNPRINTED } from './pipeline/hold';
 import { completeLabelFix } from './registers/labelCheck';
 
 export async function handleIssueEvent(event: any, context: any) {
@@ -16,6 +18,11 @@ export async function handleIssueEvent(event: any, context: any) {
   const project = issue.fields?.project?.key;
   if (event.eventType === 'avi:jira:created:issue') {
     const m = await loadManifest();
+    if (project === lpKey(m) && m?.lp) {
+      // Someone made a print job by hand: the consumer links it to its product and asks what is still open.
+      await changeQueue().push({ body: { printJobKey: key } });
+      return;
+    }
     if (project !== supKey(m)) return;
     if (m?.requests.includes(key)) return; // created by the in-app send, already queued
     if (await repo.changeByRequest(key)) return;
@@ -25,13 +32,22 @@ export async function handleIssueEvent(event: any, context: any) {
     await changeQueue().push({ body: { intakeKey: key, by: event.user?.accountId ?? event.atlassianId ?? null } });
     return;
   }
+  if (event.eventType === 'avi:jira:deleted:issue') {
+    await onIssueDeleted(key, event.user?.accountId ?? event.atlassianId ?? null);
+    return;
+  }
   if (event.eventType === 'avi:jira:updated:issue') {
     // A print job moved in Jira (printed, sent, back to draft): keep the app's copy in step, so a printed job
     // is never held again.
     const moved = (event.changelog?.items ?? []).find((i: any) => i.field === 'status');
     if (moved?.toString && project === lpKey(await loadManifest())) {
       const job = await repo.printJob(key).catch(() => null);
-      if (job && job.status !== moved.toString) await repo.setPrintJob(key, { status: String(moved.toString) });
+      const to = String(moved.toString);
+      if (job && job.status !== to) {
+        await repo.setPrintJob(key, { status: to });
+        // Back from the printer to print again: changes that came meanwhile still count.
+        if (UNPRINTED.includes(to) && !UNPRINTED.includes(job.status)) await changeQueue().push({ body: { printJobKey: key } });
+      }
     }
     const toDone = (event.changelog?.items ?? []).some((i: any) => i.field === 'status' && /done/i.test(i.toString ?? ''));
     if (!toDone) return;

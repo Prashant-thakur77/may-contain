@@ -22,6 +22,9 @@ export const MIGRATIONS: [string, string][] = [
   ['v017_label_fix', `CREATE TABLE IF NOT EXISTS label_fix (id VARCHAR(64) PRIMARY KEY, product_id VARCHAR(64), label_version_id VARCHAR(64), issue_key VARCHAR(32), contains_line VARCHAR(512), findings_json MEDIUMTEXT, state VARCHAR(16), created_by VARCHAR(128), created_at DATETIME, done_at DATETIME NULL, INDEX idx_lf_product (product_id), INDEX idx_lf_issue (issue_key))`],
   // EU and UK label fixes: the new ingredient list with each allergen emphasised (longer than a Contains line)
   ['v018_answer_ingredients', `ALTER TABLE answer ADD COLUMN new_ingredients MEDIUMTEXT NULL`],
+  // What a supplier change puts on a product that its printed label does not declare. It outlives the print jobs
+  // that were open that day, so a job added or re-opened later is asked the same question (src/pipeline/hold.ts).
+  ['v019_pending_question', `CREATE TABLE IF NOT EXISTS pending_question (id VARCHAR(64) PRIMARY KEY, change_id VARCHAR(64), request_key VARCHAR(32), product_id VARCHAR(64), allergen VARCHAR(32), kind VARCHAR(16), market VARCHAR(8), evidence_json MEDIUMTEXT, created_at DATETIME, settled_at DATETIME NULL, UNIQUE KEY uq_pending (change_id, product_id, allergen), INDEX idx_pending_product (product_id))`],
 ];
 
 // Tables the insert-only rule covers.
