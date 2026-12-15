@@ -3,6 +3,8 @@ import Logo from './Logo.astro';
 import { PAGES, INSTALL } from '../lib/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// never point the main button at the page it is on
+const cta = !INSTALL.released && path === INSTALL.href ? { href: '/try-it', label: 'How to try it' } : INSTALL;
 ---
 <header class="topbar" style="view-transition-name: topbar">
   <nav class="plates" aria-hidden="true">
@@ -17,7 +19,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <nav class="main" aria-label="Main">
       {PAGES.slice(1).map((p) => <a href={p.href} aria-current={isCurrent(p.href) ? 'page' : undefined}>{p.short}</a>)}
     </nav>
-    <a class="pill" href={INSTALL.href}>{INSTALL.label} <span aria-hidden="true">→</span></a>
+    <a class="pill" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a>
   </div>
 </header>
 <style>

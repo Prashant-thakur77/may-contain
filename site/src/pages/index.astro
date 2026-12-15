@@ -15,6 +15,15 @@ const FEATURES = [
   { k: 'Vague', h: 'Vague ingredients are asked about', p: '“Natural flavouring” is never passed quietly. It becomes a question for the supplier about the sub-ingredients.', img: '/screens/change-unknown.webp', w: 792, hh: 1186 },
   { k: 'Proof', h: 'Every number on the record', p: 'The results page in Jira shows each evaluation, the method, and where the rules still miss.', img: '/screens/results.webp', w: 1280, hh: 3101 },
 ];
+// The rest of the app, set like the panel on a packet. Chapter numbers match the In Jira page.
+const ALSO = [
+  { h: 'Label check', p: 'Every current label against today’s recipe: Contains line, “may contain” line and free-from claims, red, amber or green.', ch: 7 },
+  { h: 'Proof check', p: 'The printer’s proof against the approved label and today’s recipe, before anyone signs it off.', ch: 8 },
+  { h: 'Allergen matrix', p: 'Products and raw materials by allergen, each cell with its reason, and a questionnaire for customers.', ch: 9 },
+  { h: 'Supplier statements', p: 'When each statement is due, a reconfirmation request to the supplier, and a preview of a supplier switch.', ch: 10 },
+  { h: 'Audit record', p: 'Each change and decision for a date range: the quotes, the rule, who answered, when and why.', ch: 11 },
+  { h: 'Import', p: 'Your own ingredients, products, recipes and labels from CSV, every row checked before anything is written.', ch: 12 },
+];
 ---
 <Base title="May Contain" description="A Jira app that holds a food label's print job when a supplier change adds an allergen, and asks one person one question." plate="var(--plate-k)">
   <section class="hero" aria-labelledby="hero-title">
@@ -141,6 +150,26 @@ const FEATURES = [
     </div>
   </section>
 
+  <section class="section also" aria-labelledby="also-title">
+    <div class="wrap also-grid">
+      <div class="also-copy">
+        <p class="label">Around the hold</p>
+        <h2 id="also-title">The rest of the label work, in the same app.</h2>
+        <p class="lead">The hold is the moment that matters. These keep the labels right on every other day.</p>
+      </div>
+      <div class="panel-box" role="group" aria-labelledby="also-panel-t">
+        <p class="panel-t packet" id="also-panel-t">Also in the app</p>
+        <p class="panel-sub">Six pages in Jira · demo data included</p>
+        <ul>
+          {ALSO.map((a) => (
+            <li><a href={`/in-jira#ch-${a.ch}`}><span class="an">{a.h}</span><span class="ap">{a.p}</span><span class="ag" aria-hidden="true">→</span></a></li>
+          ))}
+        </ul>
+        <p class="panel-foot">Checks allergen declarations only, not the rest of labelling law.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section tools" aria-labelledby="tools-title">
     <div class="wrap">
       <p class="label">Free tools, no sign-in</p>
@@ -253,6 +282,23 @@ const FEATURES = [
   .proof h2 { max-width: 22ch; margin-bottom: clamp(32px, 4vw, 56px); }
   .proof .stats b { color: var(--ink); }
 
+  .also-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+  .also-copy { position: sticky; top: 100px; }
+  .also-copy h2 { margin: 10px 0 20px; max-width: 14ch; }
+  .panel-box { border: 3px solid var(--ink); background: var(--paper-raised); padding: 12px 16px 14px; }
+  .panel-t { font-size: clamp(34px, 3.6vw, 52px); line-height: 1; margin: 0; }
+  .panel-sub { margin: 4px 0 0; padding-bottom: 8px; border-bottom: 10px solid var(--ink); font-size: 14px; }
+  .panel-box ul { list-style: none; margin: 0; padding: 0; }
+  .panel-box li { border-bottom: 1px solid var(--ink); }
+  .panel-box li:last-child { border-bottom: 5px solid var(--ink); }
+  .panel-box li a { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 24px; gap: 4px 20px; align-items: baseline; padding: 12px 0; text-decoration: none; }
+  .panel-box .an { font-weight: 800; font-size: 17px; }
+  .panel-box .ap { color: var(--ink-quiet); font-size: 15px; }
+  .panel-box .ag { transition: transform var(--t-ui) var(--e-press); }
+  .panel-box li a:hover .an, .panel-box li a:focus-visible .an { text-decoration: underline; text-underline-offset: 3px; }
+  .panel-box li a:hover .ag { transform: translateX(5px); }
+  .panel-foot { margin: 8px 0 0; font-size: 13px; color: var(--ink-quiet); }
+  @media (max-width: 860px) { .also-grid { grid-template-columns: 1fr; } .also-copy { position: static; } .panel-box li a { grid-template-columns: minmax(0, 1fr) 20px; } .panel-box .ap { grid-column: 1; } .panel-box .ag { grid-row: 1; grid-column: 2; } }
   .tools .lead { margin: 18px 0 36px; }
   .tool-grid { list-style: none; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
   .tool-grid li { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }

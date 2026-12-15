@@ -12,17 +12,23 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
   { k: 'Guard', h: 'Send to print waits for the answer', p: ['A workflow validator blocks the print job while a question is open and names the person who must answer. A yes opens a linked Label update; the job stays held until it is done.'], shots: [S('judge-4-label-update', 792, 916, 'The answer panel after choosing to change the label, with the linked label update.'), S('judge-5-released', 792, 964, 'The print job released after the label update was completed.')] },
   { k: 'Queue', h: 'Every held job on one page, live', p: ['Labels on hold lists each held job with the evidence and the owner, updated live. Filter by line, supplier or allergen. Overdue questions go to the backup owner.'], shots: [S('holds-busy', 1280, 1428, 'The Labels on hold page with several held print jobs and their evidence.')] },
   { k: 'Glance', h: 'Visible from the issue at a glance', p: ['A glance on the print job shows the hold and who must answer, before anyone opens the panel.'], shots: [S('glance-held', 392, 152, 'The issue glance showing the print job is on hold.')] },
+  { k: 'Label check', h: 'Every current label against today’s recipe', p: ['One button checks each current label: the Contains line, the “may contain” line and any free-from claim. Each label comes back red, amber or green, and each finding shows the matched words, the ingredient they came from, the rule and its source.', 'A red row opens a Label update. A “may contain” line needs a reason on record, and it is never accepted in place of an ingredient that is in the recipe.'], shots: [S('label-check', 1560, 1230, 'Label check: Cocoa Crunch Bars flagged because the recipe has barley malt and the label claims gluten-free, with the rule and its source.')] },
+  { k: 'Proof check', h: 'The printer’s proof, before you sign it off', p: ['Upload a proof PDF with a text layer, or paste its text. The ingredient list, the Contains line and the “may contain” line are compared with the approved label and with today’s recipe.', 'It covers allergen declarations only, not the rest of the artwork.'], shots: [S('proof-check', 1560, 1140, 'Proof check: a proof for Harvest Crunch Cookies whose Contains line is missing milk.')] },
+  { k: 'Matrix', h: 'What each product contains, cell by cell', p: ['Products and raw materials against each allergen: contains, may contain, or needs a breakdown from the supplier. Every cell opens the reason: the words, the ingredient, the supplier item and the rule.', 'Each product has a customer questionnaire, ready to print or download as CSV. It says plainly that “not in recipe” is not a free-from claim.'], shots: [S('matrix', 1560, 1230, 'Allergen matrix with the Maple Pecan Bars tree nut cell open, showing pecans in Calder item CAL-460.'), S('questionnaire', 1560, 1140, 'Customer questionnaire for Maple Pecan Bars, one row per allergen with the evidence and rule.')] },
+  { k: 'Statements', h: 'Supplier statements that do not go stale', p: ['Each ingredient keeps the date of its supplier statement and when to ask again. Overdue ones come first. “Request reconfirmation” opens a request on the supplier desk, and the reply is checked like any other supplier note.', 'Before switching supplier, paste the new supplier’s statement to see which labels would change. Nothing is created.'], shots: [S('statements', 1560, 1140, 'Supplier statements: one overdue, one due within 30 days, each with a Request reconfirmation button.'), S('what-if', 1560, 423, 'What-if: switching roasted soy nuts to roasted peanuts would change the Contains line on Harvest Crunch Cookies and Honey Oat Bars.')] },
+  { k: 'Audit record', h: 'A record your auditor can read', p: ['For any date range: each supplier change with the fields read and their quotes, the rule and source, the holds, who answered, when and why, the Label update and when the job was released. Download it as CSV or print it.'], shots: [S('audit', 1560, 1230, 'Audit record for one supplier change from Calder Ingredients, with every field quoted from the note.')] },
+  { k: 'Import', h: 'Bring your own recipes', p: ['Ingredients, products, recipes and labels come in from CSV templates. Every row is checked first, with the row, the column and the problem, and nothing is written until the file is clean. Then the label check runs on your own data.'], shots: [S('import', 1560, 441, 'Import check result: three problems listed by row and column, and nothing written.')] },
   { k: 'Settings', h: 'Your market, your policy, your backups', p: ['Choose the market (US, EU, UK, Canada, Australia and New Zealand), whether refined oils are declared, backup owners per line, the escalation time, and your own synonyms for the rule table.'], shots: [S('settings', 913, 2423, 'The settings page: market, refined oil policy, backup owners and custom synonyms.')] },
   { k: 'Results', h: 'The evaluation, inside the app', p: ['The results page shows every evaluation with its method and its misses, and can re-run the rules on your own labels.'], shots: [S('results', 1280, 3101, 'The results page showing the evaluation tables.')] },
 ];
 ---
-<Base title="In Jira" description="Every screen a label coordinator uses, inside Jira: the change panel, the answer panel, the print guard, Labels on hold, settings and results." plate="var(--plate-m)" job="JIRA · 8 SURFACES">
-  <PageHead motif="tag" word="In Jira." sub="Every screen a label coordinator uses." small="Real captures from the app" label="In Jira"
+<Base title="In Jira" description="Every screen a label coordinator uses, inside Jira: the change panel, the answer panel, the print guard, Labels on hold, the label check, the allergen matrix, supplier statements, the audit record, import, settings and results." plate="var(--plate-m)" job={`JIRA · ${CHAPTERS.length + 1} CHAPTERS`}>
+  <PageHead motif="tag" word="In Jira." sub="Every screen a label coordinator uses." small="The app’s own screens, on demo data" label="In Jira"
     lead="May Contain lives where supplier requests and print jobs already are: Jira, Jira Service Management and Assets. Nothing new to log in to." />
 
   <nav class="wrap chapter-index" aria-label="Chapters">
     {CHAPTERS.map((c, i) => <a href={`#ch-${i + 1}`}><span class="dots">{String(i + 1).padStart(2, '0')}</span> {c.k}</a>)}
-    <a href="#ch-rovo"><span class="dots">09</span> Rovo</a>
+    <a href="#ch-rovo"><span class="dots">{String(CHAPTERS.length + 1).padStart(2, '0')}</span> Rovo</a>
   </nav>
 
   {CHAPTERS.map((c, i) => (
@@ -48,9 +54,9 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
   <section class="section chapter" id="ch-rovo" aria-labelledby="ch-rovo-t">
     <div class="wrap ch-grid">
       <div class="ch-copy">
-        <p class="label"><span class="dots">09</span> · Rovo and MCP</p>
+        <p class="label"><span class="dots">{String(CHAPTERS.length + 1).padStart(2, '0')}</span> · Rovo and MCP</p>
         <h2 id="ch-rovo-t">Ask what is on hold, in plain words</h2>
-        <p class="quiet">A read-only Rovo agent, a skill and MCP tools answer: what is on hold and why, who must answer, which products use an ingredient, and does this ingredient list contain an allergen. They read; only a person can release a hold.</p>
+        <p class="quiet">A read-only Rovo agent, a skill and MCP tools answer: what is on hold and why, who must answer, which products use an ingredient, and does this ingredient list contain an allergen. The agent can also preview a supplier switch: which labels would change, with nothing created. They read; only a person can release a hold.</p>
       </div>
       <div class="chat" aria-label="An example conversation with the agent">
         <p class="q">What’s on hold for Calder Ingredients?</p>
@@ -75,7 +81,7 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
   .chapter-index a { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--ink); text-decoration: none; font-size: 14px; }
   .chapter-index a:hover { background: var(--ink); color: var(--paper); }
   .chapter-index .dots { font-size: 12px; }
-  .ch-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+  .ch-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
   .flip .ch-copy { order: 2; }
   .ch-copy { position: sticky; top: 100px; }
   .ch-copy h2 { font-size: clamp(34px, 4vw, 60px); margin: 10px 0 20px; }
