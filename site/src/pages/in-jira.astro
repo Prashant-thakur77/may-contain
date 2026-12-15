@@ -83,6 +83,7 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
   .chapter-index .dots { font-size: 12px; }
   .ch-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
   .flip .ch-copy { order: 2; }
+  .flip .ch-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
   .ch-copy { position: sticky; top: 100px; }
   .ch-copy h2 { font-size: clamp(34px, 4vw, 60px); margin: 10px 0 20px; }
   .ch-copy p.quiet { max-width: 48ch; }
@@ -96,7 +97,7 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
   .chat .a { background: var(--paper-raised); border: 1px solid var(--ink); }
   .chat .note { padding: 0; }
   @media (max-width: 960px) {
-    .ch-grid { grid-template-columns: 1fr; }
+    .ch-grid, .flip .ch-grid { grid-template-columns: 1fr; }
     .flip .ch-copy { order: 0; }
     .ch-copy { position: static; }
   }

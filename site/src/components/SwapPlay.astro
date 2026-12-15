@@ -54,7 +54,9 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
   @media (min-width: 1100px) { .swap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 20px; align-items: start; } }
   .stamp.ask { --c: var(--ask); transform: rotate(-4deg); }
   .verdict { font-size: 15px; line-height: 1.45; margin: 10px 0 4px; }
-  .verdict:empty { display: none; }
+  /* the verdict keeps its room, so picking a note never resizes the packet */
+  .verdict { min-height: calc(1.45em * 4); }
+  .verdict:empty::before { content: 'Pick a note: the verdict for this print job prints here.'; color: var(--ink-quiet); }
   .verdict a { font-weight: 650; }
   :global(.swap .new-word) { background: var(--mark); font-weight: 800; }
   :global(.swap .gone) { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--ink-quiet); }

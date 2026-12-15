@@ -15,7 +15,7 @@ const W = TOOL_COUNT_WORD[0].toUpperCase() + TOOL_COUNT_WORD.slice(1);
           <li>
             <a href={t.href}>
               <span class="no dots">{String(i + 1).padStart(2, '0')}</span>
-              <span class="art"><Motif name={t.motif} tint={t.tint} /></span>
+              <span class="art"><Motif name={t.motif} tint="var(--plate-g)" cell={11} /></span>
               <span class="txt"><span class="h">{t.h}</span><span class="p">{t.p}</span></span>
               <span class="who label">{t.who}</span>
               <span class="go" aria-hidden="true">→</span>

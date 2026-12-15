@@ -40,5 +40,5 @@ const cta = !INSTALL.released && path === INSTALL.href ? { href: '/try-it', labe
   .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; background: var(--ink); color: var(--paper); font: 650 14px/1 var(--sans); text-decoration: none; border: 2px solid var(--ink); transition: background var(--t-feedback), color var(--t-feedback); }
   .pill:hover { background: var(--paper); color: var(--ink); }
   @media (max-width: 1080px) { .main { display: none; } .pill { margin-left: auto; } }
-  @media (max-width: 560px) { .plates span { display: none; } .pill { padding: 8px 12px; font-size: 13px; } }
+  @media (max-width: 560px) { .plates span { display: none; } .plates a { pointer-events: none; } .pill { padding: 8px 12px; font-size: 13px; } }
 </style>

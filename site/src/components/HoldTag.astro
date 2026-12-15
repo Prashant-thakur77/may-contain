@@ -67,10 +67,14 @@
       if (m && !m.reduce) {
         const ghost = stub.cloneNode(true) as HTMLElement;
         const r = stub.getBoundingClientRect();
-        Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none' });
-        document.body.appendChild(ghost);
+        // a bare copy of the tag around the falling stub keeps its paper colour and type
+        const wrap = tag.cloneNode(false) as HTMLElement;
+        Object.assign(wrap.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none' });
+        Object.assign(ghost.style, { width: '100%', height: '100%' });
+        wrap.appendChild(ghost);
+        document.body.appendChild(wrap);
         done();
-        m.gsap.timeline({ onComplete: () => ghost.remove() })
+        m.gsap.timeline({ onComplete: () => wrap.remove() })
           .to(ghost, { rotation: 14, x: 10, duration: 0.14, ease: 'power2.out' })
           .to(ghost, { y: innerHeight - r.top + 40, x: 90, rotation: 62, duration: 0.8, ease: 'power2.in' });
       } else done();
