@@ -5,6 +5,7 @@ import { listHolds, holdDetail, OPEN_STATES } from '../views';
 import { siteUrl } from '../pipeline/process';
 import { getSettings } from '../settings';
 import { filterVisible, canBrowseIssue } from '../jira/access';
+import { whatIfPreview } from '../registers/statements';
 
 const MARKETS = ['US', 'EU', 'UK', 'CA', 'ANZ'];
 
@@ -67,5 +68,27 @@ export async function checkAction(payload: any) {
     unknowns: a.unknowns.map((u) => ({ words: u.term, status: 'needs a breakdown from the supplier' })),
     notes: a.notes.map((n) => n.reason),
     caution: 'This lists what the rules find in the text given. It is not a statement that a product is safe for a person.',
+  };
+}
+
+/** What-if: an alternate supplier's statement for one ingredient, against every product that uses it. Creates nothing. */
+export async function whatIfAction(payload: any, accountId?: string) {
+  const q = String(payload?.ingredient ?? '').trim().toLowerCase();
+  const statement = String(payload?.statement ?? '').trim();
+  if (!q || statement.length < 2) return { message: 'Give the ingredient (name or item code) and the alternate supplier\'s ingredient statement.' };
+  const all = await repo.allIngredients();
+  const ing = all.find((i) => i.item_code.toLowerCase() === q) ?? all.find((i) => i.name.toLowerCase() === q) ?? all.find((i) => i.name.toLowerCase().includes(q) || `${i.supplier_name} ${i.name}`.toLowerCase().includes(q));
+  if (!ing) return { message: `No ingredient matches "${payload?.ingredient}".` };
+  const v = await whatIfPreview({ ingredientId: ing.id, statement, printedName: payload?.printedName });
+  const products = [];
+  for (const p of v.products) products.push({ ...p, printJobs: await filterVisible(accountId, p.printJobs, (j) => j.issueKey) });
+  return {
+    ingredient: `${v.ingredient.name} (${v.ingredient.itemCode}, ${v.ingredient.supplier})`,
+    summary: v.summary,
+    adds: v.added.map((a) => ({ allergen: a.label, matched: a.matched, rules: a.ruleIds, source: a.sources[0]?.label, source_url: a.sources[0]?.url })),
+    removes: v.removed.map((r) => r.label),
+    ask_the_supplier_first: v.unknowns.map((u) => u.why),
+    products: products.map((p) => ({ product: p.product, printed_contains_line: p.containsLine, contains_line_needed: p.changesLabel ? p.proposedContainsLine : 'no change', open_print_jobs: p.printJobs.map((j) => j.issueKey) })),
+    note: v.note,
   };
 }

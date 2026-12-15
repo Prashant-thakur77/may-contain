@@ -51,6 +51,8 @@ modules:
           route: labels
         - title: Allergen matrix
           route: matrix
+        - title: Supplier statements
+          route: statements
         - title: Audit record
           route: audit
         - title: Scan a packet
@@ -162,6 +164,7 @@ modules:
         - mc-explain-hold
         - mc-products-using
         - mc-check-list
+        - mc-what-if
       skills:
         - mc-allergen-check
   action:
@@ -214,6 +217,27 @@ modules:
           type: string
           required: false
           description: US, EU, UK, CA or ANZ (default US)
+    - key: mc-what-if
+      name: Preview another supplier's statement
+      function: actWhatIf
+      actionVerb: GET
+      description: Read-only preview of switching an ingredient to an alternate supplier's statement. Returns the allergens it adds or removes, the products whose Contains line would change, and what to ask the supplier first. Creates nothing.
+      inputs:
+        ingredient:
+          title: Ingredient
+          type: string
+          required: true
+          description: Ingredient name or supplier item code
+        statement:
+          title: Alternate statement
+          type: string
+          required: true
+          description: The alternate supplier's full ingredient statement
+        printedName:
+          title: Name on the label
+          type: string
+          required: false
+          description: How the ingredient would be named on the label, if different
   rovo:skill:
     - key: mc-allergen-check
       source:
@@ -262,6 +286,8 @@ modules:
       handler: index.actUsing
     - key: actCheck
       handler: index.actCheck
+    - key: actWhatIf
+      handler: index.actWhatIf
 
 resources:
   - key: ui

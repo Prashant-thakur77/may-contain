@@ -137,3 +137,13 @@ registerDevOp('audit', async ({ accountId, from, to }) => {
   const v = await getAudit(accountId, from, to);
   return { changes: v.changes.map((c) => ({ key: c.requestKey, status: c.status, summary: c.summary, fields: c.fields.length, rules: c.rules.map((r) => r.ruleId), holds: c.holds.map((h) => ({ key: h.issueKey, allergen: h.allergen, answers: h.answers.map((a) => `${a.choice}:${a.by}`), labelUpdate: h.labelUpdate, releasedAt: h.releasedAt })) })), other: v.other.map((o) => `${o.kind}: ${o.detail}`) };
 });
+
+import { getStatements, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from './registers/statements';
+registerDevOp('statements', async ({ accountId }) => {
+  const v = await getStatements(accountId);
+  return { counts: v.counts, rows: v.rows.slice(0, 8).map((r) => ({ item: r.itemCode, status: r.status, daysLeft: r.daysLeft, request: r.request?.key, change: r.request?.changeStatus })) };
+});
+registerDevOp('reconfirm', async ({ accountId, ingredientId, reply, text, months }) =>
+  months ? markReconfirmed(accountId, ingredientId, months) : reply ? checkReconfirmationReply(accountId, ingredientId, text) : requestReconfirmation(accountId, ingredientId),
+);
+registerDevOp('whatIf', async (p) => whatIfPreview(p));

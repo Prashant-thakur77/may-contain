@@ -91,6 +91,20 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
     },
   },
   { name: 'matrix-empty', url: '?mock=mc-app&route=/matrix&seed=none', ready: '[data-testid=matrix-empty]' },
+  { name: 'statements', url: '?mock=mc-app&route=/statements&seed=ready', ready: '[data-testid=statement-row]' },
+  {
+    name: 'statements-what-if',
+    url: '?mock=mc-app&route=/statements&seed=ready',
+    ready: '[data-testid=statement-row]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Try another supplier for Roasted soy nuts' }).click();
+      await p.getByLabel('Name on the label (optional)').fill('Roasted peanuts');
+      await p.getByLabel("The new supplier's ingredient statement").fill('Roasted peanuts, salt');
+      await p.getByTestId('what-if-run').click();
+      await p.getByTestId('what-if-products').waitFor();
+    },
+  },
+  { name: 'statements-empty', url: '?mock=mc-app&route=/statements&seed=none', ready: '[data-testid=statements-empty]' },
   { name: 'audit', url: '?mock=mc-app&route=/audit&seed=answered-change', ready: '[data-testid=audit-change]' },
   { name: 'audit-empty', url: '?mock=mc-app&route=/audit&seed=ready', ready: '[data-testid=audit-empty]' },
   {

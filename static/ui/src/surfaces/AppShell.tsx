@@ -10,6 +10,7 @@ import { HoldsPage } from './HoldsPage';
 import { ResultsPage } from './ResultsPage';
 import { ScanRoute } from './ScanRoute';
 import { LabelCheckPage } from './LabelCheckPage';
+import { StatementsPage } from './StatementsPage';
 import { AuditPage } from './AuditPage';
 import { MatrixPage } from './MatrixPage';
 
@@ -18,6 +19,7 @@ const TABS = [
   { path: '/holds', label: 'Labels on hold' },
   { path: '/labels', label: 'Label check' },
   { path: '/matrix', label: 'Allergen matrix' },
+  { path: '/statements', label: 'Supplier statements' },
   { path: '/audit', label: 'Audit record' },
   { path: '/scan', label: 'Scan a packet' },
   { path: '/results', label: 'Results' },
@@ -61,6 +63,7 @@ export function AppShell({ history }: { history: AppHistory }) {
   else if (path === '/labels') page = <LabelCheckPage nav={nav} />;
   else if (path === '/matrix') page = <MatrixPage nav={nav} />;
   else if (path === '/audit') page = <AuditPage nav={nav} />;
+  else if (path === '/statements') page = <StatementsPage nav={nav} />;
   else page = <StartView nav={nav} />;
 
   return (

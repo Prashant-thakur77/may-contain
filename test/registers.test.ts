@@ -1,6 +1,6 @@
 // The coordinator's registers on the Hartwell demo data, exactly as "Build demo" writes it.
 import { describe, expect, it } from 'vitest';
-import { allergenMatrix, keepPal, labelCheck, labelCheckCsv, matrixCsv, palRegister, printedStyle, questionnaire, questionnaireCsv, statementRegister, toCsv, whatIf, NOT_A_CLAIM, auditCsv, auditDetail, AUDIT_NOTE } from '../src/shared/registers';
+import { allergenMatrix, keepPal, labelCheck, labelCheckCsv, matrixCsv, palRegister, printedStyle, questionnaire, questionnaireCsv, statementRegister, toCsv, whatIf, NOT_A_CLAIM, auditCsv, auditDetail, AUDIT_NOTE, reconfirmationText } from '../src/shared/registers';
 import { demoSiteData } from '../src/shared/demoSiteData';
 import { PRODUCTS } from '../src/shared/catalog';
 
@@ -160,6 +160,17 @@ describe('statement register', () => {
     expect(statementRegister(d, TODAY).rows.find((r) => r.itemCode === 'TAR-350')!.status).toBe('requested');
     Object.assign(s, { reconfirmedAt: '2026-12-16T09:00:00Z', reviewBy: '2027-12-16' });
     expect(statementRegister(d, TODAY).rows.find((r) => r.itemCode === 'TAR-350')!.status).toBe('current');
+  });
+});
+
+describe('reconfirmation request', () => {
+  it('quotes the statement on file and asks for the current one, without claiming to verify', () => {
+    const ing = data().ingredients.find((i) => i.itemCode === 'TAR-350')!;
+    const t = reconfirmationText(ing, { statementDate: '2025-11-30' });
+    expect(t.summary).toBe('Please reconfirm the allergen statement for TAR-350 Cheddar cheese powder');
+    expect(t.body.join(' ')).toContain(`Statement on file: ${ing.statement}`);
+    expect(t.body.join(' ')).toContain('statement on file from 2025-11-30');
+    expect(t.body.join(' ')).not.toMatch(/verif|compliant|guarantee/i);
   });
 });
 

@@ -24,6 +24,7 @@ import { loadSiteData } from '../registers/data';
 import { allergenMatrix, questionnaire } from '../shared/registers';
 import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry } from '../registers/labelCheck';
 import { getAudit } from '../registers/audit';
+import { getStatements, saveStatementDates, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from '../registers/statements';
 
 const resolver = new Resolver();
 
@@ -306,5 +307,11 @@ define('getQuestionnaire', async (p) => {
   return q;
 });
 define('getAudit', async (p, ctx) => getAudit(ctx.accountId, p.from, p.to));
+define('getStatements', async (_p, ctx) => getStatements(ctx.accountId));
+define('saveStatementDates', async (p, ctx) => saveStatementDates(ctx.accountId, p));
+define('requestReconfirmation', async (p, ctx) => requestReconfirmation(ctx.accountId, String(p.ingredientId ?? '')));
+define('checkReconfirmationReply', async (p, ctx) => checkReconfirmationReply(ctx.accountId, String(p.ingredientId ?? ''), p.text));
+define('markReconfirmed', async (p, ctx) => markReconfirmed(ctx.accountId, String(p.ingredientId ?? ''), p.months));
+define('whatIf', async (p) => whatIfPreview(p));
 
 export const handler = resolver.getDefinitions();

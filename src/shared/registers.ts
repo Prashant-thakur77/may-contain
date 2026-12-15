@@ -401,11 +401,11 @@ export function statementRegister(data: SiteData, today: string, dueWithinDays =
 }
 
 /** The text of a reconfirmation request: the statement on file and what to send back. */
-export function reconfirmationText(ing: SiteIngredient, row: { statementDate: string | null }, company = 'Hartwell Bakehouse'): { summary: string; body: string[] } {
+export function reconfirmationText(ing: SiteIngredient, row: { statementDate: string | null }): { summary: string; body: string[] } {
   return {
     summary: `Please reconfirm the allergen statement for ${ing.itemCode} ${ing.name}`,
     body: [
-      `${company} keeps a record of each supplier's ingredient statement and asks for it again before it is due for review.`,
+      `Hello ${ing.supplierName || 'there'}. We keep a record of each supplier's ingredient statement and ask for it again before it is due for review.`,
       `Item: ${ing.itemCode} ${ing.name}${row.statementDate ? ` (statement on file from ${row.statementDate})` : ''}.`,
       `Statement on file: ${ing.statement || ing.labelText}`,
       'Please reply to this request with either "No change: the statement above is current", or the current full ingredient statement, including the sub-ingredients of any compound ingredient and any change to allergens.',

@@ -7,7 +7,7 @@ import { buildDemo as runBuild, removeDemo } from './demo/build';
 import { buildFilm } from './demo/film';
 import { escalateHolds, syncFromAssets } from './jobs';
 import { handleIssueEvent } from './triggers';
-import { listHoldsAction, explainAction, usingAction, checkAction } from './rovo/actions';
+import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction } from './rovo/actions';
 export { handler as resolver } from './resolvers';
 export { devTools } from './dev';
 import './devOps';
@@ -70,3 +70,4 @@ export const actListHolds = (p: any, c: any) => listHoldsAction(p, principal(p, 
 export const actExplain = (p: any, c: any) => explainAction(p, principal(p, c));
 export const actUsing = (p: any, c: any) => usingAction(p, principal(p, c));
 export const actCheck = (p: any) => checkAction(p);
+export const actWhatIf = (p: any, c: any) => whatIfAction(p, principal(p, c));

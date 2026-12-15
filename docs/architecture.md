@@ -47,7 +47,7 @@ flowchart TD
 | `jira:issuePanel` | `mc-answer` | Answer panel on a print job: the question, evidence card, three answers, history, QR to the packet check | resource `ui`, function `resolver` |
 | `jira:issuePanel` | `mc-change` | Supplier change panel on a request: note with quote highlights, fields, dropped fields, diff, impact, stage timeline, Fix / Confirm / Retry | `ui`, `resolver` |
 | `jira:issueContext` | `mc-glance` | One-line status ("Allergen hold: Peanut · ask …") and a "Check packet" link; the surface the Jira mobile app shows | `ui`, `resolver` |
-| `jira:globalPage` | `mc-app` | Routes `start`, `holds`, `labels`, `matrix`, `audit`, `scan`, `results` (`layout: blank`, own header and tabs in `AppShell.tsx`) | `ui`, `resolver` |
+| `jira:globalPage` | `mc-app` | Routes `start`, `holds`, `labels`, `matrix`, `statements`, `audit`, `scan`, `results` (`layout: blank`, own header and tabs in `AppShell.tsx`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-setup` | Settings: market, refined oils, escalation time, backup owners, trusted domains, synonyms, self-test (`useAsConfig`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-start` | "Get started" page: renders the Start view (`useAsGetStarted`) | `ui`, `resolver` |
 | `jira:workflowValidator` | `mc-print-gate` | Expression validator on "Send to print": passes when `maycontain.hold` is missing or `open == 0`, otherwise returns the property's `message` | expression only, no function |
@@ -65,9 +65,9 @@ flowchart TD
 | `jira:entityProperty` | `mc-hold-property` | Indexes `maycontain.hold.open` (`maycontainOpen`) and `.allergens` (`maycontainAllergen`) for JQL | |
 | `jira:customField` | `mc-field-hold`, `mc-field-label-version` | Read-only "Allergen hold" and "Label version" fields, set by the app | `src/jira/fields.ts` |
 | `rovo:agent` | `mc-agent` | Explains holds; prompt in `resource/agent/prompts/agent.md` | actions below |
-| `action` | `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-check-list` | All `actionVerb: GET`; read Forge SQL and the rules package | `actListHolds`, `actExplain`, `actUsing`, `actCheck` → `src/rovo/actions.ts` |
+| `action` | `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-check-list`, `mc-what-if` | All `actionVerb: GET`; read Forge SQL and the rules package. `mc-what-if` (agent only, not an MCP tool) previews an alternate supplier statement and creates nothing | `actListHolds`, `actExplain`, `actUsing`, `actCheck`, `actWhatIf` → `src/rovo/actions.ts` |
 | `rovo:skill` | `mc-allergen-check` | Skill directory `skills/allergen-check` that uses `mc-check-list` and `mc-explain-hold` | |
-| `rovo:mcp` | `mc-mcp` | Exposes the same four actions as MCP tools | |
+| `rovo:mcp` | `mc-mcp` | Exposes the first four actions as MCP tools | |
 
 All Custom UI surfaces are one React build (`static/ui/build`). The UI picks a surface from
 `view.getContext().moduleKey` (`static/ui/src/env.ts`). Every resolver is defined in
@@ -189,6 +189,7 @@ pipeline and decide nothing themselves: every allergen decision is a call into `
 | Label check resolvers | `src/registers/labelCheck.ts` | `getLabelCheck`, `openLabelFix` (a Label update work item in the Label print project with the findings and the Contains line from today's recipe), `completeLabelFix` (the new label version becomes current; a precautionary line that names a recipe allergen is dropped), `getPalRegister`, `savePalEntry` (each change is also an `audit` row). The `avi:jira:updated:issue` trigger completes a label-check Label update moved to Done |
 | Matrix resolvers | `src/resolvers/index.ts` | `getMatrix` (filters by line and supplier) and `getQuestionnaire` (one product: Contains, May contain, Ask the supplier, Not in recipe, each with the matched words, rule and source). Read-only |
 | Audit record | `src/registers/audit.ts` | `getAudit(from, to)`: supplier changes in the range (from `supplier_change.result_json`: fields with quotes, rule hits with sources, unknown parts), their holds and answers (`hold`, `answer`), the Label update key and the release time (`hold.answered_at`), and the `audit` rows in words. At most 400 days per request. Coordinators only; issue keys in projects the caller cannot browse are left out. Note that removing the demo clears `supplier_change` and `hold`, while `answer` and `audit` are kept |
+| Supplier statements and what-if | `src/registers/statements.ts` | `getStatements`, `saveStatementDates`, `requestReconfirmation` (a request in the Supplier changes project with the statement on file; its key goes in the demo manifest and `statement_review.request_key`, so the created-issue trigger does not read it as a supplier note), `checkReconfirmationReply` (the latest comment not written by an app, or pasted text, goes through `intake` on the same request, so the change panel shows the result), `markReconfirmed` (statement dated today, review again in 12 months), `whatIf` (`whatIf` in `src/shared/registers.ts`: the alternate statement as the ingredient's breakdown, through `evaluateProduct` for each product; nothing is written). Each change is also an `audit` row. It reminds and records; it does not verify suppliers |
 | Tables | `src/db/schema.ts` v015-v017 | `label_register` (precautionary-line reason, cross-contact source and claims per product), `statement_review` (supplier statement dates and reconfirmation requests), `label_fix` (Label updates opened from the label check) |
 
 Writes (Label update, register entries) need a Jira admin or someone who can browse the Label print

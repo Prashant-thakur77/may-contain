@@ -8,8 +8,8 @@ the code that does it), a manual checklist that still needs a person, and the ga
 `static/ui/e2e/surfaces.spec.ts` (run with `npm run test:e2e -w @may-contain/ui`) loads each screen below in
 Chromium, in **light and dark** colour modes, with `prefers-reduced-motion: reduce` emulated. It runs axe
 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and fails on any **serious or
-critical** violation (moderate and minor ones are not failures) or any page error. 30 screens × 2 modes =
-60 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
+critical** violation (moderate and minor ones are not failures) or any page error. 33 screens × 2 modes =
+66 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
 
 | Screen | Surface (module) | State |
 | --- | --- | --- |
@@ -40,6 +40,9 @@ critical** violation (moderate and minor ones are not failures) or any page erro
 | matrix-raw-materials | Allergen matrix | Raw material × allergen, a "needs a breakdown" cell open |
 | matrix-questionnaire | Allergen matrix | Customer questionnaire for one product |
 | matrix-empty | Allergen matrix | No master data yet |
+| statements | Supplier statements (`mc-app`, `/statements`) | Overdue, due soon, no date and current rows |
+| statements-what-if | Supplier statements | What-if preview of a peanut supplier for the soy nuts |
+| statements-empty | Supplier statements | No ingredients yet |
 | audit | Audit record (`mc-app`, `/audit`) | One supplier change with fields, rule hits, holds and an answer |
 | audit-empty | Audit record | Nothing in the date range |
 | settings | Settings (`mc-setup`) | After "Run self-test" |
