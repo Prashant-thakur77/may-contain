@@ -21,15 +21,15 @@ Of the events with a stated cause, 281 (97.9%) name a cause one of the checks lo
 
 | Allergen | Events |
 | --- | --- |
-| milk | 800 |
-| soy | 481 |
-| wheat | 419 |
-| tree_nut | 403 |
-| egg | 312 |
-| peanut | 298 |
-| fish | 114 |
-| sesame | 78 |
-| crustacean | 66 |
+| Milk | 800 |
+| Soy | 481 |
+| Wheat | 419 |
+| Tree nuts | 403 |
+| Egg | 312 |
+| Peanut | 298 |
+| Fish | 114 |
+| Sesame | 78 |
+| Crustacean shellfish | 66 |
 
 ## How the problem was found, when the record says
 

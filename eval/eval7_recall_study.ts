@@ -183,7 +183,7 @@ async function main() {
     '## Allergens named',
     '',
     '| Allergen | Events |', '| --- | --- |',
-    ...Object.entries(allergenCounts).map(([id, n]) => `| ${(ALLERGENS as any)[id]?.label ?? id} | ${n} |`),
+    ...Object.entries(allergenCounts).map(([id, n]) => `| ${ALLERGENS[id as AllergenId]?.names.US ?? id} | ${n} |`),
     '',
     '## How the problem was found, when the record says',
     '',
