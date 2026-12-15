@@ -1,0 +1,245 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { INSTALL, EARLY_ACCESS, IMPORT_DOC, ISSUES } from '../lib/site';
+import { SCOPE_GROUPS, SCOPE_COUNT, EXTERNAL } from '../lib/scopes';
+
+const NEEDS = [
+  { what: 'Jira Cloud', need: 'Required', why: 'May Contain is a Forge app, and Forge apps run on Jira Cloud only. Jira Data Center and Server are not supported.' },
+  { what: 'Jira Service Management', need: 'Required', why: 'Supplier changes arrive as requests in a service project. The Free plan is enough, and suppliers write in as customers, without a Jira licence.' },
+  { what: 'Assets', need: 'Optional', why: 'Only the demo writes an Assets schema, so you can browse the fictional bakery. Your own data lives in the app’s own storage.' },
+  { what: 'A Jira admin', need: 'For setup', why: 'Setting up the two projects, importing data and changing settings need a Jira admin. Answering a hold does not.' },
+  { what: 'Rovo', need: 'Optional', why: 'The agent and its tools answer questions about holds. Holds work the same without them.' },
+  { what: 'A phone', need: 'Optional', why: 'For packet check at the line. A photo upload works from any computer.' },
+];
+
+const LEAVES = [
+  { h: 'It runs on Atlassian’s cloud', p: 'The app is built on Forge. Its data stays in your site’s app storage, and the app makes no calls to outside servers.' },
+  { h: 'Only the supplier’s note goes to the model', p: 'Atlassian’s own model service reads the note to copy out what changed, each field with its exact quote. Recipes, labels and allergen decisions never go to a model.' },
+  { h: 'Packet photos stay on the phone', p: 'The barcode and the ingredient panel are read in the browser. A photo is stored only if you tick “Save photo (30 days)”.' },
+  { h: 'Recall data ships with the app', p: 'The FDA recalls in the recall watch are bundled with each release, so nothing is fetched from outside while you use it.' },
+];
+
+const STEPS = [
+  {
+    h: 'Install the app',
+    p: 'Open the install link as a Jira admin and choose your site.',
+    see: 'Jira lists the permissions below and asks you to approve them. May Contain then appears under Apps.',
+  },
+  {
+    h: 'Open Apps → May Contain',
+    p: 'The Start page offers two ways in: build the Hartwell Bakehouse demo to try it, or set it up with your own data. You can do the demo first and switch later.',
+    see: 'Two buttons, and a short note on how a hold works. If you are not a Jira admin, the page says to ask one.',
+  },
+  {
+    h: 'Click Set up with my own data',
+    p: 'This creates two Jira projects with no sample data in them: a Supplier changes service project with a Supplier change request type, and a company-managed Label print project with Print job and Label update work types and a workflow whose Send to print step is blocked while a question is open.',
+    see: 'A list of the setup steps ticking off, then links to both projects. The projects use the keys SUP and LP, or the next free pair. You become the default backup owner.',
+  },
+  {
+    h: 'Import your data, in order',
+    p: 'On the Import page: 1 ingredients and supplier statements, 2 products, 3 recipes, 4 current labels, 5 print jobs. Each file has a template and a sample to download. A print job row either links a Print job you already have in the Label print project or creates one.',
+    see: 'Every row is checked first. Problems are listed by row and column, and nothing is written while any row has one. Then the page tells you which file is next.',
+    img: { src: 'import', w: 1560, h: 441, alt: 'The Import page after a file is checked: three problems listed by row and column, and nothing written.' },
+  },
+  {
+    h: 'Check Settings',
+    p: 'Choose your market (US, EU, UK, Canada, or Australia and New Zealand), a backup owner for each product line, and how long a question can wait before it goes to the backup.',
+    see: 'A backup owner for each product line, and a default backup for everything else: you, after setup.',
+    img: { src: 'settings', w: 913, h: 2423, alt: 'The Settings page: market, refined-oil policy, backup owners per product line and escalation time.', demo: true },
+  },
+  {
+    h: 'Run the label check',
+    p: 'One button compares every current label with today’s recipe. Fix what it finds before the first supplier note comes in, so a later hold is about the change and nothing else.',
+    see: 'Each label red, amber or green. Each finding shows the matched words, the ingredient, the rule and its source. A red row can open a Label update.',
+    img: { src: 'label-check', w: 1560, h: 1230, alt: 'Label check: a label flagged because the recipe has barley malt and the label claims gluten-free, with the rule and its source.', demo: true },
+  },
+  {
+    h: 'Bring supplier notes in',
+    p: 'Add the Supplier change request type to a portal group (Project settings → Request types) so suppliers can write in, or connect an email address to the Supplier changes project. To test it yourself, paste a note on the Start page.',
+    see: 'Each note becomes a request. A note that adds an allergen your label does not declare puts the affected print jobs On hold, with one named person to ask. A harmless note passes, and the request says why.',
+    img: { src: 'change-held', w: 792, h: 1437, alt: 'The change panel on a supplier request: the quoted fields, the new allergen and the held print jobs.', demo: true },
+  },
+  {
+    h: 'Answer the hold',
+    p: 'The person asked opens the held print job and answers in the May Contain panel: change the label, reject the ingredient, or not affected, with a reason.',
+    see: 'Jira refuses Send to print until the question is answered. A label change opens a Label update, and the job is released when it is done.',
+    img: { src: 'answer-open', w: 792, h: 878, alt: 'The answer panel on a held print job, asking whether the label needs to change.', demo: true },
+  },
+];
+
+const FAQ = [
+  { q: 'Do I need Jira Service Management?', a: 'Yes. Supplier changes arrive as requests in a service project, and that is where the app reads them. The Free plan is enough. Suppliers write in through the portal or by email as customers, so they need no Jira licence.' },
+  { q: 'Do I need Assets?', a: 'No. Only the demo writes to Assets. Your own ingredients, recipes and labels live in the app’s own storage.' },
+  { q: 'Our site already has projects called SUP or LP.', a: 'The app tries the keys SUP and LP, then HBSUP and HBLP, MCSUP and MCLP, then MCSUP2 and MCLP2. It never reuses a project it did not create. If all four pairs are taken, setup stops and says which keys to free.' },
+  { q: 'Can suppliers email their changes?', a: 'Yes. Connect an email address to the Supplier changes service project in Jira. Each email becomes a request and is checked like any other note, PDF attachments included. Emailed requests can take a few minutes to reach the app.' },
+  { q: 'Who gets asked?', a: 'One person for each held print job: the label’s owner, then whoever last approved the label, then someone who worked on it recently, then the backup owner for the product line. The panel says why that person was chosen.' },
+  { q: 'What if nobody owns a label yet?', a: 'Imported labels have no named owner. The app then looks for the people who worked on the label, then the backup owner for its product line, then the default backup, who is the person that set the app up. Set a backup for each line in Settings.' },
+  { q: 'What happens when the owner is away?', a: 'An unanswered question goes to the line’s backup owner after the escalation time you set. A Jira admin can answer too; that answer is recorded as an override.' },
+  { q: 'Can I undo an import?', a: 'An import never deletes. Fix the file and import it again: ingredients are matched by item code and products by GTIN, a recipe file replaces that product’s recipe, and a new label version becomes current while the older one is retired. Nothing is written while any row has a problem, and every import is on the audit record.' },
+  { q: 'Does importing hold any print jobs?', a: 'No. An import records what you have now. A change from a supplier should come in through the Supplier changes project, so it is checked against your labels.' },
+  { q: 'I built the demo first. How do I switch?', a: 'On the Start page, click Keep the projects, remove the demo data. The fictional bakery goes and the two projects stay for your own data. Remove demo deletes only demo rows, never anything you imported.' },
+  { q: 'Does it send our recipes to a model?', a: 'No. Only the supplier’s note is sent, through Atlassian’s own model service, to copy fields out of it. Recipes, labels and the allergen decision stay with the rule table inside the app.' },
+  { q: 'Which markets does it know?', a: 'US, EU, UK, Canada, and Australia and New Zealand, each with its own allergen list and a source for every rule.' },
+  { q: 'Does it check the whole label?', a: 'No. It checks the allergen declaration against the recipe: the Contains line, the “may contain” line and free-from claims. It does not check the rest of a label against the law.' },
+  { q: 'How do I remove it?', a: 'Uninstall it from Jira’s app settings. The projects it created stay in Jira, with their requests and print jobs, until you delete them yourself.' },
+];
+---
+<Base title="Get started" description="What you need to run May Contain, what it costs, the permissions it asks for, and the steps from install to your first held print job with your own data." plate="var(--plate-m)" job="SETUP · YOUR OWN DATA">
+  <PageHead look="sheet" motif="tag" word="Get started." sub="From install to your first held print job, with your own labels." label="Get started" />
+
+  <section class="section install" id="install" aria-labelledby="install-t">
+    <div class="wrap grid">
+      <div class="in-copy">
+        <p class="label">Install</p>
+        <h2 id="install-t">{INSTALL.released ? 'Install on Jira.' : 'The install link is coming soon.'}</h2>
+        <p class="lead">May Contain installs on a Jira Cloud site with Jira Service Management. A Jira admin installs it, sets it up and brings in your data; after that, the people who own labels answer in Jira.</p>
+      </div>
+      <div class="in-cta">
+        {INSTALL.released
+          ? <a class="btn primary big" href={INSTALL.href} rel="noopener">Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
+          : <div class="callout">
+              <p class="label">Not released yet</p>
+              <p>The app is not listed for install yet. Ask on GitHub and you will be told when the link opens.</p>
+              <a class="btn primary" href={EARLY_ACCESS}>Ask for early access <span class="arrow" aria-hidden="true">→</span></a>
+              <p class="quiet small">Opens a public GitHub issue. Do not post your site address or anything private.</p>
+            </div>}
+        <p class="quiet small">Free to install. The code is open under the MIT licence.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="need-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Before you install</p><h2 id="need-t">What you need.</h2></div>
+      <div>
+        <div class="table-scroll">
+          <table class="data need">
+            <caption>What May Contain needs on your site</caption>
+            <thead><tr><th scope="col">What</th><th scope="col">Needed</th><th scope="col">Why</th></tr></thead>
+            <tbody>{NEEDS.map((n) => <tr><th scope="row">{n.what}</th><td class="need-c">{n.need}</td><td>{n.why}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <h3 class="sub-h" id="cost">What it costs</h3>
+        <p>Nothing. May Contain is free to install, and its code is open under the MIT licence. Jira Service Management’s Free plan is enough to run it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="data-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Your data</p><h2 id="data-t">What leaves your site.</h2><p class="quiet">Nothing leaves Atlassian’s cloud. <a href="/privacy">Privacy and data</a> has the detail.</p></div>
+      <ol class="rows">
+        {LEAVES.map((l, i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span><div><h3>{l.h}</h3><p>{l.p}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="permissions" aria-labelledby="perm-t">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Permissions</p>
+        <h2 id="perm-t">What it asks Jira for.</h2>
+        <p class="quiet">The {SCOPE_COUNT} scopes in the app’s manifest, read when this page was built, grouped by what they are for.</p>
+        <p class="quiet">{EXTERNAL ? 'The manifest allows calls to outside servers.' : 'Outside network access: none. The manifest allows no calls to outside servers.'}</p>
+      </div>
+      <div class="perm">
+        {SCOPE_GROUPS.map((g) => (
+          <div class="perm-g">
+            <h3>{g.h}</h3>
+            <p>{g.why}</p>
+            <ul class="scopes">{g.scopes.map((s) => <li><code>{s}</code></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section steps" id="steps" aria-labelledby="steps-t">
+    <div class="wrap">
+      <p class="label">Install and first use</p>
+      <h2 id="steps-t">Eight steps, with your own data.</h2>
+      <p class="lead">What to do at each step, and what you should see. The import formats, with every column and an example, are in <a href={IMPORT_DOC}>docs/import-formats.md</a>; the same templates download from the Import page.</p>
+      <ol class="step-list">
+        {STEPS.map((s, i) => (
+          <li class:list={['step', { 'has-img': !!s.img }]}>
+            <div class="s-copy">
+              <span class="n dots">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.h}</h3>
+              <p>{s.p}</p>
+              <p class="see"><b>What you see.</b> {s.see}</p>
+            </div>
+            {s.img && <figure class="fig"><div class="fig-body"><img src={`/screens/${s.img.src}.webp`} width={s.img.w} height={s.img.h} alt={s.img.alt} loading="lazy" decoding="async" /></div><figcaption class="fig-cap"><span>From the app</span>{s.img.demo && <span>Demo bakery data</span>}</figcaption></figure>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="demo-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Or first</p><h2 id="demo-t">Try the demo bakery.</h2></div>
+      <div>
+        <p class="lead">One click builds Hartwell Bakehouse, a fictional bakery with its suppliers, recipes, labels and print jobs. Send it a peanut swap and watch two print jobs stop. When you are done, keep the projects and remove the demo data, or remove it all.</p>
+        <div class="btn-row" style="margin-top:20px"><a class="btn" href="/try-it">The two-minute demo path <span class="arrow" aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section faq-sec" id="faq" aria-labelledby="faq-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Questions</p><h2 id="faq-t">Before you install.</h2><p class="quiet">Something not here? <a href="/support">Ask on GitHub</a>.</p></div>
+      <div class="faq">
+        {FAQ.map((f) => <details><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section next" aria-label="Next">
+    <div class="wrap btn-row">
+      <a class="btn primary" href={INSTALL.released ? INSTALL.href : EARLY_ACCESS}>{INSTALL.released ? INSTALL.label : 'Ask for early access'} <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href="/support">Support</a>
+      <a class="btn" href="/changelog">Changelog</a>
+      <a class="btn" href={ISSUES}>Open issues on GitHub</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .in-copy { grid-column: 1 / span 7; }
+  .in-copy h2 { margin-bottom: 18px; }
+  .in-cta { grid-column: 9 / span 4; align-self: center; display: grid; gap: 14px; }
+  .in-cta .callout { display: grid; gap: 12px; justify-items: start; }
+  .in-cta .callout p { margin: 0; }
+  .btn.big { min-height: 64px; font-size: 18px; justify-content: center; }
+  @media (max-width: 860px) { .in-copy, .in-cta { grid-column: 1 / -1; } .in-cta { margin-top: 24px; } }
+  .need th[scope='row'] { font-weight: 700; white-space: nowrap; padding-right: 18px; }
+  .need .need-c { white-space: nowrap; padding-right: 18px; }
+  @media (max-width: 600px) {
+    .need thead { display: none; }
+    .need tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+    .need th[scope='row'], .need td { border: 0; padding: 0; }
+    .need td:last-child { grid-column: 1 / -1; color: var(--ink-quiet); }
+  }
+  .sub-h { margin: 40px 0 10px; }
+  .perm { border-top: 3px solid var(--ink); }
+  .perm-g { padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .perm-g h3 { margin-bottom: 8px; }
+  .perm-g p { margin: 0 0 12px; color: var(--ink-quiet); max-width: 62ch; }
+  .scopes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .scopes code { display: inline-block; font: 500 12.5px/1.4 ui-monospace, Menlo, monospace; background: var(--paper-inset); padding: 3px 7px; overflow-wrap: anywhere; }
+  .steps { background: var(--paper-inset); }
+  .steps h2 { margin-bottom: 18px; }
+  .steps .lead { margin-bottom: 40px; max-width: 60ch; }
+  .step-list { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
+  .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .step:not(.has-img) .s-copy { grid-column: 1 / -1; max-width: 70ch; }
+  .s-copy .n { font-size: 15px; color: var(--ink); }
+  .s-copy h3 { margin: 6px 0 10px; }
+  .s-copy p { margin: 0; max-width: 56ch; }
+  .s-copy .see { margin-top: 12px; color: var(--ink-quiet); border-left: 3px solid var(--plate-m); padding-left: 12px; }
+  .step .fig { margin: 0; }
+  .step .fig-body { padding: 0; max-height: 420px; overflow: hidden; }
+  .step .fig-cap { border-top: 1px solid var(--ink); border-bottom: 0; }
+  @media (max-width: 860px) { .step { grid-template-columns: 1fr; gap: 18px; } }
+</style>

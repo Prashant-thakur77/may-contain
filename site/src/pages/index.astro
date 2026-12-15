@@ -5,7 +5,7 @@ import PressStops from '../components/PressStops.astro';
 import HoldTag from '../components/HoldTag.astro';
 import Motif from '../components/Motif.astro';
 import { N } from '../lib/numbers';
-import { INSTALL, TOOLS } from '../lib/site';
+import { INSTALL, TOOLS, EARLY_ACCESS } from '../lib/site';
 
 const FEATURES = [
   { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1428 },
@@ -194,13 +194,13 @@ const ALSO = [
   <section class="section cta" aria-labelledby="cta-title">
     <div class="wrap grid">
       <div class="cta-copy">
-        <h2 id="cta-title">Install it, build the demo bakery, <em>stop a press in two minutes.</em></h2>
-        <p class="lead">One click builds Hartwell Bakehouse in your Jira: twelve products, eight suppliers, their print jobs and a supplier desk ready for notes.</p>
+        <h2 id="cta-title">Install it, try the demo bakery, <em>then bring your own labels.</em></h2>
+        <p class="lead">One click builds Hartwell Bakehouse in your Jira to try it on. When you are ready, one click sets up the two projects for your own bakery, and your ingredients, recipes and labels come in from CSV files.</p>
         <div class="btn-row">
           <a class="btn primary" href={INSTALL.href}>{INSTALL.label} <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn" href="/try-it">How to try it</a>
+          <a class="btn" href="/try-it">Follow the demo path</a>
         </div>
-        {!INSTALL.released && <p class="small quiet cta-note">The install link opens when the app is released. Until then, every screen is on the In Jira page, captured from the running app.</p>}
+        {!INSTALL.released && <p class="small quiet cta-note">The install link is coming soon. <a href={EARLY_ACCESS}>Ask for early access on GitHub</a>, or read Get started for what you need and what it costs.</p>}
       </div>
       <div class="cta-art"><Motif name="stamp" tint="var(--plate-y)" accent="var(--release)" word="PASSED" cell={4.5} label="A rubber stamp and its print, reading PASSED" /></div>
     </div>
@@ -234,7 +234,7 @@ const ALSO = [
   .ticks { padding: 0; list-style: none; margin: 24px 0 0; display: grid; gap: 10px; max-width: 52ch; }
   .ticks li { padding-left: 28px; position: relative; }
   .ticks li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 14px; height: 7px; border-left: 2px solid var(--release); border-bottom: 2px solid var(--release); transform: rotate(-45deg); }
-  @media (max-width: 860px) { .owner-copy, .owner-play { grid-column: 1 / -1; } .owner-play { margin-top: 32px; } }
+  @media (max-width: 1180px) { .owner-copy, .owner-play { grid-column: 1 / -1; } .owner-play { margin-top: 32px; } }
 
   .packet-teaser { background: var(--paper-inset); }
   .pt-art { grid-column: 1 / span 5; display: grid; place-items: center; }

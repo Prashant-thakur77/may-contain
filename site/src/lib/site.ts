@@ -10,7 +10,7 @@ export const PAGES: PageInfo[] = [
   { href: '/proof', title: 'Proof', short: 'Proof', plate: 'var(--plate-k)', line: 'Every evaluation, with the method and the results against us.' },
   { href: '/research', title: 'Research', short: 'Research', plate: 'var(--plate-y)', line: 'Why allergen labels go wrong, from every FDA recall record.' },
   { href: '/why', title: 'Why', short: 'Why', plate: 'var(--plate-c)', line: 'Eleven people were told. Nobody was asked.' },
-  { href: '/try-it', title: 'Try it', short: 'Try it', plate: 'var(--plate-m)', line: 'Install it, build the demo, follow the two-minute path.' },
+  { href: '/get-started', title: 'Get started', short: 'Get started', plate: 'var(--plate-m)', line: 'What you need, what it costs, and your first hold with your own data.' },
 ];
 
 export const pageNo = (href: string) => {
@@ -18,11 +18,24 @@ export const pageNo = (href: string) => {
   return i < 0 ? null : i + 1;
 };
 
-// Before release there is no install link, so the main button shows the app instead of promising an install.
-const INSTALL_URL = import.meta.env.PUBLIC_INSTALL_URL as string | undefined;
+// The repo, its issue tracker and the early-access request. Support goes through GitHub Issues only.
+export const REPO = 'https://github.com/Prashant-thakur77/may-contain';
+export const ISSUES = `${REPO}/issues`;
+export const EARLY_ACCESS = `${ISSUES}/new?title=${encodeURIComponent('Install request')}&body=${encodeURIComponent('What you make (bakery, snacks, sauces...):\nDo you use Jira Service Management? (yes / no / not yet)\n\nThis issue is public: do not post your site address or anything private.')}`;
+export const IMPORT_DOC = `${REPO}/blob/main/docs/import-formats.md`;
+
+// The install link comes from the developer console once the app is distributed, and is set at build time.
+// Without it, every install button goes to Get started, which says the link is coming and offers an
+// early-access request. No button ever points at an install that does not exist.
+const INSTALL_URL = (import.meta.env.PUBLIC_INSTALL_URL as string | undefined)?.trim() || undefined;
 export const INSTALL = INSTALL_URL
   ? { href: INSTALL_URL, label: 'Install on Jira', short: 'Install', released: true }
-  : { href: '/in-jira', label: 'See it in Jira', short: 'In Jira', released: false };
+  : { href: '/get-started#install', label: 'Get started', short: 'Get started', released: false };
+/** The install button for a page: on Get started itself, before release, it asks for early access. */
+export const installFor = (path: string) =>
+  !INSTALL.released && path.startsWith('/get-started')
+    ? { href: EARLY_ACCESS, label: 'Ask for early access', short: 'Early access', released: false }
+    : INSTALL;
 export const INSTALL_HREF = INSTALL.href;
 
 // The free tools, in order. Every list of tools on the site reads from here.

@@ -1,9 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-
-// The public install link is set at build time once the app is released; until then the page says so.
-const INSTALL_URL = import.meta.env.PUBLIC_INSTALL_URL as string | undefined;
+import { INSTALL, EARLY_ACCESS } from '../lib/site';
 
 const PATH = [
   { h: 'Build the demo', p: 'Open Apps → May Contain and click Build the Hartwell Bakehouse demo. About a minute: a supplier desk, a label print project and twelve products.', img: 'judge-1-building', w: 1280, hh: 752 },
@@ -14,14 +12,6 @@ const PATH = [
   { h: 'Release', p: 'Complete the label update. The print job is released and the answer is on the record.', img: 'judge-5-released', w: 792, hh: 964 },
   { h: 'Send something harmless', p: 'Send the Harmless change. Nothing is held, and the reason it passed is posted on the request.', img: 'judge-6-harmless', w: 1280, hh: 2154 },
 ];
-const FAQ = [
-  { q: 'What do I need?', a: 'A Jira Cloud site with Jira Service Management, and permission to install apps. The demo creates two projects; Remove demo deletes them.' },
-  { q: 'Does it send our recipes to a model?', a: 'Only the supplier’s note is sent to the model, through Atlassian’s own model service, to copy fields out of it. Recipes, labels and the allergen decision stay with the rule table inside the app.' },
-  { q: 'Can I write my own notes instead of the demo buttons?', a: 'Yes. Create a request in the Supplier changes desk and type or paste any note: a new supplier, a new sub-ingredient, a vague “natural flavouring”. Each one gets a hold, a pass with a reason, or a question.' },
-  { q: 'Which markets does it know?', a: 'US, EU, UK, Canada, and Australia and New Zealand, each with its own allergen list and its own source for every rule.' },
-  { q: 'What happens when the owner is away?', a: 'An overdue question goes to the line’s backup owner after the escalation time you set. A Jira admin can answer too; that answer is recorded as an override.' },
-  { q: 'Is the label then correct?', a: 'It checks the allergen declaration against the recipe. It does not check the rest of a label against the law, and it never calls a label compliant.' },
-];
 ---
 <Base title="Try it" description="Install May Contain on Jira, build the demo bakery and follow the two-minute path from a supplier note to a held print job." plate="var(--plate-m)" job="DEMO · 2 MINUTES">
   <PageHead look="sheet" motif="stamp" word="Try it." sub="Two minutes, one bakery, one stopped press." small="Hartwell Bakehouse is fictional" label="Try it" />
@@ -30,17 +20,18 @@ const FAQ = [
     <div class="wrap grid">
       <div class="in-copy">
         <p class="label">Install</p>
-        <h2 id="install-t">Install on Jira.</h2>
+        <h2 id="install-t">Install, then build the demo.</h2>
         <ol class="in-steps">
           <li>Install the app on a Jira Cloud site with Jira Service Management.</li>
-          <li>Open <b>Apps → May Contain</b>. The self-test should show every line green.</li>
-          <li>Click <b>Build the Hartwell Bakehouse demo</b>.</li>
+          <li>Open <b>Apps → May Contain</b>.</li>
+          <li>Click <b>Build the Hartwell Bakehouse demo</b>. It creates two projects and a fictional bakery; <b>Remove demo</b> deletes them again.</li>
         </ol>
+        <p class="quiet">Setting it up with your own ingredients, recipes and labels instead? <a href="/get-started#steps">Get started</a> covers what you need, setup and import.</p>
       </div>
       <div class="in-cta">
-        {INSTALL_URL
-          ? <a class="btn primary big" href={INSTALL_URL} rel="noopener">Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
-          : <div class="callout"><p class="label">Install link</p><p>The install link appears here when the app is released.</p></div>}
+        {INSTALL.released
+          ? <a class="btn primary big" href={INSTALL.href} rel="noopener">Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
+          : <div class="callout"><p class="label">Install link</p><p>The install link is coming soon.</p><a class="btn primary" href={EARLY_ACCESS}>Ask for early access <span class="arrow" aria-hidden="true">→</span></a></div>}
         <p class="quiet small">Runs on Atlassian’s cloud: no outside servers, no outside network calls.</p>
       </div>
     </div>
@@ -72,12 +63,10 @@ const FAQ = [
     </div>
   </section>
 
-  <section class="section faq-sec" aria-labelledby="faq-t">
+  <section class="section" aria-labelledby="faq-t">
     <div class="wrap cols">
       <div class="side"><p class="label">Questions</p><h2 id="faq-t">Before you install.</h2></div>
-      <div class="faq">
-        {FAQ.map((f) => <details><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}
-      </div>
+      <div><p class="lead">What you need, what it costs, the permissions it asks for and the common questions are on <a href="/get-started#faq">Get started</a>.</p></div>
     </div>
   </section>
 </Base>
@@ -86,7 +75,9 @@ const FAQ = [
   .in-copy { grid-column: 1 / span 7; }
   .in-cta { grid-column: 9 / span 4; align-self: center; display: grid; gap: 14px; }
   .btn.big { min-height: 64px; font-size: 18px; justify-content: center; }
-  .in-steps { margin: 24px 0 0; padding-left: 22px; display: grid; gap: 10px; font-size: 18px; max-width: 52ch; }
+  .in-cta .callout { display: grid; gap: 12px; justify-items: start; }
+  .in-cta .callout p { margin: 0; }
+  .in-steps { margin: 24px 0 18px; padding-left: 22px; display: grid; gap: 10px; font-size: 18px; max-width: 52ch; }
   @media (max-width: 860px) { .in-copy, .in-cta { grid-column: 1 / -1; } .in-cta { margin-top: 24px; } }
   .path { background: var(--paper-inset); }
   .path h2 { margin-bottom: 32px; }

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { ISSUES, EARLY_ACCESS, REPO } from '../lib/site';
+
+const q = (title: string, body: string) => `${ISSUES}/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+const KINDS = [
+  {
+    h: 'Something is wrong',
+    p: 'A hold that should not have happened, a change that should have been held, a page that will not load, an import that refuses a good file.',
+    include: ['What you did, step by step', 'What you expected, and what happened instead', 'The exact message on screen, copied as text', 'The app version from Jira’s app settings, if you can see it'],
+    href: q('Bug: ', 'What I did:\n1.\n\nWhat I expected:\n\nWhat happened instead:\n\nMessage on screen (copied as text):\n\nApp version:\n\nThis issue is public: do not post supplier names, recipes, label text or your site address.'),
+    cta: 'Report a problem',
+  },
+  {
+    h: 'A question',
+    p: 'How a rule decides, why a person was chosen to answer, how to lay out an import file, whether a setup will work for you.',
+    include: ['What you are trying to do', 'What you have tried', 'For an import, the header row and one made-up row'],
+    href: q('Question: ', 'What I am trying to do:\n\nWhat I have tried:\n\nThis issue is public: do not post supplier names, recipes, label text or your site address.'),
+    cta: 'Ask a question',
+  },
+  {
+    h: 'An install request',
+    p: 'The app is not listed for install yet. Ask here and you will be told when the link opens.',
+    include: ['What you make', 'Whether you use Jira Service Management'],
+    href: EARLY_ACCESS,
+    cta: 'Ask for early access',
+  },
+];
+---
+<Base title="Support" description="How to get help with May Contain: report a problem, ask a question or ask for early access, through GitHub Issues." plate="var(--plate-k)" job="SUPPORT · GITHUB ISSUES">
+  <PageHead look="sheet" motif="envelope" word="Support." sub="Every question goes through GitHub Issues, in the open." label="Support" />
+
+  <section class="section" aria-labelledby="kinds-t">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Ask</p>
+        <h2 id="kinds-t">Three ways in.</h2>
+        <p class="quiet">There is no support email. Issues are public, so others with the same question find the answer.</p>
+        <p class="quiet">Read <a href="/get-started#faq">the questions on Get started</a> first; yours may be there.</p>
+      </div>
+      <ol class="rows">
+        {KINDS.map((k, i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{k.h}</h3>
+              <p>{k.p}</p>
+              <p class="inc-h">Include:</p>
+              <ul class="inc">{k.include.map((x) => <li>{x}</li>)}</ul>
+              <a class="btn" href={k.href}>{k.cta} <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="private-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Before you post</p><h2 id="private-t">Keep it out of the issue.</h2></div>
+      <div>
+        <ul class="not-list">
+          <li>Your Jira site address, people’s names or email addresses.</li>
+          <li>Supplier names, real recipes, label text or supplier statements. Make up a row that shows the same problem.</li>
+          <li>For a security problem, open an issue that says only that you found one, and ask for a private way to send the detail.</li>
+        </ul>
+        <div class="btn-row" style="margin-top:28px">
+          <a class="btn" href={ISSUES}>Open issues <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href={REPO}>Source code</a>
+          <a class="btn" href="/changelog">Changelog</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .inc-h { margin-top: 12px !important; font: 650 12px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .inc { margin: 6px 0 16px; padding-left: 20px; color: var(--ink-quiet); display: grid; gap: 4px; }
+</style>

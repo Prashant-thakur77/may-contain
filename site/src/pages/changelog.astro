@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { REPO } from '../lib/site';
+// The changelog is the repo's own CHANGELOG.md, rendered at build time: one source for both. Until that file
+// exists the page points at the repository's history instead of failing the build.
+const found = Object.values(import.meta.glob<{ Content: any }>('../../../CHANGELOG.md', { eager: true }))[0];
+const Content = found?.Content;
+---
+<Base title="Changelog" description="What changed in each release of May Contain, from the repository's changelog." plate="var(--plate-k)" job="CHANGELOG · FROM THE REPO">
+  <PageHead look="sheet" motif="sheets" word="Changelog." sub="What changed in each release." label="Changelog" />
+  <section class="section">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Source</p>
+        <p class="quiet">Printed from <a href={`${REPO}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a> in the repository when this site was built.</p>
+      </div>
+      <div class="log">{Content ? <Content /> : <p>The release notes are being written. Until they are here, every change is in the <a href={`${REPO}/commits/main`}>repository's history</a>.</p>}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .log :global(h1) { display: none; }
+  .log :global(h1 + p) { margin-top: 0; color: var(--ink-quiet); }
+  .log :global(h2) { font-size: clamp(32px, 3.6vw, 54px); margin: 56px 0 8px; padding-top: 16px; border-top: 3px solid var(--ink); }
+  .log :global(h2:first-of-type) { margin-top: 24px; }
+  .log :global(h3) { font: 650 var(--fs-label)/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-quiet); margin: 28px 0 10px; }
+  .log :global(ul) { padding-left: 20px; margin: 0; display: grid; gap: 8px; max-width: 66ch; }
+  .log :global(code) { font: 500 .88em/1.4 ui-monospace, Menlo, monospace; background: var(--paper-inset); padding: 1px 5px; }
+</style>

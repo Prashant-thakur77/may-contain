@@ -1,10 +1,10 @@
 ---
 // The proof's slug line, fixed at the bottom: contents, page number, reading progress, job status.
-import { PAGES, pageNo, INSTALL } from '../lib/site';
+import { PAGES, pageNo, installFor } from '../lib/site';
 interface Props { job?: string }
 const { job = 'PROOF · READY' } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
-const cta = !INSTALL.released && here === INSTALL.href ? { href: '/try-it', short: 'Try it' } : INSTALL;
+const cta = installFor(here);
 const jobParts = job.split(' · ');
 const jobHead = jobParts.slice(0, 2).join(' · ');
 const jobRest = jobParts.length > 2 ? ' · ' + jobParts.slice(2).join(' · ') : '';

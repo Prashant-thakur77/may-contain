@@ -1,10 +1,10 @@
 ---
 import Logo from './Logo.astro';
-import { PAGES, INSTALL } from '../lib/site';
+import { PAGES, installFor } from '../lib/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 // never point the main button at the page it is on
-const cta = !INSTALL.released && path === INSTALL.href ? { href: '/try-it', label: 'How to try it' } : INSTALL;
+const cta = installFor(path);
 ---
 <header class="topbar" style="view-transition-name: topbar">
   <nav class="plates" aria-hidden="true">
