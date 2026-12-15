@@ -42,44 +42,824 @@
    },
    "cue": {
     "mc": 0.0,
-    "jira": 1.52,
-    "glimpse": 2.18
+    "jira": 1.54,
+    "glimpse": 2.24
    }
   },
   {
    "id": "S02",
    "type": "case",
-   "duration": 14.133,
+   "duration": 15.8,
    "start": 8.5,
    "cue": {
     "peanuts": 3.76,
-    "eleven": 5.72,
-    "label": 7.36,
-    "died": 9.72,
-    "disputed": 12.28
+    "eleven": 6.5,
+    "label": 8.56,
+    "died": 11.48,
+    "disputed": 13.94
    },
    "source": "Source: NBC New York, July 2023. The supplier's lawyer says 11 staff at the retailer got the email; the retailer says its safety chief was never told. Fault is disputed."
   },
   {
    "id": "S03",
    "type": "line",
-   "duration": 4.567,
-   "start": 22.633,
+   "duration": 5.3,
+   "start": 24.3,
    "cue": {
-    "nobody": 1.887
+    "nobody": 2.56
    }
+  },
+  {
+   "id": "S05",
+   "type": "before",
+   "duration": 9.867,
+   "start": 29.6,
+   "cue": {
+    "inbox": 2.0,
+    "recipe": 2.94,
+    "printer": 5.28,
+    "nothing": 6.74,
+    "monday": 7.94
+   }
+  },
+  {
+   "id": "S06",
+   "type": "turn",
+   "duration": 5.4,
+   "start": 39.467,
+   "cue": {
+    "hartwell": 1.773,
+    "jira": 3.973
+   },
+   "still": {
+    "src": "media/h/H1_note.mp4",
+    "ft": 4.4,
+    "css": [
+     1920,
+     1080
+    ]
+   }
+  },
+  {
+   "id": "S07",
+   "type": "screen",
+   "duration": 9.6,
+   "start": 44.867,
+   "parts": [
+    {
+     "src": "media/h/H1_note.mp4",
+     "css": [
+      1920,
+      1080
+     ],
+     "play": [
+      [
+       0,
+       3.0
+      ],
+      [
+       1.533,
+       6.5
+      ],
+      [
+       2.633,
+       7.5
+      ],
+      [
+       4.463,
+       9.4
+      ],
+      [
+       4.513,
+       10.9
+      ],
+      [
+       6.953,
+       11.7
+      ],
+      [
+       8.2,
+       12.9
+      ],
+      [
+       9.6,
+       15.6
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       960,
+       560,
+       1.2
+      ],
+      [
+       1.533,
+       960,
+       540,
+       1.35
+      ],
+      [
+       2.633,
+       559.4765625,
+       540.0,
+       1.6
+      ],
+      [
+       4.463,
+       960,
+       540.0,
+       1.6
+      ],
+      [
+       4.513,
+       924.17578125,
+       421.5,
+       1.3
+      ],
+      [
+       6.953,
+       924.17578125,
+       421.5,
+       1.9
+      ],
+      [
+       8.2,
+       924.17578125,
+       461.5,
+       1.9
+      ],
+      [
+       9.6,
+       760,
+       600,
+       1.45
+      ]
+     ],
+     "rings": [
+      {
+       "at": 6.953,
+       "dur": 3.0,
+       "box": [
+        442.5,
+        391.5,
+        963.3515625,
+        60
+       ]
+      }
+     ],
+     "chip": "App screens, demo data",
+     "real": false,
+     "slot": "J1_note",
+     "from": 0,
+     "to": 9.6
+    }
+   ],
+   "working": [
+    {
+     "at": 1.5330000000000001,
+     "until": 4.513,
+     "name": "Jira Service Management",
+     "job": "the request"
+    },
+    {
+     "at": 4.813,
+     "until": 9.6,
+     "name": "Forge LLM",
+     "job": "copies quoted fields"
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "type": "tree",
+   "duration": 14.8,
+   "start": 54.467,
+   "cue": {
+    "ingredient": 0.933,
+    "harvest": 2.693,
+    "honey": 3.833,
+    "contains": 5.613,
+    "wheat": 9.173,
+    "milk": 9.713,
+    "soy": 10.593,
+    "peanut": 11.893
+   }
+  },
+  {
+   "id": "S09",
+   "type": "screen",
+   "duration": 6.3,
+   "start": 69.267,
+   "parts": [
+    {
+     "src": "media/h/H2_hold.mp4",
+     "css": [
+      1920,
+      1080
+     ],
+     "play": [
+      [
+       0,
+       0.7
+      ],
+      [
+       0.9,
+       1.3
+      ],
+      [
+       3.373,
+       2.9
+      ],
+      [
+       6.3,
+       5.4
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       960,
+       540,
+       1.15
+      ],
+      [
+       0.9,
+       960,
+       540,
+       1.25
+      ],
+      [
+       3.373,
+       880.5,
+       265.5,
+       1.65
+      ],
+      [
+       6.3,
+       880.5,
+       305.5,
+       1.7
+      ]
+     ],
+     "rings": [
+      {
+       "at": 3.673,
+       "dur": 2.627,
+       "box": [
+        418.5,
+        250.5,
+        1083,
+        30
+       ]
+      }
+     ],
+     "chip": "App screens, demo data",
+     "real": false,
+     "slot": "J2_hold",
+     "from": 0,
+     "to": 6.3
+    }
+   ],
+   "holdChip": {
+    "text": "May Contain holds the job",
+    "at": 0.3
+   },
+   "working": [
+    {
+     "at": 4.873,
+     "until": 6.3,
+     "name": "Teamwork Graph",
+     "job": "finds the owner"
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "type": "screen",
+   "duration": 12.133,
+   "start": 75.567,
+   "parts": [
+    {
+     "src": "media/h/H3_answer.mp4",
+     "css": [
+      1920,
+      1080
+     ],
+     "play": [
+      [
+       0,
+       0.8
+      ],
+      [
+       3.643,
+       1.2
+      ],
+      [
+       3.693,
+       8.9
+      ],
+      [
+       5.893,
+       12.3
+      ],
+      [
+       6.693,
+       13.4
+      ],
+      [
+       12.133,
+       16.6
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       960,
+       420,
+       1.15
+      ],
+      [
+       3.643,
+       960,
+       420,
+       1.15
+      ],
+      [
+       3.693,
+       960,
+       605.25,
+       1.6
+      ],
+      [
+       5.893,
+       960,
+       645.25,
+       1.6
+      ],
+      [
+       6.693,
+       960.0,
+       539.25,
+       1.6
+      ],
+      [
+       12.133,
+       960.0,
+       539.25,
+       1.75
+      ]
+     ],
+     "rings": [],
+     "chip": "App screens, demo data · edited for time",
+     "real": false,
+     "slot": "J3_refused",
+     "from": 0,
+     "to": 12.133
+    }
+   ],
+   "validator": {
+    "at": 0.25,
+    "until": 3.743,
+    "text": "May Contain: 1 open question on Peanut. Ask: Jordan Reyes, in the May Contain panel on LP-1.",
+    "note": "What the workflow validator returns · src/jira/holds.ts"
+   }
+  },
+  {
+   "id": "S11",
+   "type": "screen",
+   "duration": 13.067,
+   "start": 87.7,
+   "parts": [
+    {
+     "src": "media/h/H3_answer.mp4",
+     "css": [
+      1920,
+      1080
+     ],
+     "play": [
+      [
+       0,
+       17.0
+      ],
+      [
+       2.66,
+       19.3
+      ],
+      [
+       3.76,
+       21.9
+      ],
+      [
+       4.66,
+       23.0
+      ],
+      [
+       6.44,
+       25.4
+      ],
+      [
+       7.92,
+       26.8
+      ],
+      [
+       9.54,
+       28.4
+      ],
+      [
+       13.067,
+       30.0
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       960,
+       600,
+       1.5
+      ],
+      [
+       2.66,
+       960,
+       560,
+       1.7
+      ],
+      [
+       3.76,
+       800,
+       690,
+       1.6
+      ],
+      [
+       4.66,
+       960.0,
+       639.75,
+       1.6
+      ],
+      [
+       6.44,
+       900,
+       680,
+       1.6
+      ],
+      [
+       7.92,
+       960,
+       304.5,
+       1.6
+      ],
+      [
+       9.54,
+       960,
+       304.5,
+       1.65
+      ],
+      [
+       13.067,
+       960,
+       304.5,
+       1.65
+      ]
+     ],
+     "rings": [
+      {
+       "at": 8.120000000000001,
+       "dur": 1.5199999999999996,
+       "box": [
+        1344.375,
+        109.5,
+        157.125,
+        30
+       ]
+      }
+     ],
+     "chip": "App screens, demo data · edited for time",
+     "real": false,
+     "slot": "J4_answer",
+     "from": 0,
+     "to": 13.067
+    }
+   ],
+   "resetAt": 9.59,
+   "quick": true
+  },
+  {
+   "id": "S12",
+   "type": "split",
+   "duration": 14.267,
+   "start": 100.767,
+   "cue": {
+    "copies": 1.273,
+    "checked": 7.053,
+    "rules": 5.053,
+    "across": 9.213,
+    "invented": 11.533
+   }
+  },
+  {
+   "id": "S13",
+   "type": "phone",
+   "duration": 13.433,
+   "start": 115.033,
+   "parts": [
+    {
+     "src": "media/h/P1_scan.mp4",
+     "css": [
+      1030,
+      2150
+     ],
+     "play": [
+      [
+       0,
+       2.1
+      ],
+      [
+       4.387,
+       2.722
+      ],
+      [
+       5.487,
+       3.272
+      ],
+      [
+       6.247,
+       5.463
+      ],
+      [
+       9.167,
+       9.163
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       515,
+       700,
+       1.0
+      ],
+      [
+       4.387,
+       515,
+       700,
+       1.0
+      ],
+      [
+       5.487,
+       515,
+       760,
+       1.25
+      ],
+      [
+       6.247,
+       515,
+       820,
+       1.3
+      ],
+      [
+       9.167,
+       515,
+       1000,
+       1.3
+      ]
+     ],
+     "rings": [],
+     "chip": "App screens, demo data · camera fed the sample card",
+     "real": false,
+     "slot": "P1_phone",
+     "from": 0,
+     "to": 9.167
+    },
+    {
+     "src": "media/h/P2_poor.mp4",
+     "css": [
+      1030,
+      2150
+     ],
+     "play": [
+      [
+       0,
+       0.6
+      ],
+      [
+       1.2,
+       2.215
+      ],
+      [
+       4.266,
+       5.415
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       515,
+       700,
+       1.0
+      ],
+      [
+       1.2,
+       515,
+       900,
+       1.2
+      ],
+      [
+       4.266,
+       515,
+       1100,
+       1.25
+      ]
+     ],
+     "rings": [],
+     "chip": "App screens, demo data · a blurred photo",
+     "real": false,
+     "slot": "P2_poor",
+     "from": 9.167,
+     "to": 13.433
+    }
+   ],
+   "steps": [
+    {
+     "at": 4.787,
+     "text": "Reads the barcode: Harvest Crunch Cookies, label v3"
+    },
+    {
+     "at": 5.647,
+     "text": "Reads the printed ingredient panel"
+    },
+    {
+     "at": 6.347,
+     "text": "PEANUT: in the new recipe, not on this packet",
+     "tone": "bad"
+    },
+    {
+     "at": 9.467,
+     "text": "Photo too poor: no verdict, rather than a wrong one",
+     "tone": "grey"
+    }
+   ]
+  },
+  {
+   "id": "S14",
+   "type": "screen",
+   "duration": 13.433,
+   "start": 128.467,
+   "parts": [
+    {
+     "src": "media/h/H5_harmless.mp4",
+     "css": [
+      1920,
+      1080
+     ],
+     "play": [
+      [
+       0,
+       2.4
+      ],
+      [
+       2.113,
+       4.9
+      ],
+      [
+       2.653,
+       7.9
+      ],
+      [
+       5.633,
+       10.5
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       960,
+       560,
+       1.3
+      ],
+      [
+       2.113,
+       960,
+       540,
+       1.45
+      ],
+      [
+       2.653,
+       656,
+       540.0,
+       1.75
+      ],
+      [
+       5.633,
+       656,
+       540.0,
+       1.8
+      ]
+     ],
+     "rings": [],
+     "chip": "App screens, demo data",
+     "real": false,
+     "slot": "J5_harmless",
+     "from": 0,
+     "to": 5.633
+    },
+    {
+     "src": "media/h/H6_recall.mp4",
+     "css": [
+      1920,
+      1080
+     ],
+     "play": [
+      [
+       0,
+       5.6
+      ],
+      [
+       1.5,
+       7.8
+      ],
+      [
+       2.3,
+       8.9
+      ],
+      [
+       3.84,
+       11.4
+      ],
+      [
+       7.8,
+       14.2
+      ]
+     ],
+     "cam": [
+      [
+       0,
+       960,
+       520,
+       1.3
+      ],
+      [
+       1.5,
+       960,
+       520,
+       1.35
+      ],
+      [
+       2.3,
+       960.0,
+       540.0,
+       1.6
+      ],
+      [
+       3.84,
+       1329.9375,
+       540.0,
+       1.5
+      ],
+      [
+       7.8,
+       1329.9375,
+       540.0,
+       1.55
+      ]
+     ],
+     "rings": [
+      {
+       "at": 4.04,
+       "dur": 3.76,
+       "box": [
+        1531.9453125,
+        516,
+        195.984375,
+        48
+       ]
+      }
+     ],
+     "chip": "App screens, demo data",
+     "real": false,
+     "slot": "J7_recall",
+     "from": 5.633,
+     "to": 13.433
+    }
+   ],
+   "working": [
+    {
+     "at": 7.0329999999999995,
+     "until": 13.433,
+     "name": "Recall watch",
+     "job": "FDA recalls shipped with the app"
+    }
+   ]
   },
   {
    "id": "S04",
    "type": "study",
-   "duration": 24.433,
-   "start": 27.2,
+   "duration": 24.3,
+   "start": 141.9,
    "cue": {
-    "records": 4.44,
-    "events": 7.18,
-    "why": 11.42,
-    "stated": 15.08,
-    "covered": 15.78
+    "records": 4.62,
+    "events": 7.14,
+    "why": 10.66,
+    "stated": 14.92,
+    "covered": 15.94
    },
    "causes": [
     {
@@ -115,797 +895,17 @@
    ]
   },
   {
-   "id": "S05",
-   "type": "before",
-   "duration": 10.033,
-   "start": 51.633,
-   "cue": {
-    "inbox": 1.987,
-    "recipe": 2.927,
-    "printer": 5.287,
-    "nothing": 6.927,
-    "monday": 8.107
-   }
-  },
-  {
-   "id": "S06",
-   "type": "turn",
-   "duration": 5.367,
-   "start": 61.667,
-   "cue": {
-    "hartwell": 1.793,
-    "jira": 3.973
-   },
-   "still": {
-    "src": "media/h/H1_note.mp4",
-    "ft": 4.4,
-    "css": [
-     1920,
-     1080
-    ]
-   }
-  },
-  {
-   "id": "S07",
-   "type": "screen",
-   "duration": 9.533,
-   "start": 67.033,
-   "parts": [
-    {
-     "src": "media/h/H1_note.mp4",
-     "css": [
-      1920,
-      1080
-     ],
-     "play": [
-      [
-       0,
-       3.0
-      ],
-      [
-       1.527,
-       6.5
-      ],
-      [
-       2.627,
-       7.5
-      ],
-      [
-       4.437,
-       9.4
-      ],
-      [
-       4.487,
-       10.9
-      ],
-      [
-       6.347,
-       11.7
-      ],
-      [
-       8.133,
-       12.9
-      ],
-      [
-       9.533,
-       15.6
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       960,
-       560,
-       1.2
-      ],
-      [
-       1.527,
-       960,
-       540,
-       1.35
-      ],
-      [
-       2.627,
-       559.4765625,
-       540.0,
-       1.6
-      ],
-      [
-       4.437,
-       960,
-       540.0,
-       1.6
-      ],
-      [
-       4.487,
-       924.17578125,
-       421.5,
-       1.3
-      ],
-      [
-       6.347,
-       924.17578125,
-       421.5,
-       1.9
-      ],
-      [
-       8.133,
-       924.17578125,
-       461.5,
-       1.9
-      ],
-      [
-       9.533,
-       760,
-       600,
-       1.45
-      ]
-     ],
-     "rings": [
-      {
-       "at": 6.347,
-       "dur": 3.0,
-       "box": [
-        442.5,
-        391.5,
-        963.3515625,
-        60
-       ]
-      }
-     ],
-     "chip": "App screens, demo data",
-     "real": false,
-     "slot": "J1_note",
-     "from": 0,
-     "to": 9.533
-    }
-   ],
-   "working": [
-    {
-     "at": 1.5270000000000001,
-     "until": 4.487,
-     "name": "Jira Service Management",
-     "job": "the request"
-    },
-    {
-     "at": 4.787,
-     "until": 9.533,
-     "name": "Forge LLM",
-     "job": "copies quoted fields"
-    }
-   ]
-  },
-  {
-   "id": "S08",
-   "type": "tree",
-   "duration": 13.733,
-   "start": 76.567,
-   "cue": {
-    "ingredient": 0.933,
-    "harvest": 2.233,
-    "honey": 3.533,
-    "contains": 5.073,
-    "wheat": 6.933,
-    "milk": 8.113,
-    "soy": 9.193,
-    "peanut": 10.873
-   }
-  },
-  {
-   "id": "S09",
-   "type": "screen",
-   "duration": 6.267,
-   "start": 90.3,
-   "parts": [
-    {
-     "src": "media/h/H2_hold.mp4",
-     "css": [
-      1920,
-      1080
-     ],
-     "play": [
-      [
-       0,
-       0.7
-      ],
-      [
-       0.9,
-       1.3
-      ],
-      [
-       3.38,
-       2.9
-      ],
-      [
-       6.267,
-       5.4
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       960,
-       540,
-       1.15
-      ],
-      [
-       0.9,
-       960,
-       540,
-       1.25
-      ],
-      [
-       3.38,
-       960.0,
-       265.5,
-       2.0
-      ],
-      [
-       6.267,
-       960.0,
-       305.5,
-       2.15
-      ]
-     ],
-     "rings": [
-      {
-       "at": 3.68,
-       "dur": 2.587,
-       "box": [
-        418.5,
-        250.5,
-        1083,
-        30
-       ]
-      }
-     ],
-     "chip": "App screens, demo data",
-     "real": false,
-     "slot": "J2_hold",
-     "from": 0,
-     "to": 6.267
-    }
-   ],
-   "holdChip": {
-    "text": "May Contain holds the job",
-    "at": 0.3
-   },
-   "working": [
-    {
-     "at": 4.88,
-     "until": 6.267,
-     "name": "Teamwork Graph",
-     "job": "finds the owner"
-    }
-   ]
-  },
-  {
-   "id": "S10",
-   "type": "screen",
-   "duration": 12.3,
-   "start": 96.567,
-   "parts": [
-    {
-     "src": "media/h/H3_answer.mp4",
-     "css": [
-      1920,
-      1080
-     ],
-     "play": [
-      [
-       0,
-       0.8
-      ],
-      [
-       3.923,
-       1.2
-      ],
-      [
-       3.973,
-       8.9
-      ],
-      [
-       5.713,
-       12.3
-      ],
-      [
-       6.513,
-       13.4
-      ],
-      [
-       12.3,
-       16.6
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       960,
-       420,
-       1.15
-      ],
-      [
-       3.923,
-       960,
-       420,
-       1.15
-      ],
-      [
-       3.973,
-       960,
-       605.25,
-       1.6
-      ],
-      [
-       5.713,
-       960,
-       645.25,
-       1.6
-      ],
-      [
-       6.513,
-       960.0,
-       539.25,
-       1.6
-      ],
-      [
-       12.3,
-       960.0,
-       539.25,
-       1.75
-      ]
-     ],
-     "rings": [],
-     "chip": "App screens, demo data · edited for time",
-     "real": false,
-     "slot": "J3_refused",
-     "from": 0,
-     "to": 12.3
-    }
-   ],
-   "validator": {
-    "at": 0.25,
-    "until": 4.023,
-    "text": "Held by May Contain: a supplier change added an allergen. Open the May Contain panel on this print job.",
-    "note": "The Send to print validator's message, from manifest.yml (mc-print-gate)"
-   }
-  },
-  {
-   "id": "S11",
-   "type": "screen",
-   "duration": 12.667,
-   "start": 108.867,
-   "parts": [
-    {
-     "src": "media/h/H3_answer.mp4",
-     "css": [
-      1920,
-      1080
-     ],
-     "play": [
-      [
-       0,
-       17.0
-      ],
-      [
-       2.633,
-       19.3
-      ],
-      [
-       3.733,
-       21.9
-      ],
-      [
-       4.633,
-       23.0
-      ],
-      [
-       6.393,
-       25.4
-      ],
-      [
-       7.893,
-       26.8
-      ],
-      [
-       8.573,
-       28.4
-      ],
-      [
-       12.667,
-       30.0
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       960,
-       600,
-       1.5
-      ],
-      [
-       2.633,
-       960,
-       560,
-       1.7
-      ],
-      [
-       3.733,
-       800,
-       690,
-       1.6
-      ],
-      [
-       4.633,
-       960.0,
-       639.75,
-       1.6
-      ],
-      [
-       6.393,
-       700,
-       680,
-       1.6
-      ],
-      [
-       7.893,
-       1222.9375,
-       244.5,
-       1.9
-      ],
-      [
-       8.573,
-       1222.9375,
-       244.5,
-       2.0
-      ],
-      [
-       12.667,
-       1222.9375,
-       244.5,
-       2.0
-      ]
-     ],
-     "rings": [
-      {
-       "at": 8.093,
-       "dur": 0.5800000000000001,
-       "box": [
-        1344.375,
-        109.5,
-        157.125,
-        30
-       ]
-      }
-     ],
-     "chip": "App screens, demo data · edited for time",
-     "real": false,
-     "slot": "J4_answer",
-     "from": 0,
-     "to": 12.667
-    }
-   ],
-   "resetAt": 8.623,
-   "quick": true
-  },
-  {
-   "id": "S12",
-   "type": "split",
-   "duration": 14.433,
-   "start": 121.533,
-   "cue": {
-    "copies": 1.267,
-    "checked": 7.067,
-    "rules": 5.047,
-    "across": 8.567,
-    "invented": 11.487
-   }
-  },
-  {
-   "id": "S13",
-   "type": "phone",
-   "duration": 13.4,
-   "start": 135.967,
-   "parts": [
-    {
-     "src": "media/h/P1_scan.mp4",
-     "css": [
-      1030,
-      2150
-     ],
-     "play": [
-      [
-       0,
-       1.6
-      ],
-      [
-       4.373,
-       2.231
-      ],
-      [
-       5.473,
-       3.331
-      ],
-      [
-       6.213,
-       6.534
-      ],
-      [
-       9.153,
-       10.234
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       515,
-       700,
-       1.0
-      ],
-      [
-       4.373,
-       515,
-       700,
-       1.0
-      ],
-      [
-       5.473,
-       515,
-       760,
-       1.25
-      ],
-      [
-       6.213,
-       515,
-       820,
-       1.3
-      ],
-      [
-       9.153,
-       515,
-       1000,
-       1.3
-      ]
-     ],
-     "rings": [],
-     "chip": "App screens, demo data · camera fed the sample card",
-     "real": false,
-     "slot": "P1_phone",
-     "from": 0,
-     "to": 9.153
-    },
-    {
-     "src": "media/h/P2_poor.mp4",
-     "css": [
-      1030,
-      2150
-     ],
-     "play": [
-      [
-       0,
-       0.6
-      ],
-      [
-       1.2,
-       3.222
-      ],
-      [
-       4.247,
-       6.422
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       515,
-       700,
-       1.0
-      ],
-      [
-       1.2,
-       515,
-       900,
-       1.2
-      ],
-      [
-       4.247,
-       515,
-       1100,
-       1.25
-      ]
-     ],
-     "rings": [],
-     "chip": "App screens, demo data · a blurred photo",
-     "real": false,
-     "slot": "P2_poor",
-     "from": 9.153,
-     "to": 13.4
-    }
-   ],
-   "steps": [
-    {
-     "at": 4.773000000000001,
-     "text": "Reads the barcode: Harvest Crunch Cookies, label v3"
-    },
-    {
-     "at": 5.633,
-     "text": "Reads the printed ingredient panel"
-    },
-    {
-     "at": 6.313000000000001,
-     "text": "PEANUT: in the new recipe, not on this packet",
-     "tone": "bad"
-    },
-    {
-     "at": 9.453000000000001,
-     "text": "Photo too poor: no verdict, rather than a wrong one",
-     "tone": "grey"
-    }
-   ]
-  },
-  {
-   "id": "S14",
-   "type": "screen",
-   "duration": 13.367,
-   "start": 149.367,
-   "parts": [
-    {
-     "src": "media/h/H5_harmless.mp4",
-     "css": [
-      1920,
-      1080
-     ],
-     "play": [
-      [
-       0,
-       2.4
-      ],
-      [
-       2.093,
-       4.9
-      ],
-      [
-       2.633,
-       7.9
-      ],
-      [
-       5.593,
-       10.5
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       960,
-       560,
-       1.3
-      ],
-      [
-       2.093,
-       960,
-       540,
-       1.45
-      ],
-      [
-       2.633,
-       960.0,
-       540.0,
-       1.9
-      ],
-      [
-       5.593,
-       960.0,
-       540.0,
-       2.0
-      ]
-     ],
-     "rings": [],
-     "chip": "App screens, demo data",
-     "real": false,
-     "slot": "J5_harmless",
-     "from": 0,
-     "to": 5.593
-    },
-    {
-     "src": "media/h/H6_recall.mp4",
-     "css": [
-      1920,
-      1080
-     ],
-     "play": [
-      [
-       0,
-       5.6
-      ],
-      [
-       1.5,
-       7.8
-      ],
-      [
-       2.3,
-       8.9
-      ],
-      [
-       3.84,
-       11.4
-      ],
-      [
-       7.774,
-       14.2
-      ]
-     ],
-     "cam": [
-      [
-       0,
-       960,
-       520,
-       1.3
-      ],
-      [
-       1.5,
-       960,
-       520,
-       1.35
-      ],
-      [
-       2.3,
-       960.0,
-       540.0,
-       1.6
-      ],
-      [
-       3.84,
-       1509.9375,
-       540.0,
-       1.9
-      ],
-      [
-       7.774,
-       1469.9375,
-       540.0,
-       1.8
-      ]
-     ],
-     "rings": [
-      {
-       "at": 4.039999999999999,
-       "dur": 3.7340000000000018,
-       "box": [
-        1531.9453125,
-        516,
-        195.984375,
-        48
-       ]
-      }
-     ],
-     "chip": "App screens, demo data",
-     "real": false,
-     "slot": "J7_recall",
-     "from": 5.593,
-     "to": 13.367
-    }
-   ],
-   "working": [
-    {
-     "at": 6.992999999999999,
-     "until": 13.367,
-     "name": "Recall watch",
-     "job": "FDA recalls shipped with the app"
-    }
-   ]
-  },
-  {
    "id": "S15",
    "type": "proof1",
-   "duration": 18.433,
-   "start": 162.733,
+   "duration": 17.833,
+   "start": 166.2,
    "cue": {
-    "why": 0.447,
-    "tested": 2.207,
-    "never": 5.567,
-    "keyword": 7.587,
-    "whey": 12.567,
-    "found": 15.167
+    "why": 0.16,
+    "tested": 2.22,
+    "never": 5.56,
+    "keyword": 7.58,
+    "whey": 12.1,
+    "found": 14.52
    },
    "examples": [
     "whey",
@@ -919,22 +919,22 @@
    "id": "S16",
    "type": "proof2",
    "duration": 29.133,
-   "start": 181.167,
+   "start": 184.033,
    "cue": {
-    "found": 2.573,
-    "changed": 3.993,
-    "source": 7.953,
-    "swaps": 11.533,
-    "modelcaught": 13.453,
-    "rulescaught": 18.153,
-    "misses": 22.053
+    "found": 2.567,
+    "changed": 4.007,
+    "source": 7.947,
+    "swaps": 11.547,
+    "modelcaught": 13.467,
+    "rulescaught": 18.167,
+    "misses": 22.047
    }
   },
   {
    "id": "S17",
    "type": "hood",
-   "duration": 23.133,
-   "start": 210.3,
+   "duration": 23.833,
+   "start": 213.167,
    "nodes": [
     {
      "id": "jsm",
@@ -951,7 +951,7 @@
      "job": "catches it, queues it",
      "x": 680,
      "y": 290,
-     "at": 3.68,
+     "at": 3.673,
      "ink": "#059df3"
     },
     {
@@ -960,7 +960,7 @@
      "job": "copies quoted fields",
      "x": 1080,
      "y": 290,
-     "at": 5.56,
+     "at": 5.553,
      "ink": "#af1f66"
     },
     {
@@ -969,7 +969,7 @@
      "job": "decides the allergens",
      "x": 1480,
      "y": 290,
-     "at": 7.78,
+     "at": 7.793,
      "ink": "#064638"
     },
     {
@@ -978,7 +978,7 @@
      "job": "recipes and labels",
      "x": 1480,
      "y": 520,
-     "at": 10.08,
+     "at": 10.073,
      "ink": "#bf9501"
     },
     {
@@ -987,7 +987,7 @@
      "job": "suppliers and items",
      "x": 1080,
      "y": 520,
-     "at": 12.64,
+     "at": 13.233,
      "ink": "#bf9501"
     },
     {
@@ -996,7 +996,7 @@
      "job": "helps find the owner",
      "x": 680,
      "y": 520,
-     "at": 14.68,
+     "at": 14.673,
      "ink": "#af1f66"
     },
     {
@@ -1005,106 +1005,106 @@
      "job": "Send to print blocked",
      "x": 280,
      "y": 520,
-     "at": 16.6,
+     "at": 16.553,
      "ink": "#b3141b"
     }
    ],
    "code": {
-    "path": "src/pipeline/evaluate.ts, line 238",
-    "at": 8.08,
+    "path": "src/pipeline/evaluate.ts, line 302",
+    "at": 8.093,
     "lines": [
-     "const afterAll = analyze(recipeAfter, opts);",
+     "const afterAll = analyze(recipeAfter, recipeOpts);",
      "const addedByChange = ingDiff.added",
-     "  .map((a) => a.allergen)",
-     "  .filter((a) => afterAll.allergens.includes(a));",
-     "const newAllergens = addedByChange",
-     "  .filter((a) => !declared.includes(a));"
+     "  .map((a) => a.allergen);",
+     "const newAllergens = [...addedByChange",
+     "  .filter((a) => !declared.includes(a)),",
+     "  ...undeclared];"
     ]
    },
-   "stackAt": 17.0,
+   "stackAt": 16.733,
    "layers": [
     {
      "name": "Jira Service Management",
      "job": "where the supplier's note arrives",
      "ink": "#059df3",
-     "at": 17.1
+     "at": 16.833
     },
     {
      "name": "Forge trigger and queue",
      "job": "runs the check on every change",
      "ink": "#059df3",
-     "at": 17.32
+     "at": 17.053
     },
     {
      "name": "Forge LLM",
      "job": "copies fields, each with its quote",
      "ink": "#af1f66",
-     "at": 17.54
+     "at": 17.273
     },
     {
      "name": "Rules package",
      "job": "decides every allergen",
      "ink": "#064638",
-     "at": 17.76
+     "at": 17.493
     },
     {
      "name": "Forge SQL",
      "job": "recipes and labels",
      "ink": "#bf9501",
-     "at": 17.98
+     "at": 17.713
     },
     {
      "name": "Assets",
      "job": "suppliers and their items",
      "ink": "#bf9501",
-     "at": 18.2
+     "at": 17.933
     },
     {
      "name": "Teamwork Graph",
      "job": "helps find the label owner",
      "ink": "#af1f66",
-     "at": 18.42
+     "at": 18.153
     },
     {
      "name": "Jira hold and validator",
      "job": "the print job waits",
      "ink": "#b3141b",
-     "at": 18.64
+     "at": 18.373
     },
     {
      "name": "Rovo agent, actions, MCP",
      "job": "answer “what's on hold?”",
      "ink": "#1d1b16",
-     "at": 18.86
+     "at": 18.593
     }
    ],
-   "egressAt": 20.5
+   "egressAt": 20.593
   },
   {
    "id": "S18",
    "type": "recap",
    "duration": 17.967,
-   "start": 233.433,
+   "start": 237.0,
    "lines": [
     {
      "text": "It holds the print job, not a report.",
      "ev": "Jira workflow validator mc-print-gate · manifest.yml",
-     "at": 2.907
+     "at": 2.9
     },
     {
      "text": "One question, for one named owner.",
      "ev": "the label version's owner, with a backup · src/graph/teamwork.ts",
-     "at": 5.747
+     "at": 5.7
     },
     {
      "text": "The model copies. The rules decide.",
      "ev": "0 invented fields in 120 test notes · packages/rules",
-     "at": 9.307
+     "at": 9.3
     },
     {
      "text": "176 of 191 hidden allergens found.",
-     "ev": "keyword list: 0 · 1,322 held-out labels · eval/results_test.json",
-     "at": 11.367,
+     "ev": "the ones a keyword list misses · 1,322 held-out labels · eval/results_test.json",
+     "at": 12.66,
      "accent": true
     }
    ]
@@ -1112,17 +1112,17 @@
   {
    "id": "S19",
    "type": "close",
-   "duration": 13.033,
-   "start": 251.4,
+   "duration": 13.533,
+   "start": 254.967,
    "cue": {
-    "now": 1.56,
-    "endAt": 5.09
+    "now": 2.233,
+    "endAt": 5.603
    }
   }
  ],
  "lifts": [
   {
-   "at": 66.683,
+   "at": 44.516999999999996,
    "dur": 0.6,
    "word": "peanuts",
    "from": [
@@ -1137,7 +1137,7 @@
    ]
   },
   {
-   "at": 121.233,
+   "at": 100.467,
    "dur": 0.6,
    "word": "PEANUT",
    "from": [
@@ -1152,7 +1152,7 @@
    ]
   },
   {
-   "at": 210.0,
+   "at": 212.867,
    "dur": 0.6,
    "word": "peanuts",
    "from": [
@@ -1167,7 +1167,7 @@
    ]
   },
   {
-   "at": 251.1,
+   "at": 254.667,
    "dur": 0.6,
    "word": "PEANUT.",
    "from": [
@@ -1204,6 +1204,14 @@
   "swap_kw_other": "58 to 68",
   "swap_mc_other": "16 to 28",
   "rules_sha1": "2dd05ac3",
+  "v2_found": "2,928",
+  "v2_recall": "99.1%",
+  "v2_missed": "28",
+  "v2_extra": "2.9",
+  "v2_hard_found": "178",
+  "v2_ro_recall": "99.6%",
+  "v2_ro_missed": "13",
+  "v2_ro_extra": "19",
   "recall_events": "36",
   "recall_notes": "12",
   "recall_held": "12",
@@ -1232,6 +1240,15 @@
   "photo_dev_before_unsafe_ocr": "1",
   "photo_dev_before_extra": "3",
   "photo_dev_before_found": "29 of 43",
+  "photo_ho_n": "45",
+  "photo_ho_verdicts": "23",
+  "photo_ho_grey": "22",
+  "photo_ho_same": "20 of 23",
+  "photo_ho_unsafe": "2",
+  "photo_ho_unsafe_ref": "2",
+  "photo_ho_unsafe_ocr": "0",
+  "photo_ho_extra": "1",
+  "photo_ho_found": "35 of 38",
   "soak_notes": "525",
   "soak_p50": "10.9",
   "soak_p95": "221.3",
@@ -1286,11 +1303,11 @@
   {
    "w": "May",
    "s": 0.0,
-   "e": 0.68
+   "e": 0.7
   },
   {
    "w": "Contain",
-   "s": 0.68,
+   "s": 0.7,
    "e": 1.1
   },
   {
@@ -1301,101 +1318,101 @@
   {
    "w": "a",
    "s": 1.38,
-   "e": 1.52
+   "e": 1.54
   },
   {
    "w": "Jira",
-   "s": 1.52,
-   "e": 1.76
+   "s": 1.54,
+   "e": 1.78
   },
   {
    "w": "app",
-   "s": 1.76,
-   "e": 2.0
+   "s": 1.78,
+   "e": 2.08
   },
   {
    "w": "that",
-   "s": 2.0,
-   "e": 2.18
+   "s": 2.08,
+   "e": 2.24
   },
   {
-   "w": "stops",
-   "s": 2.18,
-   "e": 2.46
+   "w": "holds",
+   "s": 2.24,
+   "e": 2.44
   },
   {
    "w": "a",
-   "s": 2.46,
-   "e": 2.7
+   "s": 2.44,
+   "e": 2.66
   },
   {
    "w": "food",
-   "s": 2.7,
-   "e": 2.84
+   "s": 2.66,
+   "e": 2.92
   },
   {
-   "w": "label",
-   "s": 2.84,
-   "e": 3.08
+   "w": "label's",
+   "s": 2.92,
+   "e": 3.34
   },
   {
-   "w": "from",
-   "s": 3.08,
-   "e": 3.3
+   "w": "print",
+   "s": 3.34,
+   "e": 3.56
   },
   {
-   "w": "printing",
-   "s": 3.3,
-   "e": 3.7
+   "w": "job",
+   "s": 3.56,
+   "e": 3.86
   },
   {
    "w": "when",
-   "s": 3.7,
-   "e": 3.9
-  },
-  {
-   "w": "a",
-   "s": 3.9,
-   "e": 4.04
-  },
-  {
-   "w": "supplier",
-   "s": 4.04,
+   "s": 3.86,
    "e": 4.32
   },
   {
-   "w": "change",
+   "w": "a",
    "s": 4.32,
-   "e": 4.74
+   "e": 4.48
+  },
+  {
+   "w": "supplier",
+   "s": 4.48,
+   "e": 4.76
+  },
+  {
+   "w": "change",
+   "s": 4.76,
+   "e": 5.2
   },
   {
    "w": "adds",
-   "s": 4.74,
-   "e": 5.08
+   "s": 5.2,
+   "e": 5.56
   },
   {
    "w": "an",
-   "s": 5.08,
-   "e": 5.26
+   "s": 5.56,
+   "e": 5.74
   },
   {
    "w": "allergen.",
-   "s": 5.26,
-   "e": 5.78
+   "s": 5.74,
+   "e": 6.26
   },
   {
    "w": "In",
-   "s": 9.02,
+   "s": 8.98,
    "e": 9.1
   },
   {
    "w": "2023,",
    "s": 9.1,
-   "e": 9.92
+   "e": 9.9
   },
   {
    "w": "a",
-   "s": 9.92,
+   "s": 10.44,
    "e": 10.48
   },
   {
@@ -1411,11 +1428,11 @@
   {
    "w": "swapped",
    "s": 11.2,
-   "e": 11.52
+   "e": 11.54
   },
   {
    "w": "soy",
-   "s": 11.52,
+   "s": 11.54,
    "e": 11.82
   },
   {
@@ -1431,2867 +1448,2912 @@
   {
    "w": "peanuts.",
    "s": 12.26,
-   "e": 12.58
-  },
-  {
-   "w": "Eleven",
-   "s": 14.22,
-   "e": 14.36
-  },
-  {
-   "w": "people",
-   "s": 14.36,
-   "e": 14.6
-  },
-  {
-   "w": "got",
-   "s": 14.6,
-   "e": 14.86
-  },
-  {
-   "w": "the",
-   "s": 14.86,
-   "e": 15.0
-  },
-  {
-   "w": "email.",
-   "s": 15.0,
-   "e": 15.24
+   "e": 12.54
   },
   {
    "w": "The",
-   "s": 15.24,
-   "e": 15.86
+   "s": 13.74,
+   "e": 13.92
   },
   {
-   "w": "label",
-   "s": 15.86,
-   "e": 16.08
+   "w": "supplier's",
+   "s": 13.92,
+   "e": 14.44
   },
   {
-   "w": "never",
-   "s": 16.08,
-   "e": 16.3
+   "w": "lawyer",
+   "s": 14.44,
+   "e": 14.62
   },
   {
-   "w": "changed,",
-   "s": 16.3,
-   "e": 16.76
+   "w": "says",
+   "s": 14.62,
+   "e": 15.0
   },
   {
-   "w": "and",
-   "s": 16.76,
-   "e": 16.98
-  },
-  {
-   "w": "a",
-   "s": 16.98,
-   "e": 17.1
-  },
-  {
-   "w": "customer",
-   "s": 17.1,
-   "e": 17.36
-  },
-  {
-   "w": "with",
-   "s": 17.36,
-   "e": 17.56
-  },
-  {
-   "w": "a",
-   "s": 17.56,
-   "e": 17.66
-  },
-  {
-   "w": "peanut",
-   "s": 17.66,
-   "e": 17.86
-  },
-  {
-   "w": "allergy",
-   "s": 17.86,
-   "e": 18.22
-  },
-  {
-   "w": "died.",
-   "s": 18.22,
-   "e": 18.66
-  },
-  {
-   "w": "Who",
-   "s": 19.62,
-   "e": 19.84
-  },
-  {
-   "w": "was",
-   "s": 19.84,
-   "e": 19.98
-  },
-  {
-   "w": "at",
-   "s": 19.98,
-   "e": 20.14
-  },
-  {
-   "w": "fault",
-   "s": 20.14,
-   "e": 20.38
-  },
-  {
-   "w": "is",
-   "s": 20.38,
-   "e": 20.56
-  },
-  {
-   "w": "still",
-   "s": 20.56,
-   "e": 20.78
-  },
-  {
-   "w": "disputed.",
-   "s": 20.78,
-   "e": 21.3
-  },
-  {
-   "w": "Eleven",
-   "s": 23.44,
-   "e": 23.6
+   "w": "eleven",
+   "s": 15.0,
+   "e": 15.42
   },
   {
    "w": "people",
-   "s": 23.6,
-   "e": 23.98
+   "s": 15.42,
+   "e": 15.78
   },
   {
-   "w": "were",
-   "s": 23.98,
-   "e": 24.2
+   "w": "got",
+   "s": 15.78,
+   "e": 16.02
   },
   {
-   "w": "told.",
-   "s": 24.2,
-   "e": 24.52
+   "w": "the",
+   "s": 16.02,
+   "e": 16.16
   },
   {
-   "w": "Nobody",
-   "s": 24.52,
-   "e": 25.16
+   "w": "email.",
+   "s": 16.16,
+   "e": 16.46
+  },
+  {
+   "w": "The",
+   "s": 16.84,
+   "e": 17.06
+  },
+  {
+   "w": "label",
+   "s": 17.06,
+   "e": 17.3
+  },
+  {
+   "w": "never",
+   "s": 17.3,
+   "e": 17.54
+  },
+  {
+   "w": "changed,",
+   "s": 17.54,
+   "e": 18.06
+  },
+  {
+   "w": "and",
+   "s": 18.34,
+   "e": 18.58
+  },
+  {
+   "w": "a",
+   "s": 18.58,
+   "e": 18.72
+  },
+  {
+   "w": "customer",
+   "s": 18.72,
+   "e": 19.0
+  },
+  {
+   "w": "with",
+   "s": 19.0,
+   "e": 19.24
+  },
+  {
+   "w": "a",
+   "s": 19.24,
+   "e": 19.38
+  },
+  {
+   "w": "peanut",
+   "s": 19.38,
+   "e": 19.6
+  },
+  {
+   "w": "allergy",
+   "s": 19.6,
+   "e": 19.98
+  },
+  {
+   "w": "died.",
+   "s": 19.98,
+   "e": 20.36
+  },
+  {
+   "w": "Who",
+   "s": 21.26,
+   "e": 21.5
   },
   {
    "w": "was",
-   "s": 25.16,
-   "e": 25.46
+   "s": 21.5,
+   "e": 21.64
+  },
+  {
+   "w": "at",
+   "s": 21.64,
+   "e": 21.8
+  },
+  {
+   "w": "fault",
+   "s": 21.8,
+   "e": 22.04
+  },
+  {
+   "w": "is",
+   "s": 22.04,
+   "e": 22.22
+  },
+  {
+   "w": "still",
+   "s": 22.22,
+   "e": 22.44
+  },
+  {
+   "w": "disputed.",
+   "s": 22.44,
+   "e": 22.94
+  },
+  {
+   "w": "Eleven",
+   "s": 24.5,
+   "e": 25.02
+  },
+  {
+   "w": "people",
+   "s": 25.02,
+   "e": 25.4
+  },
+  {
+   "w": "can",
+   "s": 25.4,
+   "e": 25.58
+  },
+  {
+   "w": "be",
+   "s": 25.58,
+   "e": 25.72
+  },
+  {
+   "w": "told,",
+   "s": 25.72,
+   "e": 26.0
+  },
+  {
+   "w": "and",
+   "s": 26.38,
+   "e": 26.56
+  },
+  {
+   "w": "still",
+   "s": 26.56,
+   "e": 26.86
+  },
+  {
+   "w": "nobody",
+   "s": 26.86,
+   "e": 27.38
+  },
+  {
+   "w": "is",
+   "s": 27.38,
+   "e": 27.62
   },
   {
    "w": "asked.",
-   "s": 25.46,
-   "e": 25.88
+   "s": 27.62,
+   "e": 28.14
   },
   {
-   "w": "We",
-   "s": 27.14,
-   "e": 27.66
-  },
-  {
-   "w": "read",
-   "s": 27.66,
-   "e": 27.94
-  },
-  {
-   "w": "every",
-   "s": 27.94,
-   "e": 28.52
-  },
-  {
-   "w": "undeclared-allergen",
-   "s": 28.52,
-   "e": 29.66
-  },
-  {
-   "w": "recall",
-   "s": 29.66,
-   "e": 30.02
-  },
-  {
-   "w": "in",
-   "s": 30.02,
+   "w": "Today",
+   "s": 30.2,
    "e": 30.24
   },
   {
    "w": "the",
    "s": 30.24,
-   "e": 30.36
-  },
-  {
-   "w": "FDA's",
-   "s": 30.36,
-   "e": 30.98
-  },
-  {
-   "w": "public",
-   "s": 30.98,
-   "e": 31.16
-  },
-  {
-   "w": "records:",
-   "s": 31.16,
-   "e": 31.64
-  },
-  {
-   "w": "6,416",
-   "s": 31.64,
-   "e": 33.28
-  },
-  {
-   "w": "records,",
-   "s": 33.28,
-   "e": 34.38
-  },
-  {
-   "w": "2,160",
-   "s": 34.38,
-   "e": 36.06
-  },
-  {
-   "w": "recall",
-   "s": 36.06,
-   "e": 36.92
-  },
-  {
-   "w": "events.",
-   "s": 36.92,
-   "e": 37.38
-  },
-  {
-   "w": "Only",
-   "s": 38.62,
-   "e": 38.62
-  },
-  {
-   "w": "13.3%",
-   "s": 38.62,
-   "e": 39.78
-  },
-  {
-   "w": "say",
-   "s": 39.78,
-   "e": 40.02
-  },
-  {
-   "w": "why",
-   "s": 40.02,
-   "e": 40.3
-  },
-  {
-   "w": "it",
-   "s": 40.3,
-   "e": 40.42
-  },
-  {
-   "w": "happened.",
-   "s": 40.42,
-   "e": 40.82
-  },
-  {
-   "w": "Of",
-   "s": 42.0,
-   "e": 42.12
-  },
-  {
-   "w": "those",
-   "s": 42.12,
-   "e": 42.28
-  },
-  {
-   "w": "287,",
-   "s": 42.28,
-   "e": 42.98
-  },
-  {
-   "w": "281",
-   "s": 42.98,
-   "e": 43.76
-  },
-  {
-   "w": "are",
-   "s": 43.76,
-   "e": 44.38
-  },
-  {
-   "w": "a",
-   "s": 44.38,
-   "e": 44.5
-  },
-  {
-   "w": "kind",
-   "s": 44.5,
-   "e": 44.66
-  },
-  {
-   "w": "of",
-   "s": 44.66,
-   "e": 44.82
-  },
-  {
-   "w": "failure",
-   "s": 44.82,
-   "e": 45.04
-  },
-  {
-   "w": "this",
-   "s": 45.04,
-   "e": 45.34
-  },
-  {
-   "w": "app",
-   "s": 45.34,
-   "e": 45.58
-  },
-  {
-   "w": "checks",
-   "s": 45.58,
-   "e": 45.84
-  },
-  {
-   "w": "for:",
-   "s": 45.84,
-   "e": 46.14
-  },
-  {
-   "w": "the",
-   "s": 46.14,
-   "e": 46.44
-  },
-  {
-   "w": "wrong",
-   "s": 46.44,
-   "e": 46.66
-  },
-  {
-   "w": "packet,",
-   "s": 46.66,
-   "e": 47.04
-  },
-  {
-   "w": "an",
-   "s": 47.04,
-   "e": 47.4
-  },
-  {
-   "w": "allergen",
-   "s": 47.4,
-   "e": 47.82
-  },
-  {
-   "w": "left",
-   "s": 47.82,
-   "e": 48.0
-  },
-  {
-   "w": "off",
-   "s": 48.0,
-   "e": 48.2
-  },
-  {
-   "w": "the",
-   "s": 48.2,
-   "e": 48.36
-  },
-  {
-   "w": "label,",
-   "s": 48.36,
-   "e": 48.62
-  },
-  {
-   "w": "a",
-   "s": 48.62,
-   "e": 48.96
-  },
-  {
-   "w": "supplier",
-   "s": 48.96,
-   "e": 49.32
-  },
-  {
-   "w": "change.",
-   "s": 49.32,
-   "e": 49.92
-  },
-  {
-   "w": "Today",
-   "s": 51.6,
-   "e": 52.28
-  },
-  {
-   "w": "the",
-   "s": 52.28,
-   "e": 52.48
+   "e": 30.44
   },
   {
    "w": "supplier's",
-   "s": 52.48,
-   "e": 52.94
+   "s": 30.44,
+   "e": 30.92
   },
   {
    "w": "note",
-   "s": 52.94,
-   "e": 53.04
+   "s": 30.92,
+   "e": 31.02
   },
   {
    "w": "sits",
-   "s": 53.04,
-   "e": 53.28
+   "s": 31.02,
+   "e": 31.24
   },
   {
    "w": "in",
-   "s": 53.28,
-   "e": 53.48
+   "s": 31.24,
+   "e": 31.44
   },
   {
    "w": "an",
-   "s": 53.48,
-   "e": 53.62
+   "s": 31.44,
+   "e": 31.6
   },
   {
    "w": "inbox,",
-   "s": 53.62,
-   "e": 54.06
+   "s": 31.6,
+   "e": 31.96
   },
   {
    "w": "the",
-   "s": 54.06,
-   "e": 54.56
+   "s": 32.46,
+   "e": 32.54
   },
   {
    "w": "recipe",
-   "s": 54.56,
-   "e": 54.92
+   "s": 32.54,
+   "e": 32.86
   },
   {
    "w": "in",
-   "s": 54.92,
-   "e": 55.06
+   "s": 32.86,
+   "e": 33.02
   },
   {
    "w": "a",
-   "s": 55.06,
-   "e": 55.14
+   "s": 33.02,
+   "e": 33.14
   },
   {
    "w": "spreadsheet,",
-   "s": 55.14,
-   "e": 55.56
+   "s": 33.14,
+   "e": 33.42
   },
   {
    "w": "and",
-   "s": 55.56,
-   "e": 56.02
+   "s": 33.86,
+   "e": 33.98
   },
   {
    "w": "the",
-   "s": 56.02,
-   "e": 56.12
+   "s": 33.98,
+   "e": 34.08
   },
   {
    "w": "label",
-   "s": 56.12,
-   "e": 56.34
+   "s": 34.08,
+   "e": 34.3
   },
   {
    "w": "file",
-   "s": 56.34,
-   "e": 56.62
+   "s": 34.3,
+   "e": 34.58
   },
   {
    "w": "with",
-   "s": 56.62,
-   "e": 56.8
+   "s": 34.58,
+   "e": 34.76
   },
   {
    "w": "the",
-   "s": 56.8,
-   "e": 56.92
+   "s": 34.76,
+   "e": 34.88
   },
   {
    "w": "printer.",
-   "s": 56.92,
-   "e": 57.2
+   "s": 34.88,
+   "e": 35.18
   },
   {
    "w": "Nothing",
-   "s": 58.56,
-   "e": 58.7
+   "s": 36.34,
+   "e": 36.48
   },
   {
    "w": "connects",
-   "s": 58.7,
-   "e": 59.2
+   "s": 36.48,
+   "e": 37.0
   },
   {
    "w": "them",
-   "s": 59.2,
-   "e": 59.42
+   "s": 37.0,
+   "e": 37.22
   },
   {
    "w": "before",
-   "s": 59.42,
-   "e": 59.74
+   "s": 37.22,
+   "e": 37.54
   },
   {
    "w": "Monday's",
-   "s": 59.74,
-   "e": 60.18
+   "s": 37.54,
+   "e": 37.98
   },
   {
    "w": "print",
-   "s": 60.18,
-   "e": 60.36
+   "s": 37.98,
+   "e": 38.14
   },
   {
    "w": "run.",
-   "s": 60.36,
-   "e": 60.6
+   "s": 38.14,
+   "e": 38.38
   },
   {
    "w": "Here",
-   "s": 62.04,
-   "e": 62.26
+   "s": 39.86,
+   "e": 40.06
   },
   {
    "w": "is",
-   "s": 62.26,
-   "e": 62.42
+   "s": 40.06,
+   "e": 40.22
   },
   {
    "w": "the",
-   "s": 62.42,
-   "e": 62.58
+   "s": 40.22,
+   "e": 40.4
   },
   {
    "w": "same",
-   "s": 62.58,
-   "e": 62.86
+   "s": 40.4,
+   "e": 40.66
   },
   {
    "w": "change",
-   "s": 62.86,
-   "e": 63.24
+   "s": 40.66,
+   "e": 41.04
   },
   {
    "w": "at",
-   "s": 63.24,
-   "e": 63.46
+   "s": 41.04,
+   "e": 41.24
   },
   {
    "w": "Hartwell",
-   "s": 63.46,
-   "e": 63.82
+   "s": 41.24,
+   "e": 41.6
   },
   {
    "w": "Bakehouse,",
-   "s": 63.82,
-   "e": 64.34
+   "s": 41.6,
+   "e": 42.12
   },
   {
    "w": "a",
-   "s": 64.34,
-   "e": 64.62
+   "s": 42.38,
+   "e": 42.42
   },
   {
    "w": "demo",
-   "s": 64.62,
-   "e": 64.84
+   "s": 42.42,
+   "e": 42.64
   },
   {
    "w": "company,",
-   "s": 64.84,
-   "e": 65.32
+   "s": 42.64,
+   "e": 43.08
   },
   {
    "w": "in",
-   "s": 65.32,
-   "e": 65.64
+   "s": 43.42,
+   "e": 43.44
   },
   {
    "w": "Jira.",
-   "s": 65.64,
-   "e": 65.92
+   "s": 43.44,
+   "e": 43.7
   },
   {
    "w": "The",
-   "s": 67.28,
-   "e": 67.54
+   "s": 45.06,
+   "e": 45.36
   },
   {
    "w": "supplier's",
-   "s": 67.54,
-   "e": 68.04
+   "s": 45.36,
+   "e": 45.88
   },
   {
    "w": "note",
-   "s": 68.04,
-   "e": 68.16
+   "s": 45.88,
+   "e": 46.0
   },
   {
    "w": "arrives",
-   "s": 68.16,
-   "e": 68.46
+   "s": 46.0,
+   "e": 46.32
   },
   {
    "w": "as",
-   "s": 68.46,
-   "e": 68.7
+   "s": 46.32,
+   "e": 46.52
   },
   {
    "w": "a",
-   "s": 68.7,
-   "e": 68.76
+   "s": 46.52,
+   "e": 46.6
   },
   {
    "w": "request",
-   "s": 68.76,
-   "e": 69.02
+   "s": 46.6,
+   "e": 46.86
   },
   {
    "w": "in",
-   "s": 69.02,
-   "e": 69.26
+   "s": 46.86,
+   "e": 47.08
   },
   {
    "w": "Jira",
-   "s": 69.26,
-   "e": 69.48
+   "s": 47.08,
+   "e": 47.32
   },
   {
    "w": "Service",
-   "s": 69.48,
-   "e": 69.74
+   "s": 47.32,
+   "e": 47.62
   },
   {
    "w": "Management.",
-   "s": 69.74,
-   "e": 70.28
+   "s": 47.62,
+   "e": 48.1
   },
   {
    "w": "May",
-   "s": 71.5,
-   "e": 71.5
+   "s": 49.3,
+   "e": 49.34
   },
   {
    "w": "Contain",
-   "s": 71.5,
-   "e": 71.82
+   "s": 49.34,
+   "e": 49.68
   },
   {
    "w": "reads",
-   "s": 71.82,
-   "e": 72.12
+   "s": 49.68,
+   "e": 49.94
   },
   {
    "w": "it",
-   "s": 72.12,
-   "e": 72.3
+   "s": 49.94,
+   "e": 50.14
   },
   {
    "w": "and",
-   "s": 72.3,
-   "e": 72.42
+   "s": 50.14,
+   "e": 50.3
   },
   {
    "w": "quotes",
-   "s": 72.42,
-   "e": 72.64
+   "s": 50.3,
+   "e": 50.48
   },
   {
    "w": "the",
-   "s": 72.64,
-   "e": 72.82
+   "s": 50.48,
+   "e": 50.7
   },
   {
    "w": "words",
-   "s": 72.82,
-   "e": 72.98
+   "s": 50.7,
+   "e": 50.84
   },
   {
    "w": "that",
-   "s": 72.98,
-   "e": 73.18
+   "s": 50.84,
+   "e": 51.02
   },
   {
    "w": "matter:",
-   "s": 73.18,
-   "e": 73.48
+   "s": 51.02,
+   "e": 51.32
   },
   {
    "w": "roasted",
-   "s": 73.48,
-   "e": 74.04
+   "s": 51.92,
+   "e": 51.92
   },
   {
    "w": "peanuts,",
-   "s": 74.04,
-   "e": 74.4
+   "s": 51.92,
+   "e": 52.28
   },
   {
    "w": "replacing",
-   "s": 74.4,
-   "e": 74.8
+   "s": 52.28,
+   "e": 52.7
   },
   {
    "w": "roasted",
-   "s": 74.8,
-   "e": 75.22
+   "s": 52.7,
+   "e": 53.08
   },
   {
    "w": "soy",
-   "s": 75.22,
-   "e": 75.46
+   "s": 53.08,
+   "e": 53.32
   },
   {
    "w": "nuts.",
-   "s": 75.46,
-   "e": 75.74
+   "s": 53.32,
+   "e": 53.64
   },
   {
    "w": "It",
-   "s": 76.9,
-   "e": 77.08
+   "s": 54.84,
+   "e": 54.98
   },
   {
    "w": "finds",
-   "s": 77.08,
-   "e": 77.3
+   "s": 54.98,
+   "e": 55.2
   },
   {
    "w": "that",
-   "s": 77.3,
-   "e": 77.5
+   "s": 55.2,
+   "e": 55.4
   },
   {
    "w": "ingredient",
-   "s": 77.5,
-   "e": 77.78
+   "s": 55.4,
+   "e": 55.66
   },
   {
    "w": "in",
-   "s": 77.78,
-   "e": 78.06
+   "s": 55.66,
+   "e": 55.94
   },
   {
    "w": "two",
-   "s": 78.06,
-   "e": 78.26
+   "s": 55.94,
+   "e": 56.14
   },
   {
    "w": "recipes,",
-   "s": 78.26,
-   "e": 78.8
+   "s": 56.14,
+   "e": 56.6
   },
   {
    "w": "Harvest",
-   "s": 78.8,
-   "e": 79.2
+   "s": 57.16,
+   "e": 57.34
   },
   {
    "w": "Crunch",
-   "s": 79.2,
-   "e": 79.46
+   "s": 57.34,
+   "e": 57.6
   },
   {
    "w": "Cookies",
-   "s": 79.46,
-   "e": 79.84
+   "s": 57.6,
+   "e": 58.02
   },
   {
    "w": "and",
-   "s": 79.84,
-   "e": 80.1
+   "s": 58.02,
+   "e": 58.3
   },
   {
    "w": "Honey",
-   "s": 80.1,
-   "e": 80.32
+   "s": 58.3,
+   "e": 58.56
   },
   {
    "w": "Oat",
-   "s": 80.32,
-   "e": 80.52
+   "s": 58.56,
+   "e": 58.82
   },
   {
    "w": "Bars,",
-   "s": 80.52,
-   "e": 80.72
+   "s": 58.82,
+   "e": 59.12
   },
   {
    "w": "and",
-   "s": 80.72,
-   "e": 81.26
+   "s": 59.4,
+   "e": 59.64
   },
   {
    "w": "checks",
-   "s": 81.26,
-   "e": 81.46
+   "s": 59.64,
+   "e": 59.84
   },
   {
    "w": "the",
-   "s": 81.46,
-   "e": 81.64
+   "s": 59.84,
+   "e": 60.08
   },
   {
    "w": "Contains",
-   "s": 81.64,
-   "e": 81.96
+   "s": 60.08,
+   "e": 60.46
   },
   {
    "w": "line",
-   "s": 81.96,
-   "e": 82.22
+   "s": 60.46,
+   "e": 60.76
   },
   {
    "w": "on",
-   "s": 82.22,
-   "e": 82.38
+   "s": 60.76,
+   "e": 60.98
   },
   {
    "w": "each",
-   "s": 82.38,
-   "e": 82.6
+   "s": 60.98,
+   "e": 61.24
   },
   {
-   "w": "label",
-   "s": 82.6,
-   "e": 82.88
+   "w": "product's",
+   "s": 61.24,
+   "e": 61.8
   },
   {
-   "w": "that's",
-   "s": 82.88,
-   "e": 83.16
-  },
-  {
-   "w": "printing.",
-   "s": 83.16,
-   "e": 83.5
-  },
-  {
-   "w": "Wheat,",
-   "s": 83.5,
-   "e": 84.68
-  },
-  {
-   "w": "milk,",
-   "s": 84.68,
-   "e": 85.76
-  },
-  {
-   "w": "soy.",
-   "s": 85.76,
-   "e": 86.56
-  },
-  {
-   "w": "No",
-   "s": 86.56,
-   "e": 87.44
-  },
-  {
-   "w": "peanut.",
-   "s": 87.44,
-   "e": 87.86
-  },
-  {
-   "w": "So",
-   "s": 90.76,
-   "e": 90.76
-  },
-  {
-   "w": "both",
-   "s": 90.76,
-   "e": 91.14
-  },
-  {
-   "w": "print",
-   "s": 91.14,
-   "e": 91.46
-  },
-  {
-   "w": "jobs",
-   "s": 91.46,
-   "e": 91.72
-  },
-  {
-   "w": "go",
-   "s": 91.72,
-   "e": 91.94
-  },
-  {
-   "w": "on",
-   "s": 91.94,
-   "e": 92.14
-  },
-  {
-   "w": "hold,",
-   "s": 92.14,
-   "e": 92.38
-  },
-  {
-   "w": "with",
-   "s": 92.38,
-   "e": 92.8
-  },
-  {
-   "w": "one",
-   "s": 92.8,
-   "e": 93.06
-  },
-  {
-   "w": "question",
-   "s": 93.06,
-   "e": 93.42
-  },
-  {
-   "w": "for",
-   "s": 93.42,
-   "e": 93.68
-  },
-  {
-   "w": "one",
-   "s": 93.68,
-   "e": 93.98
-  },
-  {
-   "w": "named",
-   "s": 93.98,
-   "e": 94.26
-  },
-  {
-   "w": "person:",
-   "s": 94.26,
-   "e": 94.74
-  },
-  {
-   "w": "the",
-   "s": 94.74,
-   "e": 95.14
-  },
-  {
-   "w": "label",
-   "s": 95.14,
-   "e": 95.38
-  },
-  {
-   "w": "owner.",
-   "s": 95.38,
-   "e": 95.72
-  },
-  {
-   "w": "Someone",
-   "s": 97.22,
-   "e": 97.34
-  },
-  {
-   "w": "tries",
-   "s": 97.34,
-   "e": 97.6
-  },
-  {
-   "w": "to",
-   "s": 97.6,
-   "e": 97.78
-  },
-  {
-   "w": "send",
-   "s": 97.78,
-   "e": 97.96
-  },
-  {
-   "w": "it",
-   "s": 97.96,
-   "e": 98.08
-  },
-  {
-   "w": "to",
-   "s": 98.08,
-   "e": 98.18
-  },
-  {
-   "w": "print",
-   "s": 98.18,
-   "e": 98.38
-  },
-  {
-   "w": "anyway.",
-   "s": 98.38,
-   "e": 98.82
-  },
-  {
-   "w": "Blocked.",
-   "s": 98.82,
-   "e": 99.48
-  },
-  {
-   "w": "They",
-   "s": 100.84,
-   "e": 100.88
-  },
-  {
-   "w": "try",
-   "s": 100.88,
-   "e": 101.12
-  },
-  {
-   "w": "adding",
-   "s": 101.12,
-   "e": 101.56
-  },
-  {
-   "w": "\"may",
-   "s": 101.56,
-   "e": 101.94
-  },
-  {
-   "w": "contain",
-   "s": 101.94,
-   "e": 102.28
-  },
-  {
-   "w": "peanuts\".",
-   "s": 102.28,
-   "e": 102.78
-  },
-  {
-   "w": "Refused:",
-   "s": 102.78,
-   "e": 103.74
-  },
-  {
-   "w": "may",
-   "s": 103.74,
-   "e": 104.16
-  },
-  {
-   "w": "contain",
-   "s": 104.16,
-   "e": 104.56
-  },
-  {
-   "w": "is",
-   "s": 104.56,
-   "e": 104.76
-  },
-  {
-   "w": "for",
-   "s": 104.76,
-   "e": 104.92
-  },
-  {
-   "w": "cross-contact,",
-   "s": 104.92,
-   "e": 105.64
-  },
-  {
-   "w": "and",
-   "s": 105.64,
-   "e": 106.0
-  },
-  {
-   "w": "peanuts",
-   "s": 106.0,
-   "e": 106.28
-  },
-  {
-   "w": "in",
-   "s": 106.28,
-   "e": 106.42
-  },
-  {
-   "w": "the",
-   "s": 106.42,
-   "e": 106.5
-  },
-  {
-   "w": "recipe",
-   "s": 106.5,
-   "e": 106.82
-  },
-  {
-   "w": "must",
-   "s": 106.82,
-   "e": 107.08
-  },
-  {
-   "w": "be",
-   "s": 107.08,
-   "e": 107.28
-  },
-  {
-   "w": "declared.",
-   "s": 107.28,
-   "e": 107.68
-  },
-  {
-   "w": "The",
-   "s": 109.12,
-   "e": 109.38
-  },
-  {
-   "w": "owner",
-   "s": 109.38,
-   "e": 109.66
-  },
-  {
-   "w": "opens",
-   "s": 109.66,
-   "e": 110.0
-  },
-  {
-   "w": "the",
-   "s": 110.0,
-   "e": 110.24
-  },
-  {
-   "w": "answer",
-   "s": 110.24,
-   "e": 110.44
-  },
-  {
-   "w": "panel,",
-   "s": 110.44,
-   "e": 110.86
-  },
-  {
-   "w": "sees",
-   "s": 110.86,
-   "e": 111.42
-  },
-  {
-   "w": "why",
-   "s": 111.42,
-   "e": 111.64
-  },
-  {
-   "w": "they",
-   "s": 111.64,
-   "e": 111.78
-  },
-  {
-   "w": "were",
-   "s": 111.78,
-   "e": 111.9
-  },
-  {
-   "w": "asked,",
-   "s": 111.9,
-   "e": 112.34
-  },
-  {
-   "w": "and",
-   "s": 112.34,
-   "e": 112.7
-  },
-  {
-   "w": "changes",
-   "s": 112.7,
-   "e": 113.02
-  },
-  {
-   "w": "the",
-   "s": 113.02,
-   "e": 113.28
+   "w": "current",
+   "s": 61.8,
+   "e": 62.02
   },
   {
    "w": "label.",
-   "s": 113.28,
-   "e": 113.58
+   "s": 62.02,
+   "e": 62.38
   },
   {
-   "w": "The",
-   "s": 114.46,
-   "e": 114.66
+   "w": "Wheat,",
+   "s": 63.64,
+   "e": 63.64
   },
   {
-   "w": "new",
-   "s": 114.66,
-   "e": 114.86
+   "w": "milk,",
+   "s": 64.18,
+   "e": 64.62
   },
   {
-   "w": "Contains",
-   "s": 114.86,
-   "e": 115.24
+   "w": "soy.",
+   "s": 65.06,
+   "e": 65.46
   },
   {
-   "w": "line",
-   "s": 115.24,
-   "e": 115.56
-  },
-  {
-   "w": "adds",
-   "s": 115.56,
-   "e": 115.94
+   "w": "No",
+   "s": 66.14,
+   "e": 66.36
   },
   {
    "w": "peanut.",
-   "s": 115.94,
-   "e": 116.26
+   "s": 66.36,
+   "e": 66.78
   },
   {
-   "w": "The",
-   "s": 116.26,
-   "e": 116.8
+   "w": "So",
+   "s": 69.68,
+   "e": 69.72
   },
   {
-   "w": "hold",
-   "s": 116.8,
-   "e": 117.06
+   "w": "both",
+   "s": 69.72,
+   "e": 70.1
   },
   {
-   "w": "lifts,",
-   "s": 117.06,
-   "e": 117.3
+   "w": "print",
+   "s": 70.1,
+   "e": 70.42
   },
   {
-   "w": "and",
-   "s": 117.3,
-   "e": 117.54
+   "w": "jobs",
+   "s": 70.42,
+   "e": 70.68
   },
   {
-   "w": "the",
-   "s": 117.54,
-   "e": 117.64
-  },
-  {
-   "w": "press",
-   "s": 117.64,
-   "e": 117.86
-  },
-  {
-   "w": "runs",
-   "s": 117.86,
-   "e": 118.14
-  },
-  {
-   "w": "again.",
-   "s": 118.14,
-   "e": 118.6
-  },
-  {
-   "w": "The",
-   "s": 121.76,
-   "e": 122.14
-  },
-  {
-   "w": "model",
-   "s": 122.14,
-   "e": 122.42
-  },
-  {
-   "w": "only",
-   "s": 122.42,
-   "e": 122.8
-  },
-  {
-   "w": "copies",
-   "s": 122.8,
-   "e": 123.12
-  },
-  {
-   "w": "words",
-   "s": 123.12,
-   "e": 123.46
-  },
-  {
-   "w": "out",
-   "s": 123.46,
-   "e": 123.72
-  },
-  {
-   "w": "of",
-   "s": 123.72,
-   "e": 123.82
-  },
-  {
-   "w": "the",
-   "s": 123.82,
-   "e": 123.94
-  },
-  {
-   "w": "note.",
-   "s": 123.94,
-   "e": 124.2
-  },
-  {
-   "w": "Every",
-   "s": 124.2,
-   "e": 124.92
-  },
-  {
-   "w": "allergen",
-   "s": 124.92,
-   "e": 125.4
-  },
-  {
-   "w": "decision",
-   "s": 125.4,
-   "e": 125.7
-  },
-  {
-   "w": "comes",
-   "s": 125.7,
-   "e": 126.06
-  },
-  {
-   "w": "from",
-   "s": 126.06,
-   "e": 126.34
-  },
-  {
-   "w": "fixed",
-   "s": 126.34,
-   "e": 126.58
-  },
-  {
-   "w": "rules,",
-   "s": 126.58,
-   "e": 127.0
-  },
-  {
-   "w": "and",
-   "s": 127.0,
-   "e": 127.42
-  },
-  {
-   "w": "every",
-   "s": 127.42,
-   "e": 127.7
-  },
-  {
-   "w": "copied",
-   "s": 127.7,
-   "e": 128.04
-  },
-  {
-   "w": "field",
-   "s": 128.04,
-   "e": 128.4
-  },
-  {
-   "w": "is",
-   "s": 128.4,
-   "e": 128.6
-  },
-  {
-   "w": "checked",
-   "s": 128.6,
-   "e": 128.88
-  },
-  {
-   "w": "against",
-   "s": 128.88,
-   "e": 129.18
-  },
-  {
-   "w": "the",
-   "s": 129.18,
-   "e": 129.4
-  },
-  {
-   "w": "source",
-   "s": 129.4,
-   "e": 129.6
-  },
-  {
-   "w": "text.",
-   "s": 129.6,
-   "e": 130.1
-  },
-  {
-   "w": "Across",
-   "s": 130.1,
-   "e": 131.12
-  },
-  {
-   "w": "120",
-   "s": 131.12,
-   "e": 131.96
-  },
-  {
-   "w": "test",
-   "s": 131.96,
-   "e": 132.34
-  },
-  {
-   "w": "notes,",
-   "s": 132.34,
-   "e": 132.66
-  },
-  {
-   "w": "it",
-   "s": 132.66,
-   "e": 133.02
-  },
-  {
-   "w": "invented",
-   "s": 133.02,
-   "e": 133.44
-  },
-  {
-   "w": "0",
-   "s": 133.44,
-   "e": 133.96
-  },
-  {
-   "w": "fields.",
-   "s": 133.96,
-   "e": 134.58
-  },
-  {
-   "w": "On",
-   "s": 136.24,
-   "e": 136.54
-  },
-  {
-   "w": "the",
-   "s": 136.54,
-   "e": 136.72
-  },
-  {
-   "w": "line,",
-   "s": 136.72,
-   "e": 137.06
-  },
-  {
-   "w": "anyone",
-   "s": 137.06,
-   "e": 137.52
-  },
-  {
-   "w": "can",
-   "s": 137.52,
-   "e": 137.8
-  },
-  {
-   "w": "check",
-   "s": 137.8,
-   "e": 137.98
-  },
-  {
-   "w": "the",
-   "s": 137.98,
-   "e": 138.14
-  },
-  {
-   "w": "packet",
-   "s": 138.14,
-   "e": 138.4
-  },
-  {
-   "w": "in",
-   "s": 138.4,
-   "e": 138.54
-  },
-  {
-   "w": "their",
-   "s": 138.54,
-   "e": 138.72
-  },
-  {
-   "w": "hand.",
-   "s": 138.72,
-   "e": 139.1
-  },
-  {
-   "w": "The",
-   "s": 139.98,
-   "e": 140.12
-  },
-  {
-   "w": "phone",
-   "s": 140.12,
-   "e": 140.4
-  },
-  {
-   "w": "reads",
-   "s": 140.4,
-   "e": 140.64
-  },
-  {
-   "w": "the",
-   "s": 140.64,
-   "e": 140.84
-  },
-  {
-   "w": "barcode",
-   "s": 140.84,
-   "e": 141.28
-  },
-  {
-   "w": "and",
-   "s": 141.28,
-   "e": 141.58
-  },
-  {
-   "w": "the",
-   "s": 141.58,
-   "e": 141.7
-  },
-  {
-   "w": "ingredients,",
-   "s": 141.7,
-   "e": 142.08
-  },
-  {
-   "w": "and",
-   "s": 142.08,
-   "e": 142.38
-  },
-  {
-   "w": "marks",
-   "s": 142.38,
-   "e": 142.62
-  },
-  {
-   "w": "the",
-   "s": 142.62,
-   "e": 142.82
-  },
-  {
-   "w": "allergen",
-   "s": 142.82,
-   "e": 143.16
-  },
-  {
-   "w": "the",
-   "s": 143.16,
-   "e": 143.3
-  },
-  {
-   "w": "packet",
-   "s": 143.3,
-   "e": 143.58
-  },
-  {
-   "w": "doesn't",
-   "s": 143.58,
-   "e": 143.96
-  },
-  {
-   "w": "declare.",
-   "s": 143.96,
-   "e": 144.34
-  },
-  {
-   "w": "If",
-   "s": 144.58,
-   "e": 144.82
-  },
-  {
-   "w": "the",
-   "s": 144.82,
-   "e": 144.96
-  },
-  {
-   "w": "photo",
-   "s": 144.96,
-   "e": 145.16
-  },
-  {
-   "w": "is",
-   "s": 145.16,
-   "e": 145.34
-  },
-  {
-   "w": "too",
-   "s": 145.34,
-   "e": 145.52
-  },
-  {
-   "w": "poor,",
-   "s": 145.52,
-   "e": 145.88
-  },
-  {
-   "w": "it",
-   "s": 145.88,
-   "e": 146.12
-  },
-  {
-   "w": "gives",
-   "s": 146.12,
-   "e": 146.3
-  },
-  {
-   "w": "no",
-   "s": 146.3,
-   "e": 146.6
-  },
-  {
-   "w": "verdict",
-   "s": 146.6,
-   "e": 146.94
-  },
-  {
-   "w": "instead",
-   "s": 146.94,
-   "e": 147.38
-  },
-  {
-   "w": "of",
-   "s": 147.38,
-   "e": 147.62
-  },
-  {
-   "w": "a",
-   "s": 147.62,
-   "e": 147.74
-  },
-  {
-   "w": "wrong",
-   "s": 147.74,
-   "e": 147.94
-  },
-  {
-   "w": "one.",
-   "s": 147.94,
-   "e": 148.4
-  },
-  {
-   "w": "Most",
-   "s": 150.02,
-   "e": 150.06
-  },
-  {
-   "w": "changes",
-   "s": 150.06,
-   "e": 150.4
-  },
-  {
-   "w": "are",
-   "s": 150.4,
-   "e": 150.66
-  },
-  {
-   "w": "harmless.",
-   "s": 150.66,
-   "e": 151.06
-  },
-  {
-   "w": "A",
-   "s": 151.06,
-   "e": 151.66
-  },
-  {
-   "w": "sugar",
-   "s": 151.66,
-   "e": 151.92
-  },
-  {
-   "w": "swap",
-   "s": 151.92,
-   "e": 152.2
-  },
-  {
-   "w": "passes,",
-   "s": 152.2,
-   "e": 152.7
-  },
-  {
-   "w": "and",
-   "s": 152.7,
-   "e": 153.12
-  },
-  {
-   "w": "says",
-   "s": 153.12,
-   "e": 153.32
-  },
-  {
-   "w": "why.",
-   "s": 153.32,
-   "e": 153.7
-  },
-  {
-   "w": "And",
-   "s": 153.7,
-   "e": 155.2
-  },
-  {
-   "w": "when",
-   "s": 155.2,
-   "e": 155.66
-  },
-  {
-   "w": "an",
-   "s": 155.66,
-   "e": 155.96
-  },
-  {
-   "w": "FDA",
-   "s": 155.96,
-   "e": 156.56
-  },
-  {
-   "w": "recall",
-   "s": 156.56,
-   "e": 157.2
-  },
-  {
-   "w": "names",
-   "s": 157.2,
-   "e": 157.52
-  },
-  {
-   "w": "one",
-   "s": 157.52,
-   "e": 157.7
-  },
-  {
-   "w": "of",
-   "s": 157.7,
-   "e": 157.8
-  },
-  {
-   "w": "your",
-   "s": 157.8,
-   "e": 157.9
-  },
-  {
-   "w": "suppliers,",
-   "s": 157.9,
-   "e": 158.38
-  },
-  {
-   "w": "one",
-   "s": 158.38,
-   "e": 159.0
-  },
-  {
-   "w": "click",
-   "s": 159.0,
-   "e": 159.3
-  },
-  {
-   "w": "asks",
-   "s": 159.3,
-   "e": 159.76
-  },
-  {
-   "w": "that",
-   "s": 159.76,
-   "e": 160.02
-  },
-  {
-   "w": "supplier",
-   "s": 160.02,
-   "e": 160.42
-  },
-  {
-   "w": "to",
-   "s": 160.42,
-   "e": 160.62
-  },
-  {
-   "w": "confirm",
-   "s": 160.62,
-   "e": 160.92
-  },
-  {
-   "w": "what",
-   "s": 160.92,
-   "e": 161.1
-  },
-  {
-   "w": "they",
-   "s": 161.1,
-   "e": 161.24
-  },
-  {
-   "w": "send",
-   "s": 161.24,
-   "e": 161.44
-  },
-  {
-   "w": "you.",
-   "s": 161.44,
-   "e": 161.88
-  },
-  {
-   "w": "Why",
-   "s": 163.18,
-   "e": 163.4
-  },
-  {
-   "w": "not",
-   "s": 163.4,
-   "e": 163.56
-  },
-  {
-   "w": "a",
-   "s": 163.56,
-   "e": 163.68
-  },
-  {
-   "w": "keyword",
-   "s": 163.68,
-   "e": 163.92
-  },
-  {
-   "w": "search?",
-   "s": 163.92,
-   "e": 164.34
-  },
-  {
-   "w": "We",
-   "s": 164.34,
-   "e": 164.94
-  },
-  {
-   "w": "tested",
-   "s": 164.94,
-   "e": 165.18
+   "w": "go",
+   "s": 70.68,
+   "e": 70.9
   },
   {
    "w": "on",
-   "s": 165.18,
-   "e": 165.4
+   "s": 70.9,
+   "e": 71.1
   },
   {
-   "w": "1,322",
-   "s": 165.4,
-   "e": 166.6
-  },
-  {
-   "w": "real",
-   "s": 166.6,
-   "e": 167.14
-  },
-  {
-   "w": "US",
-   "s": 167.14,
-   "e": 167.44
-  },
-  {
-   "w": "food",
-   "s": 167.44,
-   "e": 167.7
-  },
-  {
-   "w": "labels",
-   "s": 167.7,
-   "e": 167.96
-  },
-  {
-   "w": "the",
-   "s": 167.96,
-   "e": 168.1
-  },
-  {
-   "w": "rules",
-   "s": 168.1,
-   "e": 168.3
-  },
-  {
-   "w": "never",
-   "s": 168.3,
-   "e": 168.56
-  },
-  {
-   "w": "saw.",
-   "s": 168.56,
-   "e": 168.96
-  },
-  {
-   "w": "A",
-   "s": 169.72,
-   "e": 170.32
-  },
-  {
-   "w": "keyword",
-   "s": 170.32,
-   "e": 170.68
-  },
-  {
-   "w": "search",
-   "s": 170.68,
-   "e": 171.04
-  },
-  {
-   "w": "found",
-   "s": 171.04,
-   "e": 171.36
-  },
-  {
-   "w": "0",
-   "s": 171.36,
-   "e": 171.64
-  },
-  {
-   "w": "of",
-   "s": 171.64,
-   "e": 171.84
-  },
-  {
-   "w": "the",
-   "s": 171.84,
-   "e": 171.94
-  },
-  {
-   "w": "191",
-   "s": 171.94,
-   "e": 172.6
-  },
-  {
-   "w": "allergens",
-   "s": 172.6,
-   "e": 173.36
-  },
-  {
-   "w": "hidden",
-   "s": 173.36,
-   "e": 173.8
-  },
-  {
-   "w": "behind",
-   "s": 173.8,
-   "e": 174.16
-  },
-  {
-   "w": "other",
-   "s": 174.16,
-   "e": 174.52
-  },
-  {
-   "w": "names,",
-   "s": 174.52,
-   "e": 174.94
-  },
-  {
-   "w": "like",
-   "s": 174.94,
-   "e": 175.3
-  },
-  {
-   "w": "whey",
-   "s": 175.3,
-   "e": 175.58
-  },
-  {
-   "w": "or",
-   "s": 175.58,
-   "e": 175.92
-  },
-  {
-   "w": "tahini.",
-   "s": 175.92,
-   "e": 176.36
-  },
-  {
-   "w": "May",
-   "s": 176.36,
-   "e": 177.12
-  },
-  {
-   "w": "Contain",
-   "s": 177.12,
-   "e": 177.62
-  },
-  {
-   "w": "found",
-   "s": 177.62,
-   "e": 177.9
-  },
-  {
-   "w": "176.",
-   "s": 177.9,
-   "e": 178.96
-  },
-  {
-   "w": "Why",
-   "s": 181.08,
-   "e": 181.68
-  },
-  {
-   "w": "not",
-   "s": 181.68,
-   "e": 181.88
-  },
-  {
-   "w": "just",
-   "s": 181.88,
-   "e": 182.04
-  },
-  {
-   "w": "ask",
-   "s": 182.04,
-   "e": 182.3
-  },
-  {
-   "w": "a",
-   "s": 182.3,
-   "e": 182.4
-  },
-  {
-   "w": "model?",
-   "s": 182.4,
-   "e": 182.78
-  },
-  {
-   "w": "On",
-   "s": 182.78,
-   "e": 183.16
-  },
-  {
-   "w": "those",
-   "s": 183.16,
-   "e": 183.3
-  },
-  {
-   "w": "labels",
-   "s": 183.3,
-   "e": 183.58
-  },
-  {
-   "w": "it",
-   "s": 183.58,
-   "e": 183.74
-  },
-  {
-   "w": "found",
-   "s": 183.74,
-   "e": 183.94
-  },
-  {
-   "w": "about",
-   "s": 183.94,
-   "e": 184.14
-  },
-  {
-   "w": "as",
-   "s": 184.14,
-   "e": 184.3
-  },
-  {
-   "w": "many,",
-   "s": 184.3,
-   "e": 184.54
-  },
-  {
-   "w": "but",
-   "s": 184.54,
-   "e": 184.7
-  },
-  {
-   "w": "its",
-   "s": 184.7,
-   "e": 184.86
-  },
-  {
-   "w": "answer",
-   "s": 184.86,
-   "e": 185.16
-  },
-  {
-   "w": "changed",
-   "s": 185.16,
-   "e": 185.52
-  },
-  {
-   "w": "on",
-   "s": 185.52,
-   "e": 185.7
-  },
-  {
-   "w": "2.3%",
-   "s": 185.7,
-   "e": 186.62
-  },
-  {
-   "w": "of",
-   "s": 186.62,
-   "e": 186.76
-  },
-  {
-   "w": "them",
-   "s": 186.76,
-   "e": 186.88
-  },
-  {
-   "w": "across",
-   "s": 186.88,
-   "e": 187.14
-  },
-  {
-   "w": "identical",
-   "s": 187.14,
-   "e": 187.6
-  },
-  {
-   "w": "runs,",
-   "s": 187.6,
-   "e": 188.08
-  },
-  {
-   "w": "and",
-   "s": 188.08,
-   "e": 188.48
-  },
-  {
-   "w": "it",
-   "s": 188.48,
-   "e": 188.58
-  },
-  {
-   "w": "cites",
-   "s": 188.58,
-   "e": 188.82
-  },
-  {
-   "w": "no",
-   "s": 188.82,
-   "e": 189.12
-  },
-  {
-   "w": "source.",
-   "s": 189.12,
-   "e": 189.56
-  },
-  {
-   "w": "In",
-   "s": 190.42,
-   "e": 191.02
-  },
-  {
-   "w": "three",
-   "s": 191.02,
-   "e": 191.32
-  },
-  {
-   "w": "runs",
-   "s": 191.32,
-   "e": 191.62
-  },
-  {
-   "w": "of",
-   "s": 191.62,
-   "e": 191.76
-  },
-  {
-   "w": "a",
-   "s": 191.76,
-   "e": 191.86
-  },
-  {
-   "w": "thousand",
-   "s": 191.86,
-   "e": 192.28
-  },
-  {
-   "w": "supplier",
-   "s": 192.28,
-   "e": 192.7
-  },
-  {
-   "w": "swaps,",
-   "s": 192.7,
-   "e": 193.16
-  },
-  {
-   "w": "the",
-   "s": 193.16,
-   "e": 193.6
-  },
-  {
-   "w": "model",
-   "s": 193.6,
-   "e": 193.9
-  },
-  {
-   "w": "on",
-   "s": 193.9,
-   "e": 194.06
-  },
-  {
-   "w": "its",
-   "s": 194.06,
-   "e": 194.2
-  },
-  {
-   "w": "own",
-   "s": 194.2,
-   "e": 194.38
-  },
-  {
-   "w": "caught",
-   "s": 194.38,
-   "e": 194.62
-  },
-  {
-   "w": "87.1%",
-   "s": 194.62,
-   "e": 195.8
-  },
-  {
-   "w": "to",
-   "s": 195.8,
-   "e": 195.96
-  },
-  {
-   "w": "89.4%",
-   "s": 195.96,
-   "e": 197.34
-  },
-  {
-   "w": "of",
-   "s": 197.34,
-   "e": 197.54
-  },
-  {
-   "w": "new",
-   "s": 197.54,
-   "e": 197.72
-  },
-  {
-   "w": "allergens.",
-   "s": 197.72,
-   "e": 198.28
-  },
-  {
-   "w": "The",
-   "s": 198.28,
-   "e": 198.84
-  },
-  {
-   "w": "rules",
-   "s": 198.84,
-   "e": 199.06
-  },
-  {
-   "w": "caught",
-   "s": 199.06,
-   "e": 199.32
-  },
-  {
-   "w": "93.8%",
-   "s": 199.32,
-   "e": 200.36
-  },
-  {
-   "w": "to",
-   "s": 200.36,
-   "e": 200.52
-  },
-  {
-   "w": "95.0%.",
-   "s": 200.52,
-   "e": 201.72
-  },
-  {
-   "w": "It",
-   "s": 202.28,
-   "e": 202.96
-  },
-  {
-   "w": "still",
-   "s": 202.96,
-   "e": 203.22
-  },
-  {
-   "w": "misses",
-   "s": 203.22,
-   "e": 203.5
-  },
-  {
-   "w": "some,",
-   "s": 203.5,
-   "e": 203.86
-  },
-  {
-   "w": "mostly",
-   "s": 203.86,
-   "e": 204.48
-  },
-  {
-   "w": "soybean",
-   "s": 204.48,
-   "e": 204.96
-  },
-  {
-   "w": "oil",
-   "s": 204.96,
-   "e": 205.14
-  },
-  {
-   "w": "that",
-   "s": 205.14,
-   "e": 205.34
-  },
-  {
-   "w": "US",
-   "s": 205.34,
-   "e": 205.52
-  },
-  {
-   "w": "law",
-   "s": 205.52,
-   "e": 205.84
-  },
-  {
-   "w": "exempts.",
-   "s": 205.84,
-   "e": 206.74
-  },
-  {
-   "w": "The",
-   "s": 206.74,
-   "e": 206.84
-  },
-  {
-   "w": "misses",
-   "s": 206.84,
-   "e": 207.18
-  },
-  {
-   "w": "are",
-   "s": 207.18,
-   "e": 207.38
-  },
-  {
-   "w": "published",
-   "s": 207.38,
-   "e": 207.7
+   "w": "hold,",
+   "s": 71.1,
+   "e": 71.34
   },
   {
    "w": "with",
-   "s": 207.7,
-   "e": 207.92
+   "s": 71.6,
+   "e": 71.78
+  },
+  {
+   "w": "one",
+   "s": 71.78,
+   "e": 72.04
+  },
+  {
+   "w": "question",
+   "s": 72.04,
+   "e": 72.36
+  },
+  {
+   "w": "for",
+   "s": 72.36,
+   "e": 72.64
+  },
+  {
+   "w": "one",
+   "s": 72.64,
+   "e": 72.94
+  },
+  {
+   "w": "named",
+   "s": 72.94,
+   "e": 73.22
+  },
+  {
+   "w": "person:",
+   "s": 73.22,
+   "e": 73.68
   },
   {
    "w": "the",
-   "s": 207.92,
-   "e": 208.04
+   "s": 74.02,
+   "e": 74.12
   },
   {
-   "w": "results.",
-   "s": 208.04,
-   "e": 208.54
+   "w": "label",
+   "s": 74.12,
+   "e": 74.34
   },
   {
-   "w": "Under",
-   "s": 210.1,
-   "e": 210.78
+   "w": "owner.",
+   "s": 74.34,
+   "e": 74.6
   },
   {
-   "w": "the",
-   "s": 210.78,
-   "e": 210.94
+   "w": "Someone",
+   "s": 75.8,
+   "e": 76.32
   },
   {
-   "w": "hood,",
-   "s": 210.94,
-   "e": 211.16
+   "w": "tries",
+   "s": 76.32,
+   "e": 76.58
+  },
+  {
+   "w": "to",
+   "s": 76.58,
+   "e": 76.8
+  },
+  {
+   "w": "send",
+   "s": 76.8,
+   "e": 76.96
   },
   {
    "w": "it",
-   "s": 211.16,
-   "e": 211.52
+   "s": 76.96,
+   "e": 77.08
   },
   {
-   "w": "all",
-   "s": 211.52,
-   "e": 211.68
+   "w": "to",
+   "s": 77.08,
+   "e": 77.2
   },
   {
-   "w": "runs",
-   "s": 211.68,
-   "e": 211.94
+   "w": "print",
+   "s": 77.2,
+   "e": 77.38
   },
   {
-   "w": "on",
-   "s": 211.94,
-   "e": 212.08
+   "w": "anyway.",
+   "s": 77.38,
+   "e": 77.82
   },
   {
-   "w": "Atlassian.",
-   "s": 212.08,
-   "e": 212.56
+   "w": "Blocked.",
+   "s": 78.26,
+   "e": 78.46
   },
   {
-   "w": "A",
-   "s": 213.44,
-   "e": 213.76
+   "w": "They",
+   "s": 79.56,
+   "e": 79.7
   },
   {
-   "w": "Forge",
-   "s": 213.76,
-   "e": 213.98
+   "w": "try",
+   "s": 79.7,
+   "e": 79.94
   },
   {
-   "w": "trigger",
-   "s": 213.98,
-   "e": 214.34
+   "w": "adding",
+   "s": 79.94,
+   "e": 80.4
   },
   {
-   "w": "catches",
-   "s": 214.34,
-   "e": 214.68
+   "w": "\"may",
+   "s": 80.4,
+   "e": 80.76
+  },
+  {
+   "w": "contain",
+   "s": 80.76,
+   "e": 81.12
+  },
+  {
+   "w": "peanuts\".",
+   "s": 81.12,
+   "e": 81.58
+  },
+  {
+   "w": "Refused:",
+   "s": 81.96,
+   "e": 82.48
+  },
+  {
+   "w": "may",
+   "s": 82.88,
+   "e": 83.0
+  },
+  {
+   "w": "contain",
+   "s": 83.0,
+   "e": 83.38
+  },
+  {
+   "w": "is",
+   "s": 83.38,
+   "e": 83.58
+  },
+  {
+   "w": "for",
+   "s": 83.58,
+   "e": 83.76
+  },
+  {
+   "w": "cross-contact,",
+   "s": 83.76,
+   "e": 84.46
+  },
+  {
+   "w": "and",
+   "s": 84.82,
+   "e": 84.86
+  },
+  {
+   "w": "peanuts",
+   "s": 84.86,
+   "e": 85.12
+  },
+  {
+   "w": "in",
+   "s": 85.12,
+   "e": 85.26
   },
   {
    "w": "the",
-   "s": 214.68,
-   "e": 214.88
+   "s": 85.26,
+   "e": 85.34
   },
   {
-   "w": "request.",
-   "s": 214.88,
-   "e": 215.22
+   "w": "recipe",
+   "s": 85.34,
+   "e": 85.64
   },
   {
-   "w": "Forge",
-   "s": 215.22,
-   "e": 215.86
+   "w": "must",
+   "s": 85.64,
+   "e": 85.9
   },
   {
-   "w": "LLM",
-   "s": 215.86,
-   "e": 216.56
+   "w": "be",
+   "s": 85.9,
+   "e": 86.12
   },
   {
-   "w": "copies",
-   "s": 216.56,
-   "e": 216.9
-  },
-  {
-   "w": "the",
-   "s": 216.9,
-   "e": 217.12
-  },
-  {
-   "w": "quoted",
-   "s": 217.12,
-   "e": 217.34
-  },
-  {
-   "w": "fields.",
-   "s": 217.34,
-   "e": 217.76
+   "w": "declared.",
+   "s": 86.12,
+   "e": 86.54
   },
   {
    "w": "The",
+   "s": 87.82,
+   "e": 88.22
+  },
+  {
+   "w": "owner",
+   "s": 88.22,
+   "e": 88.44
+  },
+  {
+   "w": "opens",
+   "s": 88.44,
+   "e": 88.86
+  },
+  {
+   "w": "the",
+   "s": 88.86,
+   "e": 89.08
+  },
+  {
+   "w": "answer",
+   "s": 89.08,
+   "e": 89.28
+  },
+  {
+   "w": "panel,",
+   "s": 89.28,
+   "e": 89.7
+  },
+  {
+   "w": "sees",
+   "s": 89.94,
+   "e": 90.26
+  },
+  {
+   "w": "why",
+   "s": 90.26,
+   "e": 90.48
+  },
+  {
+   "w": "they",
+   "s": 90.48,
+   "e": 90.6
+  },
+  {
+   "w": "were",
+   "s": 90.6,
+   "e": 90.74
+  },
+  {
+   "w": "asked,",
+   "s": 90.74,
+   "e": 91.16
+  },
+  {
+   "w": "and",
+   "s": 91.4,
+   "e": 91.56
+  },
+  {
+   "w": "changes",
+   "s": 91.56,
+   "e": 91.86
+  },
+  {
+   "w": "the",
+   "s": 91.86,
+   "e": 92.12
+  },
+  {
+   "w": "label.",
+   "s": 92.12,
+   "e": 92.4
+  },
+  {
+   "w": "The",
+   "s": 93.3,
+   "e": 93.54
+  },
+  {
+   "w": "new",
+   "s": 93.54,
+   "e": 93.72
+  },
+  {
+   "w": "Contains",
+   "s": 93.72,
+   "e": 94.1
+  },
+  {
+   "w": "line",
+   "s": 94.1,
+   "e": 94.42
+  },
+  {
+   "w": "adds",
+   "s": 94.42,
+   "e": 94.82
+  },
+  {
+   "w": "peanut.",
+   "s": 94.82,
+   "e": 95.1
+  },
+  {
+   "w": "The",
+   "s": 95.5,
+   "e": 95.68
+  },
+  {
+   "w": "hold",
+   "s": 95.68,
+   "e": 95.92
+  },
+  {
+   "w": "lifts,",
+   "s": 95.92,
+   "e": 96.16
+  },
+  {
+   "w": "and",
+   "s": 96.48,
+   "e": 96.56
+  },
+  {
+   "w": "the",
+   "s": 96.56,
+   "e": 96.66
+  },
+  {
+   "w": "job",
+   "s": 96.66,
+   "e": 96.94
+  },
+  {
+   "w": "can",
+   "s": 96.94,
+   "e": 97.2
+  },
+  {
+   "w": "go",
+   "s": 97.2,
+   "e": 97.32
+  },
+  {
+   "w": "to",
+   "s": 97.32,
+   "e": 97.44
+  },
+  {
+   "w": "print.",
+   "s": 97.44,
+   "e": 97.66
+  },
+  {
+   "w": "The",
+   "s": 100.82,
+   "e": 101.38
+  },
+  {
+   "w": "model",
+   "s": 101.38,
+   "e": 101.64
+  },
+  {
+   "w": "only",
+   "s": 101.64,
+   "e": 102.04
+  },
+  {
+   "w": "copies",
+   "s": 102.04,
+   "e": 102.34
+  },
+  {
+   "w": "words",
+   "s": 102.34,
+   "e": 102.68
+  },
+  {
+   "w": "out",
+   "s": 102.68,
+   "e": 102.96
+  },
+  {
+   "w": "of",
+   "s": 102.96,
+   "e": 103.08
+  },
+  {
+   "w": "the",
+   "s": 103.08,
+   "e": 103.18
+  },
+  {
+   "w": "note.",
+   "s": 103.18,
+   "e": 103.4
+  },
+  {
+   "w": "Every",
+   "s": 103.88,
+   "e": 104.16
+  },
+  {
+   "w": "allergen",
+   "s": 104.16,
+   "e": 104.62
+  },
+  {
+   "w": "decision",
+   "s": 104.62,
+   "e": 104.92
+  },
+  {
+   "w": "comes",
+   "s": 104.92,
+   "e": 105.3
+  },
+  {
+   "w": "from",
+   "s": 105.3,
+   "e": 105.6
+  },
+  {
+   "w": "fixed",
+   "s": 105.6,
+   "e": 105.82
+  },
+  {
+   "w": "rules,",
+   "s": 105.82,
+   "e": 106.24
+  },
+  {
+   "w": "and",
+   "s": 106.6,
+   "e": 106.66
+  },
+  {
+   "w": "every",
+   "s": 106.66,
+   "e": 106.96
+  },
+  {
+   "w": "copied",
+   "s": 106.96,
+   "e": 107.28
+  },
+  {
+   "w": "field",
+   "s": 107.28,
+   "e": 107.62
+  },
+  {
+   "w": "is",
+   "s": 107.62,
+   "e": 107.82
+  },
+  {
+   "w": "checked",
+   "s": 107.82,
+   "e": 108.1
+  },
+  {
+   "w": "against",
+   "s": 108.1,
+   "e": 108.42
+  },
+  {
+   "w": "the",
+   "s": 108.42,
+   "e": 108.64
+  },
+  {
+   "w": "source",
+   "s": 108.64,
+   "e": 108.82
+  },
+  {
+   "w": "text.",
+   "s": 108.82,
+   "e": 109.28
+  },
+  {
+   "w": "Across",
+   "s": 109.98,
+   "e": 110.36
+  },
+  {
+   "w": "120",
+   "s": 110.36,
+   "e": 111.24
+  },
+  {
+   "w": "test",
+   "s": 111.24,
+   "e": 111.6
+  },
+  {
+   "w": "notes,",
+   "s": 111.6,
+   "e": 111.86
+  },
+  {
+   "w": "it",
+   "s": 112.16,
+   "e": 112.3
+  },
+  {
+   "w": "invented",
+   "s": 112.3,
+   "e": 112.7
+  },
+  {
+   "w": "0",
+   "s": 112.7,
+   "e": 113.24
+  },
+  {
+   "w": "fields.",
+   "s": 113.24,
+   "e": 113.78
+  },
+  {
+   "w": "On",
+   "s": 115.42,
+   "e": 115.62
+  },
+  {
+   "w": "the",
+   "s": 115.62,
+   "e": 115.8
+  },
+  {
+   "w": "line,",
+   "s": 115.8,
+   "e": 116.1
+  },
+  {
+   "w": "anyone",
+   "s": 116.44,
+   "e": 116.6
+  },
+  {
+   "w": "can",
+   "s": 116.6,
+   "e": 116.86
+  },
+  {
+   "w": "check",
+   "s": 116.86,
+   "e": 117.06
+  },
+  {
+   "w": "the",
+   "s": 117.06,
+   "e": 117.24
+  },
+  {
+   "w": "packet",
+   "s": 117.24,
+   "e": 117.46
+  },
+  {
+   "w": "in",
+   "s": 117.46,
+   "e": 117.66
+  },
+  {
+   "w": "their",
+   "s": 117.66,
+   "e": 117.8
+  },
+  {
+   "w": "hand.",
+   "s": 117.8,
+   "e": 118.14
+  },
+  {
+   "w": "The",
+   "s": 118.98,
+   "e": 119.22
+  },
+  {
+   "w": "phone",
+   "s": 119.22,
+   "e": 119.48
+  },
+  {
+   "w": "reads",
+   "s": 119.48,
+   "e": 119.74
+  },
+  {
+   "w": "the",
+   "s": 119.74,
+   "e": 119.92
+  },
+  {
+   "w": "barcode",
+   "s": 119.92,
+   "e": 120.36
+  },
+  {
+   "w": "and",
+   "s": 120.36,
+   "e": 120.68
+  },
+  {
+   "w": "the",
+   "s": 120.68,
+   "e": 120.78
+  },
+  {
+   "w": "ingredients,",
+   "s": 120.78,
+   "e": 121.12
+  },
+  {
+   "w": "and",
+   "s": 121.12,
+   "e": 121.48
+  },
+  {
+   "w": "marks",
+   "s": 121.48,
+   "e": 121.7
+  },
+  {
+   "w": "the",
+   "s": 121.7,
+   "e": 121.9
+  },
+  {
+   "w": "allergen",
+   "s": 121.9,
+   "e": 122.24
+  },
+  {
+   "w": "the",
+   "s": 122.24,
+   "e": 122.4
+  },
+  {
+   "w": "packet",
+   "s": 122.4,
+   "e": 122.68
+  },
+  {
+   "w": "doesn't",
+   "s": 122.68,
+   "e": 123.04
+  },
+  {
+   "w": "declare.",
+   "s": 123.04,
+   "e": 123.42
+  },
+  {
+   "w": "If",
+   "s": 123.7,
+   "e": 123.92
+  },
+  {
+   "w": "the",
+   "s": 123.92,
+   "e": 124.06
+  },
+  {
+   "w": "photo",
+   "s": 124.06,
+   "e": 124.26
+  },
+  {
+   "w": "is",
+   "s": 124.26,
+   "e": 124.44
+  },
+  {
+   "w": "too",
+   "s": 124.44,
+   "e": 124.6
+  },
+  {
+   "w": "poor,",
+   "s": 124.6,
+   "e": 124.96
+  },
+  {
+   "w": "it",
+   "s": 125.1,
+   "e": 125.24
+  },
+  {
+   "w": "gives",
+   "s": 125.24,
+   "e": 125.4
+  },
+  {
+   "w": "no",
+   "s": 125.4,
+   "e": 125.68
+  },
+  {
+   "w": "verdict",
+   "s": 125.68,
+   "e": 126.02
+  },
+  {
+   "w": "instead",
+   "s": 126.02,
+   "e": 126.5
+  },
+  {
+   "w": "of",
+   "s": 126.5,
+   "e": 126.72
+  },
+  {
+   "w": "a",
+   "s": 126.72,
+   "e": 126.86
+  },
+  {
+   "w": "wrong",
+   "s": 126.86,
+   "e": 127.04
+  },
+  {
+   "w": "one.",
+   "s": 127.04,
+   "e": 127.6
+  },
+  {
+   "w": "Most",
+   "s": 129.18,
+   "e": 129.18
+  },
+  {
+   "w": "changes",
+   "s": 129.18,
+   "e": 129.48
+  },
+  {
+   "w": "are",
+   "s": 129.48,
+   "e": 129.76
+  },
+  {
+   "w": "harmless.",
+   "s": 129.76,
+   "e": 130.14
+  },
+  {
+   "w": "A",
+   "s": 130.74,
+   "e": 130.78
+  },
+  {
+   "w": "sugar",
+   "s": 130.78,
+   "e": 131.0
+  },
+  {
+   "w": "swap",
+   "s": 131.0,
+   "e": 131.32
+  },
+  {
+   "w": "passes,",
+   "s": 131.32,
+   "e": 131.76
+  },
+  {
+   "w": "and",
+   "s": 131.76,
+   "e": 132.22
+  },
+  {
+   "w": "says",
+   "s": 132.22,
+   "e": 132.42
+  },
+  {
+   "w": "why.",
+   "s": 132.42,
+   "e": 132.76
+  },
+  {
+   "w": "And",
+   "s": 134.32,
+   "e": 134.32
+  },
+  {
+   "w": "when",
+   "s": 134.32,
+   "e": 134.78
+  },
+  {
+   "w": "an",
+   "s": 134.78,
+   "e": 135.08
+  },
+  {
+   "w": "FDA",
+   "s": 135.08,
+   "e": 135.7
+  },
+  {
+   "w": "recall",
+   "s": 135.7,
+   "e": 136.34
+  },
+  {
+   "w": "names",
+   "s": 136.34,
+   "e": 136.62
+  },
+  {
+   "w": "one",
+   "s": 136.62,
+   "e": 136.84
+  },
+  {
+   "w": "of",
+   "s": 136.84,
+   "e": 136.94
+  },
+  {
+   "w": "your",
+   "s": 136.94,
+   "e": 137.02
+  },
+  {
+   "w": "suppliers,",
+   "s": 137.02,
+   "e": 137.5
+  },
+  {
+   "w": "one",
+   "s": 138.08,
+   "e": 138.14
+  },
+  {
+   "w": "click",
+   "s": 138.14,
+   "e": 138.42
+  },
+  {
+   "w": "asks",
+   "s": 138.42,
+   "e": 138.86
+  },
+  {
+   "w": "that",
+   "s": 138.86,
+   "e": 139.14
+  },
+  {
+   "w": "supplier",
+   "s": 139.14,
+   "e": 139.54
+  },
+  {
+   "w": "to",
+   "s": 139.54,
+   "e": 139.74
+  },
+  {
+   "w": "confirm",
+   "s": 139.74,
+   "e": 140.04
+  },
+  {
+   "w": "what",
+   "s": 140.04,
+   "e": 140.24
+  },
+  {
+   "w": "they",
+   "s": 140.24,
+   "e": 140.38
+  },
+  {
+   "w": "send",
+   "s": 140.38,
+   "e": 140.58
+  },
+  {
+   "w": "you.",
+   "s": 140.58,
+   "e": 140.82
+  },
+  {
+   "w": "We",
+   "s": 142.26,
+   "e": 142.66
+  },
+  {
+   "w": "read",
+   "s": 142.66,
+   "e": 142.84
+  },
+  {
+   "w": "every",
+   "s": 142.84,
+   "e": 143.3
+  },
+  {
+   "w": "undeclared-allergen",
+   "s": 143.3,
+   "e": 144.24
+  },
+  {
+   "w": "recall",
+   "s": 144.24,
+   "e": 144.58
+  },
+  {
+   "w": "in",
+   "s": 144.58,
+   "e": 144.76
+  },
+  {
+   "w": "the",
+   "s": 144.76,
+   "e": 144.88
+  },
+  {
+   "w": "FDA's",
+   "s": 144.88,
+   "e": 145.34
+  },
+  {
+   "w": "public",
+   "s": 145.34,
+   "e": 145.54
+  },
+  {
+   "w": "records:",
+   "s": 145.54,
+   "e": 146.08
+  },
+  {
+   "w": "6,416",
+   "s": 146.52,
+   "e": 147.74
+  },
+  {
+   "w": "records,",
+   "s": 147.74,
+   "e": 148.62
+  },
+  {
+   "w": "2,160",
+   "s": 149.04,
+   "e": 150.28
+  },
+  {
+   "w": "recall",
+   "s": 150.28,
+   "e": 150.68
+  },
+  {
+   "w": "events.",
+   "s": 150.68,
+   "e": 151.22
+  },
+  {
+   "w": "Only",
+   "s": 152.32,
+   "e": 152.56
+  },
+  {
+   "w": "13.3%",
+   "s": 152.56,
+   "e": 153.9
+  },
+  {
+   "w": "say",
+   "s": 153.9,
+   "e": 154.36
+  },
+  {
+   "w": "why",
+   "s": 154.36,
+   "e": 154.72
+  },
+  {
+   "w": "it",
+   "s": 154.72,
+   "e": 154.9
+  },
+  {
+   "w": "happened.",
+   "s": 154.9,
+   "e": 155.36
+  },
+  {
+   "w": "Of",
+   "s": 156.48,
+   "e": 156.64
+  },
+  {
+   "w": "those",
+   "s": 156.64,
+   "e": 156.82
+  },
+  {
+   "w": "287,",
+   "s": 156.82,
+   "e": 157.44
+  },
+  {
+   "w": "281",
+   "s": 157.84,
+   "e": 158.2
+  },
+  {
+   "w": "are",
+   "s": 158.2,
+   "e": 158.76
+  },
+  {
+   "w": "a",
+   "s": 158.76,
+   "e": 158.81
+  },
+  {
+   "w": "kind",
+   "s": 158.76,
+   "e": 158.98
+  },
+  {
+   "w": "of",
+   "s": 158.98,
+   "e": 159.12
+  },
+  {
+   "w": "failure",
+   "s": 159.12,
+   "e": 159.46
+  },
+  {
+   "w": "this",
+   "s": 159.46,
+   "e": 159.7
+  },
+  {
+   "w": "app",
+   "s": 159.7,
+   "e": 159.88
+  },
+  {
+   "w": "checks",
+   "s": 159.88,
+   "e": 160.14
+  },
+  {
+   "w": "for:",
+   "s": 160.14,
+   "e": 160.42
+  },
+  {
+   "w": "the",
+   "s": 160.72,
+   "e": 160.84
+  },
+  {
+   "w": "wrong",
+   "s": 160.84,
+   "e": 161.04
+  },
+  {
+   "w": "packet,",
+   "s": 161.04,
+   "e": 161.42
+  },
+  {
+   "w": "an",
+   "s": 161.84,
+   "e": 162.0
+  },
+  {
+   "w": "allergen",
+   "s": 162.0,
+   "e": 162.36
+  },
+  {
+   "w": "left",
+   "s": 162.36,
+   "e": 162.54
+  },
+  {
+   "w": "off",
+   "s": 162.54,
+   "e": 162.74
+  },
+  {
+   "w": "the",
+   "s": 162.74,
+   "e": 162.9
+  },
+  {
+   "w": "label,",
+   "s": 162.9,
+   "e": 163.14
+  },
+  {
+   "w": "a",
+   "s": 163.54,
+   "e": 163.7
+  },
+  {
+   "w": "supplier",
+   "s": 163.7,
+   "e": 164.06
+  },
+  {
+   "w": "change.",
+   "s": 164.06,
+   "e": 164.52
+  },
+  {
+   "w": "Why",
+   "s": 166.36,
+   "e": 166.86
+  },
+  {
+   "w": "not",
+   "s": 166.86,
+   "e": 167.02
+  },
+  {
+   "w": "a",
+   "s": 167.02,
+   "e": 167.14
+  },
+  {
+   "w": "keyword",
+   "s": 167.14,
+   "e": 167.4
+  },
+  {
+   "w": "search?",
+   "s": 167.4,
+   "e": 167.72
+  },
+  {
+   "w": "We",
+   "s": 168.18,
+   "e": 168.42
+  },
+  {
+   "w": "tested",
+   "s": 168.42,
+   "e": 168.66
+  },
+  {
+   "w": "on",
+   "s": 168.66,
+   "e": 168.88
+  },
+  {
+   "w": "1,322",
+   "s": 168.88,
+   "e": 170.04
+  },
+  {
+   "w": "real",
+   "s": 170.04,
+   "e": 170.6
+  },
+  {
+   "w": "US",
+   "s": 170.6,
+   "e": 170.9
+  },
+  {
+   "w": "food",
+   "s": 170.9,
+   "e": 171.16
+  },
+  {
+   "w": "labels",
+   "s": 171.16,
+   "e": 171.42
+  },
+  {
+   "w": "the",
+   "s": 171.42,
+   "e": 171.58
+  },
+  {
+   "w": "rules",
+   "s": 171.58,
+   "e": 171.76
+  },
+  {
+   "w": "never",
+   "s": 171.76,
+   "e": 172.02
+  },
+  {
+   "w": "saw.",
+   "s": 172.02,
+   "e": 172.32
+  },
+  {
+   "w": "A",
+   "s": 173.38,
+   "e": 173.78
+  },
+  {
+   "w": "keyword",
+   "s": 173.78,
+   "e": 174.08
+  },
+  {
+   "w": "search",
+   "s": 174.08,
+   "e": 174.42
+  },
+  {
+   "w": "misses",
+   "s": 174.42,
+   "e": 174.86
+  },
+  {
+   "w": "191",
+   "s": 174.86,
+   "e": 175.7
+  },
+  {
+   "w": "allergens",
+   "s": 175.7,
+   "e": 176.42
+  },
+  {
+   "w": "hidden",
+   "s": 176.42,
+   "e": 176.8
+  },
+  {
+   "w": "behind",
+   "s": 176.8,
+   "e": 177.2
+  },
+  {
+   "w": "other",
+   "s": 177.2,
+   "e": 177.52
+  },
+  {
+   "w": "names,",
+   "s": 177.52,
+   "e": 177.84
+  },
+  {
+   "w": "like",
+   "s": 177.84,
+   "e": 178.3
+  },
+  {
+   "w": "whey",
+   "s": 178.3,
+   "e": 178.64
+  },
+  {
+   "w": "or",
+   "s": 178.64,
+   "e": 178.96
+  },
+  {
+   "w": "tahini.",
+   "s": 178.96,
+   "e": 179.44
+  },
+  {
+   "w": "May",
+   "s": 179.58,
+   "e": 180.08
+  },
+  {
+   "w": "Contain",
+   "s": 180.08,
+   "e": 180.42
+  },
+  {
+   "w": "found",
+   "s": 180.42,
+   "e": 180.72
+  },
+  {
+   "w": "176",
+   "s": 180.72,
+   "e": 181.5
+  },
+  {
+   "w": "of",
+   "s": 181.5,
+   "e": 182.02
+  },
+  {
+   "w": "them.",
+   "s": 182.02,
+   "e": 182.32
+  },
+  {
+   "w": "Why",
+   "s": 183.98,
+   "e": 184.56
+  },
+  {
+   "w": "not",
+   "s": 184.56,
+   "e": 184.76
+  },
+  {
+   "w": "just",
+   "s": 184.76,
+   "e": 184.9
+  },
+  {
+   "w": "ask",
+   "s": 184.9,
+   "e": 185.16
+  },
+  {
+   "w": "a",
+   "s": 185.16,
+   "e": 185.3
+  },
+  {
+   "w": "model?",
+   "s": 185.3,
+   "e": 185.58
+  },
+  {
+   "w": "On",
+   "s": 185.88,
+   "e": 186.04
+  },
+  {
+   "w": "those",
+   "s": 186.04,
+   "e": 186.18
+  },
+  {
+   "w": "labels",
+   "s": 186.18,
+   "e": 186.42
+  },
+  {
+   "w": "it",
+   "s": 186.42,
+   "e": 186.6
+  },
+  {
+   "w": "found",
+   "s": 186.6,
+   "e": 186.8
+  },
+  {
+   "w": "about",
+   "s": 186.8,
+   "e": 187.0
+  },
+  {
+   "w": "as",
+   "s": 187.0,
+   "e": 187.16
+  },
+  {
+   "w": "many,",
+   "s": 187.16,
+   "e": 187.4
+  },
+  {
+   "w": "but",
+   "s": 187.4,
+   "e": 187.56
+  },
+  {
+   "w": "its",
+   "s": 187.56,
+   "e": 187.74
+  },
+  {
+   "w": "answer",
+   "s": 187.74,
+   "e": 188.04
+  },
+  {
+   "w": "changed",
+   "s": 188.04,
+   "e": 188.38
+  },
+  {
+   "w": "on",
+   "s": 188.38,
+   "e": 188.56
+  },
+  {
+   "w": "2.3%",
+   "s": 188.56,
+   "e": 189.5
+  },
+  {
+   "w": "of",
+   "s": 189.5,
+   "e": 189.62
+  },
+  {
+   "w": "them",
+   "s": 189.62,
+   "e": 189.74
+  },
+  {
+   "w": "across",
+   "s": 189.74,
+   "e": 190.0
+  },
+  {
+   "w": "identical",
+   "s": 190.0,
+   "e": 190.46
+  },
+  {
+   "w": "runs,",
+   "s": 190.46,
+   "e": 190.88
+  },
+  {
+   "w": "and",
+   "s": 190.88,
+   "e": 191.34
+  },
+  {
+   "w": "it",
+   "s": 191.34,
+   "e": 191.46
+  },
+  {
+   "w": "cites",
+   "s": 191.46,
+   "e": 191.68
+  },
+  {
+   "w": "no",
+   "s": 191.68,
+   "e": 191.98
+  },
+  {
+   "w": "source.",
+   "s": 191.98,
+   "e": 192.38
+  },
+  {
+   "w": "In",
+   "s": 193.6,
+   "e": 193.88
+  },
+  {
+   "w": "three",
+   "s": 193.88,
+   "e": 194.2
+  },
+  {
+   "w": "runs",
+   "s": 194.2,
+   "e": 194.46
+  },
+  {
+   "w": "of",
+   "s": 194.46,
+   "e": 194.64
+  },
+  {
+   "w": "a",
+   "s": 194.64,
+   "e": 194.72
+  },
+  {
+   "w": "thousand",
+   "s": 194.72,
+   "e": 195.14
+  },
+  {
+   "w": "supplier",
+   "s": 195.14,
+   "e": 195.58
+  },
+  {
+   "w": "swaps,",
+   "s": 195.58,
+   "e": 196.02
+  },
+  {
+   "w": "the",
+   "s": 196.32,
+   "e": 196.5
+  },
+  {
+   "w": "model",
+   "s": 196.5,
+   "e": 196.74
+  },
+  {
+   "w": "on",
+   "s": 196.74,
+   "e": 196.92
+  },
+  {
+   "w": "its",
+   "s": 196.92,
+   "e": 197.06
+  },
+  {
+   "w": "own",
+   "s": 197.06,
+   "e": 197.28
+  },
+  {
+   "w": "caught",
+   "s": 197.28,
+   "e": 197.5
+  },
+  {
+   "w": "87.1%",
+   "s": 197.5,
+   "e": 198.66
+  },
+  {
+   "w": "to",
+   "s": 198.66,
+   "e": 198.8
+  },
+  {
+   "w": "89.4%",
+   "s": 198.8,
+   "e": 200.2
+  },
+  {
+   "w": "of",
+   "s": 200.2,
+   "e": 200.4
+  },
+  {
+   "w": "new",
+   "s": 200.4,
+   "e": 200.6
+  },
+  {
+   "w": "allergens.",
+   "s": 200.6,
+   "e": 201.14
+  },
+  {
+   "w": "The",
+   "s": 201.14,
+   "e": 201.68
+  },
+  {
+   "w": "rules",
+   "s": 201.68,
+   "e": 201.9
+  },
+  {
+   "w": "caught",
+   "s": 201.9,
+   "e": 202.2
+  },
+  {
+   "w": "93.8%",
+   "s": 202.2,
+   "e": 203.24
+  },
+  {
+   "w": "to",
+   "s": 203.24,
+   "e": 203.4
+  },
+  {
+   "w": "95.0%.",
+   "s": 203.4,
+   "e": 204.6
+  },
+  {
+   "w": "It",
+   "s": 204.6,
+   "e": 205.82
+  },
+  {
+   "w": "still",
+   "s": 205.82,
+   "e": 206.08
+  },
+  {
+   "w": "misses",
+   "s": 206.08,
+   "e": 206.34
+  },
+  {
+   "w": "some,",
+   "s": 206.34,
+   "e": 206.72
+  },
+  {
+   "w": "mostly",
+   "s": 207.12,
+   "e": 207.36
+  },
+  {
+   "w": "soybean",
+   "s": 207.36,
+   "e": 207.84
+  },
+  {
+   "w": "oil",
+   "s": 207.84,
+   "e": 208.02
+  },
+  {
+   "w": "that",
+   "s": 208.02,
+   "e": 208.2
+  },
+  {
+   "w": "US",
+   "s": 208.2,
+   "e": 208.44
+  },
+  {
+   "w": "law",
+   "s": 208.44,
+   "e": 208.72
+  },
+  {
+   "w": "exempts.",
+   "s": 208.72,
+   "e": 209.54
+  },
+  {
+   "w": "The",
+   "s": 209.56,
+   "e": 209.72
+  },
+  {
+   "w": "misses",
+   "s": 209.72,
+   "e": 210.02
+  },
+  {
+   "w": "are",
+   "s": 210.02,
+   "e": 210.26
+  },
+  {
+   "w": "published",
+   "s": 210.26,
+   "e": 210.54
+  },
+  {
+   "w": "with",
+   "s": 210.54,
+   "e": 210.8
+  },
+  {
+   "w": "the",
+   "s": 210.8,
+   "e": 210.9
+  },
+  {
+   "w": "results.",
+   "s": 210.9,
+   "e": 211.26
+  },
+  {
+   "w": "Under",
+   "s": 213.0,
+   "e": 213.64
+  },
+  {
+   "w": "the",
+   "s": 213.64,
+   "e": 213.8
+  },
+  {
+   "w": "hood,",
+   "s": 213.8,
+   "e": 214.02
+  },
+  {
+   "w": "it",
+   "s": 214.02,
+   "e": 214.38
+  },
+  {
+   "w": "all",
+   "s": 214.38,
+   "e": 214.54
+  },
+  {
+   "w": "runs",
+   "s": 214.54,
+   "e": 214.78
+  },
+  {
+   "w": "on",
+   "s": 214.78,
+   "e": 214.94
+  },
+  {
+   "w": "Atlassian.",
+   "s": 214.94,
+   "e": 215.42
+  },
+  {
+   "w": "A",
+   "s": 216.44,
+   "e": 216.62
+  },
+  {
+   "w": "Forge",
+   "s": 216.62,
+   "e": 216.84
+  },
+  {
+   "w": "trigger",
+   "s": 216.84,
+   "e": 217.2
+  },
+  {
+   "w": "catches",
+   "s": 217.2,
+   "e": 217.56
+  },
+  {
+   "w": "the",
+   "s": 217.56,
+   "e": 217.76
+  },
+  {
+   "w": "request.",
    "s": 217.76,
    "e": 218.08
   },
   {
+   "w": "Forge",
+   "s": 218.72,
+   "e": 218.72
+  },
+  {
+   "w": "LLM",
+   "s": 218.72,
+   "e": 219.44
+  },
+  {
+   "w": "copies",
+   "s": 219.44,
+   "e": 219.76
+  },
+  {
+   "w": "the",
+   "s": 219.76,
+   "e": 220.0
+  },
+  {
+   "w": "quoted",
+   "s": 220.0,
+   "e": 220.2
+  },
+  {
+   "w": "fields.",
+   "s": 220.2,
+   "e": 220.62
+  },
+  {
+   "w": "The",
+   "s": 220.9,
+   "e": 220.96
+  },
+  {
    "w": "rules",
-   "s": 218.08,
-   "e": 218.3
+   "s": 220.96,
+   "e": 221.16
   },
   {
    "w": "package",
-   "s": 218.3,
-   "e": 218.64
+   "s": 221.16,
+   "e": 221.48
   },
   {
    "w": "decides.",
-   "s": 218.64,
-   "e": 219.2
+   "s": 221.48,
+   "e": 221.98
   },
   {
    "w": "Forge",
-   "s": 219.96,
-   "e": 220.38
+   "s": 222.88,
+   "e": 223.24
   },
   {
    "w": "SQL",
-   "s": 220.38,
-   "e": 220.82
+   "s": 223.24,
+   "e": 223.74
   },
   {
    "w": "holds",
-   "s": 220.82,
-   "e": 221.4
+   "s": 223.74,
+   "e": 224.28
   },
   {
    "w": "the",
-   "s": 221.4,
-   "e": 221.6
+   "s": 224.28,
+   "e": 224.46
   },
   {
    "w": "recipes",
-   "s": 221.6,
-   "e": 221.96
+   "s": 224.46,
+   "e": 224.82
   },
   {
    "w": "and",
-   "s": 221.96,
-   "e": 222.52
+   "s": 224.82,
+   "e": 225.4
   },
   {
    "w": "labels,",
-   "s": 222.52,
-   "e": 222.94
+   "s": 225.4,
+   "e": 225.76
   },
   {
    "w": "Assets",
-   "s": 222.94,
-   "e": 223.52
-  },
-  {
-   "w": "holds",
-   "s": 223.52,
-   "e": 223.88
-  },
-  {
-   "w": "the",
-   "s": 223.88,
-   "e": 224.04
-  },
-  {
-   "w": "suppliers,",
-   "s": 224.04,
-   "e": 224.42
-  },
-  {
-   "w": "and",
-   "s": 224.42,
-   "e": 224.98
-  },
-  {
-   "w": "Teamwork",
-   "s": 224.98,
-   "e": 225.36
-  },
-  {
-   "w": "Graph",
-   "s": 225.36,
-   "e": 225.66
-  },
-  {
-   "w": "helps",
-   "s": 225.66,
-   "e": 225.94
-  },
-  {
-   "w": "find",
-   "s": 225.94,
-   "e": 226.24
-  },
-  {
-   "w": "the",
-   "s": 226.24,
+   "s": 226.4,
    "e": 226.4
   },
   {
-   "w": "owner.",
+   "w": "holds",
    "s": 226.4,
-   "e": 226.7
+   "e": 226.72
   },
   {
-   "w": "Rovo",
-   "s": 227.6,
-   "e": 227.7
+   "w": "the",
+   "s": 226.72,
+   "e": 226.96
+  },
+  {
+   "w": "suppliers,",
+   "s": 226.96,
+   "e": 227.32
   },
   {
    "w": "and",
-   "s": 227.7,
-   "e": 227.96
+   "s": 227.32,
+   "e": 227.84
   },
   {
-   "w": "an",
-   "s": 227.96,
-   "e": 228.1
+   "w": "Teamwork",
+   "s": 227.84,
+   "e": 228.2
   },
   {
-   "w": "MCP",
-   "s": 228.1,
-   "e": 228.5
+   "w": "Graph",
+   "s": 228.2,
+   "e": 228.54
   },
   {
-   "w": "server",
-   "s": 228.5,
-   "e": 228.96
+   "w": "helps",
+   "s": 228.54,
+   "e": 228.8
   },
   {
-   "w": "answer",
-   "s": 228.96,
-   "e": 229.32
-  },
-  {
-   "w": "\"what's",
-   "s": 229.32,
-   "e": 229.84
-  },
-  {
-   "w": "on",
-   "s": 229.84,
-   "e": 229.94
-  },
-  {
-   "w": "hold?\"",
-   "s": 229.94,
-   "e": 230.18
-  },
-  {
-   "w": "And",
-   "s": 230.18,
-   "e": 230.58
-  },
-  {
-   "w": "no",
-   "s": 230.58,
-   "e": 230.8
-  },
-  {
-   "w": "data",
-   "s": 230.8,
-   "e": 231.04
-  },
-  {
-   "w": "leaves",
-   "s": 231.04,
-   "e": 231.3
-  },
-  {
-   "w": "your",
-   "s": 231.3,
-   "e": 231.48
-  },
-  {
-   "w": "site.",
-   "s": 231.48,
-   "e": 231.78
-  },
-  {
-   "w": "What",
-   "s": 234.06,
-   "e": 234.1
-  },
-  {
-   "w": "makes",
-   "s": 234.1,
-   "e": 234.3
-  },
-  {
-   "w": "it",
-   "s": 234.3,
-   "e": 234.52
-  },
-  {
-   "w": "different?",
-   "s": 234.52,
-   "e": 234.86
-  },
-  {
-   "w": "It",
-   "s": 235.96,
-   "e": 236.34
-  },
-  {
-   "w": "holds",
-   "s": 236.34,
-   "e": 236.52
+   "w": "find",
+   "s": 228.8,
+   "e": 229.1
   },
   {
    "w": "the",
-   "s": 236.52,
-   "e": 236.7
-  },
-  {
-   "w": "print",
-   "s": 236.7,
-   "e": 236.9
-  },
-  {
-   "w": "job,",
-   "s": 236.9,
-   "e": 237.16
-  },
-  {
-   "w": "not",
-   "s": 237.16,
-   "e": 237.54
-  },
-  {
-   "w": "a",
-   "s": 237.54,
-   "e": 237.68
-  },
-  {
-   "w": "report.",
-   "s": 237.68,
-   "e": 238.06
-  },
-  {
-   "w": "One",
-   "s": 239.18,
-   "e": 239.52
-  },
-  {
-   "w": "question,",
-   "s": 239.52,
-   "e": 240.0
-  },
-  {
-   "w": "for",
-   "s": 240.0,
-   "e": 240.48
-  },
-  {
-   "w": "one",
-   "s": 240.48,
-   "e": 240.84
-  },
-  {
-   "w": "named",
-   "s": 240.84,
-   "e": 241.12
+   "s": 229.1,
+   "e": 229.22
   },
   {
    "w": "owner.",
-   "s": 241.12,
-   "e": 241.54
+   "s": 229.22,
+   "e": 229.5
   },
   {
-   "w": "The",
-   "s": 242.5,
-   "e": 242.74
+   "w": "Rovo",
+   "s": 230.2,
+   "e": 230.6
   },
   {
-   "w": "model",
-   "s": 242.74,
-   "e": 243.04
+   "w": "and",
+   "s": 230.6,
+   "e": 230.88
   },
   {
-   "w": "copies.",
-   "s": 243.04,
-   "e": 243.48
+   "w": "an",
+   "s": 230.88,
+   "e": 231.0
   },
   {
-   "w": "The",
-   "s": 243.48,
-   "e": 244.1
+   "w": "MCP",
+   "s": 231.0,
+   "e": 231.46
   },
   {
-   "w": "rules",
-   "s": 244.1,
-   "e": 244.34
+   "w": "server",
+   "s": 231.46,
+   "e": 231.88
   },
   {
-   "w": "decide.",
-   "s": 244.34,
-   "e": 244.8
+   "w": "answer",
+   "s": 231.88,
+   "e": 232.3
   },
   {
-   "w": "176",
-   "s": 244.8,
-   "e": 246.82
+   "w": "\"what's",
+   "s": 232.3,
+   "e": 232.88
   },
   {
-   "w": "of",
-   "s": 246.82,
-   "e": 247.84
+   "w": "on",
+   "s": 232.88,
+   "e": 233.02
   },
   {
-   "w": "191",
-   "s": 247.84,
-   "e": 248.86
+   "w": "hold?\"",
+   "s": 233.02,
+   "e": 233.3
   },
   {
-   "w": "hidden",
-   "s": 248.86,
-   "e": 249.48
+   "w": "And",
+   "s": 233.3,
+   "e": 233.76
   },
   {
-   "w": "allergens",
-   "s": 249.48,
-   "e": 249.98
-  },
-  {
-   "w": "found.",
-   "s": 249.98,
-   "e": 250.4
-  },
-  {
-   "w": "Eleven",
-   "s": 251.96,
-   "e": 252.16
-  },
-  {
-   "w": "people",
-   "s": 252.16,
-   "e": 252.5
-  },
-  {
-   "w": "were",
-   "s": 252.5,
-   "e": 252.7
-  },
-  {
-   "w": "told.",
-   "s": 252.7,
-   "e": 252.96
-  },
-  {
-   "w": "Now",
-   "s": 252.96,
-   "e": 253.46
-  },
-  {
-   "w": "one",
-   "s": 253.46,
-   "e": 253.76
-  },
-  {
-   "w": "person",
-   "s": 253.76,
-   "e": 254.0
+   "w": "nothing",
+   "s": 233.76,
+   "e": 234.0
   },
   {
    "w": "is",
-   "s": 254.0,
-   "e": 254.18
+   "s": 234.0,
+   "e": 234.18
   },
   {
-   "w": "asked,",
-   "s": 254.18,
-   "e": 254.54
+   "w": "sent",
+   "s": 234.18,
+   "e": 234.38
   },
   {
-   "w": "before",
-   "s": 254.54,
-   "e": 255.1
+   "w": "outside",
+   "s": 234.38,
+   "e": 234.82
+  },
+  {
+   "w": "Atlassian.",
+   "s": 234.82,
+   "e": 235.42
+  },
+  {
+   "w": "What",
+   "s": 237.16,
+   "e": 237.66
+  },
+  {
+   "w": "makes",
+   "s": 237.66,
+   "e": 237.88
+  },
+  {
+   "w": "it",
+   "s": 237.88,
+   "e": 238.08
+  },
+  {
+   "w": "different?",
+   "s": 238.08,
+   "e": 238.42
+  },
+  {
+   "w": "It",
+   "s": 239.54,
+   "e": 239.9
+  },
+  {
+   "w": "holds",
+   "s": 239.9,
+   "e": 240.1
   },
   {
    "w": "the",
-   "s": 255.1,
-   "e": 255.28
+   "s": 240.1,
+   "e": 240.28
   },
   {
-   "w": "label",
-   "s": 255.28,
-   "e": 255.48
+   "w": "print",
+   "s": 240.28,
+   "e": 240.46
   },
   {
-   "w": "prints.",
-   "s": 255.48,
+   "w": "job,",
+   "s": 240.46,
+   "e": 240.72
+  },
+  {
+   "w": "not",
+   "s": 240.72,
+   "e": 241.12
+  },
+  {
+   "w": "a",
+   "s": 241.12,
+   "e": 241.26
+  },
+  {
+   "w": "report.",
+   "s": 241.26,
+   "e": 241.62
+  },
+  {
+   "w": "One",
+   "s": 242.7,
+   "e": 243.08
+  },
+  {
+   "w": "question,",
+   "s": 243.08,
+   "e": 243.56
+  },
+  {
+   "w": "for",
+   "s": 243.56,
+   "e": 244.04
+  },
+  {
+   "w": "one",
+   "s": 244.04,
+   "e": 244.42
+  },
+  {
+   "w": "named",
+   "s": 244.42,
+   "e": 244.7
+  },
+  {
+   "w": "owner.",
+   "s": 244.7,
+   "e": 245.1
+  },
+  {
+   "w": "The",
+   "s": 246.08,
+   "e": 246.3
+  },
+  {
+   "w": "model",
+   "s": 246.3,
+   "e": 246.6
+  },
+  {
+   "w": "copies.",
+   "s": 246.6,
+   "e": 247.04
+  },
+  {
+   "w": "The",
+   "s": 247.62,
+   "e": 247.66
+  },
+  {
+   "w": "rules",
+   "s": 247.66,
+   "e": 247.9
+  },
+  {
+   "w": "decide.",
+   "s": 247.9,
+   "e": 248.38
+  },
+  {
+   "w": "176",
+   "s": 249.66,
+   "e": 250.42
+  },
+  {
+   "w": "of",
+   "s": 250.98,
+   "e": 251.4
+  },
+  {
+   "w": "191",
+   "s": 251.4,
+   "e": 252.46
+  },
+  {
+   "w": "hidden",
+   "s": 252.46,
+   "e": 253.08
+  },
+  {
+   "w": "allergens",
+   "s": 253.08,
+   "e": 253.54
+  },
+  {
+   "w": "found.",
+   "s": 253.54,
+   "e": 253.94
+  },
+  {
+   "w": "Eleven",
+   "s": 255.44,
+   "e": 255.58
+  },
+  {
+   "w": "people",
+   "s": 255.58,
    "e": 255.9
   },
   {
-   "w": "May",
-   "s": 256.84,
+   "w": "can",
+   "s": 255.9,
+   "e": 256.14
+  },
+  {
+   "w": "be",
+   "s": 256.14,
+   "e": 256.28
+  },
+  {
+   "w": "told.",
+   "s": 256.28,
+   "e": 256.54
+  },
+  {
+   "w": "Here,",
+   "s": 256.92,
    "e": 257.2
   },
   {
-   "w": "Contain.",
+   "w": "one",
    "s": 257.2,
-   "e": 257.86
+   "e": 257.78
+  },
+  {
+   "w": "person",
+   "s": 257.78,
+   "e": 258.06
+  },
+  {
+   "w": "is",
+   "s": 258.06,
+   "e": 258.28
+  },
+  {
+   "w": "asked,",
+   "s": 258.28,
+   "e": 258.52
+  },
+  {
+   "w": "before",
+   "s": 258.52,
+   "e": 259.12
+  },
+  {
+   "w": "the",
+   "s": 259.12,
+   "e": 259.32
+  },
+  {
+   "w": "label",
+   "s": 259.32,
+   "e": 259.58
+  },
+  {
+   "w": "prints.",
+   "s": 259.58,
+   "e": 259.94
+  },
+  {
+   "w": "May",
+   "s": 260.92,
+   "e": 261.28
+  },
+  {
+   "w": "Contain.",
+   "s": 261.28,
+   "e": 261.96
   },
   {
    "w": "For",
-   "s": 257.86,
-   "e": 258.5
+   "s": 261.96,
+   "e": 262.58
   },
   {
    "w": "Jira.",
-   "s": 258.5,
-   "e": 258.88
+   "s": 262.58,
+   "e": 262.96
   }
  ]
 }

@@ -18,7 +18,7 @@ export const Hood: React.FC<{ t: number; dur: number; nodes: Node[]; code: { pat
   const kx = nodes.map((n) => [n.at, n.x] as [number, number]), ky = nodes.map((n) => [n.at, n.y] as [number, number]);
   const sx = keys(t, kx), sy = keys(t, ky);
   const moving = nodes.some((n, i) => i > 0 && t > nodes[i - 1].at && t < n.at && n.at - t < 0.6);
-  const pull = keys(t, [[0, 1.12], [nodes[2]?.at ?? 4, 1.0], [stackAt, 0.98]]);
+  const pull = keys(t, [[0, 1.03], [nodes[2]?.at ?? 4, 1.0], [stackAt, 0.98]]);
   return (
     <AbsoluteFill>
       <Paper t={t} />
@@ -108,7 +108,7 @@ const Stack: React.FC<{ t: number; dur: number; layers: Layer[]; egressAt: numbe
       })}
       <div style={{ position: "absolute", left: LX, top: 92, opacity: ramp(t, egressAt, 0.4), transform: `translateY(${(1 - ramp(t, egressAt, 0.4)) * 12}px)`,
         border: `3px solid ${C.release}`, background: C.raised, padding: "14px 22px", maxWidth: 800 }}>
-        <div style={{ ...PACKET, fontSize: 46, color: C.release }}>No data leaves your site</div>
+        <div style={{ ...PACKET, fontSize: 46, color: C.release }}>Nothing is sent outside Atlassian</div>
         <div style={{ fontFamily: F.sans, fontSize: 26, color: C.quiet, marginTop: 4 }}>manifest.yml declares no external fetch: every step runs on Forge</div>
       </div>
     </AbsoluteFill>

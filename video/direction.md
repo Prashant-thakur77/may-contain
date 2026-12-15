@@ -26,10 +26,11 @@ Built frame by frame in Remotion with three.js; the click is the sound tied to i
 
 ## 3. The moment people remember
 The CONTAINS line is set in a composing stick: WHEAT, MILK, SOY. The "peanuts" sort arrives and there is no slot
-for it. The stick jams, the label strip in the press stops mid-sheet, and the real Jira screen cuts in with the
-print job on hold and one name on it. Then, later, the owner answers, the line is reset with PEANUT in it, and the
-press runs again. The jam is ours: the past films used stamps and paper tickets as their hit; this film never
-stamps. The hold is shown by the press stopping and by the app's own hold UI.
+for it. The stick jams, the Send to print gate shuts with LP-1 at the front of the queue, and the Jira screen cuts in with
+the print job on hold and one name on it. Then, later, the owner answers, the line is reset with PEANUT in it, the
+gate opens and LP-1 goes through. The jam is ours: the past films used stamps and paper tickets as their hit; this film never
+stamps. The hold is shown by the gate and by the app's own hold UI. It is a Jira step, so the film never
+shows a press being stopped.
 
 ## 4. Animation bar for this film
 - Nothing still for more than 2 s: slow push on b-roll, drifting type sorts, the colour bar ticking along the

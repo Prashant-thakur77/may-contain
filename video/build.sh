@@ -5,6 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH"
 PY=~/.venvs/tts/bin/python
+# renders write several GB of temporary frames: keep them on disk, not in an in-memory /tmp
+export TMPDIR="$PWD/work/tmp"
+mkdir -p "$TMPDIR"
 
 node figures.mjs
 node check_figures.mjs

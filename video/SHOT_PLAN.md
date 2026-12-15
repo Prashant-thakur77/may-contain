@@ -2,7 +2,7 @@
 
 The Jira scenes must be recorded on the real site because the film has to show the app working on Jira Cloud, and
 the packet check has to be shown on a real phone. Everything else is built in code. Until these exist the film
-uses the app's own screens from the UI harness with a "placeholder: app screens, demo data" label.
+uses the app's own screens from the UI harness labelled "App screens, demo data".
 
 Before recording: run the demo data seed on the dev site, close notifications, use a clean browser profile at
 1920x1080 with zoom 125%, light theme, no bookmarks bar, no personal names visible except the demo people. Record
@@ -11,7 +11,7 @@ into video/captures/ with the names below.
 
 | File | What to record | About |
 |---|---|---|
-| J1_note.mp4 | Open the JSM portal, submit the seeded supplier note that replaces roasted soy nuts with roasted peanuts in Honey Crunch Clusters, then open the request in Jira and show the May Contain panel with the quoted words | 25 s |
+| J1_note.mp4 | Open the JSM portal, submit the seeded supplier note that replaces roasted soy nuts with roasted peanuts (item CAL-441), then open the request in Jira and show the May Contain panel with the quoted words | 25 s |
 | J2_hold.mp4 | Open the Harvest Crunch label print job issue: status On hold, the hold field, the one named owner | 12 s |
 | J3_refused.mp4 | Try the "Send to print" transition (blocked, reason shown), then in the answer panel try the "may contain" fix (refused, rule shown) | 20 s |
 | J4_answer.mp4 | As the owner: open the answer panel, read "why you", choose Change the label, show the new Contains line with PEANUT, submit, the hold lifts | 25 s |

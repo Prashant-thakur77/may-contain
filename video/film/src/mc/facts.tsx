@@ -26,56 +26,36 @@ export const Study: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs; cau
   const total = num(figs.rs_events), stated = num(figs.rs_stated);
   const COLS = 72, CW = 14, CH = 15, GX = 760, GY = 150;
   const rows = Math.ceil(total / COLS);
-  const fallAt = cue.events - 0.3;
+  const fallAt = 0.9, pour = cue.events - 1.6;  // the case fills while the voice counts
   const whyAt = cue.why, toTrays = cue.stated;
   // which sorts are "cause stated": spread evenly through the case
   const pick = new Set<number>();
   for (let j = 0; j < stated; j++) pick.add(Math.floor(((j + 0.5) / stated) * total));
   const picked = new Map([...pick].map((v, j) => [v, j]));
   const trayY0 = 622, trayH = 46;
-  const per = 30;
-  let slot = 0;
+  // one tray row per 1 of 3 stacked lines, at one scale for every cause, so the bars compare
+  const LINES = 3, TP = 12;
   const trayOf: { tray: number; idx: number }[] = [];
-  causes.forEach((c, ti) => { for (let j = 0; j < num(c.n); j++) trayOf.push({ tray: ti, idx: j }); slot += num(c.n); });
+  causes.forEach((c, ti) => { for (let j = 0; j < num(c.n); j++) trayOf.push({ tray: ti, idx: j }); });
   const camZ = keys(t, [[0, 1.0], [toTrays - 0.5, 1.0], [toTrays + 1.2, 1.03], [dur, 1.04]]);
   return (
     <AbsoluteFill>
       <Paper t={t} />
       <AbsoluteFill style={{ transform: `scale(${camZ})`, transformOrigin: "65% 50%" }}>
-        <Kicker text="Every FDA undeclared-allergen recall" k={ramp(t, 0.1, 0.4)} x={120} y={110} />
+        <Kicker text="Every FDA undeclared-allergen recall" k={ramp(t, 0.1, 0.4)} x={120} y={70} />
         <Stat t={t} at={cue.records - 0.2} fig={figs.rs_records} label="recall records" x={120} y={170} />
         <Stat t={t} at={cue.events - 0.2} fig={figs.rs_events} label="recall events" x={120} y={330} />
         <Stat t={t} at={whyAt - 0.2} fig={figs.rs_stated_pct} label="say why it happened" x={120} y={490} color={C.mg} />
+      <div style={{ position: "absolute", left: 120, top: 808, width: 560, fontFamily: F.sans, fontSize: 26, lineHeight: 1.3, color: C.quiet, opacity: ramp(t, 1, 0.5) }}>
+        openFDA food enforcement reports, {figs.rs_years} · one sort per recall event · eval/results/eval7_recall_study.json
+      </div>
         <Stat t={t} at={cue.covered - 0.2} fig={figs.rs_covered} label={`of those ${figs.rs_stated}: a failure this app checks for`} x={120} y={650} color={C.ink} />
         {/* the case */}
-        <div style={{ position: "absolute", left: GX - 16, top: GY - 16, width: COLS * CW + 32, height: rows * CH + 32, border: `3px solid ${C.wood}`, background: "#e3d6bd", opacity: ramp(t, fallAt - 0.4, 0.4) }} />
-        {Array.from({ length: total }).map((_, i) => {
-          const col = i % COLS, row = Math.floor(i / COLS);
-          const a = fallAt + rand(i * 3.1) * 1.3 + (rows - row) * 0.012;
-          if (t < a) return null;
-          const f = settle(t, a, 0.28);
-          let x = GX + col * CW, y = GY + row * CH - (1 - f) * 380;
-          const pj = picked.get(i) ?? -1;
-          let bg = "linear-gradient(180deg,#b7b3ab,#7f7b74)";
-          let op = 1;
-          if (t > whyAt && pj < 0) op = lerp(1, 0.35, ramp(t, whyAt, 0.5));
-          if (pj >= 0 && t > whyAt) {
-            bg = C.ink;
-            if (t > toTrays) {
-              const d = trayOf[pj];
-              const m = ramp(t, toTrays + (pj / stated) * 0.9, 0.6, INOUT);
-              const tx = GX + (d.idx % per) * (CW + 6), ty = trayY0 + d.tray * (trayH + 4) + Math.floor(d.idx / per) * 0 + 14;
-              x = lerp(x, tx, m); y = lerp(y, ty, m) - Math.sin(m * Math.PI) * 60;
-              if (!causes[d.tray].covered && m > 0.9) bg = `repeating-linear-gradient(45deg, ${C.hold} 0 3px, ${C.raised} 3px 6px)`;
-              else if (m > 0.9) bg = C.ink;
-            }
-          }
-          return <div key={i} style={{ position: "absolute", left: x, top: y, width: CW - 3, height: CH - 3, background: bg, opacity: op, boxShadow: "0 2px 0 #4a463f" }} />;
-        })}
+        <div style={{ position: "absolute", left: GX - 16, top: GY - 16, width: COLS * CW + 32, height: rows * CH + 32, border: `3px solid ${C.wood}`, background: "#e3d6bd", opacity: ramp(t, 0.3, 0.4) }} />
         {/* trays */}
         {causes.map((c, i) => {
           const k = ramp(t, toTrays - 0.2 + i * 0.12, 0.4);
-          const n = num(c.n), w = Math.min(per, n) * (CW + 6) + 20;
+          const n = num(c.n), w = Math.ceil(n / LINES) * TP + 18;
           return <div key={c.key} style={{ position: "absolute", left: GX - 10, top: trayY0 + i * (trayH + 4) + 4, width: 1180, height: trayH, opacity: k }}>
             <div style={{ position: "absolute", left: 0, top: 0, width: w, height: trayH - 6, border: `2px solid ${C.wood}`, background: "#efe4cd" }} />
             <div style={{ position: "absolute", left: w + 20, top: 4, fontFamily: F.sans, fontSize: 28, color: c.covered ? C.ink : C.hold, whiteSpace: "nowrap" }}>
@@ -83,10 +63,31 @@ export const Study: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs; cau
             </div>
           </div>;
         })}
+        {Array.from({ length: total }).map((_, i) => {
+          const col = i % COLS, row = Math.floor(i / COLS);
+          const a = fallAt + ((rows - row - rand(i * 3.1) * 3 + 2) / rows) * pour;
+          if (t < a) return null;
+          const f = settle(t, a, 0.28);
+          let x = GX + col * CW, y = GY + row * CH - (1 - f) * 380;
+          const pj = picked.get(i) ?? -1;
+          let bg = "linear-gradient(180deg,#b7b3ab,#7f7b74)";
+          let op = 1, sz = 1;
+          if (t > whyAt && pj < 0) op = lerp(1, 0.35, ramp(t, whyAt, 0.5));
+          if (pj >= 0 && t > whyAt) {
+            bg = C.ink;
+            if (t > toTrays) {
+              const d = trayOf[pj];
+              const m = ramp(t, toTrays + (pj / stated) * 0.9, 0.6, INOUT);
+              const tx = GX + Math.floor(d.idx / LINES) * TP, ty = trayY0 + d.tray * (trayH + 4) + (d.idx % LINES) * TP + 8;
+              sz = lerp(1, 0.85, m);
+              x = lerp(x, tx, m); y = lerp(y, ty, m) - Math.sin(m * Math.PI) * 60;
+              if (!causes[d.tray].covered && m > 0.9) bg = `repeating-linear-gradient(45deg, ${C.hold} 0 3px, ${C.raised} 3px 6px)`;
+              else if (m > 0.9) bg = C.ink;
+            }
+          }
+          return <div key={i} style={{ position: "absolute", left: x, top: y, width: (CW - 3) * sz, height: (CH - 3) * sz, background: bg, opacity: op, boxShadow: sz < 0.9 ? undefined : "0 2px 0 #4a463f" }} />;
+        })}
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 120, top: 808, width: 560, fontFamily: F.sans, fontSize: 26, lineHeight: 1.3, color: C.quiet, opacity: ramp(t, 1, 0.5) }}>
-        openFDA food enforcement reports, {figs.rs_years} · one sort per recall event · eval/results/eval7_recall_study.json
-      </div>
     </AbsoluteFill>
   );
 };
@@ -109,6 +110,7 @@ export const Split: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs }> =
         </div>
         <div style={{ marginTop: 22, fontFamily: F.sans, fontSize: 30, color: C.quiet, opacity: ramp(t, cue.checked - 0.2, 0.4) }}>Each copied field must match a quote in the note, or it is dropped.</div>
       </div>
+      <div style={{ position: "absolute", left: 1000, top: 182, width: 796, height: 262, border: `2.5px dashed ${C.ink}44`, opacity: k * (1 - wipe) }} />
       <div style={{ position: "absolute", left: 1000, top: 100, width: 800, clipPath: `inset(0 ${100 - wipe * 100}% 0 0)` }}>
         <div style={{ display: "inline-block", background: C.release, color: C.raised, padding: "10px 22px 8px", fontFamily: F.sans, fontWeight: 800, fontSize: 32 }}>Rules package · decides</div>
         <div style={{ marginTop: 26, padding: "26px 30px", background: C.raised, border: `2px solid ${C.ink}`, fontFamily: F.sans, fontSize: 32, lineHeight: 1.45 }}>
@@ -136,7 +138,7 @@ export const Split: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs }> =
 export const Proof1: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs; examples: string[] }> = ({ t, dur, cue, figs, examples }) => {
   const total = num(figs.hard_declared), kw = num(figs.kw_hard_found), mc = num(figs.mc_hard_found);
   const fillKw = cue.keyword, fillMc = cue.found;
-  const PER = 48, SZ = 19;
+  const PER = 48, SZ = 30;
   const grid = (found: number, at: number, glow: boolean) => (
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${PER}, ${SZ}px)`, gap: 3 }}>
       {Array.from({ length: total }).map((_, i) => {
@@ -151,7 +153,7 @@ export const Proof1: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs; ex
   return (
     <AbsoluteFill>
       <Paper t={t} />
-      <Kicker text={`Allergens hidden behind other names, in ${figs.test_labels} held-out US labels`} k={ramp(t, fillKw - 0.6, 0.4)} x={120} y={90} />
+      <Kicker text={`The allergens a keyword list misses, in ${figs.test_labels} held-out US labels`} k={ramp(t, fillKw - 0.6, 0.4)} x={120} y={90} />
       {t < fillKw && (() => {
         const out = 1 - ramp(t, fillKw - 1.0, 0.45, INOUT);
         const q = ramp(t, cue.tested - 0.1, 0.4);
@@ -213,12 +215,15 @@ const Band: React.FC<{ t: number; at: number; label: string; range: string; colo
 export const Proof2: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs }> = ({ t, dur, cue, figs }) => {
   const swapsAt = cue.swaps;
   const missAt = cue.misses;
-  const x0 = 560, w = 1000, lo = 70, hi = 100;
+  const x0 = 500, w = 1060, lo = 0, hi = 100;
   return (
     <AbsoluteFill>
       <Paper t={t} />
-      <Kicker text="Why not just ask a model?" k={ramp(t, 0.1, 0.4)} x={120} y={90} />
-      <div style={{ position: "absolute", left: 120, top: 250, display: "flex", gap: 80, opacity: 1 - ramp(t, swapsAt - 0.3, 0.4) }}>
+      <Kicker text="Why not just ask a model?" k={ramp(t, swapsAt - 0.3, 0.4)} x={120} y={90} />
+      <div style={{ position: "absolute", left: 120, top: 90, fontFamily: F.serif, fontSize: 110, lineHeight: 1, whiteSpace: "nowrap", opacity: 1 - ramp(t, swapsAt - 0.4, 0.3) }}>
+        <SetLine text="Why not just ask a model?" t={t} at={0.05} stagger={0.06} />
+      </div>
+      <div style={{ position: "absolute", left: 120, top: 310, display: "flex", gap: 80, opacity: 1 - ramp(t, swapsAt - 0.3, 0.4) }}>
         <div style={{ opacity: ramp(t, cue.found - 0.2, 0.4) }}>
           <div style={{ fontFamily: F.serif, fontSize: 200, lineHeight: 0.9 }}>≈</div>
           <div style={{ fontFamily: F.sans, fontSize: 38, lineHeight: 1.25, maxWidth: 440, marginTop: 24 }}>as many hidden-name allergens found on the same labels</div>
@@ -236,11 +241,11 @@ export const Proof2: React.FC<{ t: number; dur: number; cue: Cue; figs: Figs }> 
       {t > swapsAt - 0.4 && (
         <AbsoluteFill style={{ opacity: ramp(t, swapsAt - 0.4, 0.4) * (1 - ramp(t, missAt - 0.3, 0.4) * 0.75) }}>
           <div style={{ position: "absolute", left: 120, top: 160, fontFamily: F.sans, fontSize: 34 }}>New allergens caught in supplier swaps · three runs of a thousand</div>
-          <Band t={t} at={swapsAt} label="Keyword list" range={figs.swap_kw_caught} color={C.lead} y={260} x0={x0} w={w} lo={lo} hi={hi} />
-          <Band t={t} at={cue.modelcaught} label="A model on its own" range={figs.llm_swap_caught} color={C.mg} y={350} x0={x0} w={w} lo={lo} hi={hi} />
-          <Band t={t} at={cue.rulescaught} label="May Contain rules" range={figs.swap_mc_caught} color={C.release} y={440} x0={x0} w={w} lo={lo} hi={hi} />
-          <div style={{ position: "absolute", left: x0, top: 520, width: w, display: "flex", justifyContent: "space-between", fontFamily: F.dots, fontWeight: 700, fontSize: 26, color: C.quiet }}>
-            {[70, 80, 90, 100].map((v) => <span key={v}>{v}%</span>)}
+          <Band t={t} at={swapsAt} label="Keyword list" range={figs.swap_kw_caught} color={C.lead} y={250} x0={x0} w={w} lo={lo} hi={hi} />
+          <Band t={t} at={cue.modelcaught} label="A model on its own" range={figs.llm_swap_caught} color={C.mg} y={340} x0={x0} w={w} lo={lo} hi={hi} />
+          <Band t={t} at={cue.rulescaught} label="May Contain rules" range={figs.swap_mc_caught} color={C.release} y={430} x0={x0} w={w} lo={lo} hi={hi} />
+          <div style={{ position: "absolute", left: x0, top: 508, width: w + 40, display: "flex", justifyContent: "space-between", fontFamily: F.dots, fontWeight: 700, fontSize: 26, color: C.quiet }}>
+            {[0, 25, 50, 75, 100].map((v) => <span key={v}>{v}%</span>)}
           </div>
         </AbsoluteFill>
       )}
@@ -276,7 +281,7 @@ export const Recap: React.FC<{ t: number; dur: number; lines: { text: string; ev
           <div style={{ transform: `translateY(${(1 - settle(t, l.at, 0.3)) * -60}px)` }}><Sort text={String(i + 1)} size={52} /></div>
           <div style={{ ...PACKET, fontSize: 70, color: l.accent ? C.release : C.ink }}>{l.text}</div>
         </div>
-        <div style={{ marginLeft: 92, marginTop: 4, fontFamily: F.dots, fontWeight: 700, fontSize: 26, letterSpacing: "0.04em", color: C.quiet, opacity: ramp(t, l.at + 0.3, 0.3) }}>{l.ev}</div>
+        <div style={{ marginLeft: 92, marginTop: 4, fontFamily: F.sans, fontSize: 28, color: C.quiet, opacity: ramp(t, l.at + 0.3, 0.3) }}>{l.ev}</div>
       </div>;
     })}
   </AbsoluteFill>

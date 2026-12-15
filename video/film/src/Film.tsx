@@ -90,7 +90,7 @@ const PhoneScene: React.FC<{ t: number; dur: number; s: Scene }> = ({ t, dur, s 
       <div style={{ position: "absolute", left: 1150, top: 90, width: 680 }}>
         {steps.map((st, i) => {
           const k = ramp(t, st.at, 0.35);
-          return <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", marginBottom: 34, opacity: k, transform: `translateY(${(1 - k) * 12}px)` }}>
+          return <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", marginBottom: 34, opacity: 0.18 * ramp(t, 0.2 + i * 0.1, 0.3) + 0.82 * k }}>
             <Sort text={String(i + 1)} size={40} />
             <div style={{ fontFamily: F.sans, fontSize: 34, lineHeight: 1.25, color: st.tone === "bad" ? C.hold : st.tone === "grey" ? C.quiet : C.ink, fontWeight: st.tone ? 700 : 500 }}>{st.text}</div>
           </div>;
@@ -114,9 +114,9 @@ const Close: React.FC<{ t: number; dur: number; cue: Record<string, number> }> =
           …replacing roasted soy nuts with <span style={{ background: C.mark }}>roasted peanuts</span>…
         </div>
         <div style={{ position: "absolute", left: 1000, top: 150, fontFamily: F.serif, fontSize: 64, lineHeight: 1.05, width: 820, opacity: ramp(t, cue.now - 0.3, 0.4) }}>
-          One person is asked, before the label prints.
+          One person is asked,<br />before the label prints.
         </div>
-        <Stick x={130} y={430} w={1560} h={170} t={t}>
+        <Stick x={130} y={500} w={1560} h={170} t={t}>
           {["CONTAINS:", "WHEAT,", "MILK,", "SOY,"].map((w, i) => <Sort key={i} text={w} size={80} />)}
           <div style={{ transform: `translateY(${(1 - s) * -170}px)` }}><Sort text="PEANUT." size={80} face="#a6c4b8" /></div>
         </Stick>

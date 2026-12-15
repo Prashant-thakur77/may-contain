@@ -98,7 +98,8 @@ def main() -> None:
         elif ty == "line":
             add(st + c["nobody"], "ping", -19)
         elif ty == "study":
-            add(st + c["events"] - 0.3, "sortrain", -15, "start")
+            for j in range(3):  # the case fills while the voice counts
+                add(st + 0.9 + j * 1.8, "sortrain", -19, "start")
             add(st + c["why"] + 0.1, "tick", -15)
             add(st + c["stated"] + 0.9, "hit", -15)
             add(st + c["covered"] + 0.3, "tick", -14)

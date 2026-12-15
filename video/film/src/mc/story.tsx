@@ -101,12 +101,12 @@ export const Case: React.FC<{ t: number; dur: number; cue: Cue; source: string }
         <div style={{ position: "absolute", left: 120, top: 220, width: 1260, padding: "40px 48px", background: C.raised, border: `2px solid ${C.ink}`,
           boxShadow: "12px 12px 0 rgba(29,27,22,.1)", opacity: enter, transform: `translateY(${(1 - enter) * 20}px)` }}>
           <div style={{ fontFamily: F.sans, fontSize: 26, letterSpacing: "0.1em", textTransform: "uppercase", color: C.quiet, marginBottom: 18 }}>Supplier's note · illustration</div>
-          <div style={{ fontFamily: F.sans, fontSize: 46, lineHeight: 1.35, color: C.ink }}>
+          <div style={{ fontFamily: F.sans, fontSize: 42, lineHeight: 1.5, color: C.ink, whiteSpace: "nowrap" }}>
             <TypeOn text="…we are replacing roasted soy nuts with roasted " t={t} at={0.35} cps={44} />
-            <span style={{ display: "inline-block", position: "relative", minWidth: 200 }}>
+            <span style={{ display: "inline-block", position: "relative", minWidth: 236 }}>
               <span style={{ opacity: t > liftAt - 0.6 ? 1 - lift : 0, background: C.mark }}>peanuts</span>
               {t > liftAt - 0.6 && (
-                <span style={{ position: "absolute", left: 0, top: -4, transform: `translate(${lift * 330}px, ${-lift * 150}px)` }}>
+                <span style={{ position: "absolute", left: 0, top: -4, transform: `translateY(${-lift * (16 + 4 * Math.sin(t * 1.3))}px) scale(${1 + 0.12 * lift})`, transformOrigin: "0 50%" }}>
                   <Sort text="peanuts" size={52} lift={ramp(t, liftAt, 0.3)} glow={0.15 * lift} tilt={Math.sin(lift * Math.PI) * 14} />
                 </span>
               )}
@@ -119,7 +119,7 @@ export const Case: React.FC<{ t: number; dur: number; cue: Cue; source: string }
           {Array.from({ length: 11 }).map((_, i) => <Envelope key={i} i={i} k={ramp(t, fan + i * 0.07, 0.45)} />)}
           <div style={{ marginLeft: 26, alignSelf: "center", fontFamily: F.dots, fontWeight: 800, fontSize: 64, color: C.ink, opacity: ramp(t, fan + 0.6, 0.4) }}>11</div>
         </div>
-        <div style={{ position: "absolute", left: 120, top: 650, fontFamily: F.sans, fontSize: 32, color: C.quiet, opacity: ramp(t, fan + 0.8, 0.4) }}>people got the email</div>
+        <div style={{ position: "absolute", left: 120, top: 650, fontFamily: F.sans, fontSize: 32, color: C.quiet, opacity: ramp(t, fan + 0.8, 0.4) }}>people at the retailer got the email, the supplier’s lawyer says</div>
         {/* the label that never changed */}
         <div style={{ position: "absolute", left: 120, top: 760, opacity: ramp(t, labelAt, 0.5), transform: `translateY(${(1 - ramp(t, labelAt, 0.5)) * 14}px)` }}>
           <div style={{ fontFamily: F.sans, fontSize: 26, letterSpacing: "0.1em", textTransform: "uppercase", color: C.quiet, marginBottom: 10 }}>The label, unchanged</div>
@@ -140,8 +140,8 @@ export const Line: React.FC<{ t: number; dur: number; cue: Cue }> = ({ t, dur, c
       <Paper t={t} tone="raised" />
       <AbsoluteFill style={{ transform: `scale(${drift})`, justifyContent: "center", paddingLeft: 200 }}>
         <div style={{ fontFamily: F.serif, fontSize: 150, lineHeight: 1.02, color: C.ink, letterSpacing: "-0.02em" }}>
-          <SetLine text="Eleven people were told." t={t} at={0.1} stagger={0.09} />
-          <div style={{ opacity: k2, transform: `translateY(${(1 - k2) * 16}px)`, fontStyle: "italic", color: C.hold }}>Nobody was asked.</div>
+          <SetLine text="Eleven people can be told." t={t} at={0.1} stagger={0.09} />
+          <div style={{ opacity: k2, transform: `translateY(${(1 - k2) * 16}px)`, fontStyle: "italic", color: C.hold }}>And still nobody is asked.</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -150,11 +150,11 @@ export const Line: React.FC<{ t: number; dur: number; cue: Cue }> = ({ t, dur, c
 
 // ---------------------------------------------------------------------------------------------- S05 before
 export const Before: React.FC<{ t: number; dur: number; cue: Cue }> = ({ t, dur, cue }) => {
-  const pull = keys(t, [[0, 1.22], [dur * 0.55, 1.0], [dur, 0.97]]);
+  const pull = keys(t, [[0, 1.08], [dur * 0.55, 1.0], [dur, 0.97]]);
   const cards = [
-    { at: cue.inbox, x: 130, y: 300, title: "Inbox", body: <span>Re: item CAL-441<br />…roasted soy nuts with <b style={{ background: C.mark }}>roasted peanuts</b>…</span> },
+    { at: 0.4, x: 130, y: 300, title: "Inbox", body: <span>Re: item CAL-441<br />…roasted soy nuts with <b style={{ background: C.mark }}>roasted peanuts</b>…</span> },
     { at: cue.recipe, x: 720, y: 520, title: "Recipe sheet", body: <Grid /> },
-    { at: cue.printer, x: 1310, y: 280, title: "Label file at the printer", body: <span style={{ ...PACKET, fontSize: 40 }}>Contains: wheat, milk, soy.</span> },
+    { at: cue.printer, x: 1310, y: 280, title: "Label file, printer", body: <span style={{ ...PACKET, fontSize: 36, whiteSpace: "nowrap" }}>Contains: wheat, milk, soy.</span> },
   ];
   const tryAt = cue.nothing;
   const clock = ramp(t, cue.monday - 0.3, Math.max(0.5, dur - cue.monday));
@@ -173,6 +173,10 @@ export const Before: React.FC<{ t: number; dur: number; cue: Cue }> = ({ t, dur,
             </g>;
           })}
         </svg>
+        {cards.map((c, i) => (
+          <div key={`o${i}`} style={{ position: "absolute", left: c.x, top: c.y, width: 480, height: 190, border: `2.5px dashed ${C.ink}44`,
+            opacity: ramp(t, 0.1 + i * 0.12, 0.4) * (1 - ramp(t, c.at, 0.3)), transform: `rotate(${(i - 1) * 1.4}deg)` }} />
+        ))}
         {cards.map((c, i) => {
           const k = ramp(t, c.at - 0.2, 0.5);
           return <div key={i} style={{ position: "absolute", left: c.x, top: c.y + Math.sin(t * 0.7 + i) * 6, width: 480, background: C.raised, border: `2.5px solid ${C.ink}`,
@@ -205,18 +209,18 @@ const Grid: React.FC = () => (
 // ---------------------------------------------------------------------------------------------- S06 the turn
 export const Turn: React.FC<{ t: number; dur: number; cue: Cue; still: { src: string; ft: number; css: [number, number] } }> = ({ t, dur, cue, still }) => {
   const k = ramp(t, 0.1, 0.6);
-  const rise = ramp(t, cue.jira - 0.4, 0.9, INOUT);
+  const rise = ramp(t, 1.5, 0.9, INOUT);
   return (
     <AbsoluteFill>
       <Paper t={t} />
       <div style={{ position: "absolute", left: 120, top: 120, width: 1300, opacity: k }}>
         <Kicker text="A demo company" k={k} x={0} y={0} />
         <div style={{ position: "absolute", top: 50, fontFamily: F.serif, fontSize: 120, lineHeight: 0.95, whiteSpace: "nowrap", color: C.ink }}>
-          <SetLine text="Hartwell Bakehouse" t={t} at={cue.hartwell - 0.1} stagger={0.08} />
+          <SetLine text="Hartwell Bakehouse" t={t} at={0.3} stagger={0.08} />
         </div>
       </div>
-      <div style={{ position: "absolute", left: 120, top: 300, opacity: ramp(t, cue.hartwell + 0.5, 0.4) * (1 - ramp(t, dur - 1.0, 0.3)), fontFamily: F.sans, fontSize: 32, color: C.quiet, maxWidth: 1000 }}>
-        Fictional bakery, real app: every screen after this is May Contain running on its demo data.
+      <div style={{ position: "absolute", left: 120, top: 300, opacity: ramp(t, 1.0, 0.4) * (1 - ramp(t, dur - 1.0, 0.3)), fontFamily: F.sans, fontSize: 32, color: C.quiet, maxWidth: 1180, lineHeight: 1.35 }}>
+        A fictional bakery. Every app screen from here is May Contain’s own interface, running on demo data.
       </div>
       <div style={{ position: "absolute", left: 160, top: 470 + (1 - rise) * 560, width: 1600, height: 420, overflow: "hidden", outline: `3px solid ${C.ink}`,
         boxShadow: "14px 14px 0 rgba(29,27,22,.14)", background: "#fff", opacity: rise > 0 ? 1 : 0, transform: `rotate(${(1 - rise) * 2}deg)` }}>
@@ -246,29 +250,29 @@ export const Tree: React.FC<{ t: number; dur: number; cue: Cue }> = ({ t, dur, c
   const rotY = lerp(-14, -4, ramp(t, 0, dur)), rotX = 26;
   const jam = cue.peanut;
   const shake = Math.max(0, 1 - Math.abs(t - (jam + 0.25)) / 0.45) * ramp(t, jam + 0.1, 0.05);
-  const pressStop = jam + 0.9;
+  const gateShut = jam + 0.9;
   return (
     <AbsoluteFill>
       <Paper t={t} />
-      <AbsoluteFill style={{ perspective: 1600, opacity: 1 - toStick * 0.85 }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transformStyle: "preserve-3d", transform: `rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-40px) scale(${1 - toStick * 0.2})` }}>
-          <Plate k={ramp(t, 0.1, 0.5)} z={0} sub="Supplier · Assets" title="Calder Ingredients, item CAL-441" ink={C.cy} x={130} y={170} />
-          <Plate k={ramp(t, cue.ingredient - 0.2, 0.5)} z={60} sub="Ingredient" strike="Roasted soy nuts" title="Roasted peanuts" ink={C.mg} x={730} y={150} />
-          <Plate k={ramp(t, cue.harvest - 0.2, 0.5)} z={120} sub="Recipe · label v3 · LP-1" title="Harvest Crunch Cookies" ink={C.yl} x={1270} y={110} w={520} />
-          <Plate k={ramp(t, cue.honey - 0.2, 0.5)} z={120} sub="Recipe · label v2 · LP-2" title="Honey Oat Bars" ink={C.yl} x={1270} y={400} w={520} />
-          <Plate k={ramp(t, cue.contains - 0.2, 0.5)} z={180} sub="Contains line printing now" title="CONTAINS: WHEAT, MILK, SOY." ink={C.ink} x={600} y={560} w={720} />
-          <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, transform: "translateZ(30px)" }}>
-            {[[690, 240, 730, 230, cue.ingredient], [1290, 230, 1270, 190, cue.harvest], [1290, 250, 1270, 470, cue.honey], [1530, 290, 1200, 570, cue.contains], [1530, 570, 1250, 590, cue.contains]].map(([x1, y1, x2, y2, a], i) => {
+      <AbsoluteFill style={{ perspective: 1600, opacity: 1 - toStick }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transformStyle: "preserve-3d", transform: `rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(40px) scale(${1 - toStick * 0.2})` }}>
+          <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+            {[[643, 235, 717, 235, cue.ingredient], [1213, 215, 1287, 170, cue.harvest], [1213, 250, 1287, 400, cue.honey], [1287, 190, 1000, 587, cue.contains], [1400, 468, 1200, 587, cue.contains]].map(([x1, y1, x2, y2, a], i) => {
               const k = ramp(t, a, 0.5);
               return <line key={i} x1={x1} y1={y1} x2={lerp(x1, x2, k)} y2={lerp(y1, y2, k)} stroke={C.ink} strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round" />;
             })}
           </svg>
+          <Plate k={ramp(t, 0.1, 0.5)} z={0} sub="Supplier · Assets" title="Calder, item CAL-441" ink={C.cy} x={130} y={170} w={510} />
+          <Plate k={ramp(t, cue.ingredient - 0.2, 0.5)} z={0} sub="Ingredient" strike="Roasted soy nuts" title="Roasted peanuts" ink={C.mg} x={720} y={150} w={490} />
+          <Plate k={ramp(t, cue.harvest - 0.2, 0.5)} z={120} sub="Recipe · label v3 · LP-1" title="Harvest Crunch Cookies" ink={C.yl} x={1290} y={100} w={500} />
+          <Plate k={ramp(t, cue.honey - 0.2, 0.5)} z={120} sub="Recipe · label v2 · LP-2" title="Honey Oat Bars" ink={C.yl} x={1290} y={340} w={500} />
+          <Plate k={ramp(t, cue.contains - 0.2, 0.5)} z={0} sub="Contains line on the current label" title="CONTAINS: WHEAT, MILK, SOY." ink={C.ink} x={560} y={590} w={720} />
         </div>
       </AbsoluteFill>
       {/* the composing stick: WHEAT, MILK, SOY set; PEANUT arrives and there is no slot */}
       {t > stickAt && (
         <AbsoluteFill style={{ opacity: toStick }}>
-          <Kicker text="The Contains line on the label that's printing" k={toStick} x={240} y={250} />
+          <Kicker text="The Contains line on the current label" k={toStick} x={240} y={250} />
           <Stick x={240} y={380} w={1140} h={170} t={t} shake={shake}>
             {[["CONTAINS:", stickAt + 0.2], ["WHEAT,", cue.wheat], ["MILK,", cue.milk], ["SOY.", cue.soy]].map(([w, a], i) => {
               const s = settle(t, a as number, 0.32);
@@ -282,44 +286,57 @@ export const Tree: React.FC<{ t: number; dur: number; cue: Cue }> = ({ t, dur, c
             const rot = keys(t, [[jam, 0], [jam + 0.15, -9], [jam + 0.6, -6]]);
             return t > a ? <div style={{ position: "absolute", left: x, top: y }}><Sort text="PEANUT" size={78} lift={1 - ramp(t, jam - 0.1, 0.2)} rot={rot} glow={ramp(t, jam, 0.3) * 0.8} /></div> : null;
           })()}
-          <div style={{ position: "absolute", left: 1400, top: 600, opacity: ramp(t, jam + 0.3, 0.3), fontFamily: F.sans, fontWeight: 700, fontSize: 34, color: C.hold, letterSpacing: "0.06em" }}>NO SLOT FOR PEANUT</div>
-          <Press t={t} stopAt={pressStop} y={680} />
+          <div style={{ position: "absolute", left: 1400, top: 575, opacity: ramp(t, jam + 0.3, 0.3), fontFamily: F.sans, fontWeight: 700, fontSize: 34, color: C.hold, letterSpacing: "0.06em" }}>NO SLOT FOR PEANUT</div>
+          <Gate t={t} stopAt={gateShut} y={690} />
+          <GateSign t={t} at={gateShut + 0.1} y={640} />
         </AbsoluteFill>
       )}
     </AbsoluteFill>
   );
 };
 
-/** A label strip running between two rollers; it stops dead mid-sheet at stopAt. */
-export const Press: React.FC<{ t: number; stopAt: number; y: number; runAgainAt?: number; line?: string }> = ({ t, stopAt, y, runAgainAt, line = "CONTAINS: WHEAT, MILK, SOY." }) => {
-  const speed = 520; // px per second while running
-  const ease = (a: number) => Math.min(a, stopAt) * speed + (t > stopAt ? 0 : 0);
-  let off = ease(t);
-  if (runAgainAt !== undefined && t > runAgainAt) off = stopAt * speed + (t - runAgainAt) * speed * ramp(t, runAgainAt, 0.6, LIFT);
-  const stopped = t >= stopAt && (runAgainAt === undefined || t < runAgainAt);
-  const pitch = 640;
+/** Print jobs moving towards the Jira step they all pass through, Send to print. At stopAt the gate shuts with LP-1
+    at the front: jobs already through carry on, LP-1 and LP-2 wait. At runAgainAt it opens and LP-1 goes through. */
+export const Gate: React.FC<{ t: number; stopAt: number; y: number; runAgainAt?: number; line?: string }> = ({ t, stopAt, y, runAgainAt, line = "CONTAINS: WHEAT, MILK, SOY." }) => {
+  const speed = 300, pitch = 640, w = 600, gateX = 1380;
+  const open = runAgainAt !== undefined && t > runAgainAt;
+  const run = runAgainAt !== undefined && t > runAgainAt ? (t - runAgainAt) * speed * ramp(t, runAgainAt, 0.6, LIFT) : 0;
+  // job 0 is LP-1, 1 is LP-2 behind it; negative jobs went through before
+  const front = gateX - 26 - w;
+  const shut = open ? 1 - ramp(t, runAgainAt as number, 0.3) : ramp(t, stopAt - 0.12, 0.14, PRESS);
   return (
-    <div style={{ position: "absolute", left: 0, top: y, width: 1920, height: 230 }}>
-      <div style={{ position: "absolute", left: -pitch + (off % pitch), top: 40, height: 150, display: "flex" }}>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} style={{ width: pitch - 20, height: 150, marginRight: 20, background: C.raised, border: `2px solid ${C.ink}`, padding: "14px 22px", boxSizing: "border-box" }}>
-            <div style={{ fontFamily: F.sans, fontWeight: 700, fontSize: 26, letterSpacing: "0.12em", color: C.quiet }}>HARVEST CRUNCH COOKIES</div>
-            <div style={{ ...PACKET, fontSize: 52, color: C.ink, marginTop: 8 }}>{line}</div>
+    <div style={{ position: "absolute", left: 0, top: y, width: 1920, height: 200, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, top: 176, width: 1920, height: 4, background: `${C.ink}55` }} />
+      {[-2, -1, 0, 1, 2].map((n) => {
+        const before = n < 0;
+        const x = front - n * pitch + (before ? (t - stopAt) * speed : Math.min(0, t - stopAt) * speed + run);
+        if (x > 1920 || x < -w) return null;
+        const job = n === 0 ? ["LP-1", "HARVEST CRUNCH COOKIES"] : n === 1 ? ["LP-2", "HONEY OAT BARS"] : null;
+        return (
+          <div key={n} style={{ position: "absolute", left: x, top: 34, width: w, height: 140, background: C.raised, border: `2.5px solid ${C.ink}`, padding: "14px 22px", boxSizing: "border-box", opacity: job ? 1 : 0.55 }}>
+            {job ? (<>
+              <div style={{ fontFamily: F.sans, fontWeight: 700, fontSize: 26, letterSpacing: "0.08em", color: C.quiet, whiteSpace: "nowrap" }}>
+                <span style={{ fontFamily: F.dots, fontWeight: 800, color: C.ink, marginRight: 16 }}>{job[0]}</span>{job[1]}
+              </div>
+              <div style={{ ...PACKET, fontSize: line.length > 30 && n === 0 ? 37 : 48, color: C.ink, marginTop: 10, whiteSpace: "nowrap" }}>{n === 0 ? line : "CONTAINS: WHEAT, MILK, SOY."}</div>
+            </>) : [0.5, 0.85, 0.7].map((q, i) => <div key={i} style={{ width: `${q * 100}%`, height: 14, marginTop: i ? 18 : 12, background: `${C.ink}2e` }} />)}
           </div>
-        ))}
-      </div>
-      {[300, 1560].map((x, i) => (
-        <div key={i} style={{ position: "absolute", left: x, top: 10, width: 70, height: 210, background: "linear-gradient(90deg,#4b4842,#bdb9b1 45%,#57534c)",
-          boxShadow: "0 12px 20px rgba(29,27,22,.3)", borderRadius: 8 }}>
-          {Array.from({ length: 4 }).map((_, j) => <div key={j} style={{ position: "absolute", left: 0, right: 0, top: ((j * 52 + off * 0.6) % 210), height: 4, background: "rgba(0,0,0,.25)" }} />)}
-        </div>
-      ))}
-      {stopped && <div style={{ position: "absolute", right: 140, top: -46, fontFamily: F.dots, fontWeight: 800, fontSize: 34, letterSpacing: "0.08em", color: C.hold, opacity: env(t, stopAt + 0.1, 1e9, 0.15, 0.1) }}>PRESS STOPPED · LP-1 HELD</div>}
+        );
+      })}
+      <div style={{ position: "absolute", left: gateX, top: 0, width: 18, height: 200, background: C.ink }} />
+      <div style={{ position: "absolute", left: gateX + 2, top: 0, width: 14, height: 176 * shut, background: C.hold }} />
     </div>
   );
 };
 
-/** S11's tail: the line is reset with PEANUT and the strip runs again. */
+/** What the Jira step says right now, above the gate. */
+const GateSign: React.FC<{ t: number; at: number; y: number; allowed?: boolean }> = ({ t, at, y, allowed }) => (
+  <div style={{ position: "absolute", right: 120, top: y, textAlign: "right", opacity: ramp(t, at, 0.25), fontFamily: F.sans, fontWeight: 700, fontSize: 32, color: C.ink, whiteSpace: "nowrap" }}>
+    Send to print, in Jira: <span style={{ color: allowed ? C.release : C.hold }}>{allowed ? "allowed" : "blocked"}</span>
+  </div>
+);
+
+/** S11's tail: the line is reset with PEANUT, the gate opens and LP-1 goes through. */
 export const Reset: React.FC<{ t: number; at: number }> = ({ t, at }) => {
   const k = ramp(t, at, 0.5);
   if (k <= 0) return null;
@@ -332,8 +349,8 @@ export const Reset: React.FC<{ t: number; at: number }> = ({ t, at }) => {
         {["CONTAINS:", "WHEAT,", "MILK,", "SOY,"].map((w, i) => <Sort key={i} text={w} size={78} />)}
         <div style={{ transform: `translateY(${(1 - s) * -170}px)` }}><Sort text="PEANUT." size={78} face="#a6c4b8" /></div>
       </Stick>
-      <Press t={t} stopAt={at - 0.01} runAgainAt={at + 0.9} y={680} line="CONTAINS: WHEAT, MILK, SOY, PEANUT." />
-      <div style={{ position: "absolute", right: 140, top: 660, fontFamily: F.dots, fontWeight: 800, fontSize: 34, letterSpacing: "0.08em", color: C.release, opacity: ramp(t, at + 1.0, 0.3) }}>LP-1 RELEASED · PRINTING</div>
+      <Gate t={t} stopAt={at - 4} runAgainAt={at + 0.9} y={690} line="CONTAINS: WHEAT, MILK, SOY, PEANUT." />
+      <GateSign t={t} at={at + 1.0} y={640} allowed />
     </AbsoluteFill>
   );
 };
