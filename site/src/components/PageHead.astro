@@ -2,8 +2,8 @@
 // Inner-page opener: masthead line with the page number, the reversed headline band, and the lead.
 import { PAGES, pageNo } from '../lib/site';
 import Motif from './Motif.astro';
-interface Props { word: string; sub: string; small?: string; lead?: string; label?: string; motif?: string }
-const { word, sub, small, lead, label, motif } = Astro.props;
+interface Props { word: string; sub: string; small?: string; lead?: string; label?: string; motif?: string; look?: 'band' | 'sheet' }
+const { word, sub, small, lead, label, motif, look = 'band' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const no = pageNo(path);
 ---
@@ -15,7 +15,7 @@ const no = pageNo(path);
     <span class="plate-chip" aria-hidden="true"></span>
   </div>
   <div class="wrap">
-    <h1 class="opener" data-opener><span class="word">{word}</span><span class="sub">{sub}{small && <small>{small}</small>}</span>{motif && <span class="art" aria-hidden="true"><Motif name={motif} tint="var(--plate)" ink="var(--paper)" accent="var(--mark)" blend="normal" cell={7} /></span>}</h1>
+    <h1 class:list={['opener', look]} data-opener><span class="word">{word}</span><span class="sub">{sub}{small && <small>{small}</small>}</span>{motif && <span class="art" aria-hidden="true">{look === 'sheet' ? <Motif name={motif} tint="var(--plate)" cell={5} /> : <Motif name={motif} tint="var(--plate)" ink="var(--paper)" accent="var(--mark)" blend="normal" cell={7} />}</span>}</h1>
     {lead && <p class="lead page-lead">{lead}</p>}
     <slot />
   </div>
@@ -27,6 +27,9 @@ const no = pageNo(path);
   h1.opener .art { margin-left: auto; align-self: center; width: clamp(96px, 10vw, 160px); flex: none; }
   @media (min-width: 1000px) { h1.opener:has(.art) { flex-wrap: nowrap; } h1.opener :global(.sub) { min-width: 0; } h1.opener :global(.word) { flex: none; white-space: nowrap; } }
   @media (max-width: 999px) { h1.opener .art { display: none; } }
+  /* the second look: printed straight on the sheet under a heavy plate rule */
+  h1.opener.sheet { background: none; color: var(--ink); box-shadow: none; border-top: 14px solid var(--plate); border-bottom: 3px solid var(--ink); padding-left: 0; padding-right: 0; }
+  h1.opener.sheet .art { width: clamp(120px, 13vw, 210px); margin-top: -12px; }
   .page-lead { margin-top: clamp(24px, 3vw, 40px); max-width: 52ch; }
 </style>
 <script>
