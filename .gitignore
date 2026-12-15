@@ -23,3 +23,14 @@ eval/eval6_packets/synthetic/photos/
 .vitest/
 .design-refs/
 .wrangler/
+video/refs/
+video/narration/
+video/audio/
+video/footage/
+video/captures/
+video/film/node_modules/
+video/film/out/
+video/film/public/media/
+video/node_modules/
+video/*.mp4
+video/work/
