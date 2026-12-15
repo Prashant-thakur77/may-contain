@@ -55,6 +55,8 @@ modules:
           route: statements
         - title: Audit record
           route: audit
+        - title: Import
+          route: import
         - title: Scan a packet
           route: scan
         - title: Results

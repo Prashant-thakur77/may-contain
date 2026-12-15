@@ -147,3 +147,6 @@ registerDevOp('reconfirm', async ({ accountId, ingredientId, reply, text, months
   months ? markReconfirmed(accountId, ingredientId, months) : reply ? checkReconfirmationReply(accountId, ingredientId, text) : requestReconfirmation(accountId, ingredientId),
 );
 registerDevOp('whatIf', async (p) => whatIfPreview(p));
+
+import { previewImport, runImport } from './registers/importer';
+registerDevOp('import', async ({ accountId, kind, csv, run }) => (run ? runImport(accountId, kind, csv) : previewImport(accountId, kind, csv)));

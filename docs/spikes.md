@@ -88,3 +88,9 @@ comparison over many notes is Eval 4 (`eval/extraction/`), not this spike: a web
 
 - The development web trigger `mc-dev` keeps the app out of Runs on Atlassian. `scripts/deploy-release.mjs` deploys staging and production from a copy of the manifest without it, then runs `forge eligibility`. Staging, 15 Dec 2026: eligible.
 - The trigger code also refuses any call outside the development environment, and the soak test's notification switch is honoured only there.
+
+## S11: Coordinator registers (fallbacks chosen)
+
+- **Downloads and printing from the Custom UI iframe.** A Blob download link may be blocked by the browser inside the Jira iframe, and `window.print()` prints the whole Jira page. Each register therefore offers Download CSV, Copy CSV (clipboard) and a "Printable page": a self-contained HTML file with no scripts that the coordinator opens and prints.
+- **CSV import writes Forge SQL only.** Imported ingredients, products, recipes and labels go to the same SQL tables the demo builder fills; they are not written to Assets (the demo's Assets schema is a showcase and its hourly sync only copies statements back). Remove demo clears these tables, imported rows included.
+- **Supplier replies to a reconfirmation request.** No comment trigger was added. The coordinator presses "Check the reply" on the Supplier statements page: the latest comment not written by an app (or pasted text) goes through the normal intake on the same request.

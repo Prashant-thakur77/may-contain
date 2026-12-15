@@ -105,6 +105,29 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
     },
   },
   { name: 'statements-empty', url: '?mock=mc-app&route=/statements&seed=none', ready: '[data-testid=statements-empty]' },
+  { name: 'import', url: '?mock=mc-app&route=/import&seed=ready', ready: '[data-testid=import-template]' },
+  {
+    name: 'import-errors',
+    url: '?mock=mc-app&route=/import&seed=ready',
+    ready: '[data-testid=import-template]',
+    prepare: async (p) => {
+      await p.getByLabel('Or paste the CSV').fill('item_code,name,supplier,ingredient_statement,statement_date\nX-1,Oat flour,Northfield,OAT FLOUR,2026-13-01\nX-1,Oat flour,Northfield,,\n');
+      await p.getByTestId('import-check').click();
+      await p.getByTestId('import-errors').waitFor();
+    },
+  },
+  {
+    name: 'import-done',
+    url: '?mock=mc-app&route=/import&seed=ready',
+    ready: '[data-testid=import-template]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Use the sample' }).click();
+      await p.getByTestId('import-check').click();
+      await p.getByTestId('import-preview').waitFor();
+      await p.getByTestId('import-run').click();
+      await p.getByTestId('import-done').waitFor();
+    },
+  },
   { name: 'audit', url: '?mock=mc-app&route=/audit&seed=answered-change', ready: '[data-testid=audit-change]' },
   { name: 'audit-empty', url: '?mock=mc-app&route=/audit&seed=ready', ready: '[data-testid=audit-empty]' },
   {

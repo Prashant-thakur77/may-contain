@@ -276,6 +276,8 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
       if (gtin && seen.has(gtin)) e.push(['gtin', `${gtin} has two current labels in this file; keep one.`]);
       seen.add(gtin);
       for (const c of ['contains_line', 'precautionary_line', 'claims']) if (get(r, c).length > 500) e.push([c, 'At most 500 characters.']);
+      const onFile = p ? ctx.labels.find((l) => l.productId === p.id) : undefined;
+      if (onFile && Number.isInteger(version) && version < onFile.version) e.push(['version', `Version ${version} is older than the current label (v${onFile.version}).`]);
       if (!rowErrors(n, e)) return;
       valid++;
       const current = ctx.labels.find((l) => l.productId === p!.id);
@@ -285,5 +287,7 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
       ops.push({ kind: 'label', id, productId: p!.id, version, ingredientsText: get(r, 'printed_ingredients'), containsLine: get(r, 'contains_line'), palLine: get(r, 'precautionary_line'), palReason: get(r, 'pal_reason'), palSource: get(r, 'pal_source'), claims: get(r, 'claims'), retire: current && current.id !== id ? current.id : null, create: !(current && current.id === id) });
     });
   }
+  if (kind === 'ingredients' && updates) warnings.push(`${updates} ingredient${updates === 1 ? ' is' : 's are'} already on file and will be overwritten. An import does not hold print jobs: send a supplier's change through the Supplier changes project so it is checked.`);
+  if (kind === 'labels' && ops.some((o) => o.kind === 'label' && o.retire)) warnings.push('Each new label version becomes current and the one before it is retired.');
   return { preview: preview(valid, creates, updates), ops };
 }
