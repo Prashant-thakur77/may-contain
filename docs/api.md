@@ -18,10 +18,12 @@ The UI picks a surface from `view.getContext()`:
 
 ## Start / demo
 
-- `getStart()` → `StartView`: `{demo: DemoState, canAdmin: boolean, user: {accountId, displayName}, samples: SampleNote[], masterData: 'assets' | 'sql', siteUrl, appUrls: {holds, scan, results, settings}}`
+- `getStart()` → `StartView`: `{demo: DemoState, mode: 'none'|'demo'|'own', canAdmin: boolean, user: {accountId, displayName}, samples: SampleNote[], masterData: 'assets' | 'sql', siteUrl, appUrls: {holds, scan, results, settings}, counts: {ingredients, products, recipes, labels, printJobs}, projects?: {sup, lp, supUrl, lpUrl}}`. `samples` is empty on a site set up with its own data.
+- `setupOwn()` → `DemoState` (admin; starts creating the Supplier changes and Label print projects with no sample data; progress as for the demo build). Refused while the demo is on the site.
+- `keepProjects()` → `DemoState` (admin; deletes the demo's print jobs, requests, master data and Assets schema, keeps the projects, and switches the site to its own data). Imported rows are never deleted.
 - `buildDemo()` → `DemoState` (starts the async build; progress arrives on Realtime channel `mc-demo` and through polling `getDemoState()`)
 - `getDemoState()` → `DemoState`: `{status: 'none'|'building'|'ready'|'removing'|'error', steps: {id, label, state: 'todo'|'doing'|'done'|'skipped'|'error', detail?}[], links: {label, url}[], error?}`
-- `removeDemo()` → `DemoState`
+- `removeDemo()` → `DemoState`. Deletes demo rows only; refused on a site set up with its own data.
 - `sendSupplierChange({sampleId?: string, text?: string, supplier?: string})` → `{requestKey, requestUrl, changeId}`. The request is created and the job is enqueued immediately.
 
 ## Holds (global page)
@@ -64,6 +66,8 @@ The UI picks a surface from `view.getContext()`:
 
 ## Settings (admin)
 
-- `getSettings()` / `saveSettings(Settings)`: `{market, declareRefinedOils, escalationMinutes, backupOwners: {[line]: accountId}, defaultBackup, trustedSupplierDomains: string[]}`
+- `getSettings()` / `saveSettings(Settings)`: `{market, declareRefinedOils, escalationMinutes, backupOwners: {[line]: accountId}, defaultBackup, trustedSupplierDomains: string[]}`. `getSettings` also returns `names` (display names for those ids) and `lines` (the product lines on file).
+- `findPeople({query})` → `{accountId, displayName}[]`: up to 8 people on the site whose name matches, for choosing owners.
+- `previewImport({kind, csv})` → `ImportPreview`; `runImport({kind, csv})` → `ImportResult` (admin). `kind` is `ingredients`, `products`, `recipes`, `labels` or `printjobs`; formats in [import-formats.md](import-formats.md).
 - `listSynonyms()` / `addSynonym({allergen, term})` / `removeSynonym({id})`. Every change is audited.
 - `runSelfTests()` → `{checks: {id, label, state: 'ok'|'warn'|'fail', detail}[]}` (SQL, Assets, Teamwork Graph, validator, LLM)

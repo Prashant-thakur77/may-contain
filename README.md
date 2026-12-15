@@ -120,6 +120,23 @@ flowchart LR
 
 More: [architecture](docs/architecture.md), [data handling](docs/data-handling.md), [testing](docs/testing.md), [accessibility](docs/accessibility.md), [spikes](docs/spikes.md), [skill for outside agents](docs/skill.md).
 
+## Install and first use
+
+You need Jira Cloud with Jira Service Management (its Free plan is enough). Assets and Rovo are optional. A Jira admin does the setup; anyone May Contain asks can answer.
+
+1. **Install** from the install link as a Jira admin. Until the public link is published, ask for access with a [GitHub issue](https://github.com/Prashant-thakur77/may-contain/issues).
+2. **Open Apps → May Contain** and click **Set up with my own data**. It creates two projects and nothing else: **Supplier changes** (a service project where supplier notes arrive) and **Label print** (print jobs, with **Send to print** blocked while a question is open). You become the default backup owner.
+3. **Import your data** on the Import page, in this order: ingredients and supplier statements, products, recipes, current labels, print jobs. Each file has a template and a sample; every row is checked first, and nothing is written while a row has a problem. Columns, examples and every error message: [docs/import-formats.md](docs/import-formats.md). Template files: [docs/import-templates/](docs/import-templates/).
+4. **Settings**: choose your market and a backup owner for each product line (search by name), then run the self-test.
+5. **Label check**: compare every current label with today's recipe and fix what it finds.
+6. **Let suppliers write in**: add the Supplier change request type to a portal group, or connect an email address to the Supplier changes project. To test, paste a note on the Start page.
+
+A note that adds an allergen a printed label does not declare puts that product's open print jobs On hold and asks one named person. A harmless note passes, and the request says why.
+
+Tried the demo first? **Keep the projects, remove the demo data** switches the same projects to your own data. Neither that nor **Remove demo** deletes anything you imported.
+
+The full guide, with what you should see at each step and what to do when a step is skipped: [docs/install.md](docs/install.md).
+
 ## Try it
 
 1. Install the app on a Jira site with Jira Service Management.

@@ -87,7 +87,7 @@ async function jiraSide(p: Progress, m: DemoManifest, ownerAccountId: string, sa
     await save();
     await p.set('requesttype', 'done', 'Add it to a portal group to show it to suppliers (Project settings → Request types).');
   } catch {
-    await p.set('requesttype', 'skipped', 'Not created (needs a service desk admin); in-app sends still work.');
+    await p.set('requesttype', 'skipped', 'Not created (needs a service desk admin); emailed notes still reach May Contain.');
   }
 }
 
