@@ -170,8 +170,13 @@ registerDevOp('reconfirm', async ({ accountId, ingredientId, reply, text, months
 );
 registerDevOp('whatIf', async (p) => whatIfPreview(p));
 
-import { previewImport, runImport } from './registers/importer';
+import { onIssueDeleted } from './printJobs';
+import { getInventory, previewImport, removeItem, runImport } from './registers/importer';
 registerDevOp('import', async ({ accountId, kind, csv, run }) => (run ? runImport(accountId, kind, csv) : previewImport(accountId, kind, csv)));
+// The app ignores events it causes itself, so a delete made through this tool needs the handler called by hand
+registerDevOp('deleted', async ({ accountId, key }) => onIssueDeleted(key, accountId));
+registerDevOp('inventory', async ({ accountId }) => getInventory(accountId));
+registerDevOp('removeItem', async ({ accountId, kind, id }) => removeItem(accountId, kind, id));
 
 import { checkProof } from './registers/labelCheck';
 registerDevOp('proof', async (p) => checkProof(p));
