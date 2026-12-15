@@ -251,6 +251,7 @@ function markdown(r, review) {
   L.push(`Public photos of real ingredient panels from Open Food Facts, taken by contributors, each compared with the ingredient text typed for the same product. ${r.engine}.`, '');
   L.push('Reference: the rules engine (US market) on the typed text (list plus Contains statement; "may contain" wording left out). Photo: the allergens the packet check would show for the photo (the printed list plus the CONTAINS line, text-only, because these products are not in the catalog).', '');
   L.push(`Two sets. **Dev**: the first 45 photos. Every failure on them was looked at, and the fixes listed below were made on them, so their "after" numbers are tuned and flatter the app. **Held-out**: ${ho ? ho.summary.photos : 'about 45'} other photos chosen afterwards by the same rule with a different seed (no dev barcode; pool pages 1-12 so the fish stratum could be filled), run once with the finished pipeline. The held-out numbers are the ones to quote.`, '');
+  L.push('A later rules fix splits a "may contain" sentence joined to the list by a comma (the held-out miss on 4000417702005 below); it came after the held-out run, the held-out set was not run again, and its numbers do not reflect it.', '');
   L.push('## Results', '');
   L.push(
     ...resultsTable([

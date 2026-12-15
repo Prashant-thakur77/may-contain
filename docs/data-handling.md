@@ -14,7 +14,7 @@ permissions it asks for. Checked against the code on 15 Dec 2026.
 | Forge SQL: `supplier_change` | Request key, the full note text, the verified extraction, the result (diff, impact, pass reason, edits with the editor's display name), the sender's account id | Until Remove demo or uninstall | As above (change panel) |
 | Forge SQL: `hold` | Print job, product, allergen, evidence (supplier's quote, before/after ingredient text, rule hits), owner and backup account ids, state, timestamps | Until Remove demo or uninstall | As above |
 | Forge SQL: `packet_check` | GTIN, print job, OCR text (cut at 60,000 characters), verdict JSON, photo key if saved, account id | Until Remove demo or uninstall | As above |
-| Forge SQL: `answer`, `change_event`, `audit` (insert-only) | Who answered what and why; every pipeline stage summary (including dropped field values and quotes from the note); settings saves, synonym changes, field fixes, confirmations, refused label fixes | **Kept by Remove demo**; until uninstall | As above |
+| Forge SQL: `answer`, `change_event`, `audit` (insert-only) | Who answered what and why, with the proposed Contains line (US, CA, ANZ) or the proposed ingredient list with allergens marked `**like this**` (EU, UK, column `new_ingredients`); every pipeline stage summary (including dropped field values and quotes from the note); settings saves, synonym changes, field fixes, confirmations, refused label fixes | **Kept by Remove demo**; until uninstall | As above |
 | Forge SQL: `synonym` | Custom allergen synonyms, who added them; removal sets `removed = 1` | Kept by Remove demo | As above |
 | KVS | `settings` (market, refined-oil policy, escalation minutes, backup owner account ids per line, default backup, trusted domains); `demo:manifest` (ids of everything the demo created); `demo:state`; `site:cloudId`; `site:url` | `demo:manifest` is deleted by Remove demo; the rest stays until uninstall | App functions |
 | Object Store `photos` | A packet photo, only when the user ticks "Save photo (30 days)" and taps Report | 30 days (`ttlSeconds` on the upload URL) | App functions; the key is stored in `packet_check.photo_key` |
@@ -100,10 +100,15 @@ conversation.
 | The app fields on the project's screens | Settings, except the builder's account is removed from backup owners |
 | The Assets schema, if the app created it (its objects go with it) | `site:cloudId`, `site:url`, `demo:state` (set to "none" with a list of anything that could not be deleted) |
 | SQL: every `print_job`, `supplier_change`, `hold`, `packet_check` and `label_fix` row (the projects they belong to are deleted); demo rows of `supplier`, `ingredient`, `recipe`, `recipe_line`, `product`, `label_version`, `label_register` and `statement_review` | Object Store photos, until their 30-day expiry |
-| | Imported rows (ids with `-imp-`) of the master data, `label_register` and `statement_review` |
+| | Imported rows (ids with `-imp-`) of the master data, `label_register` and `statement_review` (in practice Remove demo is refused while any exist, see below) |
 | KVS `demo:manifest` | |
 
 Removal does not touch anything the app did not create.
+
+Remove demo is refused, and nothing is deleted, when the site has imported rows (ids with `-imp-` in `supplier`,
+`ingredient`, `recipe`, `product` or `label_version`) or print jobs the demo did not create, because deleting the
+projects would take those print jobs with them. The Start page then says how many there are and points to **Keep
+the projects, remove the demo data**, which removes only the demo.
 
 **Keep the projects, remove the demo data** (`keepProjects`, Jira admins only) deletes the demo's own print jobs,
 requests, master data and Assets schema, and keeps the two projects for the site's own data. In SQL it deletes only

@@ -8,8 +8,8 @@ the code that does it), a manual checklist that still needs a person, and the ga
 `static/ui/e2e/surfaces.spec.ts` (run with `npm run test:e2e -w @may-contain/ui`) loads each screen below in
 Chromium, in **light and dark** colour modes, with `prefers-reduced-motion: reduce` emulated. It runs axe
 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and fails on any **serious or
-critical** violation (moderate and minor ones are not failures) or any page error. 37 screens × 2 modes =
-74 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
+critical** violation (moderate and minor ones are not failures) or any page error. 44 screens × 2 modes =
+88 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
 
 | Screen | Surface (module) | State |
 | --- | --- | --- |
@@ -20,8 +20,11 @@ critical** violation (moderate and minor ones are not failures) or any page erro
 | holds-busy | Labels on hold (`mc-app`, `/holds`) | Several holds |
 | holds-advisory | Labels on hold | Validator not attached (warning banner) |
 | holds-empty | Labels on hold | No holds, passes expanded with "see why" |
+| holds-no-owner | Labels on hold | A hold with no owner found |
 | answer-open | Answer panel (`mc-answer`) | Open peanut question |
 | answer-change-form | Answer panel | "Change the label" form open |
+| answer-eu-change-form | Answer panel | EU site: the new ingredient list with allergens emphasised, and its preview |
+| answer-no-owner | Answer panel | No owner found, with the link to Settings |
 | answer-unknown | Answer panel | Unknown sub-ingredient question |
 | answer-changed-label | Answer panel | Waiting for the label update |
 | answer-not-affected | Answer panel | Answered "Not affected" |
@@ -29,6 +32,7 @@ critical** violation (moderate and minor ones are not failures) or any page erro
 | change-held | Change panel (`mc-change`) | Held |
 | change-passed | Change panel | Passed |
 | change-unknown | Change panel | Unknown part |
+| change-no-label | Change panel | A product with no current label on file, not checked |
 | change-error | Change panel | Reading failed |
 | glance-held | Glance (`mc-glance`) | Held |
 | glance-clear | Glance | Clear |

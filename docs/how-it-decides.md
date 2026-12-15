@@ -61,7 +61,7 @@ The change runs in the `mc-change` queue consumer (`processChange`, `manifest.ym
 | --- | --- |
 | In | A request key, the note text (or nothing yet) and the account that sent it |
 | Out | A `supplier_change` row with status `queued`, a `change_event` row `intake`, a message on the `mc-change` queue |
-| Code | `src/pipeline/process.ts` `intake()` (line 45), `idemKeyFor()` (line 29) |
+| Code | `src/pipeline/process.ts` `intake()` (line 51), `idemKeyFor()` (line 35) |
 
 There are two doors. The app's own **Send** button calls `sendSupplierChange()` in `src/answers.ts`, which
 creates the JSM request and calls `intake()` straight away. A request created any other way (portal,
@@ -84,7 +84,7 @@ note sent again weeks later is checked again. The `supplier_change.idem_key` col
 | --- | --- |
 | In | The request's summary, description and attachments |
 | Out | One plain-text note, stored in `supplier_change.note_text` |
-| Code | `noteFromIssue()` (`process.ts` line 61), `src/pipeline/pdf.ts` `pdfText()` |
+| Code | `noteFromIssue()` (`process.ts` line 67), `src/pipeline/pdf.ts` `pdfText()` |
 
 The description is converted from Atlassian Document Format with `adfToText()` (`src/jira/holds.ts`).
 Attachments are added in order:
@@ -121,7 +121,7 @@ validate, the model gets one repair turn with the validation error. If that fail
 back to `patternExtract()`.
 
 When the model call fails with a rate limit, a quota, an overload or a timeout (`retryableModelError()`,
-`process.ts` line 150), `processChange()` does not fall back at once: it puts the change back on the
+`process.ts` line 158), `processChange()` does not fall back at once: it puts the change back on the
 queue with a delay of `30 × 2^attempt` seconds (30, 60, 120) for up to `MODEL_RETRIES` (3) attempts, and
 only then accepts the pattern reader.
 
@@ -185,7 +185,7 @@ Afterwards, a change that names no item at all ("we add peanut pieces"), in a no
 all resolved to one single ingredient, is attached to that ingredient as `fuzzy` with score 0.9.
 
 Every `fuzzy` match adds an extra question to the hold, "please confirm this is the right item", unless
-a person has already confirmed the change in the panel (`process.ts` line 255).
+a person has already confirmed the change in the panel (`process.ts` line 273).
 
 ### Stage 6: apply the change and diff
 
@@ -216,7 +216,7 @@ difference](#the-allergen-difference-and-the-impact-walk)).
 | --- | --- |
 | In | The matched ingredient |
 | Out | For each product using it: new allergens, allergens already declared, allergens no longer in the recipe, vague parts, the proposed Contains line, and its open print jobs |
-| Code | `process.ts` lines 232 to 320; `evaluate.ts` `evaluateProduct()` (line 231); `src/db/repo.ts` `productsUsing()`, `currentLabel()`, `recipeIngredients()`, `openPrintJobs()` |
+| Code | `process.ts` lines 241 to 345; `evaluate.ts` `evaluateProduct()` (line 238); `src/db/repo.ts` `productsUsing()`, `currentLabel()`, `recipeIngredients()`, `openPrintJobs()` |
 
 Details in [the impact walk](#the-allergen-difference-and-the-impact-walk).
 
@@ -226,7 +226,7 @@ Details in [the impact walk](#the-allergen-difference-and-the-impact-walk).
 | --- | --- |
 | In | Each open print job of each affected product, and the list of things to hold for |
 | Out | `hold` rows, the `maycontain.hold` issue property, the job in **On hold**, an assignee, one comment, one notification; or a pass comment |
-| Code | `process.ts` lines 264 to 345; `src/jira/holds.ts` `syncHoldProperty()`, `transitionTo()`, `assign()`, `comment()`, `notify()` |
+| Code | `process.ts` lines 288 to 381; `src/jira/holds.ts` `syncHoldProperty()`, `transitionTo()`, `assign()`, `comment()`, `notify()` |
 
 For each open print job (status `Draft`, `Ready` or `On hold`) of a product with something to hold for,
 in this order:
@@ -243,9 +243,11 @@ in this order:
    panel on LP-1." It also fills the app's **Allergen hold** field ("Peanut: ask Dana Reyes").
 4. The job moves to **On hold** if the workflow has a transition to it, and is assigned to the owner.
 5. One comment: "May Contain put this print job on hold: Peanut.", the supplier's quote, and "Asking
-   {name}: {reason}. Answer in the May Contain panel on this job."
-6. One Jira notification to the owner (skipped for film products, and when the development soak switch
-   `dev:quiet` is set).
+   {name}: {reason}. Answer in the May Contain panel on this job." When no owner was found at all, the
+   last line is the reason itself: "No owner found: set a backup in Settings. Until then any Jira admin
+   can answer it. Answer in the May Contain panel on this job."
+6. One Jira notification to the owner (skipped for film products, when no owner was found, and when the
+   development soak switch `dev:quiet` is set).
 
 When nothing needs holding, each open job of an affected product gets "May Contain checked supplier note
 SUP-n: {reason}. Nothing is held." and the request gets "Checked by May Contain: {reason}. No label print
@@ -259,6 +261,13 @@ job was held." The reason is one of:
 If no change in the note matched any ingredient (and none was `no_change`), the change ends as
 `needs_input`, and the request gets "May Contain could not match this note to a known ingredient. A
 coordinator will confirm the item in the Supplier change panel."
+
+If a product that uses the changed ingredient has no current label on file, it cannot be compared, so it
+is never counted as a pass. A `no_label` event records "{product} has no current label on file: import
+or set its label to check it.", the result lists it under `unlabelled` with its open print jobs, the
+change panel shows it as **Not checked**, and the request gets "May Contain could not check every
+product: {that sentence}". When nothing else was held, the change ends as `needs_input` instead of
+`passed`, with no pass comment; when other jobs were held, it ends `held` and still lists the product.
 
 ## The quote check, exactly as implemented
 
@@ -453,20 +462,23 @@ There are two trees, and only one of them is in SQL.
    (`tree_nut.name.walnut`) that the printed line does not name is a new allergen even when "tree nuts"
    is declared (`newSpecies`). Walnut replacing pecan on a label that names pecans holds.
 8. `proposedContainsLine` keeps the printed order, drops what is gone and appends what is new, through
-   `formatContainsLine()`. In the US and CA it is `Contains: A, B`; in ANZ `Contains a, b`; in the EU
-   and UK there is no line, and the field holds the note to emphasise each allergen inside the list (see
-   [failure modes](#failure-modes-and-what-the-app-does)).
+   `formatContainsLine()`. In the US and CA it is `Contains: A, B`; in ANZ `Contains a, b`. In the EU
+   and UK there is no line (`declaresByEmphasis()`): the fix is `proposedIngredients`, the recipe after
+   the change with every allergen word the rules find (site synonyms included) marked as `**WORD**` by
+   `emphasizeAllergens()`, and `fixForm` is `emphasis`. Elsewhere `proposedIngredients` is the plain
+   recipe after the change and `fixForm` is `contains_line`.
 
 ### From products to jobs
 
-For each product (`process.ts` lines 236 to 319): a product with no current label is skipped. Its open
+For each product (`process.ts` lines 246 to 344): a product with no current label is not compared; it is
+reported as described under [Stage 8](#stage-8-act) and never counted as a pass. Otherwise its open
 print jobs are read; with something to hold for and no open job, the product is listed under
 `unscheduled` and named in the pass reason. With something to hold for and open jobs, every job is
 held. With nothing to hold for, every job passes, marked `already_declared` or `passed`.
 
 ## Who gets asked
 
-Source: `src/graph/teamwork.ts` `pickOwner()` (line 151). The first rule that yields a person wins, and
+Source: `src/graph/teamwork.ts` `pickOwner()` (line 155). The first rule that yields a person wins, and
 its reason is stored on the hold (`owner_reason`) and shown in the panel and the comment.
 
 | Order | Rule | Reason shown |
@@ -476,9 +488,16 @@ its reason is stored on the hold (`owner_reason`) and shown in the panel and the
 | 3 | The top-scored recent contributor, if the score is above 0 | "Recent contributor: " and what they did, for example "commented 3 h ago, edited it 2 days ago", then "(Teamwork Graph)" or "(issue history)" |
 | 4 | The product line's backup owner from Settings | "Backup owner for the {line} line" |
 | 5 | The site's default backup owner from Settings | "Site backup owner (no label owner or recent contributor found)" |
-| 6 | Nobody | "No owner found: set a backup owner in May Contain settings" |
+| 6 | The Jira admin who set up May Contain on the site (the account that built the demo or clicked **Set up with my own data**, `ownerAccountId` in the KVS manifest), if a real, active person | "No owner found: set a backup in Settings. Sent meanwhile to the Jira admin who set up May Contain" |
+| 7 | Nobody | "No owner found: set a backup in Settings. Until then any Jira admin can answer it" |
 
-The contributor score (`scoreCandidates()`, line 130):
+Rules 6 and 7 mean no rule found an owner. The hold opens and the job is held either way. The hold
+records which rule chose the person (`ownerHow` in its evidence), and the answer panel and Labels on hold
+show "No owner found: set a backup in Settings" with a link to Settings (`HoldRow.noOwner`), plus the
+admin it was sent to under rule 6. Under rule 7 nobody is assigned or notified, and until a backup is set
+only a Jira admin can answer (as an override).
+
+The contributor score (`scoreCandidates()`, line 134):
 
 ```
 score = 3 × approved + 2 × edited in the last 90 days + 1 × commented in the last 90 days
@@ -508,19 +527,26 @@ admin's answer is stored as an `override`.
 
 ## Why "may contain" is refused
 
-Source: `packages/rules/src/label.ts` `checkProposedLabelFix()` (line 349), called from `src/answers.ts`
-`answerHold()` (line 55) when the owner chooses **Change the label**.
+Source: `packages/rules/src/label.ts` `checkProposedLabelFix()` (line 500), called from `src/answers.ts`
+`answerHold()` (line 67) when the owner chooses **Change the label**.
 
 The rule, as coded:
 
 1. The recipe's allergens are `analyze(recipeAfter)` for the hold's market, with the site's refined-oil
-   setting.
-2. The proposed Contains text is read with `parseContainsLine()`. If the Contains text itself is
-   precautionary wording (`isPrecautionaryOnly()`: it matches the precautionary pattern and has no
-   declaring "contains"), it is treated as a precautionary line instead.
-3. A declared wheat also declares gluten where gluten is an allergen.
-4. Any recipe allergen covered only by the precautionary line is `precautionaryOnly`; any covered by
-   neither is `missing`. If either list is not empty, the fix is refused.
+   setting and custom synonyms (`ruleOptions()`), so an allergen found only through a site synonym must
+   be declared too.
+2. US, CA and ANZ: the proposed Contains text is read with `parseContainsLine()`. If the Contains text
+   itself is precautionary wording (`isPrecautionaryOnly()`: it matches the precautionary pattern and has
+   no declaring "contains"), it is treated as a precautionary line instead.
+3. EU and UK: the answer panel pre-fills the proposed ingredient list with every allergen marked as
+   `**WORD**`, and the owner can edit it. `readEmphasis()` removes the marks, runs the rules (with the
+   site synonyms) on the list up to any closing Contains or "may contain" sentence, and counts an allergen
+   as declared only when every word naming it overlaps a marked span. A "may contain" sentence typed at
+   the end of the list is read as precautionary wording. A Contains line does not stand in for emphasis.
+4. A declared wheat also declares gluten where gluten is an allergen.
+5. Any recipe allergen covered only by the precautionary line is `precautionaryOnly`; any covered by
+   neither is `missing`. If either list is not empty, the fix is refused. In the EU and UK the refusal says
+   which allergens are in the list but not emphasised, with the words, and which are not in the list.
 
 Precautionary wording is: "may (also) contain", "produced/manufactured/made/processed/packed/packaged/
 prepared/baked in/on/at/using a facility/factory/plant/site/kitchen/bakery/shared equipment/line(s)",
@@ -534,15 +560,20 @@ The refusal text is built from parts. For a US peanut fix it reads, exactly:
 > Q&A D.1/D.6: a Contains statement must list every major allergen in the food; D.14: do not use an
 > advisory statement for an allergen that is an ingredient; D.15: advisory statements cannot replace CGMP.
 
-The source attached to the refusal depends on the market (`PAL_CITATION`, line 343): US `fda_qa` (FDA
+The source attached to the refusal depends on the market (`PAL_CITATION`, line 492): US `fda_qa` (FDA
 Guidance: Questions and Answers Regarding Food Allergens, Edition 5), EU `eu_art21`, UK `fsa_pal`, CA
-`cfia`, ANZ `fsanz`. For the EU and UK the closing sentence cites Regulation (EU) 1169/2011 Article 21;
+`cfia`, ANZ `fsanz`. An EU or UK refusal for missing emphasis alone cites `eu_art21` or `fsa_guidance`. For the EU and UK the closing sentence cites Regulation (EU) 1169/2011 Article 21;
 for CA and ANZ it is "Precautionary statements are only for allergens that may be unintentionally
 present."
 
-A refused fix writes an `audit` row `refused_fix` with the proposed text and the reason, and the hold
-stays open. A fix that passes this check is checked once more in `answerHold()`: every recipe allergen
-must appear in the new Contains line, or it is refused with the market's law as the source.
+A refused fix writes an `audit` row `refused_fix` with the proposed text (and the list, in the EU and UK)
+and the reason, and the hold stays open. In the US, CA and ANZ, a fix that passes this check is checked
+once more in `answerHold()`: every recipe allergen must appear in the new Contains line, or it is refused
+with the market's law as the source.
+
+An accepted EU or UK fix stores the marked list in the answer (`answer.new_ingredients`) and in the Label
+update, which says there is no separate Contains line. When the Label update is done, the new label
+version gets the list without the marks as its ingredient text and no Contains line.
 
 ## Worked scenarios
 
@@ -733,17 +764,17 @@ acceptable.
 | No ingredient matches | Status `needs_input`; the request is told a coordinator will confirm the item in the panel | `processChange()` |
 | A likely but not exact match | Held, with an extra question to confirm the item | `resolveEach()`, `processChange()` |
 | A vague new part | Held as unknown until the owner answers | `analyze()` unknowns |
-| A product has no current label | Skipped for that product, with no message | `processChange()` line 239 |
-| An affected product has no open print job | Nothing to hold; named in the pass reason as a label to update before its next run | `processChange()` lines 258 to 263 |
-| No owner can be found | The hold still opens and the job is still held, with the reason "No owner found: set a backup owner in May Contain settings"; nobody is assigned or notified; escalation finds no backup and leaves it | `pickOwner()`, `escalateHolds()` |
+| A product has no current label | Not compared, and not counted as a pass: a `no_label` event and the change panel say "{product} has no current label on file: import or set its label to check it."; the request is told; the change ends `needs_input` unless other jobs were held | `processChange()` line 248 |
+| An affected product has no open print job | Nothing to hold; named in the pass reason as a label to update before its next run | `processChange()` lines 276 to 281 |
+| No owner can be found | The hold still opens and the job is still held. It goes to the Jira admin who set up May Contain when that person is still active; otherwise nobody is assigned or notified and any Jira admin can answer. The panel and Labels on hold show "No owner found: set a backup in Settings" with a link | `pickOwner()`, `processChange()`, `holdRow()` |
 | The owner does not answer | Escalated to a backup after the escalation time | `escalateHolds()` |
 | The print workflow has no transition to On hold | The property and hold field are still written; the status stays | `transitionTo()` returns false |
 | The validator is not on the print workflow | Holds are advisory: Send to print is not blocked | `manifest.yml` `mc-print-gate` |
 | A PDF is too big, a scan, or unreadable | A bracketed line in the note text asks for the text to be pasted | `noteFromIssue()` |
 | An unexpected error | Status `error`, an `error` event with site ids removed from the message, and the error is re-thrown to the queue. A later run reuses the existing holds | `processChange()` catch |
 | An allergen leaves the recipe | Recorded under "removed" and dropped from the proposed line; not held | `evaluateProduct()` |
-| EU or UK market, **Change the label** | `formatContainsLine()` returns no line for the EU and UK, so the proposed text pre-filled in the answer is the note to emphasise allergens in the list. Submitted as it is, it declares nothing and is refused as missing every allergen. The owner has to type a Contains-style line naming every allergen to record the fix | `evaluateProduct()`, `answerHold()` |
-| Site synonyms and the label fix | The fix check analyses the recipe with the market and refined-oil setting only, not the site synonyms, so an allergen found only through a site synonym is not required in the new Contains line | `answerHold()` |
+| EU or UK market, **Change the label** | The panel pre-fills the ingredient list with every allergen marked `**WORD**`; it is accepted when every allergen is emphasised everywhere it appears, and refused (naming the words) when one is left plain or covered only by "may contain" | `evaluateProduct()`, `proposedFix()`, `answerHold()`, `readEmphasis()` |
+| An allergen found only through a site synonym | Required in the label fix like any other, and emphasised in the EU and UK list | `ruleOptions()`, `answerHold()` |
 
 ## Code references
 
@@ -765,7 +796,7 @@ acceptable.
 | Product verdict | `src/pipeline/evaluate.ts` | `evaluateProduct()`, `nutSpecies()` |
 | Allergen analysis | `packages/rules/src/engine.ts` | `analyze()`, `diff()`, `buildMatcher()`, `oilContext()` |
 | Ingredient tree | `packages/rules/src/tree.ts` | `parseTreeInternal()`, `ownText()`, `locate()` |
-| Contains lines and the fix check | `packages/rules/src/label.ts` | `parseContainsLine()`, `formatContainsLine()`, `isPrecautionaryOnly()`, `checkProposedLabelFix()` |
+| Contains lines, emphasis and the fix check | `packages/rules/src/label.ts` | `parseContainsLine()`, `formatContainsLine()`, `emphasizeAllergens()`, `readEmphasis()`, `isPrecautionaryOnly()`, `checkProposedLabelFix()` |
 | Rule data | `packages/rules/data/*.yaml` | see [rules-format.md](rules-format.md) |
 | Owner | `src/graph/teamwork.ts` | `pickOwner()`, `scoreCandidates()`, `historySignals()` |
 | Escalation | `src/jobs.ts` | `escalateHolds()` |

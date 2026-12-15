@@ -6,6 +6,21 @@ Versions are the app's Forge production versions. Dates are UTC.
 
 - Rovo and MCP action **Check a recall notice**: match a pasted recall notice, or the FDA allergen recalls shipped
   with the release, to your suppliers and ingredients. Read-only.
+- EU and UK label fixes: the fix is now the new ingredient list with each allergen marked **like this**, shown and
+  editable in the answer panel with a preview. It is accepted when every allergen the change adds is emphasised
+  everywhere it appears in the list; "may contain" alone is still refused. US, Canada and Australia/New Zealand keep
+  the Contains line.
+- Label fix checks, the label check, the proof check and the Rovo label check now use the site's custom synonyms.
+- A product with open print jobs but no current label on file is no longer passed silently: the change panel and the
+  request say "<product> has no current label on file: import or set its label to check it", with a Retry button.
+- When no rule finds an owner, the hold is still created and goes to the Jira admin who set up May Contain, or else
+  any Jira admin can answer it. The answer panel and Labels on hold say "No owner found: set a backup in Settings"
+  with a link.
+- Remove demo is refused when the site has imported rows or print jobs the demo did not create, and points to
+  **Keep the projects, remove the demo data** instead.
+- Label reading splits a closing "may contain" sentence joined to the ingredient list by a comma, so its allergens
+  are read as precautionary, not as ingredients.
+- Fixed a type error in the rules package tests and refreshed the test counts in the testing guide.
 
 ## 2.0.0 (production), 15 Dec 2026
 

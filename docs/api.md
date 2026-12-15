@@ -27,29 +27,29 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 - `keepProjects()` → `DemoState` (admin; deletes the demo's print jobs, requests, master data and Assets schema, keeps the projects, and switches the site to its own data). Imported rows are never deleted.
 - `buildDemo()` → `DemoState` (starts the async build; progress arrives on Realtime channel `mc-demo` and through polling `getDemoState()`)
 - `getDemoState()` → `DemoState`: `{status: 'none'|'building'|'ready'|'removing'|'error', steps: {id, label, state: 'todo'|'doing'|'done'|'skipped'|'error', detail?}[], links: {label, url}[], error?}`
-- `removeDemo()` → `DemoState`. Deletes demo rows only; refused on a site set up with its own data.
+- `removeDemo()` → `DemoState`. Deletes demo rows only; refused on a site set up with its own data. Also refused (`imported_data`, nothing deleted) when the site has imported rows (ids with `-imp-`) or print jobs the demo did not create, since deleting the projects would delete those print jobs; the message names the counts and points to `keepProjects`. The refusal is also kept in `DemoState.error` with `status: 'ready'`.
 - `buildFilm({includeOthers?})` → `FilmState` (admin; refused until the demo is built). Queues the film data: more products and holds of different ages for screenshots, with no notifications.
 - `getFilmState()` → `FilmState`: `{status: 'none'|'building'|'ready'|'error', detail, products?, holds?, owners?, error?}`.
 - `sendSupplierChange({sampleId?: string, text?: string, supplier?: string})` → `{requestKey, requestUrl, changeId}`. The request is created and the job is enqueued immediately.
 
 ## Holds (global page)
 
-- `listHolds({line?, supplier?, allergen?, includeAnswered?})` → `{holds: HoldRow[], passes: PassRow[], filters: {lines, suppliers, allergens}, enforced: boolean}`
-  - `HoldRow`: `{id, issueKey, issueUrl, product, line, supplier, allergen, allergenLabel, kind: 'allergen'|'unknown', state, openedAt, ageMinutes, owner: Person, backup?: Person, escalated: boolean, evidence: Evidence, requestKey}`
+- `listHolds({line?, supplier?, allergen?, includeAnswered?})` → `{holds: HoldRow[], passes: PassRow[], filters: {lines, suppliers, allergens}, enforced: boolean, settingsUrl?}`
+  - `HoldRow`: `{id, issueKey, issueUrl, product, line, supplier, allergen, allergenLabel, kind: 'allergen'|'unknown', state, openedAt, ageMinutes, owner: Person, backup?: Person, escalated: boolean, evidence: Evidence, requestKey, noOwner?}`. `noOwner` is true when no rule found an owner (the hold went to the admin who set up the app, or to nobody); the page then shows "No owner found: set a backup in Settings" with a link to `settingsUrl`.
   - `PassRow`: `{changeId, requestKey, requestUrl, at, reason}`
 - `getRealtimeToken()` → `{channel: 'mc-holds', token}`; the page subscribes with `realtime.subscribeGlobal(channel, cb, {token})`. Events: `{type: 'hold-opened'|'hold-answered'|'pass'|'demo', ids: string[]}`. On any event the page re-calls `listHolds`. If subscribing fails, poll every 10 s.
 
 ## Answer panel (print job)
 
-- `getAnswerPanel({issueKey})` → `{job: {issueKey, status, product, gtin, labelVersion}, label: {ingredients, containsLine, palLine}, holds: HoldDetail[], history: AnswerRow[], scanUrl, canAnswer, enforced}`
-  - `HoldDetail`: `HoldRow + {question, ownerReason, ruleHits: RuleHit[], proposedContainsLine, proposedIngredients, beforeIngredients, afterIngredients, labelUpdate?: {issueKey, url, done}}`
-- `answerHold({holdId, choice: 'change_label'|'reject'|'not_affected', reason?, containsLine?, precautionary?})` → `{ok, refused?: {reason, citation}, hold: HoldDetail}`. A `change_label` answer whose allergen appears only in `precautionary` is refused.
+- `getAnswerPanel({issueKey})` → `{job: {issueKey, status, product, gtin, labelVersion}, label: {ingredients, containsLine, palLine}, holds: HoldDetail[], history: AnswerRow[], scanUrl, canAnswer, enforced, settingsUrl?}`
+  - `HoldDetail`: `HoldRow + {question, ownerReason, ruleHits: RuleHit[], proposedContainsLine, proposedIngredients, fixForm: 'contains_line'|'emphasis', fixNote?, beforeIngredients, afterIngredients, labelUpdate?: {issueKey, url, done}}`. For EU and UK sites `fixForm` is `'emphasis'`: `proposedContainsLine` is empty and `proposedIngredients` is the new ingredient list with every allergen marked `**like this**`. For US, CA and ANZ `fixForm` is `'contains_line'`.
+- `answerHold({holdId, choice: 'change_label'|'reject'|'not_affected', reason?, containsLine?, ingredients?, precautionary?})` → `{ok, refused?: {reason, citation}, hold: HoldDetail}`. A `change_label` answer whose allergen appears only in `precautionary` is refused. On EU and UK sites the fix is `ingredients` (default: the proposed list); it is refused unless every allergen the change adds is emphasised everywhere it appears in the list, and a Contains line does not count. On US, CA and ANZ sites the fix is `containsLine`. Both checks use the site's custom synonyms.
 - `completeLabelUpdate({holdId})` → marks the linked Label update item Done and makes the new label version current, then releases the job.
 - `reopenHold({holdId, reason})`
 
 ## Change panel (supplier request)
 
-- `getChangePanel({issueKey})` → `{requestKey, status, note, fields: ClaimField[], dropped: {path, value, quote, why}[], diff: {added, removed, unknown}, impact: ImpactRow[], events: {stage, at, summary}[], llm: {model, ms}?}`
+- `getChangePanel({issueKey})` → `{requestKey, status, note, fields: ClaimField[], dropped: {path, value, quote, why}[], diff: {added, removed, unknown}, impact: ImpactRow[], events: {stage, at, summary}[], llm: {model, ms}?, unlabelled?: {product, printJobs, message}[]}`. `unlabelled` lists products with open print jobs but no current label on file ("Harvest Crunch has no current label on file: import or set its label to check it."); they are not checked, and when nothing else was held the status is `needs_input`, not a pass.
   - `ClaimField`: `{path, label, value, quote, span: [start, end] | null, edited?: {by, at}}`
 - `confirmExtraction({changeId})`
 - `fixField({changeId, path, value})` → re-runs stages 5–8, returns the new panel
@@ -77,7 +77,7 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 - `previewImport({kind, csv})` → `ImportPreview` (coordinator; checks every row and writes nothing); `runImport({kind, csv})` → `ImportResult` (admin; writes nothing while any row has a problem). `kind` is `ingredients`, `products`, `recipes`, `labels` or `printjobs`; formats in [import-formats.md](import-formats.md).
 - `listSynonyms()` / `addSynonym({allergen, term})` / `removeSynonym({id})`. Every change is audited.
 - `runSelfTests()` → `{checks: {id, label, state: 'ok'|'warn'|'fail', detail}[]}` (SQL, Assets, Teamwork Graph, validator, LLM)
-- `checkText({text})` → the rules package's `Analysis` for the text in the site's market (allergens, hits with rule and source, unknowns, notes). Reads only.
+- `checkText({text})` → the rules package's `Analysis` for the text in the site's market, with the site's custom synonyms (allergens, hits with rule and source, unknowns, notes). Reads only.
 
 ## Label check and precautionary register
 

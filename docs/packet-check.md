@@ -27,7 +27,10 @@ Code: `static/ui/src/scan/`. Entry: `ScanPage` (default export of `src/scan/Scan
    `INGREDIENTS` to the end of the `CONTAINS` sentence plus any "may contain" or facility sentence after it, and
    never past a second `INGREDIENTS` heading). Without a `CONTAINS` line the list ends at a full stop after which
    the text no longer reads as list words, so a comma read as a full stop does not cut the list short. `splitLabel`
-   then separates the list from the Contains line and the precautionary wording.
+   then separates the list from the Contains line and the precautionary wording. A closing "may contain"
+   sentence joined to the list by a comma ("..., SALT, MAY CONTAIN PEANUTS.") is split off too, but only when it
+   names nothing but allergens and is not an and/or list ("MAY CONTAIN ONE OR MORE OF: SOYBEAN OIL, CANOLA OIL"
+   stays in the list).
 7. **Confidence gate.** Mean word confidence over the panel words must be at least 70 and at least 60% of the panel
    words must be known words (every word on the Hartwell labels, about 300 common ingredient and label words,
    the 968 words found in at least 3 of the 2,645 real US ingredient lists in `eval/labels.json`, about 360

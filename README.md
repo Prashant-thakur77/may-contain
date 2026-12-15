@@ -98,7 +98,7 @@ It is not a recall tool, not cross-contact management, and it does not judge a w
 - The question is about the difference. Allergens the label already declares are not news; only what the change adds is asked about.
 - Unknown is not a pass. A vague new ingredient ("spice blend", "natural flavour") holds the job, and the question asks the owner to get a breakdown from the supplier. The app sends nothing to the supplier by itself.
 - "May contain" is not a fix. If the recipe contains peanut, the app refuses a label that only says "may contain peanuts" (FDA allergen Q&A, D.14, in the US; Regulation (EU) 1169/2011 Article 21 in the EU).
-- One named owner, with a reason. The panel says why that person was chosen, and an unanswered hold escalates to a backup after the time you set. If no rule finds anyone, the hold says so and asks for a backup owner in Settings.
+- One named owner, with a reason. The panel says why that person was chosen, and an unanswered hold escalates to a backup after the time you set. If no rule finds anyone, the hold is still created, goes to the Jira admin who set up May Contain (or, failing that, any Jira admin can answer it), and the panel and Labels on hold say "No owner found: set a backup in Settings" with a link.
 - Phone packet check. Barcode and ingredient panel are read on the device (zxing-wasm and tesseract.js, bundled), with a confidence gate: a poor photo gets no verdict instead of a wrong one.
 - Recall watch. FDA allergen recalls matched to your own suppliers and ingredients, plus any pasted notice, without any outside call from the app.
 - Your own data. CSV import for ingredients, products, recipes, labels and print jobs, checked row by row before anything is written ([docs/import-formats.md](docs/import-formats.md)).
@@ -165,7 +165,8 @@ The owner is chosen in this order, and the panel says which rule picked them:
 3. a recent contributor, scored from the issue history and Teamwork Graph (approvals, edits, comments, teammates of the line backup);
 4. the product line's backup owner from Settings;
 5. the site's default backup owner;
-6. nobody: the hold says "No owner found: set a backup owner in May Contain settings".
+6. the Jira admin who set up May Contain, if that account is an active person; the hold says "No owner found: set a backup in Settings";
+7. nobody: the hold is still created and any Jira admin can answer it, with the same "No owner found" note and a link to Settings.
 
 If nobody answers within the escalation time (checked every five minutes), the job is reassigned to the backup, and both are notified. The backup is the line's backup, else the default backup, else a Teamwork Graph teammate of the owner.
 
@@ -302,14 +303,14 @@ You need Jira Cloud with Jira Service Management (its Free plan is enough). Asse
 
 A note that adds an allergen a printed label does not declare puts that product's open print jobs On hold and asks one named person. A harmless note passes, and the request says why.
 
-Tried the demo first? **Keep the projects, remove the demo data** switches the same projects to your own data. Neither that nor **Remove demo** deletes anything you imported.
+Tried the demo first? **Keep the projects, remove the demo data** switches the same projects to your own data. It never deletes anything you imported. **Remove demo** deletes both projects, so it is refused once the site has imported rows or print jobs the demo did not create.
 
 The full guide, with what you should see at each step and what to do when a step is skipped: [docs/install.md](docs/install.md). The same steps on the website: [Get started](https://may-contain.prashantthakur.dev/get-started).
 
 ### Try the demo
 
 1. Install the app on a Jira site with Jira Service Management.
-2. Open **Apps → May Contain** and click **Build the Hartwell Bakehouse demo** (about a minute). It creates a fictional bakery: a Supplier changes service project, a Label print project with print jobs, and the supplier data. **Remove demo** deletes it; answers, pipeline events and the audit record are kept.
+2. Open **Apps → May Contain** and click **Build the Hartwell Bakehouse demo** (about a minute). It creates a fictional bakery: a Supplier changes service project, a Label print project with print jobs, and the supplier data. **Remove demo** deletes it (and is refused once you have imported data); answers, pipeline events and the audit record are kept.
 3. Under the supplier notes, **Peanut swap** is selected: click **Send this note**. In about 30 seconds two print jobs go **On hold**, with you as the owner of one and as the line's backup owner on the other.
 4. Open the held print job and try **Send to print**: Jira blocks it and says who must answer.
 5. In the May Contain panel, try to fix the label with "may contain peanuts" only: refused. Accept the proposed Contains line: a linked Label update is created, and the job stays held until it is done.
@@ -385,8 +386,8 @@ Jira triggers can take up to 3 minutes to arrive (documented platform behaviour)
 - It is only as good as the recipes and statements on file. "Not in recipe" is not a free-from claim.
 - The frozen rules miss some declared allergens on real labels (<!-- n:mc_missed -->59<!-- /n --> of <!-- n:test_declared -->2,956<!-- /n -->), many of them refined soybean or peanut oil, which US law exempts. Counts by allergen are in `eval/results_test.json`; per-label predictions are in `eval/preds_py.json`.
 - The rule tables the app runs have been scored on the development half only. The held-out numbers above are for the frozen evaluation rules.
-- EU and UK: the rule tables carry the 14 allergens and the emphasis declaration style, and the label check says when a label declares by emphasis rather than a Contains line (it cannot see bold type in stored text, so it asks you to check the artwork). The label-fix flow is not finished for these markets: the answer panel pre-fills an emphasis note instead of a line and then refuses it, so the owner has to type a Contains-style line naming every allergen. This is being fixed.
-- The owner choice can end with nobody when no rule finds a person and no backup owner is set; the hold then asks for one in Settings.
+- EU and UK: the rule tables carry the 14 allergens and the emphasis declaration style. The label fix is the ingredient list with each allergen marked **like this**; the app checks the marks in the text it stores, but it cannot see bold type on printed artwork, so the label check asks you to check the artwork.
+- The owner choice can end with nobody when no rule finds a person, no backup owner is set and the admin who set up the app is not an active person; the hold is still created, any Jira admin can answer it, and it asks for a backup in Settings.
 - The packet check reads English text. Curved, glossy or very small print can fail the confidence gate.
 - Recall watch covers US FDA recalls in the snapshot shipped with each release (a 90-day window), not live recalls.
 - Model calls go through Forge LLM, which has no free allowance and is billed to whoever deploys the app.
@@ -435,7 +436,7 @@ More help: [Support](https://may-contain.prashantthakur.dev/support), or open a 
 
 **Can someone release a hold without answering?** Not through Send to print, as long as the validator is on the print workflow's transition. Only the owner, the backup or a Jira admin can answer; an admin's answer is recorded as an override, and every answer is recorded.
 
-**Does it work for the EU or UK?** Partly. The rules and the label check cover the 14 EU/UK allergens and their emphasis style, but the pre-filled label fix in the answer panel does not work yet for these markets (see [Limits](#limits)).
+**Does it work for the EU or UK?** Yes, for allergen declarations. The rules and the label check cover the 14 EU/UK allergens, and the label fix is the ingredient list with each allergen emphasised. The app cannot see bold type on printed artwork (see [Limits](#limits)).
 
 **What does it cost?** The code is open source (MIT). Model calls go through Forge LLM, which is billed to whoever deploys the app.
 

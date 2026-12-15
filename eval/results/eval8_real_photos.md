@@ -6,6 +6,8 @@ Reference: the rules engine (US market) on the typed text (list plus Contains st
 
 Two sets. **Dev**: the first 45 photos. Every failure on them was looked at, and the fixes listed below were made on them, so their "after" numbers are tuned and flatter the app. **Held-out**: 45 other photos chosen afterwards by the same rule with a different seed (no dev barcode; pool pages 1-12 so the fish stratum could be filled), run once with the finished pipeline. The held-out numbers are the ones to quote.
 
+A later rules fix splits a "may contain" sentence joined to the list by a comma (the held-out miss on 4000417702005 below); it came after the held-out run, the held-out set was not run again, and its numbers do not reflect it.
+
 ## Results
 
 | Measure | Held-out (headline) | Dev, before (as first published) | Dev, before (re-scored with the fixed reference) | Dev, after |
