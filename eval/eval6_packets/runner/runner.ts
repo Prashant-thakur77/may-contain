@@ -8,6 +8,7 @@ import { warmOcr, ocrMode } from '../../../static/ui/src/scan/ocr';
 import { loadZxing } from '../../../static/ui/src/scan/barcode';
 import { cleanOcrText } from '../../../static/ui/src/scan/clean';
 import { computeVerdict, extractPanel, readPanel, type PacketReading, type Verdict } from '../../../static/ui/src/scan/verdict';
+import { analyze, parseContainsLine, splitLabel } from '@may-contain/rules';
 import { INGREDIENTS, PRODUCTS, printedIngredients } from '@shared/catalog';
 import type { GtinLookup } from '@shared/types';
 
@@ -17,6 +18,7 @@ declare global {
     __ready?: boolean;
     __warm?: () => Promise<{ ocrMode: string | null }>;
     __evalOne?: (a: { b64: string; mime: string; truth: Truth }) => Promise<unknown>;
+    __evalAllergens?: (a: { b64: string; mime: string; typed: string }) => Promise<unknown>;
   }
 }
 
@@ -178,6 +180,67 @@ window.__evalOne = async ({ b64, mime, truth }) => {
     },
     verdict_text_only: { photo: verdictSummary(vPhotoText), truth: verdictSummary(vTruthText), ...compare(vPhotoText, vTruthText) },
     verdict_app_flow: { photo: verdictSummary(vPhotoApp), truth: verdictSummary(vTruthApp), ...compare(vPhotoApp, vTruthApp) },
+  };
+};
+
+// Eval 8 (real photos): the photo's allergens, as the packet check shows them for a packet that is not
+// in the catalog (text-only: allergens in the printed list plus the CONTAINS line), next to the
+// reference: the rules engine on the typed ingredients text (list plus Contains statement, US market,
+// not the "may contain" wording). The typed text goes through the same cleaning as OCR text, without
+// the panel cut, because it already is the panel.
+window.__evalAllergens = async ({ b64, mime, typed }) => {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const blob = new Blob([bytes], { type: mime });
+  const t0 = performance.now();
+  const canvas = await canvasFromFile(blob);
+  const hit = await barcodeFromCanvas(canvas).catch(() => null);
+  const ocr = await ocrRegion(canvas, null);
+  const reading = readingFromOcr(ocr, 'photo');
+  const verdict = computeVerdict({ lookup: null, reading });
+  const totalMs = Math.round(performance.now() - t0);
+
+  const refSplit = splitLabel(cleanOcrText(typed));
+  const refAnalysis = analyze(refSplit.ingredients, { market: 'US' });
+  const refDeclared = refSplit.containsLine ? parseContainsLine(refSplit.containsLine, 'US') : [];
+  const reference = [...new Set([...refAnalysis.allergens, ...refDeclared])].sort();
+  const refEvidence: Record<string, string[]> = {};
+  for (const h of refAnalysis.hits) (refEvidence[h.allergen] ??= []).includes(h.matched_text) || refEvidence[h.allergen]!.push(h.matched_text);
+  for (const a of refDeclared) (refEvidence[a] ??= []).push('(Contains statement)');
+
+  const shown = verdict.kind !== 'unreadable';
+  const photo = verdict.kind === 'text-only' ? [...new Set([...verdict.found, ...(verdict.declared ?? [])])].sort() : null;
+  const photoEvidence: Record<string, string[]> = {};
+  if (shown) for (const h of analyze(reading.ingredients, { market: 'US' }).hits) (photoEvidence[h.allergen] ??= []).includes(h.matched_text) || photoEvidence[h.allergen]!.push(h.matched_text);
+  const missed = photo ? reference.filter((a) => !photo.includes(a)) : [];
+  const extra = photo ? photo.filter((a) => !reference.includes(a)) : [];
+
+  const refPanel = squash(cleanOcrText(typed));
+  const photoPanel = squash(extractPanel(reading.cleaned));
+  const cer = refPanel.length ? levenshtein(photoPanel, refPanel) / refPanel.length : null;
+
+  return {
+    image: { width: canvas.width, height: canvas.height },
+    barcode: hit?.gtin ?? null,
+    ms: totalMs,
+    gate: reading.gate,
+    verdict: verdictSummary(verdict),
+    shown,
+    reference,
+    reference_evidence: refEvidence,
+    reference_split: refSplit,
+    photo,
+    photo_evidence: photoEvidence,
+    missed,
+    extra,
+    exact: shown && missed.length === 0 && extra.length === 0,
+    ocr: {
+      cer_vs_typed: cer === null ? null : Math.round(cer * 10000) / 10000,
+      cleaned: reading.cleaned,
+      panel: photoPanel,
+      ingredients: reading.ingredients,
+      contains_line: reading.containsLine,
+      precautionary: reading.precautionary,
+    },
   };
 };
 

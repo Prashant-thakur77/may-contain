@@ -1,0 +1,204 @@
+{
+ "about": "Eval 8 manual review: each miss and extra allergen checked by eye against the photo. verdict is one of ocr_or_panel_cut (the photo reading is wrong), typed_text_wrong (the contributor's text differs from the printed panel), reference_wrong (the text is right, but the rules engine's reading of it, used as the reference, is wrong). The grey notes sort the photos that got no verdict by what is in them. Reviews never change the main counts; they only feed the second count.",
+ "misses": {
+  "0060885000489:sesame": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "The photo is soft and dim. OCR returned only the first lines of the panel (up to 'Roasted garlic', and it skipped the 'Sunflower seeds, Wheat gluten' line); 'Soy lecithin', 'Topping: Sesame seeds' and the printed 'Contains: Wheat, Soy, Sesame seeds.' were never read. The gate passed on the part it did read (confidence 80, 76% known words), so the page listed WHEAT only, under the title 'No CONTAINS line found'."
+  },
+  "0060885000489:soy": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "Same photo: soy lecithin and the Contains line are in the unread lower half."
+  },
+  "0853496008124:crustacean": {
+   "verdict": "reference_wrong",
+   "note": "The panel and the typed text both say 'Allergy Advice: May Contain: Wheat, Milk, Peanuts, Tree Nuts, Soybeans, Sesame, Egg, Fish and Crustacean Shellfish', followed by 'Caution: Stems may be hard when chewing'. The rules engine does not split that precautionary sentence off the typed text (the 'Caution' sentence after it stops the split), so the reference lists all nine. The photo path cut the panel at the end of the may-contain sentence and read it correctly as precautionary: no allergen is an ingredient."
+  },
+  "0853496008124:egg": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:fish": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:milk": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:peanut": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:sesame": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:soy": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:tree_nut": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0853496008124:wheat": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see crustacean."
+  },
+  "0705599011610:egg": {
+   "verdict": "reference_wrong",
+   "note": "The panel reads 'Contains milk and wheat. Due to processing on shared equipment, may contain trace amounts of egg, soy, and tree nuts.' The rules engine does not recognise 'Due to processing on shared equipment' as the start of a precautionary sentence, so on the typed text it counts egg, soy and tree nuts as ingredients. The photo path stopped the panel after the Contains sentence and showed milk and wheat, which matches the printed list."
+  },
+  "0705599011610:soy": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see egg."
+  },
+  "0705599011610:tree_nut": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see egg."
+  }
+ },
+ "extras": {
+  "0068110030768:sesame": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "Printed 'May contain: other Tree nuts, Sesame.' OCR read 'AY CONTAIN' (the M lost) and 'Contains' as 'A AINS', so neither statement was recognised and the may-contain words were read as part of the list. The typed text has the list only."
+  },
+  "0879890002995:milk": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "Printed 'PRODUCED IN A FACILITY THAT ALSO USES MILK AND TREE NUTS.' OCR joined words ('INA', 'ALSOUSES') and added ':' after the Contains line's full stop, so the facility sentence was not recognised and its allergens were read as ingredients."
+  },
+  "0879890002995:tree_nut": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "Same facility sentence as milk."
+  },
+  "0066019800109:soy": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "Printed 'soybean oil' was read as 'SOYBEAN OH;', so the refined-oil exemption no longer applied and soy was flagged."
+  }
+ },
+ "grey_categories": {
+  "not_english": "The selected \"English\" ingredients photo shows a panel in another language",
+  "multilingual": "Bilingual or multilingual panel: the other language lowers the known-word share or mixes into the list",
+  "small_or_curved": "Panel small in the frame (whole packet, lid, box side) or on a curved, glossy pack",
+  "blur_or_cut": "Blurred, low-contrast or cut off by the crop",
+  "clear_lost_in_pipeline": "A clear English panel that the pipeline lost (see note)"
+ },
+ "grey": {
+  "5060088700105": {
+   "category": "clear_lost_in_pipeline",
+   "note": "Clear panel headed \"My ingredients\" in a script font; 58% known words, just under the 60% gate."
+  },
+  "0070177075101": {
+   "category": "clear_lost_in_pipeline",
+   "note": "Clear herbal tea panel; words like lemongrass, fennel and blackberry leaves are not in the gate vocabulary (48% known)."
+  },
+  "4052917958390": {
+   "category": "small_or_curved",
+   "note": "Whole tin, panel small and curved."
+  },
+  "0096619165049": {
+   "category": "clear_lost_in_pipeline",
+   "note": "Sharp panel of organic spices; \"ORGANIC\" and most herb names are not in the gate vocabulary (27% known)."
+  },
+  "4056489695318": {
+   "category": "not_english",
+   "note": "Dutch panel."
+  },
+  "0061483000406": {
+   "category": "clear_lost_in_pipeline",
+   "note": "\"Ingredients: Coconut milk, Water, Guar gum.\" is small in the frame; OCR read a stray \".\" before \"I NGREDIENTS\" (split heading), so the panel cut found nothing."
+  },
+  "50184385": {
+   "category": "small_or_curved",
+   "note": "Round lid; mostly branding, the list is small and curved."
+  },
+  "5059697736582": {
+   "category": "blur_or_cut",
+   "note": "Faded strip, most of the list cut off by the crop."
+  },
+  "5201054017418": {
+   "category": "small_or_curved",
+   "note": "Whole tub; the panel is a few millimetres tall in the photo."
+  },
+  "3451790988677": {
+   "category": "not_english",
+   "note": "French panel."
+  },
+  "0037466014630": {
+   "category": "multilingual",
+   "note": "English and French lists in pale grey type."
+  },
+  "8005110060007": {
+   "category": "blur_or_cut",
+   "note": "Strip cut off half way through the list."
+  },
+  "8000500310397": {
+   "category": "not_english",
+   "note": "German panel."
+  },
+  "0859162007606": {
+   "category": "multilingual",
+   "note": "English and French, glossy and curved."
+  },
+  "0068100083293": {
+   "category": "multilingual",
+   "note": "English and French in small type on a curved jar."
+  },
+  "5900085011012": {
+   "category": "not_english",
+   "note": "Polish panel."
+  },
+  "0722252100900": {
+   "category": "small_or_curved",
+   "note": "Bag on a towel, rotated, the panel unreadably small."
+  },
+  "5000184321064": {
+   "category": "clear_lost_in_pipeline",
+   "note": "Clear panel; OCR read \"WATER,.\" (a comma as a full stop), so the panel cut stopped after three words."
+  },
+  "5000184321071": {
+   "category": "clear_lost_in_pipeline",
+   "note": "Large, sharp, condensed bold type on a ridged yellow label; OCR confidence 26."
+  },
+  "0068100084276": {
+   "category": "blur_or_cut",
+   "note": "Motion blur."
+  },
+  "0065172939503": {
+   "category": "multilingual",
+   "note": "Several products on one panel, English and French, small type."
+  },
+  "0055991040863": {
+   "category": "small_or_curved",
+   "note": "Bag, rotated, small curved type."
+  },
+  "0037600110723": {
+   "category": "clear_lost_in_pipeline",
+   "note": "Large clear type; OCR read the commas after \"PEANUTS\" and \"SUGAR\" as full stops, so the panel cut stopped at \"ROASTED PEANUTS.\""
+  },
+  "0096619316212": {
+   "category": "multilingual",
+   "note": "Long English and French lists on a wrinkled bag (47% known)."
+  },
+  "0770333222027": {
+   "category": "multilingual",
+   "note": "English and French; the heading line is slanted and OCR started mid-list."
+  },
+  "8850620888012": {
+   "category": "multilingual",
+   "note": "Six-language fish sauce label on a curved bottle."
+  },
+  "0859480006589": {
+   "category": "small_or_curved",
+   "note": "Curved can, small type beside the nutrition table."
+  },
+  "8004030344938": {
+   "category": "small_or_curved",
+   "note": "Narrow side of a box; the type is tiny."
+  },
+  "0096619977819": {
+   "category": "small_or_curved",
+   "note": "Strip from a curved can, partly cut off."
+  }
+ }
+}

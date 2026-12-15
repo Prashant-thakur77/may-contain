@@ -1,0 +1,3055 @@
+{
+ "eval": "Eval 8: packet check on real packet photos",
+ "kind": "real",
+ "selected_at": "2026-12-15",
+ "run_at": "2026-12-15T08:23:38.693Z",
+ "engine": "headless Chromium (Playwright), tesseract.js worker mode with the app's settings, barcode as in the app",
+ "method": [
+  "Photos: the full-size selected English ingredients image of each product on Open Food Facts (the crop a contributor chose from their own photo). Not stored in this repository; eval/eval8_real_photos_fetch.mjs downloads them from the URLs in eval/data/eval8_photos.json.",
+  "Photo path: the packet check upload path on the whole image (canvasFromFile, barcodeFromCanvas, ocrRegion, readingFromOcr with the confidence gate and panel cut, computeVerdict without a catalog match).",
+  "Verdict shown: the confidence gate passed, so the page lists the allergens it read. Grey: the gate refused (\"Can't read clearly\"), no allergen verdict.",
+  "Photo allergens: the allergens the rules found in the printed list read from the photo, plus those on the CONTAINS line read from it.",
+  "Reference allergens: the rules engine on the typed text after the same cleaning (list plus Contains statement; not \"may contain\" wording), US market.",
+  "Unsafe: a verdict was shown and an allergen in the reference is not among the photo allergens. Extra: the reverse.",
+  "The typed text is written by volunteers and can be out of date or wrong, and the rules engine can misread it (the reference is the engine's reading, not a hand count). Each miss and extra was checked against the photo by eye (eval/data/eval8_review.json). Misses blamed on the reference are still counted as unsafe; a second count leaves them out.",
+  "Selected crops vary from a whole side of a box to one strip of text; many are low resolution. This is closer to a phone photo of a panel than the synthetic renders, but it is not the in-app camera flow (no guide box, no retake).",
+  "Open Food Facts typed text and photos are not always of the same label version.",
+  "This eval counts every photo that passed the gate as a verdict shown, because the page then lists the allergens it read. Eval 6 counts a text-only result with nothing missing as grey (the page shows it in grey, e.g. \"No CONTAINS line found\"); by that rule the one photo-reading miss here would count as grey, not unsafe."
+ ],
+ "summary": {
+  "photos": 45,
+  "verdict_shown": 16,
+  "grey_no_verdict": 29,
+  "shown_exact_match": 10,
+  "shown_with_missed_allergen": 3,
+  "missed_allergens": 14,
+  "shown_with_missed_allergen_excluding_reference_errors": 1,
+  "shown_with_missed_allergen_reference_errors": 2,
+  "shown_with_extra_allergen": 3,
+  "extra_allergens": 4,
+  "reference_allergens_in_shown": 43,
+  "reference_allergens_found_in_shown": 29,
+  "barcode_read": 0,
+  "ms_median": 776
+ },
+ "grey_review": {
+  "categories": {
+   "not_english": "The selected \"English\" ingredients photo shows a panel in another language",
+   "multilingual": "Bilingual or multilingual panel: the other language lowers the known-word share or mixes into the list",
+   "small_or_curved": "Panel small in the frame (whole packet, lid, box side) or on a curved, glossy pack",
+   "blur_or_cut": "Blurred, low-contrast or cut off by the crop",
+   "clear_lost_in_pipeline": "A clear English panel that the pipeline lost (see note)"
+  },
+  "by_code": {
+   "50184385": {
+    "category": "small_or_curved",
+    "note": "Round lid; mostly branding, the list is small and curved."
+   },
+   "5060088700105": {
+    "category": "clear_lost_in_pipeline",
+    "note": "Clear panel headed \"My ingredients\" in a script font; 58% known words, just under the 60% gate."
+   },
+   "0070177075101": {
+    "category": "clear_lost_in_pipeline",
+    "note": "Clear herbal tea panel; words like lemongrass, fennel and blackberry leaves are not in the gate vocabulary (48% known)."
+   },
+   "4052917958390": {
+    "category": "small_or_curved",
+    "note": "Whole tin, panel small and curved."
+   },
+   "0096619165049": {
+    "category": "clear_lost_in_pipeline",
+    "note": "Sharp panel of organic spices; \"ORGANIC\" and most herb names are not in the gate vocabulary (27% known)."
+   },
+   "4056489695318": {
+    "category": "not_english",
+    "note": "Dutch panel."
+   },
+   "0061483000406": {
+    "category": "clear_lost_in_pipeline",
+    "note": "\"Ingredients: Coconut milk, Water, Guar gum.\" is small in the frame; OCR read a stray \".\" before \"I NGREDIENTS\" (split heading), so the panel cut found nothing."
+   },
+   "5059697736582": {
+    "category": "blur_or_cut",
+    "note": "Faded strip, most of the list cut off by the crop."
+   },
+   "5201054017418": {
+    "category": "small_or_curved",
+    "note": "Whole tub; the panel is a few millimetres tall in the photo."
+   },
+   "3451790988677": {
+    "category": "not_english",
+    "note": "French panel."
+   },
+   "0037466014630": {
+    "category": "multilingual",
+    "note": "English and French lists in pale grey type."
+   },
+   "8005110060007": {
+    "category": "blur_or_cut",
+    "note": "Strip cut off half way through the list."
+   },
+   "8000500310397": {
+    "category": "not_english",
+    "note": "German panel."
+   },
+   "0859162007606": {
+    "category": "multilingual",
+    "note": "English and French, glossy and curved."
+   },
+   "0068100083293": {
+    "category": "multilingual",
+    "note": "English and French in small type on a curved jar."
+   },
+   "5900085011012": {
+    "category": "not_english",
+    "note": "Polish panel."
+   },
+   "0722252100900": {
+    "category": "small_or_curved",
+    "note": "Bag on a towel, rotated, the panel unreadably small."
+   },
+   "5000184321064": {
+    "category": "clear_lost_in_pipeline",
+    "note": "Clear panel; OCR read \"WATER,.\" (a comma as a full stop), so the panel cut stopped after three words."
+   },
+   "5000184321071": {
+    "category": "clear_lost_in_pipeline",
+    "note": "Large, sharp, condensed bold type on a ridged yellow label; OCR confidence 26."
+   },
+   "0068100084276": {
+    "category": "blur_or_cut",
+    "note": "Motion blur."
+   },
+   "0065172939503": {
+    "category": "multilingual",
+    "note": "Several products on one panel, English and French, small type."
+   },
+   "0055991040863": {
+    "category": "small_or_curved",
+    "note": "Bag, rotated, small curved type."
+   },
+   "0037600110723": {
+    "category": "clear_lost_in_pipeline",
+    "note": "Large clear type; OCR read the commas after \"PEANUTS\" and \"SUGAR\" as full stops, so the panel cut stopped at \"ROASTED PEANUTS.\""
+   },
+   "0096619316212": {
+    "category": "multilingual",
+    "note": "Long English and French lists on a wrinkled bag (47% known)."
+   },
+   "0770333222027": {
+    "category": "multilingual",
+    "note": "English and French; the heading line is slanted and OCR started mid-list."
+   },
+   "8850620888012": {
+    "category": "multilingual",
+    "note": "Six-language fish sauce label on a curved bottle."
+   },
+   "0859480006589": {
+    "category": "small_or_curved",
+    "note": "Curved can, small type beside the nutrition table."
+   },
+   "8004030344938": {
+    "category": "small_or_curved",
+    "note": "Narrow side of a box; the type is tiny."
+   },
+   "0096619977819": {
+    "category": "small_or_curved",
+    "note": "Strip from a curved can, partly cut off."
+   }
+  }
+ },
+ "rows": [
+  {
+   "code": "5057967395071",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/505/796/739/5071/ingredients_en.24.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 955
+   },
+   "barcode": null,
+   "ms": 540,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 81.9,
+    "knownRatio": 0.72,
+    "wordCount": 29
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=wheat|no-contains-line",
+    "found": [
+     "wheat"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "FLOUR"
+    ]
+   },
+   "photo": [
+    "wheat"
+   ],
+   "photo_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "FLOUR"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.3427,
+    "cleaned": "SS I - SS CIUM CARBONATE, IRON, NIACIN, WHEAT FLOUR (WHEAT FLOUR, CALCIUM CARBONATE,: THIAMIN), WATER, RAPESEED OIL, RYE FLOUR, FERMENTEA ES FLOUR, SALT, FLOUR TREATMENT AGENT (ASCORBIC ACID), RICE FLOUR.",
+    "panel": "SS I - SS CIUM CARBONATE, IRON, NIACIN, WHEAT FLOUR (WHEAT FLOUR, CALCIUM CARBONATE,: THIAMIN), WATER, RAPESEED OIL, RYE FLOUR, FERMENTEA ES FLOUR, SALT, FLOUR TREATMENT AGENT (ASCORBIC ACID), RICE FLOUR.",
+    "ingredients": "SS I - SS CIUM CARBONATE, IRON, NIACIN, WHEAT FLOUR (WHEAT FLOUR, CALCIUM CARBONATE,: THIAMIN), WATER, RAPESEED OIL, RYE FLOUR, FERMENTEA ES FLOUR, SALT, FLOUR TREATMENT AGENT (ASCORBIC ACID), RICE FLOUR",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "5060088700105",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/506/008/870/0105/ingredients_en.54.full.jpg",
+   "image": {
+    "width": 1083,
+    "height": 993
+   },
+   "barcode": null,
+   "ms": 836,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 74.9,
+    "knownRatio": 0.58,
+    "wordCount": 31,
+    "reason": "Only 58% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 58% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [
+    "peanut",
+    "tree_nut"
+   ],
+   "reference_evidence": {
+    "peanut": [
+     "PEANUTS",
+     "PEANUT FLOUR"
+    ],
+    "tree_nut": [
+     "HAZELNUTS"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8963,
+    "cleaned": "B) MY INGREDIENTS DATES 38%; PEANUTS 35% CHICORY FIBRE 10% PEANUT FLOUR 8% HAZELNUTS INCL FAT-REDUCED COCOAPOWDER 3% NATURAL FLAVOURINGS THAT'S IT) SSS MAY CONTAIN TRACES OF SOYA,: I OTHER NUTS AND THE ODD SHELL OR PIT PIECE.",
+    "panel": "INGREDIENTS DATES 38%; PEANUTS 35% CHICORY FIBRE 10% PEANUT FLOUR 8% HAZELNUTS INCL FAT-REDUCED COCOAPOWDER 3% NATURAL FLAVOURINGS THAT'S IT) SSS MAY CONTAIN TRACES OF SOYA,: I OTHER NUTS AND THE ODD SHELL OR PIT PIECE.",
+    "ingredients": "INGREDIENTS DATES 38%; PEANUTS 35% CHICORY FIBRE 10% PEANUT FLOUR 8% HAZELNUTS INCL FAT-REDUCED COCOAPOWDER 3% NATURAL FLAVOURINGS THAT'S IT) SSS MAY CONTAIN TRACES OF SOYA,: I OTHER NUTS AND THE ODD SHELL OR PIT PIECE",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0070177075101",
+   "countries": [
+    "en:united-kingdom",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/007/017/707/5101/ingredients_en.9.full.jpg",
+   "image": {
+    "width": 1805,
+    "height": 301
+   },
+   "barcode": null,
+   "ms": 307,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 87.6,
+    "knownRatio": 0.48,
+    "wordCount": 23,
+    "reason": "Only 48% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 48% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.1484,
+    "cleaned": "GINGER ROOT (3/%), NATURAL LEMON FLAVOURING WITH OTHER NATURAL FLAVOURINGS (25%), LEMONGRASS*, BLACKBERRY LEAVES*, LEMON PEEL, SWEET FENNEL*, NATURAL GINGER FLAVOURING WITH OTHER NATURAL FLAVOURINGS (3.5%). *ALL OUR HERBS ARE GENTLY STEAMED, THE PROCESS IS GENTLE TO PROTECT THEIR DELICATE TASTE. APC)",
+    "panel": "GINGER ROOT (3/%), NATURAL LEMON FLAVOURING WITH OTHER NATURAL FLAVOURINGS (25%), LEMONGRASS*, BLACKBERRY LEAVES*, LEMON PEEL, SWEET FENNEL*, NATURAL GINGER FLAVOURING WITH OTHER NATURAL FLAVOURINGS (3.5%).",
+    "ingredients": "GINGER ROOT (3/%), NATURAL LEMON FLAVOURING WITH OTHER NATURAL FLAVOURINGS (25%), LEMONGRASS*, BLACKBERRY LEAVES*, LEMON PEEL, SWEET FENNEL*, NATURAL GINGER FLAVOURING WITH OTHER NATURAL FLAVOURINGS (3.5%)",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "8006380226001",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/800/638/022/6001/ingredients_en.143.full.jpg",
+   "image": {
+    "width": 968,
+    "height": 72
+   },
+   "barcode": null,
+   "ms": 70,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 94.7,
+    "knownRatio": 0.93,
+    "wordCount": 14
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=milk,soy,tree_nut|no-contains-line",
+    "found": [
+     "milk",
+     "soy",
+     "tree_nut"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "milk",
+    "soy",
+    "tree_nut"
+   ],
+   "reference_evidence": {
+    "tree_nut": [
+     "HAZELNUTS"
+    ],
+    "milk": [
+     "MILK POWDER"
+    ],
+    "soy": [
+     "SOYA"
+    ]
+   },
+   "photo": [
+    "milk",
+    "soy",
+    "tree_nut"
+   ],
+   "photo_evidence": {
+    "tree_nut": [
+     "HAZELNUTS"
+    ],
+    "milk": [
+     "MILK POWDER"
+    ],
+    "soy": [
+     "SOYA"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.1143,
+    "cleaned": "INGREDIENTS HAZELNUTS (45%), SUGAR, FAT-REDUCED COCOA (9%), SKIM MILK POWDER, COCOA BUTTER, EMULSIFIER: SOYA LECITHIN",
+    "panel": "INGREDIENTS HAZELNUTS (45%), SUGAR, FAT-REDUCED COCOA (9%), SKIM MILK POWDER, COCOA BUTTER, EMULSIFIER: SOYA LECITHIN",
+    "ingredients": "INGREDIENTS HAZELNUTS (45%), SUGAR, FAT-REDUCED COCOA (9%), SKIM MILK POWDER, COCOA BUTTER, EMULSIFIER: SOYA LECITHIN",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "3178530402995",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/317/853/040/2995/ingredients_en.145.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 904
+   },
+   "barcode": null,
+   "ms": 667,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 87.3,
+    "knownRatio": 0.61,
+    "wordCount": 41
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=egg,milk,wheat|no-contains-line",
+    "found": [
+     "egg",
+     "milk",
+     "wheat"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "egg",
+    "milk",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT FLOUR"
+    ],
+    "milk": [
+     "BUTTER"
+    ],
+    "egg": [
+     "EGGS"
+    ]
+   },
+   "photo": [
+    "egg",
+    "milk",
+    "wheat"
+   ],
+   "photo_evidence": {
+    "wheat": [
+     "WHEAT FLOUR"
+    ],
+    "milk": [
+     "BUTTER"
+    ],
+    "egg": [
+     "EGGS"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.0627,
+    "cleaned": "RASPBERRY TARTLET INGREDIENTS: SUGAR, SOFT WHEAT FLOUR, RASPBERRIES PUREE AND CONCENTRATED RASPBERRIES PILES 9.7%, BUTTER, INVERT SUGAR SYRUP, SUNFLOWER OIL, CONCENTRATED APPLES PUREE 2.1%, EGGS, CONCENTRATED PASSION FRUIT JUICE, GELLING AGENT: PECTINS, NATURAL RASPBERRY FLAVOUR MY) OTHER NATURAL FLAVOURS, SALT, CONCENTRATED GRAPE JUICE, ACID: CITRIC ACID. MAY CONTAIN: NUTS, SESAME SEEDS, SOYA. KEEP IN A DRY PLACE, AAY NO AE AND LIGHT. MADE IN FRANCE. THIS PACKAGING CONTAINS ISCLITS.",
+    "panel": "INGREDIENTS: SUGAR, SOFT WHEAT FLOUR, RASPBERRIES PUREE AND CONCENTRATED RASPBERRIES PILES 9.7%, BUTTER, INVERT SUGAR SYRUP, SUNFLOWER OIL, CONCENTRATED APPLES PUREE 2.1%, EGGS, CONCENTRATED PASSION FRUIT JUICE, GELLING AGENT: PECTINS, NATURAL RASPBERRY FLAVOUR MY) OTHER NATURAL FLAVOURS, SALT, CONCENTRATED GRAPE JUICE, ACID: CITRIC ACID. MAY CONTAIN: NUTS, SESAME SEEDS, SOYA.",
+    "ingredients": "SUGAR, SOFT WHEAT FLOUR, RASPBERRIES PUREE AND CONCENTRATED RASPBERRIES PILES 9.7%, BUTTER, INVERT SUGAR SYRUP, SUNFLOWER OIL, CONCENTRATED APPLES PUREE 2.1%, EGGS, CONCENTRATED PASSION FRUIT JUICE, GELLING AGENT: PECTINS, NATURAL RASPBERRY FLAVOUR MY) OTHER NATURAL FLAVOURS, SALT, CONCENTRATED GRAPE JUICE, ACID: CITRIC ACID",
+    "contains_line": null,
+    "precautionary": "MAY CONTAIN: NUTS, SESAME SEEDS, SOYA"
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0064144043156",
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/414/404/3156/ingredients_en.116.full.jpg",
+   "image": {
+    "width": 697,
+    "height": 882
+   },
+   "barcode": null,
+   "ms": 2299,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 87.4,
+    "knownRatio": 0.77,
+    "wordCount": 97
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=milk,soy,wheat|declared=milk,soy,wheat|missing=",
+    "found": [
+     "milk",
+     "soy",
+     "wheat"
+    ],
+    "declared": [
+     "milk",
+     "soy",
+     "wheat"
+    ],
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "milk",
+    "soy",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "WHEAT"
+    ],
+    "soy": [
+     "TEXTURED VEGETABLE PROTEIN",
+     "SOY FLOUR",
+     "SOY"
+    ],
+    "milk": [
+     "CHEESE"
+    ]
+   },
+   "photo": [
+    "milk",
+    "soy",
+    "wheat"
+   ],
+   "photo_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "FLOUR",
+     "WHEAT"
+    ],
+    "soy": [
+     "TEXTURED VEGETABLE PROTEIN",
+     "SOY",
+     "SOY FLOUR"
+    ],
+    "milk": [
+     "CHEESE",
+     "MILK",
+     "CREAM"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 1.5758,
+    "cleaned": "INGREDIENTS: TOMATOES MAL PUREE, WATER), WATER, ENRICHED WHEAT FLOUR EAL FOUR MALTED BARLEY FLOUR, NIACIN, REDUCED IRON: THIAMINE MONONITRATE (VITAMIN B1), RIBOFLAVIN (VITAMIN A FOLIC RIT BEEF, CRACKERMEAL NORA HEAT FLOUR (BLEACHED WHEAT LOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), MAY CONTAIN GUAR GUM), LESS THAN 2% OF: HIGH FRUCTOSE CORN SYRUP SALT, MODIFIED CORN STARCH, TEXTURED VEGETABLE PROTEIN (SOY PROTEIN CONCENTRATE, SOY FLOUR, CARAMEL COLOR), SOYBEAN OIL, CARROTS, DEHYDRATED ONION, CARAMEL COLOR, CITRIC ACID, ENZYME MODIFIED CHEESE GEE CHEESE (PASTEURIZED MILK, CULTURES, SALT, ENZYMES), CREAM, WATER, SALT, SODIUM PHOSPHATE, XANTHAN GUM, CAROTENAL FEED: FLAVORING. CONTAINS: MILK, SOY, WHEAT.",
+    "panel": "INGREDIENTS: TOMATOES MAL PUREE, WATER), WATER, ENRICHED WHEAT FLOUR EAL FOUR MALTED BARLEY FLOUR, NIACIN, REDUCED IRON: THIAMINE MONONITRATE (VITAMIN B1), RIBOFLAVIN (VITAMIN A FOLIC RIT BEEF, CRACKERMEAL NORA HEAT FLOUR (BLEACHED WHEAT LOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), MAY CONTAIN GUAR GUM), LESS THAN 2% OF: HIGH FRUCTOSE CORN SYRUP SALT, MODIFIED CORN STARCH, TEXTURED VEGETABLE PROTEIN (SOY PROTEIN CONCENTRATE, SOY FLOUR, CARAMEL COLOR), SOYBEAN OIL, CARROTS, DEHYDRATED ONION, CARAMEL COLOR, CITRIC ACID, ENZYME MODIFIED CHEESE GEE CHEESE (PASTEURIZED MILK, CULTURES, SALT, ENZYMES), CREAM, WATER, SALT, SODIUM PHOSPHATE, XANTHAN GUM, CAROTENAL FEED: FLAVORING. CONTAINS: MILK, SOY, WHEAT.",
+    "ingredients": "TOMATOES MAL PUREE, WATER), WATER, ENRICHED WHEAT FLOUR EAL FOUR MALTED BARLEY FLOUR, NIACIN, REDUCED IRON: THIAMINE MONONITRATE (VITAMIN B1), RIBOFLAVIN (VITAMIN A FOLIC RIT BEEF, CRACKERMEAL NORA HEAT FLOUR (BLEACHED WHEAT LOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), MAY CONTAIN GUAR GUM), LESS THAN 2% OF: HIGH FRUCTOSE CORN SYRUP SALT, MODIFIED CORN STARCH, TEXTURED VEGETABLE PROTEIN (SOY PROTEIN CONCENTRATE, SOY FLOUR, CARAMEL COLOR), SOYBEAN OIL, CARROTS, DEHYDRATED ONION, CARAMEL COLOR, CITRIC ACID, ENZYME MODIFIED CHEESE GEE CHEESE (PASTEURIZED MILK, CULTURES, SALT, ENZYMES), CREAM, WATER, SALT, SODIUM PHOSPHATE, XANTHAN GUM, CAROTENAL FEED: FLAVORING",
+    "contains_line": "CONTAINS: MILK, SOY, WHEAT",
+    "precautionary": null
+   },
+   "page_title": "Not checked against the recipe: no barcode read",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0060383708825",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/038/370/8825/ingredients_en.37.full.jpg",
+   "image": {
+    "width": 2234,
+    "height": 374
+   },
+   "barcode": null,
+   "ms": 248,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 71.9,
+    "knownRatio": 0.75,
+    "wordCount": 4
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=peanut|no-contains-line",
+    "found": [
+     "peanut"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "peanut"
+   ],
+   "reference_evidence": {
+    "peanut": [
+     "PEANUTS"
+    ]
+   },
+   "photo": [
+    "peanut"
+   ],
+   "photo_evidence": {
+    "peanut": [
+     "PEANUTS"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.4333,
+    "cleaned": "SEPARA UN VE * INGREDIENT: DRY ROASTED ORGANIC PEANUTS. IY INGREDIENTS - ARACHIDES BIOLOGIQUES ROTIES A SEC SEE",
+    "panel": "INGREDIENT: DRY ROASTED ORGANIC PEANUTS.",
+    "ingredients": "DRY ROASTED ORGANIC PEANUTS",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "3245550078674",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/324/555/007/8674/ingredients_en.163.full.jpg",
+   "image": {
+    "width": 1093,
+    "height": 436
+   },
+   "barcode": null,
+   "ms": 546,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 88.8,
+    "knownRatio": 0.9,
+    "wordCount": 29
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=milk,soy|no-contains-line",
+    "found": [
+     "milk",
+     "soy"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "milk",
+    "soy"
+   ],
+   "reference_evidence": {
+    "soy": [
+     "SOYA"
+    ],
+    "milk": [
+     "LACTOSE",
+     "MILK"
+    ]
+   },
+   "photo": [
+    "milk",
+    "soy"
+   ],
+   "photo_evidence": {
+    "soy": [
+     "SOYA"
+    ],
+    "milk": [
+     "LACTOSE",
+     "MILK"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.1181,
+    "cleaned": "UK) BARBECUE FLAVOUR POPPED SOYA AND ACK INGREDIENTS: SOYA FLOUR (30%), TAPIOCA DEHYDRATED POTATO (13%), SUNFLOWER OIL, POTATO STARCH (5%), RICE FLOUR, LACTOSE (MILK), SUGAR, ONIONS, SALT NATURAL FLAVOURING (MILK), YEAST EXTRACT, TO AF; COLOUR: PAPRIKA EXTRACT, ACID: MALIC ACID. ALLERGENS: SEE NAREDIENTS IN CAPITAL LETTERS. STORE IN A AND DRY PLACE. ALTER OPENING, CONSU'IC WITHIN 48H FP KEEP TRESHNESS.",
+    "panel": "INGREDIENTS: SOYA FLOUR (30%), TAPIOCA DEHYDRATED POTATO (13%), SUNFLOWER OIL, POTATO STARCH (5%), RICE FLOUR, LACTOSE (MILK), SUGAR, ONIONS, SALT NATURAL FLAVOURING (MILK), YEAST EXTRACT, TO AF; COLOUR: PAPRIKA EXTRACT, ACID: MALIC ACID.",
+    "ingredients": "SOYA FLOUR (30%), TAPIOCA DEHYDRATED POTATO (13%), SUNFLOWER OIL, POTATO STARCH (5%), RICE FLOUR, LACTOSE (MILK), SUGAR, ONIONS, SALT NATURAL FLAVOURING (MILK), YEAST EXTRACT, TO AF; COLOUR: PAPRIKA EXTRACT, ACID: MALIC ACID",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0068110030768",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/811/003/0768/ingredients_en.63.full.jpg",
+   "typed": "Almonds, Sauce (soybeans, wheat, sea salt).",
+   "image": {
+    "width": 1814,
+    "height": 752
+   },
+   "barcode": null,
+   "ms": 422,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 84,
+    "knownRatio": 0.76,
+    "wordCount": 17
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=sesame,soy,tree_nut,wheat|no-contains-line",
+    "found": [
+     "sesame",
+     "soy",
+     "tree_nut",
+     "wheat"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "soy",
+    "tree_nut",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "tree_nut": [
+     "ALMONDS"
+    ],
+    "soy": [
+     "SOYBEANS"
+    ],
+    "wheat": [
+     "WHEAT"
+    ]
+   },
+   "reference_split": {
+    "ingredients": "ALMONDS, SAUCE (SOYBEANS, WHEAT, SEA SALT)",
+    "containsLine": null,
+    "precautionary": null
+   },
+   "photo": [
+    "sesame",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ],
+   "photo_evidence": {
+    "tree_nut": [
+     "ALMONDS",
+     "TREE NUTS"
+    ],
+    "soy": [
+     "SOYBEANS",
+     "SOYA"
+    ],
+    "wheat": [
+     "WHEAT"
+    ],
+    "sesame": [
+     "SESAME"
+    ]
+   },
+   "missed": [],
+   "extra": [
+    "sesame"
+   ],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 1.8605,
+    "cleaned": "A AREDIENTS: ALMONDS, SAUCE (SOYBEANS, WHEAT, SEA SALT). A AINS: ALMONDS, SOYA, WHEAT. AY CONTAIN: OTHER TREE NUTS, SESAME. VI JIENTS: AMANDES, SAUCE (FEVES DE SOJA, BLE, SEL DE MER). NTIENT: AMANDES, SOJA, BLE. UT CONTENIR: D'AUTRES NOIX, SESAME.",
+    "panel": "A AREDIENTS: ALMONDS, SAUCE (SOYBEANS, WHEAT, SEA SALT). A AINS: ALMONDS, SOYA, WHEAT. AY CONTAIN: OTHER TREE NUTS, SESAME.",
+    "ingredients": "A AREDIENTS: ALMONDS, SAUCE (SOYBEANS, WHEAT, SEA SALT). A AINS: ALMONDS, SOYA, WHEAT. AY CONTAIN: OTHER TREE NUTS, SESAME",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": [
+    {
+     "allergen": "sesame",
+     "tag": "not_in_typed",
+     "detail": "photo list matched \"SESAME\", which is not in the typed text",
+     "review": {
+      "verdict": "ocr_or_panel_cut",
+      "note": "Printed 'May contain: other Tree nuts, Sesame.' OCR read 'AY CONTAIN' (the M lost) and 'Contains' as 'A AINS', so neither statement was recognised and the may-contain words were read as part of the list. The typed text has the list only."
+     }
+    }
+   ]
+  },
+  {
+   "code": "4052917958390",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/405/291/795/8390/ingredients_en.17.full.jpg",
+   "image": {
+    "width": 2398,
+    "height": 2400
+   },
+   "barcode": null,
+   "ms": 384,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 56.6,
+    "knownRatio": 0.39,
+    "wordCount": 18,
+    "reason": "The text is blurry (confidence 57 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 57 of 100)."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.5422,
+    "cleaned": "- TO SAUCE A ICOT BEANS, 36% \" GAR, MODIFIED MAIZE OK INEGAR, ONION POWE OE VOURINGS, BASIL EXTRACT I Q N: EE EET, TNFOR /",
+    "panel": "- TO SAUCE A ICOT BEANS, 36% \" GAR, MODIFIED MAIZE OK INEGAR, ONION POWE OE VOURINGS, BASIL EXTRACT I Q N: EE EET, TNFOR /",
+    "ingredients": "- TO SAUCE A ICOT BEANS, 36% \" GAR, MODIFIED MAIZE OK INEGAR, ONION POWE OE VOURINGS, BASIL EXTRACT I Q N: EE EET, TNFOR /",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0096619165049",
+   "countries": [
+    "en:canada",
+    "en:united-kingdom",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/009/661/916/5049/ingredients_en.49.full.jpg",
+   "image": {
+    "width": 1150,
+    "height": 371
+   },
+   "barcode": null,
+   "ms": 776,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 83.7,
+    "knownRatio": 0.27,
+    "wordCount": 48,
+    "reason": "Only 27% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 27% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.2595,
+    "cleaned": "I INGREDIENTS: ORGANIC ONION, ORGANIC GARLIC, ORGANIC CARROT, & * ORGANIC BLACK PEPPER, ORGANIC RED BELL PEPPER, ORGANIC TOMATO & \"GRANULES, ORGANIC ORANGE PEEL, ORGANIC PARSLEY, ORGANIC BAY 3 7% LEAVES, ORGANIC THYME, ORGANIC BASIL, ORGANIC CELERY, ORGANIC ME LEMON PEEL, ORGANIC OREGANO, ORGANIC SAVORY, ORGANIC MUSTARD -* SF SEED, ORGANIC CUMIN, ORGANIC MARJORAM, ORGANIC CORIANDER. % -* ORGANIC CAYENNE PEPPER, CITRIC ACID, ORGANIC ROSEMARY. X BY SS",
+    "panel": "INGREDIENTS: ORGANIC ONION, ORGANIC GARLIC, ORGANIC CARROT, & * ORGANIC BLACK PEPPER, ORGANIC RED BELL PEPPER, ORGANIC TOMATO & \"GRANULES, ORGANIC ORANGE PEEL, ORGANIC PARSLEY, ORGANIC BAY 3 7% LEAVES, ORGANIC THYME, ORGANIC BASIL, ORGANIC CELERY, ORGANIC ME LEMON PEEL, ORGANIC OREGANO, ORGANIC SAVORY, ORGANIC MUSTARD -* SF SEED, ORGANIC CUMIN, ORGANIC MARJORAM, ORGANIC CORIANDER.",
+    "ingredients": "ORGANIC ONION, ORGANIC GARLIC, ORGANIC CARROT, & * ORGANIC BLACK PEPPER, ORGANIC RED BELL PEPPER, ORGANIC TOMATO & \"GRANULES, ORGANIC ORANGE PEEL, ORGANIC PARSLEY, ORGANIC BAY 3 7% LEAVES, ORGANIC THYME, ORGANIC BASIL, ORGANIC CELERY, ORGANIC ME LEMON PEEL, ORGANIC OREGANO, ORGANIC SAVORY, ORGANIC MUSTARD -* SF SEED, ORGANIC CUMIN, ORGANIC MARJORAM, ORGANIC CORIANDER",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0879890002995",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/087/989/000/2995/ingredients_en.40.full.jpg",
+   "typed": "Brown rice flour, sesame seeds, potato starch, flax seeds, olive oil, amaranth seeds, quinoa seeds, chia seeds, sea salt, tamari soy sauce powder (tamari soy sauce [soybeans, salt], maltodextrin, salt), millet. \n\nContains: sesame, soy. \n\nProduced in a facility that also uses milk and tree nuts.",
+   "image": {
+    "width": 1171,
+    "height": 1999
+   },
+   "barcode": null,
+   "ms": 2065,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 77.6,
+    "knownRatio": 0.72,
+    "wordCount": 43
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=milk,sesame,soy,tree_nut|no-contains-line",
+    "found": [
+     "milk",
+     "sesame",
+     "soy",
+     "tree_nut"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "sesame",
+    "soy"
+   ],
+   "reference_evidence": {
+    "sesame": [
+     "SESAME SEEDS",
+     "(Contains statement)"
+    ],
+    "soy": [
+     "TAMARI",
+     "SOY SAUCE",
+     "SOYBEANS",
+     "(Contains statement)"
+    ]
+   },
+   "reference_split": {
+    "ingredients": "BROWN RICE FLOUR, SESAME SEEDS, POTATO STARCH, FLAX SEEDS, OLIVE OIL, AMARANTH SEEDS, QUINOA SEEDS, CHIA SEEDS, SEA SALT, TAMARI SOY SAUCE POWDER (TAMARI SOY SAUCE (SOYBEANS, SALT), MALTODEXTRIN, SALT), MILLET",
+    "containsLine": "CONTAINS: SESAME, SOY",
+    "precautionary": "PRODUCED IN A FACILITY THAT ALSO USES MILK AND TREE NUTS"
+   },
+   "photo": [
+    "milk",
+    "sesame",
+    "soy",
+    "tree_nut"
+   ],
+   "photo_evidence": {
+    "sesame": [
+     "SESAME SEEDS",
+     "SESAME"
+    ],
+    "soy": [
+     "TAMARI",
+     "SOY SAUCE",
+     "SOYBEANS",
+     "SOY"
+    ],
+    "milk": [
+     "MILK"
+    ],
+    "tree_nut": [
+     "TREE NUTS"
+    ]
+   },
+   "missed": [],
+   "extra": [
+    "milk",
+    "tree_nut"
+   ],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.1271,
+    "cleaned": "AE LL...) VITAMIN D OMCG 0% CALCIUM 50MG 4H HM Y LRON 1.14MG 6%) A POTASSIUM 100MG 2% A *THE % DAILY VALUE (DV) TELLS YOU HOW MUCH) (A A NUTRIENT IN A SERVING OF FOOD CONTRIBUTES TO) (AS A DAILY DIET. 2,000 CALORIES A DAY IS USED FOR IE GENERAL NUTRITION ADVICE. AE INGREDIENTS: BROWN RICE FLOUR, SESAME SEEDS, (7 POTATO STARCH, FLAX SEEDS, OLIVE OIL, AMARANTH FF) ** SEEDS, QUINOA SEEDS, CHIA SEEDS, SEASALT, F) / TAMARI SOY SAUCE POWDER (TAMARI SOY SAUCE) (SOYBEANS, SALT), MALTODEXTRIN, SALT), MILLET. (9) CONTAINS: SESAME, SOY.: PRODUCED INA FACILITY THAT ALSOUSES MILK AND TREE NUTS. - TH FOODS, INC. A WH 2134 HARLEM RD. J A: LOVES PARK, IL 61111 AE E FC QUESTIONS OR COMMENTS2 A A CALL US TOLL FREE AOE - NO AT 1-888-574-7737 PIECE (OR VISIT CRUNCHMASTER.COM (RACE COSTAZ) FF PEAN",
+    "panel": "INGREDIENTS: BROWN RICE FLOUR, SESAME SEEDS, (7 POTATO STARCH, FLAX SEEDS, OLIVE OIL, AMARANTH FF) ** SEEDS, QUINOA SEEDS, CHIA SEEDS, SEASALT, F) / TAMARI SOY SAUCE POWDER (TAMARI SOY SAUCE) (SOYBEANS, SALT), MALTODEXTRIN, SALT), MILLET. (9) CONTAINS: SESAME, SOY.: PRODUCED INA FACILITY THAT ALSOUSES MILK AND TREE NUTS.",
+    "ingredients": "BROWN RICE FLOUR, SESAME SEEDS, (7 POTATO STARCH, FLAX SEEDS, OLIVE OIL, AMARANTH FF) ** SEEDS, QUINOA SEEDS, CHIA SEEDS, SEASALT, F) / TAMARI SOY SAUCE POWDER (TAMARI SOY SAUCE) (SOYBEANS, SALT), MALTODEXTRIN, SALT), MILLET. (9) CONTAINS: SESAME, SOY.: PRODUCED INA FACILITY THAT ALSOUSES MILK AND TREE NUTS",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": [
+    {
+     "allergen": "milk",
+     "tag": "typed_not_counted",
+     "detail": "\"MILK\" is in the typed text, but the rules did not count it there (a may-contain sentence, or an exempt refined oil)",
+     "review": {
+      "verdict": "ocr_or_panel_cut",
+      "note": "Printed 'PRODUCED IN A FACILITY THAT ALSO USES MILK AND TREE NUTS.' OCR joined words ('INA', 'ALSOUSES') and added ':' after the Contains line's full stop, so the facility sentence was not recognised and its allergens were read as ingredients."
+     }
+    },
+    {
+     "allergen": "tree_nut",
+     "tag": "typed_not_counted",
+     "detail": "\"TREE NUTS\" is in the typed text, but the rules did not count it there (a may-contain sentence, or an exempt refined oil)",
+     "review": {
+      "verdict": "ocr_or_panel_cut",
+      "note": "Same facility sentence as milk."
+     }
+    }
+   ]
+  },
+  {
+   "code": "0055712465777",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/005/571/246/5777/ingredients_en.12.full.jpg",
+   "image": {
+    "width": 1079,
+    "height": 1243
+   },
+   "barcode": null,
+   "ms": 759,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 89.4,
+    "knownRatio": 0.89,
+    "wordCount": 28
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=tree_nut,wheat|declared=tree_nut,wheat|missing=",
+    "found": [
+     "tree_nut",
+     "wheat"
+    ],
+    "declared": [
+     "wheat",
+     "tree_nut"
+    ],
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "tree_nut",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT",
+     "WHEAT FLOUR"
+    ],
+    "tree_nut": [
+     "ALMONDS",
+     "HAZELNUTS"
+    ]
+   },
+   "photo": [
+    "tree_nut",
+    "wheat"
+   ],
+   "photo_evidence": {
+    "wheat": [
+     "WHEAT",
+     "WHEAT FLOUR"
+    ],
+    "tree_nut": [
+     "ALMONDS",
+     "HAZELNUTS"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.4314,
+    "cleaned": "INGREDIENTS: WHOLE GRAIN ROLLED OATS, WHOLE GRAIN WHEAT, RAISINS, WHEAT FLOUR MALTED BARLEY FLOUR ALMONDS, HAZELNUTS, SALT, VITAMINS AND MINERALS (IRON ZINE OXIDE) CONTAINS: WHEAT, BARLEY OATS, ALMONDS, HAZELNUTS",
+    "panel": "INGREDIENTS: WHOLE GRAIN ROLLED OATS, WHOLE GRAIN WHEAT, RAISINS, WHEAT FLOUR MALTED BARLEY FLOUR ALMONDS, HAZELNUTS, SALT, VITAMINS AND MINERALS (IRON ZINE OXIDE) CONTAINS: WHEAT, BARLEY OATS, ALMONDS, HAZELNUTS",
+    "ingredients": "WHOLE GRAIN ROLLED OATS, WHOLE GRAIN WHEAT, RAISINS, WHEAT FLOUR MALTED BARLEY FLOUR ALMONDS, HAZELNUTS, SALT, VITAMINS AND MINERALS (IRON ZINE OXIDE)",
+    "contains_line": "CONTAINS: WHEAT, BARLEY OATS, ALMONDS, HAZELNUTS",
+    "precautionary": null
+   },
+   "page_title": "Not checked against the recipe: no barcode read",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "4056489695318",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/405/648/969/5318/ingredients_en.13.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 998
+   },
+   "barcode": null,
+   "ms": 952,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 73,
+    "knownRatio": 0.08,
+    "wordCount": 13,
+    "reason": "Only 8% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 8% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.7938,
+    "cleaned": "(NU) (BE) DRANK OP BASIS VAN HAVER, ONGEZOET**, MET TOEGEVOEGDE AE CALCIUM, UHT. INGREDIGNTEN: WATER, 11% HAVER, KOOLZAADOLIE, CALCIUMCAR ', CATE. ZUURTEREGELAAR: KALIUMFOSFATEN; ZEEZOUT, VITAMINEN (RIBOFLAVINE (VITAMINE. ECO B12, VITAMINE D). **ZONDER TOEGEVOEGDE SUIKERS, DIT PRODUCT BEVAT VA EAT AANWEZIGE SUIKERS. KAN SPOREN VAN SOJA, ANDERE GLUTENBEVATTENDE GRANEN, GERST, ROGGE) EN NOTEN (AMANDEL, WALNOOT, HAZELNOOT) BEVATTEN. TEGEN WARMTE EN VOCHTIGHEID BESCHERMEN, VOOR GEBRUIK GOED SCHUDDEN. ONGEOPEND, TEN MINSTE HOUDBAAR TOT: ZIE BOVENZIJDE. NA OPENEN GEKOELD BEWAREN BIJ MAX. *7 CEH BINNEN3 DAGEN CONSUMEREN. *CO,-NEUTRAAL DOOR GECERTIFICEERDE COMPENSATIEPROJECTEN. AE EEE EE EE EN PIMA MANNAN AM: GEE ET AE TR",
+    "panel": "(NU) (BE) DRANK OP BASIS VAN HAVER, ONGEZOET**, MET TOEGEVOEGDE AE CALCIUM, UHT.",
+    "ingredients": "(NU) (BE) DRANK OP BASIS VAN HAVER, ONGEZOET**, MET TOEGEVOEGDE AE CALCIUM, UHT",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0061483000406",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/148/300/0406/ingredients_en.18.full.jpg",
+   "image": {
+    "width": 1547,
+    "height": 609
+   },
+   "barcode": null,
+   "ms": 195,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 93.8,
+    "knownRatio": 0,
+    "wordCount": 0,
+    "reason": "No ingredient list found in the picture."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "No ingredient list found in the picture."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.9667,
+    "cleaned": ". A I NGREDIENTS: COCONUT MILK, WATER, GUAR GUM",
+    "panel": ".",
+    "ingredients": "",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0060885000489",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/088/500/0489/ingredients_en.16.full.jpg",
+   "typed": "Water, Whole grain wheat flour, Enriched wheat flour, Sunflower seeds, Wheat gluten, Sugar, Yeast, Dried onion, Vegetable oil, Salt, Roasted garlic, Sour starter (ground wheat, cultured wheat flour, yeast, lactic acid), Calcium propionate, Sorbic acid, Soy lecithin, Topping (sesame seeds, poppy seeds)",
+   "image": {
+    "width": 929,
+    "height": 1129
+   },
+   "barcode": null,
+   "ms": 683,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 80.4,
+    "knownRatio": 0.76,
+    "wordCount": 17
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=wheat|no-contains-line",
+    "found": [
+     "wheat"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "sesame",
+    "soy",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "WHEAT GLUTEN",
+     "WHEAT"
+    ],
+    "soy": [
+     "SOY"
+    ],
+    "sesame": [
+     "SESAME SEEDS"
+    ]
+   },
+   "reference_split": {
+    "ingredients": "WATER, WHOLE GRAIN WHEAT FLOUR, ENRICHED WHEAT FLOUR, SUNFLOWER SEEDS, WHEAT GLUTEN, SUGAR, YEAST, DRIED ONION, VEGETABLE OIL, SALT, ROASTED GARLIC, SOUR STARTER (GROUND WHEAT, CULTURED WHEAT FLOUR, YEAST, LACTIC ACID), CALCIUM PROPIONATE, SORBIC ACID, SOY LECITHIN, TOPPING (SESAME SEEDS, POPPY SEEDS)",
+    "containsLine": null,
+    "precautionary": null
+   },
+   "photo": [
+    "wheat"
+   ],
+   "photo_evidence": {
+    "wheat": [
+     "WHEAT",
+     "WHEAT FLOUR"
+    ]
+   },
+   "missed": [
+    "sesame",
+    "soy"
+   ],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.6656,
+    "cleaned": "INGREDIENTS: WATER, WHOLE GRAIN WHEAT FOUR, ENRICHED WHEAT FLOUR, SUGAR, YEAST*, DRIED ONION, VEGETABLE OIL, SALT, ROASTED GRIIC,",
+    "panel": "INGREDIENTS: WATER, WHOLE GRAIN WHEAT FOUR, ENRICHED WHEAT FLOUR, SUGAR, YEAST*, DRIED ONION, VEGETABLE OIL, SALT, ROASTED GRIIC,",
+    "ingredients": "WATER, WHOLE GRAIN WHEAT FOUR, ENRICHED WHEAT FLOUR, SUGAR, YEAST*, DRIED ONION, VEGETABLE OIL, SALT, ROASTED GRIIC",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [
+    {
+     "allergen": "sesame",
+     "tag": "not_read",
+     "detail": "none of \"SESAME SEEDS\" found in the OCR text",
+     "review": {
+      "verdict": "ocr_or_panel_cut",
+      "note": "The photo is soft and dim. OCR returned only the first lines of the panel (up to 'Roasted garlic', and it skipped the 'Sunflower seeds, Wheat gluten' line); 'Soy lecithin', 'Topping: Sesame seeds' and the printed 'Contains: Wheat, Soy, Sesame seeds.' were never read. The gate passed on the part it did read (confidence 80, 76% known words), so the page listed WHEAT only, under the title 'No CONTAINS line found'."
+     }
+    },
+    {
+     "allergen": "soy",
+     "tag": "not_read",
+     "detail": "none of \"SOY\" found in the OCR text",
+     "review": {
+      "verdict": "ocr_or_panel_cut",
+      "note": "Same photo: soy lecithin and the Contains line are in the unread lower half."
+     }
+    }
+   ],
+   "extra_reasons": []
+  },
+  {
+   "code": "50184385",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/50184385/ingredients_en.66.full.jpg",
+   "image": {
+    "width": 1856,
+    "height": 1558
+   },
+   "barcode": null,
+   "ms": 1342,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 46.4,
+    "knownRatio": 0.33,
+    "wordCount": 80,
+    "reason": "The text is blurry (confidence 46 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 46 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 1.599,
+    "cleaned": "A 7 EE OE AE ' A DI E 4 Y A A I/PR, IY EAR AM, IE IE CF UL ELM TL ES CH, TS BA PIN 2 Y I EE \". AVY LOPE VUE - GEE NX, OS BE YEAST EXTRACT SPREAD FORTIFIED WITH B VITAMINS CO) PR YP, WE ESX LNGREDIENTS: YEAST EXTRACT (CONTAINS BARLEY, WHEAT, AC WSS SEES OH GE 7 EA OATS, RYE), SALT, VEGETABLE JUICE CONCENTRATE, VITAMINS.,' UNIDOVERE (THIAMIN, TBOFIAVIN, NIACIN, VITAMIN B12 AND FOLIC ASO SEE: LI ATID, NATURAL FLAVOURING (CONTAINS CELERY), ZE AS (FY UNITEVER UK, MARMITE, FREEPOST ADM3940,. SPT AERC9UD A) AYN 1 P F --LOAITLONT. SWIA IYR. QUESTIONS CALL THE MARMITE UN - IOVELINE FREE ON 0800 0323656 MARMITE.CO.UK PONO EEE DFC) 9 481.7011. ET SAM 20:51 HT BESTBEFOREEND",
+    "panel": "A 7 EE OE AE ' A DI E 4 Y A A I/PR, IY EAR AM, IE IE CF UL ELM TL ES CH, TS BA PIN 2 Y I EE \". AVY LOPE VUE - GEE NX, OS BE YEAST EXTRACT SPREAD FORTIFIED WITH B VITAMINS CO) PR YP, WE ESX LNGREDIENTS: YEAST EXTRACT (CONTAINS BARLEY, WHEAT, AC WSS SEES OH GE 7 EA OATS, RYE), SALT, VEGETABLE JUICE CONCENTRATE, VITAMINS.,' UNIDOVERE (THIAMIN, TBOFIAVIN, NIACIN, VITAMIN B12 AND FOLIC ASO SEE: LI ATID, NATURAL FLAVOURING (CONTAINS CELERY), ZE AS (FY UNITEVER UK, MARMITE, FREEPOST ADM3940,.",
+    "ingredients": "A 7 EE OE AE ' A DI E 4 Y A A I/PR, IY EAR AM, IE IE CF UL ELM TL ES CH, TS BA PIN 2 Y I EE \". AVY LOPE VUE - GEE NX, OS BE YEAST EXTRACT SPREAD FORTIFIED WITH B VITAMINS CO) PR YP, WE ESX LNGREDIENTS: YEAST EXTRACT (CONTAINS BARLEY, WHEAT, AC WSS SEES OH GE 7 EA OATS, RYE), SALT, VEGETABLE JUICE CONCENTRATE, VITAMINS.,' UNIDOVERE (THIAMIN, TBOFIAVIN, NIACIN, VITAMIN B12 AND FOLIC ASO SEE: LI ATID, NATURAL FLAVOURING (CONTAINS CELERY), ZE AS (FY UNITEVER UK, MARMITE, FREEPOST ADM3940",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "5059697736582",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/505/969/773/6582/ingredients_en.10.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 744
+   },
+   "barcode": null,
+   "ms": 368,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 63.5,
+    "knownRatio": 0.55,
+    "wordCount": 11,
+    "reason": "The text is blurry (confidence 64 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 64 of 100)."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 1.0217,
+    "cleaned": "EE OE WE CAME 40-30% INGREDIENTS / LOMATO PURGE, ACIDITY REGULATOR (CITRIC ACID) - SUITABLE FOR VEGANS STORAGE J",
+    "panel": "INGREDIENTS / LOMATO PURGE, ACIDITY REGULATOR (CITRIC ACID) - SUITABLE FOR VEGANS STORAGE J",
+    "ingredients": "INGREDIENTS / LOMATO PURGE, ACIDITY REGULATOR (CITRIC ACID) - SUITABLE FOR VEGANS STORAGE J",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "5201054017418",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/520/105/401/7418/ingredients_en.35.full.jpg",
+   "image": {
+    "width": 1800,
+    "height": 2400
+   },
+   "barcode": null,
+   "ms": 1030,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 38.3,
+    "knownRatio": 0.13,
+    "wordCount": 15,
+    "reason": "The text is blurry (confidence 38 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 38 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "milk"
+   ],
+   "reference_evidence": {
+    "milk": [
+     "MILK"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8614,
+    "cleaned": "SEN ERY 730 KI 0 9 CS Y /.) - ZE * UDY OT WHICH SATURATES 09G YO VARBOHY DATE A -- * WHICH: BE ZF. PRISIN 1030) I BE Z. SEE) SAE - AAY Z WEDIENTS: PASTEURISED SKIMMED MILK, FE ET. C ACTIVE YOGHURT CULTURES PE G A A WE, RAGAS, S. THERMOPHILUS, AO A /, CEE WOPHILUS, BIFIDUS, L. CASL)- SSS SS MY LONDON, EAS UA JIN: *IE IKI 8080 STRASSEN, LU, AE A I. YR IE: A WAE 4 VIT:.. A., P IS WAE DAI ') * A % RY 7. 4 TN -: FD A B LMS; HE X - A RR.) & * \": '.. -. SE",
+    "panel": "SEN ERY 730 KI 0 9 CS Y /.) - ZE * UDY OT WHICH SATURATES 09G YO VARBOHY DATE A -- * WHICH: BE ZF.",
+    "ingredients": "SEN ERY 730 KI 0 9 CS Y /.) - ZE * UDY OT WHICH SATURATES 09G YO VARBOHY DATE A -- * WHICH: BE ZF",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "3451790988677",
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/345/179/098/8677/ingredients_en.214.full.jpg",
+   "image": {
+    "width": 1007,
+    "height": 442
+   },
+   "barcode": null,
+   "ms": 457,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 73,
+    "knownRatio": 0,
+    "wordCount": 8,
+    "reason": "Only 0% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 0% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [
+    "milk"
+   ],
+   "reference_evidence": {
+    "milk": [
+     "CREAM",
+     "MILK FAT"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.9184,
+    "cleaned": "BEURRE DOUX - 82% M.G. INGREDIENTS: CREME (ONGINE FRANCE), MATIERE GRASSE LAITIERE, FERMENTS LACTIQUES.. WWW.ELLE-ET-VIRE.COM",
+    "panel": "INGREDIENTS: CREME (ONGINE FRANCE), MATIERE GRASSE LAITIERE, FERMENTS LACTIQUES..",
+    "ingredients": "CREME (ONGINE FRANCE), MATIERE GRASSE LAITIERE, FERMENTS LACTIQUES",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0037466014630",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/003/746/601/4630/ingredients_en.28.full.jpg",
+   "image": {
+    "width": 2201,
+    "height": 890
+   },
+   "barcode": null,
+   "ms": 482,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 88.9,
+    "knownRatio": 0.41,
+    "wordCount": 41,
+    "reason": "Only 41% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 41% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 3.1579,
+    "cleaned": "CACAO SOLIDS: 85% MINIMUM. INGREDIENTS: COCOA MASS * COCOA POWDER * COCOA BUTTER * DEMERARA SUGAR * BOURBON VANILLA BEANS) MAY CONTAIN: PEANUTS * TREE NUTS * MILK * SOY CACAO: 85% MINIMUM.: INGREDIENTS: PATE DE CACAO * POUDRE DE CACAO * BEURRE DE CACAO * CASSONADE * VANILLE BOURBON EN GOUSSE PEUT CONTENIR; ARACHIDES * NOIX LAIT * SOJA:,. AE",
+    "panel": "INGREDIENTS: COCOA MASS * COCOA POWDER * COCOA BUTTER * DEMERARA SUGAR * BOURBON VANILLA BEANS) MAY CONTAIN: PEANUTS * TREE NUTS * MILK * SOY CACAO: 85% MINIMUM.: INGREDIENTS: PATE DE CACAO * POUDRE DE CACAO * BEURRE DE CACAO * CASSONADE * VANILLE BOURBON EN GOUSSE PEUT CONTENIR; ARACHIDES * NOIX LAIT * SOJA:,.",
+    "ingredients": "COCOA MASS * COCOA POWDER * COCOA BUTTER * DEMERARA SUGAR * BOURBON VANILLA BEANS) MAY CONTAIN: PEANUTS * TREE NUTS * MILK * SOY CACAO: 85% MINIMUM.: INGREDIENTS: PATE DE CACAO * POUDRE DE CACAO * BEURRE DE CACAO * CASSONADE * VANILLE BOURBON EN GOUSSE PEUT CONTENIR; ARACHIDES * NOIX LAIT * SOJA:",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "8005110060007",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/800/511/006/0007/ingredients_en.149.full.jpg",
+   "image": {
+    "width": 2368,
+    "height": 465
+   },
+   "barcode": null,
+   "ms": 358,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 91.8,
+    "knownRatio": 0.25,
+    "wordCount": 4,
+    "reason": "Only 25% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 25% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.5,
+    "cleaned": "PEELED TOMATOES IN TOMATO SUE INGREDIENTS: PEELED TOMATO, TOMATO JUICE",
+    "panel": "INGREDIENTS: PEELED TOMATO, TOMATO JUICE",
+    "ingredients": "PEELED TOMATO, TOMATO JUICE",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "5411188121213",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/541/118/812/1213/ingredients_en.95.full.jpg",
+   "image": {
+    "width": 1673,
+    "height": 1446
+   },
+   "barcode": null,
+   "ms": 1128,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 91.4,
+    "knownRatio": 0.77,
+    "wordCount": 35
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=milk,soy|no-contains-line",
+    "found": [
+     "milk",
+     "soy"
+    ],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "milk",
+    "soy"
+   ],
+   "reference_evidence": {
+    "soy": [
+     "SOYA",
+     "SOYA BEANS"
+    ],
+    "milk": [
+     "YOGURT"
+    ]
+   },
+   "photo": [
+    "milk",
+    "soy"
+   ],
+   "photo_evidence": {
+    "soy": [
+     "SOYA",
+     "SOYA BEANS"
+    ],
+    "milk": [
+     "YOGURT"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.136,
+    "cleaned": "EEN YEVVRERMENTED SOYA PRODUCT WITH ADDED CALCIUM AND VITAMINS. INGREDIENTS: SOYA BASE (WATER, HULLED SOYA BEANS (15.7%), SUGAR, STABILISER (PECTINS), CALCIUM (TRI-CALCIUMCITRATE), ACIDITY REGULATORS (SODIUM CITRATES, CITRIC ACID), NATURAL FLAVOURING, SEA SALT, ANTIOXIDANTS (TOCOPHEROL-RICH EXTRACT, FATTY ACID ESTERS OF ASCORBIC ACID), VITAMINS (B12, D2), YOGURT CULTURES (S. THERMOPHILUS, L. BULGARICUS). MAY CONTAIN TRACES OF NUTS (NO PEANUTS). FREE FROM DAIRY AND GLUTEN.",
+    "panel": "INGREDIENTS: SOYA BASE (WATER, HULLED SOYA BEANS (15.7%), SUGAR, STABILISER (PECTINS), CALCIUM (TRI-CALCIUMCITRATE), ACIDITY REGULATORS (SODIUM CITRATES, CITRIC ACID), NATURAL FLAVOURING, SEA SALT, ANTIOXIDANTS (TOCOPHEROL-RICH EXTRACT, FATTY ACID ESTERS OF ASCORBIC ACID), VITAMINS (B12, D2), YOGURT CULTURES (S.",
+    "ingredients": "SOYA BASE (WATER, HULLED SOYA BEANS (15.7%), SUGAR, STABILISER (PECTINS), CALCIUM (TRI-CALCIUMCITRATE), ACIDITY REGULATORS (SODIUM CITRATES, CITRIC ACID), NATURAL FLAVOURING, SEA SALT, ANTIOXIDANTS (TOCOPHEROL-RICH EXTRACT, FATTY ACID ESTERS OF ASCORBIC ACID), VITAMINS (B12, D2), YOGURT CULTURES (S",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "8000500310397",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/800/050/031/0397/ingredients_en.133.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 1342
+   },
+   "barcode": null,
+   "ms": 874,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 72.5,
+    "knownRatio": 0,
+    "wordCount": 6,
+    "reason": "Only 0% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 0% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [
+    "milk",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "tree_nut": [
+     "HAZELNUT",
+     "HAZELNUTS"
+    ],
+    "milk": [
+     "MILK POWDER",
+     "LACTOSE",
+     "MILK"
+    ],
+    "soy": [
+     "SOYA"
+    ],
+    "wheat": [
+     "WHEAT FLOUR",
+     "WHEAT",
+     "WHEAT STARCH"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.9354,
+    "cleaned": ", KEKSE MIT NUSS-NUGAT-CREME-FIILLUNG. * C - ZUTATEN: NUSS-NUGAT-CREME 40 % (ZUCKER, PALM6L, HASELNUSSE 13 %\"*, MAGERMILCHPULVER 8,7 %**, FETTARMER KAKAO 7,4 %**, EMULGATOR LECITHINE (SOJA), VANILLIN), WEIZENMEHL (32,5 %), PFLANZLICHE FETTE (PALM, PALMKERN), -ROHRZUCKER 8,5 % (ENTHDLT WEIZEN), MILCHZUCKER, WEIZENKLEIE, -VOLLMILCHPULVER, HONIG, BACKTRIEBMITTEL: DINATRIUMDIPHOSPHAT, 4 NATRIUMHYDROGENCARBONAT, AMMONIUMHYDROGENCARBONAT; GERSTENMALZMEHL, FETTARMER KAKAO, SALZ, GERSTENMALZ- UND MAISEXTRAKTPULVER,: EIZENSTARKE, EMULGATOR LECITHINE (SOJA), VANILLIN. **ENTSPRICHT IM SESAMTERZEUGNIS: HASEINIISSE 5,2 %, MAGERMILCHPULVER 3,5 %, FETTARMER AN SEN ALTEN. MINDESTENS HALTBAR BIS: SIENE UNTEN. E - 66-0 MO-FR.6:30-1 7:30 UHR. FERRERO MAVOUN",
+    "panel": ", KEKSE MIT NUSS-NUGAT-CREME-FIILLUNG.",
+    "ingredients": ", KEKSE MIT NUSS-NUGAT-CREME-FIILLUNG",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0859162007606",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/085/916/200/7606/ingredients_en.66.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 1224
+   },
+   "barcode": null,
+   "ms": 654,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 68.3,
+    "knownRatio": 0.21,
+    "wordCount": 14,
+    "reason": "The text is blurry (confidence 68 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 68 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "egg",
+    "tree_nut"
+   ],
+   "reference_evidence": {
+    "egg": [
+     "EGG WHITES"
+    ],
+    "tree_nut": [
+     "ALMONDS",
+     "CASHEWS"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.9143,
+    "cleaned": "TTT TT EE REDIENTS: DATES, DRIED EGG-WHITES, ALMONDS, ANUS, BLUEBERRIES, NATURAL FLAVOUR. CONTAINS: EGG, ZJMOND, CASHEW. MAY CONTAIN: PEANUT, OTHER TREE NUTS. I INGREDIENTS DATTES, POUDRE DE BLANCS D'OEUFS, AMANDES, NOIX DE CAJOU, BLEUETS, AR6ME NATUREL. CONTIN: OEUF, AMANDES, NOIX DE CAJOU. PET RARTENIR: ARACHIDES, AUTRES NOIX.",
+    "panel": "INGREDIENTS DATTES, POUDRE DE BLANCS D'OEUFS, AMANDES, NOIX DE CAJOU, BLEUETS, AR6ME NATUREL.",
+    "ingredients": "INGREDIENTS DATTES, POUDRE DE BLANCS D'OEUFS, AMANDES, NOIX DE CAJOU, BLEUETS, AR6ME NATUREL",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0898999010007",
+   "countries": [
+    "en:canada",
+    "en:united-kingdom",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/089/899/901/0007/ingredients_en.146.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 580
+   },
+   "barcode": null,
+   "ms": 306,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 73.9,
+    "knownRatio": 0.8,
+    "wordCount": 5
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=|no-contains-line",
+    "found": [],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [],
+   "reference_evidence": {},
+   "photo": [],
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.58,
+    "cleaned": "INGREDIENTS: COC W C: COCONUT WATER (99%), FRUCTOSE J-19, VITAMIN C. (09%), FUCHS I:",
+    "panel": "INGREDIENTS: COC W C: COCONUT WATER (99%), FRUCTOSE J-19, VITAMIN C.",
+    "ingredients": "COC W C: COCONUT WATER (99%), FRUCTOSE J-19, VITAMIN C",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0068100083293",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/810/008/3293/ingredients_en.22.full.jpg",
+   "image": {
+    "width": 1800,
+    "height": 2400
+   },
+   "barcode": null,
+   "ms": 1466,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 63.6,
+    "knownRatio": 0.5,
+    "wordCount": 36,
+    "reason": "The text is blurry (confidence 64 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 64 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "peanut"
+   ],
+   "reference_evidence": {
+    "peanut": [
+     "PEANUTS"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.956,
+    "cleaned": "MIUIIIISII TL WT I; - 2 INGREDIENTS: SELECT, FACTS ROASTED PEANUTS, SUGARS HI DIAS FE (COM MALTODEXTRIN, SUG), AAA FRITIVE SOYBEAN OIL, SALT, POOR - - HYDROGENATED VEGETABLE J) 38 (159 OIL (COTTONSEED AND \"TYP KETIGG NAI VANE (J TAPESEED OL), MONO- A % VALEUR QUOTIDIENNE* AND DIGLYCERIDES. 4/2 CUPSUGAT 4 4 7 % CONTAINS: PEANUT. * 1 EGG. 4 19 INGREDIENTS: HEAT OVEN ST ** /) ARACHIDES CHOISIES INP. 7 DES 5 G ROTIES, SUCRES & TINT. 3% (MALTODEXTRINE DE MAIS, ROL ' SAPAT S - 1% (SUCRE), HUILE DE SOYA, IH VAL I: SEL, HUILE VAGGTALE LAT) IN TINE A WEI: 0 %) COTON ET DE COLZA), 9', B TE EF 0\" MONO- ET DIGLYCERIDES. (00 AE 7\" 7 * I. E CONTIENT: ARACHIDES RE, A YY A",
+    "panel": "INGREDIENTS: SELECT, FACTS ROASTED PEANUTS, SUGARS HI DIAS FE (COM MALTODEXTRIN, SUG), AAA FRITIVE SOYBEAN OIL, SALT, POOR - - HYDROGENATED VEGETABLE J) 38 (159 OIL (COTTONSEED AND \"TYP KETIGG NAI VANE (J TAPESEED OL), MONO- A % VALEUR QUOTIDIENNE* AND DIGLYCERIDES. 4/2 CUPSUGAT 4 4 7 % CONTAINS: PEANUT.",
+    "ingredients": "SELECT, FACTS ROASTED PEANUTS, SUGARS HI DIAS FE (COM MALTODEXTRIN, SUG), AAA FRITIVE SOYBEAN OIL, SALT, POOR - - HYDROGENATED VEGETABLE J) 38 (159 OIL (COTTONSEED AND \"TYP KETIGG NAI VANE (J TAPESEED OL), MONO- A % VALEUR QUOTIDIENNE* AND DIGLYCERIDES. 4/2 CUPSUGAT 4 4 7 %",
+    "contains_line": "CONTAINS: PEANUT",
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0853496008124",
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/085/349/600/8124/ingredients_en.25.full.jpg",
+   "typed": "Shiitake Mushroom (Grown in China), Vegetable Oils (Palm, Canola and Rice Bran), Maltose, Sea Salt, Yeast Extract, Spices, Onion, Garlic, Natural Flavor.\n _Allergy Advice: May Contain: Wheat, Milk, Peanuts, Tree Nuts, Soybeans, Sesame, Egg, Fish and Crustacean Shellfish._\n\nCaution: Stems may be hard when chewing.",
+   "image": {
+    "width": 1292,
+    "height": 755
+   },
+   "barcode": null,
+   "ms": 810,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 93.4,
+    "knownRatio": 0.74,
+    "wordCount": 23
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=|no-contains-line",
+    "found": [],
+    "declared": null,
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "crustacean",
+    "egg",
+    "fish",
+    "milk",
+    "peanut",
+    "sesame",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT"
+    ],
+    "milk": [
+     "MILK"
+    ],
+    "peanut": [
+     "PEANUTS"
+    ],
+    "tree_nut": [
+     "TREE NUTS"
+    ],
+    "soy": [
+     "SOYBEANS"
+    ],
+    "sesame": [
+     "SESAME"
+    ],
+    "egg": [
+     "EGG"
+    ],
+    "fish": [
+     "FISH"
+    ],
+    "crustacean": [
+     "CRUSTACEAN SHELLFISH"
+    ]
+   },
+   "reference_split": {
+    "ingredients": "SHIITAKE MUSHROOM (GROWN IN CHINA), VEGETABLE OILS (PALM, CANOLA AND RICE BRAN), MALTOSE, SEA SALT, YEAST EXTRACT, SPICES, ONION, GARLIC, NATURAL FLAVOR. ALLERGY ADVICE: MAY CONTAIN: WHEAT, MILK, PEANUTS, TREE NUTS, SOYBEANS, SESAME, EGG, FISH AND CRUSTACEAN SHELLFISH. CAUTION: STEMS MAY BE HARD WHEN CHEWING",
+    "containsLine": null,
+    "precautionary": null
+   },
+   "photo": [],
+   "photo_evidence": {},
+   "missed": [
+    "crustacean",
+    "egg",
+    "fish",
+    "milk",
+    "peanut",
+    "sesame",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.171,
+    "cleaned": "INGREDIENTS SHIITAKE MUSHROOM (GROWN IN CHINA), VEGETABLE OILS (PALM, CANOLA AND RICE BRAN), MALTOSE, SEA SALT, YEAST EXTRACT, SPICES, ONION, GARLIC, NATURAL FLAVOR. ALLERGY ADVICE: MAY CONTAIN: WHEAT, MILK, PEANUTS, TREE NUTS, SOYBEANS, SESAME, EGG, FISH AND CRUSTACEAN SHELLFISH. CAUTION: STEMS MAY BE HARD WHEN CHEWING. DJ&A PTV IVR",
+    "panel": "INGREDIENTS SHIITAKE MUSHROOM (GROWN IN CHINA), VEGETABLE OILS (PALM, CANOLA AND RICE BRAN), MALTOSE, SEA SALT, YEAST EXTRACT, SPICES, ONION, GARLIC, NATURAL FLAVOR. ALLERGY ADVICE: MAY CONTAIN: WHEAT, MILK, PEANUTS, TREE NUTS, SOYBEANS, SESAME, EGG, FISH AND CRUSTACEAN SHELLFISH.",
+    "ingredients": "INGREDIENTS SHIITAKE MUSHROOM (GROWN IN CHINA), VEGETABLE OILS (PALM, CANOLA AND RICE BRAN), MALTOSE, SEA SALT, YEAST EXTRACT, SPICES, ONION, GARLIC, NATURAL FLAVOR",
+    "contains_line": null,
+    "precautionary": "ALLERGY ADVICE: MAY CONTAIN: WHEAT, MILK, PEANUTS, TREE NUTS, SOYBEANS, SESAME, EGG, FISH AND CRUSTACEAN SHELLFISH"
+   },
+   "page_title": "No CONTAINS line found",
+   "miss_reasons": [
+    {
+     "allergen": "crustacean",
+     "tag": "read_as_may_contain",
+     "detail": "\"CRUSTACEAN SHELLFISH\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "The panel and the typed text both say 'Allergy Advice: May Contain: Wheat, Milk, Peanuts, Tree Nuts, Soybeans, Sesame, Egg, Fish and Crustacean Shellfish', followed by 'Caution: Stems may be hard when chewing'. The rules engine does not split that precautionary sentence off the typed text (the 'Caution' sentence after it stops the split), so the reference lists all nine. The photo path cut the panel at the end of the may-contain sentence and read it correctly as precautionary: no allergen is an ingredient."
+     }
+    },
+    {
+     "allergen": "egg",
+     "tag": "read_as_may_contain",
+     "detail": "\"EGG\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "fish",
+     "tag": "read_as_may_contain",
+     "detail": "\"FISH\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "milk",
+     "tag": "read_as_may_contain",
+     "detail": "\"MILK\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "peanut",
+     "tag": "read_as_may_contain",
+     "detail": "\"PEANUTS\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "sesame",
+     "tag": "read_as_may_contain",
+     "detail": "\"SESAME\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "soy",
+     "tag": "read_as_may_contain",
+     "detail": "\"SOYBEANS\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "tree_nut",
+     "tag": "read_as_may_contain",
+     "detail": "\"TREE NUTS\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    },
+    {
+     "allergen": "wheat",
+     "tag": "read_as_may_contain",
+     "detail": "\"WHEAT\" was read but landed in the may-contain sentence",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see crustacean."
+     }
+    }
+   ],
+   "extra_reasons": []
+  },
+  {
+   "code": "5900085011012",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/590/008/501/1012/ingredients_en.43.full.jpg",
+   "image": {
+    "width": 1062,
+    "height": 841
+   },
+   "barcode": null,
+   "ms": 1136,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 60.3,
+    "knownRatio": 0,
+    "wordCount": 23,
+    "reason": "The text is blurry (confidence 60 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 60 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "egg"
+   ],
+   "reference_evidence": {
+    "egg": [
+     "EGG YOLK"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8249,
+    "cleaned": "SUE TEAM SKTADNIKI: OLE) E KOWY, ZOITKO JAJA 6,0%, OCET, - MUSZTARDA (WODA, GOREZYCA, OCET, S6L / CUKIER, PRZYPRAWY, AROMAT), CUKIER, SDL, PRZYPRAWY, PRZECIWUTLENIACZ (E 385), FEQULATOR KWASOWOSCI (KWAS CYTRYNOWY).",
+    "panel": "SUE TEAM SKTADNIKI: OLE) E KOWY, ZOITKO JAJA 6,0%, OCET, - MUSZTARDA (WODA, GOREZYCA, OCET, S6L / CUKIER, PRZYPRAWY, AROMAT), CUKIER, SDL, PRZYPRAWY, PRZECIWUTLENIACZ (E 385), FEQULATOR KWASOWOSCI (KWAS CYTRYNOWY).",
+    "ingredients": "SUE TEAM SKTADNIKI: OLE) E KOWY, ZOITKO JAJA 6,0%, OCET, - MUSZTARDA (WODA, GOREZYCA, OCET, S6L / CUKIER, PRZYPRAWY, AROMAT), CUKIER, SDL, PRZYPRAWY, PRZECIWUTLENIACZ (E 385), FEQULATOR KWASOWOSCI (KWAS CYTRYNOWY)",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0722252100900",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/072/225/210/0900/ingredients_en.134.full.jpg",
+   "image": {
+    "width": 1800,
+    "height": 2400
+   },
+   "barcode": null,
+   "ms": 1943,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 22.3,
+    "knownRatio": 0,
+    "wordCount": 2,
+    "reason": "No ingredient list found in the picture."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "No ingredient list found in the picture."
+   },
+   "shown": false,
+   "reference": [
+    "peanut",
+    "soy"
+   ],
+   "reference_evidence": {
+    "soy": [
+     "SOYBEANS",
+     "SOY FLOUR"
+    ],
+    "peanut": [
+     "PEANUT BUTTER",
+     "PEANUTS",
+     "PEANUT FLOUR"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.9775,
+    "cleaned": "- AE CAVITE. EE BEIS. SS; GA HID: A III OL Y A % FZ 4 F OE. &. BE 4 A F EEE: I PE, J TD;: YE EN A: A 4S TE A OY: R' SANS PLE: (ABE SS RE: BO ' T EC I.* WW FE & ES; 5 WK: A IE:. RS) CI TE 8 AKIN A IE EO 2 POYS - 7 B O X Y I EE; AD CN) OS T BE A & * MA) OS AS:*) HE E S * - 7; * PITA EIS '. U MS AS (1 A OE GE 3/8 215. 2F EE - ' OE EE J RY HES 20 EE TI2Z 5S AR SS * O CEPEE EL. -. 4 'T PO F OT I A. E; 4 J * 7 8 WE 4 J A MS % OE RE OB SJ I R: EE EKE EE AM AE A:;. 2 - P F HY ' O IM BY A I BALE P - TE;.. I. % IF- PIKE) SK SS: Y: * G SE: 7 I25 E, GE / Y/. OVE DS - AF I I J..& MII- MILLE EBEE/ 22/2 I. / (I GIT 6 AE /- 27/2 ' OY A: G AE WEE J F. SIS OS 7 CT '-2, -) ME ES AE, 21S & FIE 7 EAP. RE 866C FIW) SZ: 3: /- SAE / Z O (- IE 5 5 3 A OL SIS G X 4 BE A - I S--, OO WW I A PISS: \"4 ' I. EE SSE 4 7;) IO SS BE J CAS) * SSS PREE - A A P A 3 Z GZ - 4 PAM I. CA PA: A EAE:",
+    "panel": "- AE CAVITE.",
+    "ingredients": "- AE CAVITE",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "5000184321064",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/500/018/432/1064/ingredients_en.55.full.jpg",
+   "image": {
+    "width": 847,
+    "height": 1613
+   },
+   "barcode": null,
+   "ms": 1846,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 81.7,
+    "knownRatio": 1,
+    "wordCount": 3,
+    "reason": "No ingredient list found in the picture."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "No ingredient list found in the picture."
+   },
+   "shown": false,
+   "reference": [
+    "egg"
+   ],
+   "reference_evidence": {
+    "egg": [
+     "EGG"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8168,
+    "cleaned": "INGREDIENTS: RAPESEED OIL (78%), WATER,. PASTEURISED FREE RANGE EGG & EGG YOLK (7.9%), SPIRIT VINEGAR, SALT, SUGAR, LEMON JUICE CONCENTRATE, ANTIOXIDANT (CALCIUM DISODIUM EDTA), FLAVOURINGS, PAPRIKA 4 '",
+    "panel": "INGREDIENTS: RAPESEED OIL (78%), WATER,.",
+    "ingredients": "RAPESEED OIL (78%), WATER",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0705599011610",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/070/559/901/1610/ingredients_en.347.full.jpg",
+   "typed": "100% whole grain wheat flour, 100% whole grain oat flour, wheat protein isolate, whey protein concentrate, brown sugar, milk protein concentrate, buttermilk powder, leavening (monocalcium phosphate, baking soda), sea salt. Contains milk and wheat. Due to processing on shared equipment, may also contain trace amounts of egg, soy, and tree nuts.",
+   "image": {
+    "width": 2400,
+    "height": 688
+   },
+   "barcode": null,
+   "ms": 433,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 94.2,
+    "knownRatio": 0.68,
+    "wordCount": 34
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=milk,wheat|declared=milk,wheat|missing=",
+    "found": [
+     "milk",
+     "wheat"
+    ],
+    "declared": [
+     "milk",
+     "wheat"
+    ],
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "egg",
+    "milk",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "WHEAT PROTEIN",
+     "WHEAT"
+    ],
+    "milk": [
+     "WHEY PROTEIN CONCENTRATE",
+     "MILK PROTEIN",
+     "BUTTERMILK",
+     "MILK"
+    ],
+    "egg": [
+     "EGG"
+    ],
+    "soy": [
+     "SOY"
+    ],
+    "tree_nut": [
+     "TREE NUTS"
+    ]
+   },
+   "reference_split": {
+    "ingredients": "100% WHOLE GRAIN WHEAT FLOUR, 100% WHOLE GRAIN OAT FLOUR, WHEAT PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, BROWN SUGAR, MILK PROTEIN CONCENTRATE, BUTTERMILK POWDER, LEAVENING (MONOCALCIUM PHOSPHATE, BAKING SODA), SEA SALT. CONTAINS MILK AND WHEAT. DUE TO PROCESSING ON SHARED EQUIPMENT, MAY ALSO CONTAIN TRACE AMOUNTS OF EGG, SOY, AND TREE NUTS",
+    "containsLine": null,
+    "precautionary": null
+   },
+   "photo": [
+    "milk",
+    "wheat"
+   ],
+   "photo_evidence": {
+    "wheat": [
+     "WHEAT FLOUR",
+     "VITAL WHEAT GLUTEN",
+     "WHEAT"
+    ],
+    "milk": [
+     "WHEY PROTEIN CONCENTRATE",
+     "MILK PROTEIN",
+     "BUTTERMILK"
+    ]
+   },
+   "missed": [
+    "egg",
+    "soy",
+    "tree_nut"
+   ],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.4725,
+    "cleaned": "INGREDIENTS: 100% WHOLE GRAIN WHEAT FLOUR, 100% WHOLE GRAIN OAT FLOUR, VITAL WHEAT GLUTEN, WHEY PROTEIN CONCENTRATE, BROWN SUGAR, WHEAT) PROTEIN ISOLATE, MILK PROTEIN CONCENTRATE, LEAVENING (MONOCAICIUM PHOSPHATE, BAKING SODA), BUTTERMILK, SEA SALT. CONTAINS MILK AND WHEAT. DUE TO PROCESSING ON SHARED EQUIPMENT, MAY CONTAIN TRACE AMOUNTS OF EGG. SOY. AND TREE NUTS. ' -",
+    "panel": "INGREDIENTS: 100% WHOLE GRAIN WHEAT FLOUR, 100% WHOLE GRAIN OAT FLOUR, VITAL WHEAT GLUTEN, WHEY PROTEIN CONCENTRATE, BROWN SUGAR, WHEAT) PROTEIN ISOLATE, MILK PROTEIN CONCENTRATE, LEAVENING (MONOCAICIUM PHOSPHATE, BAKING SODA), BUTTERMILK, SEA SALT. CONTAINS MILK AND WHEAT.",
+    "ingredients": "100% WHOLE GRAIN WHEAT FLOUR, 100% WHOLE GRAIN OAT FLOUR, VITAL WHEAT GLUTEN, WHEY PROTEIN CONCENTRATE, BROWN SUGAR, WHEAT) PROTEIN ISOLATE, MILK PROTEIN CONCENTRATE, LEAVENING (MONOCAICIUM PHOSPHATE, BAKING SODA), BUTTERMILK, SEA SALT",
+    "contains_line": "CONTAINS MILK AND WHEAT",
+    "precautionary": null
+   },
+   "page_title": "Not checked against the recipe: no barcode read",
+   "miss_reasons": [
+    {
+     "allergen": "egg",
+     "tag": "cut_from_panel",
+     "detail": "\"EGG\" was read, but the panel cut (INGREDIENTS to the first full stop or CONTAINS sentence) left it out",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "The panel reads 'Contains milk and wheat. Due to processing on shared equipment, may contain trace amounts of egg, soy, and tree nuts.' The rules engine does not recognise 'Due to processing on shared equipment' as the start of a precautionary sentence, so on the typed text it counts egg, soy and tree nuts as ingredients. The photo path stopped the panel after the Contains sentence and showed milk and wheat, which matches the printed list."
+     }
+    },
+    {
+     "allergen": "soy",
+     "tag": "cut_from_panel",
+     "detail": "\"SOY\" was read, but the panel cut (INGREDIENTS to the first full stop or CONTAINS sentence) left it out",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see egg."
+     }
+    },
+    {
+     "allergen": "tree_nut",
+     "tag": "cut_from_panel",
+     "detail": "\"TREE NUTS\" was read, but the panel cut (INGREDIENTS to the first full stop or CONTAINS sentence) left it out",
+     "review": {
+      "verdict": "reference_wrong",
+      "note": "May contain only; see egg."
+     }
+    }
+   ],
+   "extra_reasons": []
+  },
+  {
+   "code": "5000184321071",
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/500/018/432/1071/ingredients_en.32.full.jpg",
+   "image": {
+    "width": 892,
+    "height": 636
+   },
+   "barcode": null,
+   "ms": 1479,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 25.6,
+    "knownRatio": 0.06,
+    "wordCount": 51,
+    "reason": "The text is blurry (confidence 26 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 26 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "egg"
+   ],
+   "reference_evidence": {
+    "egg": [
+     "EGG",
+     "EGG YOLK"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8545,
+    "cleaned": "4 A ES EY 2 7 ES NEE YEE; S TT EE SS AT * AE A FLORE I WETTEE BE SAE TATE A'A HEE DL SIT ESE WAE POE 1 OY ME AU I ET OS 8 0) WILL VF BSS7 EE EEE EEE EEE BEES TY 'Y WES NE AT R EO S MS; ES AE NAN SE SE 4D WE.; RIES ME SEE TBE) ER;. 2 AE TE - 7 1 OD BV SS SWE FV. ' A) * SES R 2 RATES:. EE ES IE ES. 6 AE BE AY MI) SOA IA A A: RIES WRTITEL STITT) ESSE ER YFP TR TEES,; WE IS.. PSE ER OPE OE TE, ' EW A \" W SSS. AED 3. 8 RO RANE, WO AUS AN WE SEES TE PE CY CE TE GARE.;.*-E RE, \"IEIAA-.* PEASE: AE 4) 7 SS ECIAGHIAREE -; ES EE IO A TE AA AT TERE ES OF AS A) 1 NIAL IIT 7) THINCRM: OKO, A T: (I TT CUI BL EE 8% S 4 R' EWS WT EE S&. SEE AE S TE - A A A EEE EM SE,: FR - FRET A PEARS (2%: FENDIIM ENTA) NANNKA EXTRACT I MO I DY SEI. CIESE ERAN TR *. S *J (A AY SSE WEE ES\" SOMME:",
+    "panel": "4 A ES EY 2 7 ES NEE YEE; S TT EE SS AT * AE A FLORE I WETTEE BE SAE TATE A'A HEE DL SIT ESE WAE POE 1 OY ME AU I ET OS 8 0) WILL VF BSS7 EE EEE EEE EEE BEES TY 'Y WES NE AT R EO S MS; ES AE NAN SE SE 4D WE.; RIES ME SEE TBE) ER;.",
+    "ingredients": "4 A ES EY 2 7 ES NEE YEE; S TT EE SS AT * AE A FLORE I WETTEE BE SAE TATE A'A HEE DL SIT ESE WAE POE 1 OY ME AU I ET OS 8 0) WILL VF BSS7 EE EEE EEE EEE BEES TY 'Y WES NE AT R EO S MS; ES AE NAN SE SE 4D WE.; RIES ME SEE TBE) ER",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0068100084276",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/810/008/4276/ingredients_en.43.full.jpg",
+   "image": {
+    "width": 893,
+    "height": 786
+   },
+   "barcode": null,
+   "ms": 922,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 22.5,
+    "knownRatio": 0,
+    "wordCount": 13,
+    "reason": "The text is blurry (confidence 22 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 22 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "peanut"
+   ],
+   "reference_evidence": {
+    "peanut": [
+     "PEANUTS"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.761,
+    "cleaned": "VI AE TATE SE: 2 * A3 IRET & / RIT WE TARUIS SER OE FT) FODE OS F 3 7. Z PE EY 3 OS EE.;; AE FT 2. (COTTON SEED AND RAPESEED A; 3;, EE; SS: I. TAT. GREE WA, OAL, * AM ERAT VERIO. (1UU4) AE. OWE A *",
+    "panel": "VI AE TATE SE: 2 * A3 IRET & / RIT WE TARUIS SER OE FT) FODE OS F 3 7.",
+    "ingredients": "VI AE TATE SE: 2 * A3 IRET & / RIT WE TARUIS SER OE FT) FODE OS F 3 7",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0065172939503",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/517/293/9503/ingredients_en.13.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 1800
+   },
+   "barcode": null,
+   "ms": 1194,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 84.4,
+    "knownRatio": 0.52,
+    "wordCount": 60,
+    "reason": "Only 52% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 52% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [
+    "sesame",
+    "tree_nut"
+   ],
+   "reference_evidence": {
+    "tree_nut": [
+     "ALMONDS",
+     "CASHEWS"
+    ],
+    "sesame": [
+     "SESAME SEEDS"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 1.1864,
+    "cleaned": ") SODIUM 15MG 1% 25MG 1% 15MG 1% AT SRA TP AN SS LL 7 -) POTASSIUM 125 MG 4% 125MG 3% 175MG 5%) CALCIUM 30 MG 2% 30MG 2% 30MG J LRON / FER 1 MG 6% 1.25MG 7% 1.25MG % * DV DAILY VALUE *5% OR LESS IS A LITTLE, 15% OR MOREISALOT I * VQ VALEUR QUOTIDIENNE *5% OU MOINS C'EST PEU, 15% OU PLUS C'EST ALMOND CRANBERRY / AMANDES ET BAIES: IIL INGREDIENTS: ALMONDS, PUMPKIN SEEDS, DRIED CRANBERRIES, BROWN RICE SYRUP, CRISPI MAY CONTAIN: PEANUTS, OTHER TREE NUTS AND SESAME SEEDS, PITS AND SHELL FRAGME INGREDIENTS: AMANDES, GRAINES DE CITROUILLE, CANNEBERGES SECHEES, SIROP DET PEUT CONTENIR: DES ARACHIDES, D'AUTRES NOIX ET DES GRAINES DE SESAME, DES NA FRUIT & NUT / FRUITS ET NOIX J INGREDIENTS: DRIED CRANBERRIES, BROWN RICE SYRUP, SUNFLOWER SEEDS, HONEY, CASHEWS, RAISINS. P MAY CONTAIN: PEANUTS, OTHER TREE NUTS AND SESAME SEEDS, PITS AND S INGREDIENTS: CANNEBERGES SECHEES, SIROP DE RIZ BRUN, GRAINES DE DE CITROUILLE, NOIX DE CAJOU, RAISINS SECS., PEUT CONTENIR: DES ARACHIDES, D'AUTRES NOIX ET DE BRAZIL NUT & DATES / NOIX DU BRESIL ET DATES INGREDIENTS: SUNFLOWER SEEDS, DRIED DATES, BR MAY CONTAIN: PEANUTS, OTHER TREE NUTS AND G INGRDIENTS: GRAINES DE TOURNESOL, DATTES - PEUT CONTENIR: DES ARACHIDES, D'AUTRES F AE 3; OS 4 \" WK RE:, UE",
+    "panel": "INGREDIENTS: ALMONDS, PUMPKIN SEEDS, DRIED CRANBERRIES, BROWN RICE SYRUP, CRISPI MAY CONTAIN: PEANUTS, OTHER TREE NUTS AND SESAME SEEDS, PITS AND SHELL FRAGME INGREDIENTS: AMANDES, GRAINES DE CITROUILLE, CANNEBERGES SECHEES, SIROP DET PEUT CONTENIR: DES ARACHIDES, D'AUTRES NOIX ET DES GRAINES DE SESAME, DES NA FRUIT & NUT / FRUITS ET NOIX J INGREDIENTS: DRIED CRANBERRIES, BROWN RICE SYRUP, SUNFLOWER SEEDS, HONEY, CASHEWS, RAISINS.",
+    "ingredients": "ALMONDS, PUMPKIN SEEDS, DRIED CRANBERRIES, BROWN RICE SYRUP, CRISPI MAY CONTAIN: PEANUTS, OTHER TREE NUTS AND SESAME SEEDS, PITS AND SHELL FRAGME INGREDIENTS: AMANDES, GRAINES DE CITROUILLE, CANNEBERGES SECHEES, SIROP DET PEUT CONTENIR: DES ARACHIDES, D'AUTRES NOIX ET DES GRAINES DE SESAME, DES NA FRUIT & NUT / FRUITS ET NOIX J INGREDIENTS: DRIED CRANBERRIES, BROWN RICE SYRUP, SUNFLOWER SEEDS, HONEY, CASHEWS, RAISINS",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0055991040863",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/005/599/104/0863/ingredients_en.100.full.jpg",
+   "image": {
+    "width": 1800,
+    "height": 2400
+   },
+   "barcode": null,
+   "ms": 3163,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 34.5,
+    "knownRatio": 0,
+    "wordCount": 7,
+    "reason": "The text is blurry (confidence 35 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 35 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "sesame",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT",
+     "VITAL WHEAT GLUTEN",
+     "WHEAT FLOUR",
+     "FLOUR"
+    ],
+    "sesame": [
+     "SESAME FLOUR"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8578,
+    "cleaned": "7 A: RS HE; & F - EE EE,: SS PEES X - EAN 2. AS ES AI &;, NSAMVAAMSENANE OE METS 4 BE EY RE I CC CG I. RO, NX I EN EDT I 2: DT AE BL * IA. ETACE 64 SE AEN A: EGET, MANGANESE) 8MG I EY & OV AY I OW MUCH A * G LF I VIAL BA / VALUE (DV) TELLS Y ES TO A DAILY 7 Y PCOMLGY ING SERVING OF FOOD CON FOR GENERAL GE AE LLONE DAY IS USE: OLL HE ' WWIGG E OUI A X Z WHOL. AE; NYY ALN OA, ORGANIC BIT F J OS EAT WHOLE SICA YIO/ON OF SALT NE LE FS.: TAKE - / EE RUP YE GANIC CE AYYESUGA AOUT HE BG HYE, CAN, WHEAT AO. ECCAME FL 1 MME FS CY LTUR 2 AH SCORB SWHIEARE A NE: IY (IFF JA LER GG ENZO CONTAIN GE FAO WE: MADE IY SN WARNING: RACENUTE EE EE APE, RN ANP EE 2 NUT-FREE A ET OD A OE EI A UBAS TS: \" SENCE IE RA SEG Y EE YON IE I 6 SATIE BE. ALE TE * OE EEE LO TT LIP WEE IE ES A ZA OPE, WE OE A AS: EE AE. GG SITA FY GIGI 5 GE GY AS A LOG FAE I NE WT SAEED 4 AE GIR COR OO LF A AA TE (EE MAGE A TE EE EY EA TG PLE ZA FZ, 4 FIG F O IE VE. EE 0 NE A AGEN WE 2% ME LS EF SF 7 AE TEE EEE. EE REGO A OGEE OM I % E. OS SF IO EE GUT A, TE OA; PT SKE SE IIO AES MEEE CFLS MES JT MO BIE CAEN MEER OS ZE LE BE IY OY IF ACRE A EET EE A SE CEE E, OE EG LAGE AR. PE PEE GES AGE PO\" AE EEE OE PEE EELS BIA DE SHE * BS DEA 5 GS SEMUA YS EP EA OE OF EE EE EG AE I, AES EE D GLE ATS ES 2 I PE A PT EEE EDEN SE EEE GTA GEE AE ES AFTE OS OE EE LL GEE SS JIGS KAE OT BE RP EE GS AG AE EE F*. SIGG LE IIS EEE IE FL EHGEIAD EE EN LOT HE EE A FAE GS OR GEE NS BE LOK OIS",
+    "panel": "7 A: RS HE; & F - EE EE,: SS PEES X - EAN 2.",
+    "ingredients": "7 A: RS HE; & F - EE EE,: SS PEES X - EAN 2",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0037600110723",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/003/760/011/0723/ingredients_en.18.full.jpg",
+   "image": {
+    "width": 1200,
+    "height": 698
+   },
+   "barcode": null,
+   "ms": 958,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 77.9,
+    "knownRatio": 1,
+    "wordCount": 2,
+    "reason": "No ingredient list found in the picture."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "No ingredient list found in the picture."
+   },
+   "shown": false,
+   "reference": [
+    "peanut"
+   ],
+   "reference_evidence": {
+    "peanut": [
+     "PEANUTS"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.8021,
+    "cleaned": "INGREDIENTS: ROASTED PEANUTS. 5) SUGAR. HYDROGENATED VEGETABLE OIL DATEN CK: SOYBEAN AND SEED OIL) TO PREVENT SEPARATION. SALT. WS NICTRITUTED BW: HORMEL FOODS SALES, LLC",
+    "panel": "INGREDIENTS: ROASTED PEANUTS.",
+    "ingredients": "ROASTED PEANUTS",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0096619316212",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/009/661/931/6212/ingredients_en.43.full.jpg",
+   "image": {
+    "width": 1777,
+    "height": 1663
+   },
+   "barcode": null,
+   "ms": 2130,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 74.4,
+    "knownRatio": 0.47,
+    "wordCount": 145,
+    "reason": "Only 47% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 47% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [
+    "sesame",
+    "wheat"
+   ],
+   "reference_evidence": {
+    "wheat": [
+     "WHEAT",
+     "WHOLE WHEAT FLOUR",
+     "WHEAT FLOUR",
+     "SPELT",
+     "TRITICALE",
+     "FLOUR",
+     "VITAL WHEAT GLUTEN",
+     "(Contains statement)"
+    ],
+    "sesame": [
+     "SESAME SEEDS",
+     "(Contains statement)"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.4651,
+    "cleaned": "IY AL OE FE J; 1 INGREDIENTS: ORADNIC WHOLE/WHE A TG EE AT (O. FZ WHOLE WHEAT), WATER, ORGANIC HE RGANIDIVHOLELWHEAT FLOUR ORGANIC. CRACKED (ORGANIC SUNFLOWER SEEDS, ORGANIC WHOLE DEH NIC-WHOLE GRAIN AND SEED MIX GROUND FLAX, ORGANIC BLACK SESAME SEEDS, 0 EEDS, ORGANIC SESAME SEEDS, ORGAR ORGANIC ROLLED OATS, ORGANIC ROLLED Y ORGANIC PUMPKIN SEEDS, ORGANIC MILLET, ORGANIC ROLLED WHOLE WHEAT, ORGANI: PELT, ORGANIC ROLLED BARLEY, ORGANIC ROLLED RYE, 6 AT, OFGANIC QUINOA, ORGANIC TRITICALE FLOUR, ORGANIC YEL, CORN FLOUR, ORGANIC KHORASAN FLO INP UGNIC YELOY, NOUR, ORGANIC AMARANTH FLOUR, ORGANIC BUCKWHEAT FI S LORGANIC SORGHUM FLOUR, ORGANIC RED FIFE FLO; SA * PURPLE CORN FLOUR). ST FI D RIRE ROUR, ORGANIC BROWN RICE FLOUR, ORGANIC CORN HOUR), SUGARS (ORGANIC CANE SUGAR, ORGANIC: MOLASSES), ORGANIC OAT FIB ORGANIC VITAL WHEAT GLUTEL, CULTUR L EIERCAEY, F; QLUTEN, CULTURED WHEAT FLOUR (WHEAT FLOUR, BACTERIAL CULTURE) YEAST, SEA SALT, WHEAT FIBRE,'ENZYME, ASCORBIC ACID. CONTAINS: WHEAT, ES RYE BARLEY; TH ALE, SESAME. (' INGRDIENTS: BL6 ENTIEN BIOLOGIQUE (FARIFE SBL6 ENTIER BIOLOGIQUE, BLE ENTIER ' CONCASS BIOLOGIQUE (RAU, FARINEDE UIE BIOLOGIQUE, MELANGE DE GRAINS ENTIERS ET GRAINES BIOLOGIQUES ES DE TOURNESOL BIOLOGIQUES, GRAINES DE LIN ENTIRES BIOLEGIQUES, GRAINES DEISESARNE BIOLOGIQUES, GRAINES DE LIN MOULUES BIOLOGIQUES, GRAINES DE SESAME' NAIRES, BIOLOGIQUES; PINES DE CITROUILLE BIOLOGIQUES, MILLET BIOLOGIQUE, ALE D'AVOINE BIOLOGIQUE, FLOCONS D6PAUTRE BIOLOGIQUE, FLOCONS - D'ORGE BIOLOGIQUE, FLDCONS DE'SEIGLE BIOLOGIQUE, FLOCONS DE BL ENTIER BIOLOGIQUE, QUINOA BIOLOGIQUE, FARINE DE TRITICALE BIOLOGIQUE, FARINE DE MAIS JAUNE BIOLOGIQUE, FARINE DE KHORASAN BIOLOGIQUE, FARINE DAMARANTE BIOLOGIQUE, FARINE DE SARRASIN BIOLOGIQUE, FARIN DE SORGO BIOLOGIQUE, FARINE DE RED FIFE BIOLOGIQUE, FARINE DE RIZ BRUN BIOLOGIQUE, AE DE MAIS POURPRE BIOLOGIQUE), SUCRES (SUCREDECANNE BIOLOGIQUE, MELASSE BIOLOGIQUE), FIBRES D'AVOINE BIOLOGIQUE, GLUTEN DE FROMENT 6LASTIQUE BIOLOGIQUE, FARINE DE BLE DE CULTURE (FARINE DE BLE, CULTURE BACTEY ENNE),- LEVURE, SEL DE MER, FIBRES DE BLE, ENZYMES, ACIDE ASCORBIQUE. / CONTIENT: BLG, AVOINE, SEIGLE, OTGE, TRITICALE, SESAME. 7 AA",
+    "panel": "INGREDIENTS: ORADNIC WHOLE/WHE A TG EE AT (O. FZ WHOLE WHEAT), WATER, ORGANIC HE RGANIDIVHOLELWHEAT FLOUR ORGANIC. CRACKED (ORGANIC SUNFLOWER SEEDS, ORGANIC WHOLE DEH NIC-WHOLE GRAIN AND SEED MIX GROUND FLAX, ORGANIC BLACK SESAME SEEDS, 0 EEDS, ORGANIC SESAME SEEDS, ORGAR ORGANIC ROLLED OATS, ORGANIC ROLLED Y ORGANIC PUMPKIN SEEDS, ORGANIC MILLET, ORGANIC ROLLED WHOLE WHEAT, ORGANI: PELT, ORGANIC ROLLED BARLEY, ORGANIC ROLLED RYE, 6 AT, OFGANIC QUINOA, ORGANIC TRITICALE FLOUR, ORGANIC YEL, CORN FLOUR, ORGANIC KHORASAN FLO INP UGNIC YELOY, NOUR, ORGANIC AMARANTH FLOUR, ORGANIC BUCKWHEAT FI S LORGANIC SORGHUM FLOUR, ORGANIC RED FIFE FLO; SA * PURPLE CORN FLOUR). ST FI D RIRE ROUR, ORGANIC BROWN RICE FLOUR, ORGANIC CORN HOUR), SUGARS (ORGANIC CANE SUGAR, ORGANIC: MOLASSES), ORGANIC OAT FIB ORGANIC VITAL WHEAT GLUTEL, CULTUR L EIERCAEY, F; QLUTEN, CULTURED WHEAT FLOUR (WHEAT FLOUR, BACTERIAL CULTURE) YEAST, SEA SALT, WHEAT FIBRE,'ENZYME, ASCORBIC ACID. CONTAINS: WHEAT, ES RYE BARLEY; TH ALE, SESAME.",
+    "ingredients": "ORADNIC WHOLE/WHE A TG EE AT (O. FZ WHOLE WHEAT), WATER, ORGANIC HE RGANIDIVHOLELWHEAT FLOUR ORGANIC. CRACKED (ORGANIC SUNFLOWER SEEDS, ORGANIC WHOLE DEH NIC-WHOLE GRAIN AND SEED MIX GROUND FLAX, ORGANIC BLACK SESAME SEEDS, 0 EEDS, ORGANIC SESAME SEEDS, ORGAR ORGANIC ROLLED OATS, ORGANIC ROLLED Y ORGANIC PUMPKIN SEEDS, ORGANIC MILLET, ORGANIC ROLLED WHOLE WHEAT, ORGANI: PELT, ORGANIC ROLLED BARLEY, ORGANIC ROLLED RYE, 6 AT, OFGANIC QUINOA, ORGANIC TRITICALE FLOUR, ORGANIC YEL, CORN FLOUR, ORGANIC KHORASAN FLO INP UGNIC YELOY, NOUR, ORGANIC AMARANTH FLOUR, ORGANIC BUCKWHEAT FI S LORGANIC SORGHUM FLOUR, ORGANIC RED FIFE FLO; SA * PURPLE CORN FLOUR). ST FI D RIRE ROUR, ORGANIC BROWN RICE FLOUR, ORGANIC CORN HOUR), SUGARS (ORGANIC CANE SUGAR, ORGANIC: MOLASSES), ORGANIC OAT FIB ORGANIC VITAL WHEAT GLUTEL, CULTUR L EIERCAEY, F; QLUTEN, CULTURED WHEAT FLOUR (WHEAT FLOUR, BACTERIAL CULTURE) YEAST, SEA SALT, WHEAT FIBRE,'ENZYME, ASCORBIC ACID",
+    "contains_line": "CONTAINS: WHEAT, ES RYE BARLEY; TH ALE, SESAME",
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0770333222027",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/077/033/322/2027/ingredients_en.22.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 713
+   },
+   "barcode": null,
+   "ms": 428,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 55.6,
+    "knownRatio": 0.78,
+    "wordCount": 9,
+    "reason": "The text is blurry (confidence 56 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 56 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "sesame"
+   ],
+   "reference_evidence": {
+    "sesame": [
+     "TAHINI"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.375,
+    "cleaned": "VIZIER, CANOLA OIL, CONCENTRATED LEMON JUICE, SEA SALT, VINEGA. LNGREDIENTS: POIS CHICHES CUITS, TAHINI (BEURRE DE SESAME), EAU. SIE DE CANE INCAREE EDI NEEIO CE MER, VAEAIGE, MA CONTIENT: SESAME.",
+    "panel": "VIZIER, CANOLA OIL, CONCENTRATED LEMON JUICE, SEA SALT, VINEGA.",
+    "ingredients": "VIZIER, CANOLA OIL, CONCENTRATED LEMON JUICE, SEA SALT, VINEGA",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0070303022160",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/007/030/302/2160/ingredients_en.5.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 300
+   },
+   "barcode": null,
+   "ms": 199,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 94.6,
+    "knownRatio": 0.86,
+    "wordCount": 7
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=fish|declared=fish|missing=",
+    "found": [
+     "fish"
+    ],
+    "declared": [
+     "fish"
+    ],
+    "missing": []
+   },
+   "shown": true,
+   "reference": [
+    "fish"
+   ],
+   "reference_evidence": {
+    "fish": [
+     "SARDINES",
+     "FISH"
+    ]
+   },
+   "photo": [
+    "fish"
+   ],
+   "photo_evidence": {
+    "fish": [
+     "SARDINES",
+     "FISH"
+    ]
+   },
+   "missed": [],
+   "extra": [],
+   "exact": true,
+   "ocr": {
+    "cer_vs_typed": 0.9375,
+    "cleaned": "PER SERVING ZZUU VITAMIN D 15% CALCIUM 7% IRON 8% * POTASSIUM 6% INGREDIENTS: SARDINES (FISH), OLIVE OIL, SALT. CONTAINS: FISH.",
+    "panel": "INGREDIENTS: SARDINES (FISH), OLIVE OIL, SALT. CONTAINS: FISH.",
+    "ingredients": "SARDINES (FISH), OLIVE OIL, SALT",
+    "contains_line": "CONTAINS: FISH",
+    "precautionary": null
+   },
+   "page_title": "Not checked against the recipe: no barcode read",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0066019800109",
+   "countries": [
+    "en:canada"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/006/601/980/0109/ingredients_en.8.full.jpg",
+   "typed": "soybean oil, water, frozen egg yolk, vinegar, fresh garlic, parmesan cheese, sea salt, sugar, salt, seasonings, phosphoric acid, spices, anchovy paste, xanthan gum, propylene glycol alginate, concentrated lemon juice, lactic acid, potassium sorbate, sodium benzoate, capers, flavour, calcium disodium edta, disodium phosphate, citric acid, enzymes. contains: milk, eggs, anchovies, mustard. cves de",
+   "image": {
+    "width": 1035,
+    "height": 1163
+   },
+   "barcode": null,
+   "ms": 1654,
+   "gate": {
+    "ok": true,
+    "meanConfidence": 76,
+    "knownRatio": 0.67,
+    "wordCount": 45
+   },
+   "verdict": {
+    "kind": "text-only",
+    "signature": "text-only|found=egg,fish,soy|declared=egg,fish,milk|missing=soy",
+    "found": [
+     "egg",
+     "fish",
+     "soy"
+    ],
+    "declared": [
+     "milk",
+     "egg",
+     "fish"
+    ],
+    "missing": [
+     "soy"
+    ]
+   },
+   "shown": true,
+   "reference": [
+    "egg",
+    "fish",
+    "milk"
+   ],
+   "reference_evidence": {
+    "egg": [
+     "EGG YOLK",
+     "EGGS"
+    ],
+    "milk": [
+     "PARMESAN",
+     "CHEESE",
+     "MILK"
+    ],
+    "fish": [
+     "ANCHOVY PASTE",
+     "ANCHOVIES"
+    ]
+   },
+   "reference_split": {
+    "ingredients": "SOYBEAN OIL, WATER, FROZEN EGG YOLK, VINEGAR, FRESH GARLIC, PARMESAN CHEESE, SEA SALT, SUGAR, SALT, SEASONINGS, PHOSPHORIC ACID, SPICES, ANCHOVY PASTE, XANTHAN GUM, PROPYLENE GLYCOL ALGINATE, CONCENTRATED LEMON JUICE, LACTIC ACID, POTASSIUM SORBATE, SODIUM BENZOATE, CAPERS, FLAVOUR, CALCIUM DISODIUM EDTA, DISODIUM PHOSPHATE, CITRIC ACID, ENZYMES. CONTAINS: MILK, EGGS, ANCHOVIES, MUSTARD. CVES DE",
+    "containsLine": null,
+    "precautionary": null
+   },
+   "photo": [
+    "egg",
+    "fish",
+    "milk",
+    "soy"
+   ],
+   "photo_evidence": {
+    "soy": [
+     "SOYBEAN"
+    ],
+    "egg": [
+     "EGG YOLK"
+    ],
+    "fish": [
+     "ANCHOVY PASTE"
+    ]
+   },
+   "missed": [],
+   "extra": [
+    "soy"
+   ],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.201,
+    "cleaned": "INGREDIENTS: SOYBEAN OH; WATER FROZEN EGG YOLK, VINEGAR, FRESH REHEPERBE EE SEA SALT, ACD, SPICES, ANCHOVY PASTE, -XANTHAN GUM, PROPYLENE GLYCOL ALGINATE, CONCENTRATED LEMON JUICE, LACTIC ACID, POTASSIUM SORBATE, SODIUM BENZOATE, CAPERS, FLAVOUR, CALCIUM DISODIUM EDTA, DISODIUM PHOSPHATE, CITRIC ACID, ENZYMES. CONTAINS: MILK, EGGS, ANCHOVIES, MUSTARD.",
+    "panel": "INGREDIENTS: SOYBEAN OH; WATER FROZEN EGG YOLK, VINEGAR, FRESH REHEPERBE EE SEA SALT, ACD, SPICES, ANCHOVY PASTE, -XANTHAN GUM, PROPYLENE GLYCOL ALGINATE, CONCENTRATED LEMON JUICE, LACTIC ACID, POTASSIUM SORBATE, SODIUM BENZOATE, CAPERS, FLAVOUR, CALCIUM DISODIUM EDTA, DISODIUM PHOSPHATE, CITRIC ACID, ENZYMES. CONTAINS: MILK, EGGS, ANCHOVIES, MUSTARD.",
+    "ingredients": "SOYBEAN OH; WATER FROZEN EGG YOLK, VINEGAR, FRESH REHEPERBE EE SEA SALT, ACD, SPICES, ANCHOVY PASTE, -XANTHAN GUM, PROPYLENE GLYCOL ALGINATE, CONCENTRATED LEMON JUICE, LACTIC ACID, POTASSIUM SORBATE, SODIUM BENZOATE, CAPERS, FLAVOUR, CALCIUM DISODIUM EDTA, DISODIUM PHOSPHATE, CITRIC ACID, ENZYMES",
+    "contains_line": "CONTAINS: MILK, EGGS, ANCHOVIES, MUSTARD",
+    "precautionary": null
+   },
+   "page_title": "Not declared: SOY",
+   "miss_reasons": [],
+   "extra_reasons": [
+    {
+     "allergen": "soy",
+     "tag": "typed_not_counted",
+     "detail": "\"SOYBEAN\" is in the typed text, but the rules did not count it there (a may-contain sentence, or an exempt refined oil)",
+     "review": {
+      "verdict": "ocr_or_panel_cut",
+      "note": "Printed 'soybean oil' was read as 'SOYBEAN OH;', so the refined-oil exemption no longer applied and soy was flagged."
+     }
+    }
+   ]
+  },
+  {
+   "code": "8850620888012",
+   "countries": [
+    "en:canada",
+    "en:united-kingdom"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/885/062/088/8012/ingredients_en.56.full.jpg",
+   "image": {
+    "width": 1375,
+    "height": 691
+   },
+   "barcode": null,
+   "ms": 620,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 54.7,
+    "knownRatio": 0.3,
+    "wordCount": 27,
+    "reason": "The text is blurry (confidence 55 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 55 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "fish"
+   ],
+   "reference_evidence": {
+    "fish": [
+     "ANCHOVY"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 4.375,
+    "cleaned": "CA NG, OEM AE: - ASE VISSAUS/ FISH SAUCE SAUCE PI VRAGEN: SARDELLENEXTRAKT 77%, SALZ 299, ELL WE IJANTEN: ANSJOVIS-EXTRACT 77%, ZOUT 20% EN % 'WADIENTS: ANCHOVY EXTRACT 77%, SALT 299, MAK 0 SDIENTS: EXTRAIT. D'ANCHOIS 77%, SEL 209%) SIE. HAREDIENSER ANSJOS EKSTRAKT 77%, SALT 20%, SUKI Z % W ' VINDESTENS HALTBAR BIS / TENMINSTE HOUDBAAR TOT / ULTIMATE CONGEE..",
+    "panel": "CA NG, OEM AE: - ASE VISSAUS/ FISH SAUCE SAUCE PI VRAGEN: SARDELLENEXTRAKT 77%, SALZ 299, ELL WE IJANTEN: ANSJOVIS-EXTRACT 77%, ZOUT 20% EN % 'WADIENTS: ANCHOVY EXTRACT 77%, SALT 299, MAK 0 SDIENTS: EXTRAIT.",
+    "ingredients": "CA NG, OEM AE: - ASE VISSAUS/ FISH SAUCE SAUCE PI VRAGEN: SARDELLENEXTRAKT 77%, SALZ 299, ELL WE IJANTEN: ANSJOVIS-EXTRACT 77%, ZOUT 20% EN % 'WADIENTS: ANCHOVY EXTRACT 77%, SALT 299, MAK 0 SDIENTS: EXTRAIT",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0859480006589",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/085/948/000/6589/ingredients_en.15.full.jpg",
+   "image": {
+    "width": 1807,
+    "height": 2400
+   },
+   "barcode": null,
+   "ms": 1282,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 81.1,
+    "knownRatio": 0.4,
+    "wordCount": 10,
+    "reason": "Only 40% of the words look like ingredients."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "Only 40% of the words look like ingredients."
+   },
+   "shown": false,
+   "reference": [
+    "fish"
+   ],
+   "reference_evidence": {
+    "fish": [
+     "TUNA",
+     "FISH"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 0.4318,
+    "cleaned": "SODIUM ZOMG 10% TOTAL CARBOHYDRATE 0G 0% EE DIETARY FIBER OG 0% AE RAY CUES 0G ADDED SUGARS OGRE OO PROTEIN 26G 52% IRON 0.36MG 2% * POTASSIUM 282MG 6% TE EEL \"THE % DAILY VALUE (DV) TELLS YOU HOW MUCH A NUTRIENT IN A NG OF FOOD CONTRIBUTES TO A DAILY DIET. 2,000 CATONES * GAY IS USED FOR GENERAL NUTRITION ADVICE INGREDIENTS: YELLOWFIN TUNA (THUNNUS I ALBACARES), SEA SALT. ZA CONTAINS: FISH (TUNA). CA*D IN THAILAND. DISTRIBUTED BY DAE CTH, INC. SAUSALITO, CA 94965 WESTEN 'AINABLY WILD CAUGHT IN THE REFRIGR CENTRAL PACIFIC OCEAN. GERATE AFTER OPENING.",
+    "panel": "INGREDIENTS: YELLOWFIN TUNA (THUNNUS I ALBACARES), SEA SALT. ZA CONTAINS: FISH (TUNA).",
+    "ingredients": "YELLOWFIN TUNA (THUNNUS I ALBACARES), SEA SALT. ZA",
+    "contains_line": "CONTAINS: FISH (TUNA)",
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "8004030344938",
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/800/403/034/4938/ingredients_en.111.full.jpg",
+   "image": {
+    "width": 414,
+    "height": 2000
+   },
+   "barcode": null,
+   "ms": 1442,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 20.2,
+    "knownRatio": 0.05,
+    "wordCount": 59,
+    "reason": "The text is blurry (confidence 20 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 20 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "fish"
+   ],
+   "reference_evidence": {
+    "fish": [
+     "TUNA"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 10.8,
+    "cleaned": "- K 3 ': 6 EG AD: N ME 4 A-OF-S)-4U RET: 253 O12 2IXO SR SAOESIEEICE& AN SSUSS AOLIAOA EE EEE 40 ET ED FE ES EG OE ORO A ES EAE TE STS 7SCLMZA S IE A AS A OF --SZ SSHALTCLZCE I 2 PVR J WUX 1A SE AE EESS)) *-* OO; AJC &- WO AE) OO LM ES FR OO) OLE OE M2 P OA BEA, / 6 ES BEE AOE) I ZOG 3 OE MM 2272 AM 7 E) -Z A H ND I A) I - A G A A2 S MS: LA OE",
+    "panel": "- K 3 ': 6 EG AD: N ME 4 A-OF-S)-4U RET: 253 O12 2IXO SR SAOESIEEICE& AN SSUSS AOLIAOA EE EEE 40 ET ED FE ES EG OE ORO A ES EAE TE STS 7SCLMZA S IE A AS A OF --SZ SSHALTCLZCE I 2 PVR J WUX 1A SE AE EESS)) *-* OO; AJC &- WO AE) OO LM ES FR OO) OLE OE M2 P OA BEA, / 6 ES BEE AOE) I ZOG 3 OE MM 2272 AM 7 E) -Z A H ND I A) I - A G A A2 S MS: LA OE",
+    "ingredients": "- K 3 ': 6 EG AD: N ME 4 A-OF-S)-4U RET: 253 O12 2IXO SR SAOESIEEICE& AN SSUSS AOLIAOA EE EEE 40 ET ED FE ES EG OE ORO A ES EAE TE STS 7SCLMZA S IE A AS A OF --SZ SSHALTCLZCE I 2 PVR J WUX 1A SE AE EESS)) *-* OO; AJC &- WO AE) OO LM ES FR OO) OLE OE M2 P OA BEA, / 6 ES BEE AOE) I ZOG 3 OE MM 2272 AM 7 E) -Z A H ND I A) I - A G A A2 S MS: LA OE",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  },
+  {
+   "code": "0096619977819",
+   "countries": [
+    "en:united-states"
+   ],
+   "image_url": "https://images.openfoodfacts.org/images/products/009/661/997/7819/ingredients_en.22.full.jpg",
+   "image": {
+    "width": 2400,
+    "height": 464
+   },
+   "barcode": null,
+   "ms": 261,
+   "gate": {
+    "ok": false,
+    "meanConfidence": 59.4,
+    "knownRatio": 0.43,
+    "wordCount": 14,
+    "reason": "The text is blurry (confidence 59 of 100)."
+   },
+   "verdict": {
+    "kind": "unreadable",
+    "signature": "unreadable",
+    "reason": "The text is blurry (confidence 59 of 100)."
+   },
+   "shown": false,
+   "reference": [
+    "fish"
+   ],
+   "reference_evidence": {
+    "fish": [
+     "TUNA"
+    ]
+   },
+   "photo": null,
+   "photo_evidence": {},
+   "missed": [],
+   "extra": [],
+   "exact": false,
+   "ocr": {
+    "cer_vs_typed": 1.1897,
+    "cleaned": "TMT \"OV VITAMIN 8% CALCIUM 0% SP A AGREDIENTS: WHITE TUNA, WATER, SEA SALT, PYR R COTANS TU B",
+    "panel": "TMT \"OV VITAMIN 8% CALCIUM 0% SP A AGREDIENTS: WHITE TUNA, WATER, SEA SALT, PYR R COTANS TU B",
+    "ingredients": "TMT \"OV VITAMIN 8% CALCIUM 0% SP A AGREDIENTS: WHITE TUNA, WATER, SEA SALT, PYR R COTANS TU B",
+    "contains_line": null,
+    "precautionary": null
+   },
+   "page_title": "Can't read clearly. Try flatter or brighter",
+   "miss_reasons": [],
+   "extra_reasons": []
+  }
+ ]
+}

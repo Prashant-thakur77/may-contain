@@ -5,8 +5,10 @@ browser code (`static/ui/src/scan`: barcode, tesseract OCR, cleaning, panel cut,
 rules, verdict) on every photo in headless Chromium and compares the result with a hand
 transcription of the same packet.
 
-**Status.** The real-photo set (40 photos of packets we own) has **not been shot yet**. The only
-numbers so far come from a **synthetic** set: computer renders of the 12 fictional Hartwell
+**Status.** The set of 40 photos of packets we own, with hand transcriptions, has **not been shot yet**.
+Real photos are measured instead by Eval 8 (`eval/eval8_real_photos.mjs`): public photos of real
+ingredient panels from Open Food Facts, compared with the ingredient text typed for each product, through
+the same browser code (`runner/runner.ts`, `__evalAllergens`). The numbers below come from a **synthetic** set: computer renders of the 12 fictional Hartwell
 packets, distorted to look like photos. They show how the tooling works and where the pipeline breaks.
 They are not a measurement on real packets. See "Synthetic run" below.
 

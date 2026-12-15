@@ -1,0 +1,853 @@
+{
+ "eval": "Eval 8: packet check on real packet photos",
+ "source": "Open Food Facts (openfoodfacts.org): selected English ingredients photos and the English ingredients text typed by contributors. Neither is stored in this repository; download both with eval/eval8_real_photos_fetch.mjs.",
+ "selected_at": "2026-12-15",
+ "rule": {
+  "pool": "search.openfoodfacts.org, q = countries:\"<country>\" AND states:\"en:ingredients-photo-selected\" AND states:\"en:ingredients-completed\", sort_by -unique_scans_n, pages 1-6 of 100, countries en:united-states, en:united-kingdom, en:canada",
+  "keep": "ingredients_text_en of 20+ characters, with Open Food Facts' parser knowing at least 80% of its ingredients; selected English ingredients photo with longer side >= 800 px; photo not uploaded by a producer (org-) account",
+  "order": "sha256(\"eval8-2026:\" + barcode), ascending",
+  "strata": "7 products per allergen in the order milk, peanut, tree_nut, wheat, soy, egg, sesame, fish (a product counts for every allergen it contains), then 10 with none; allergens from the rules engine on the typed text, US market",
+  "image": "the full-size selected ingredients image (ingredients_en.<image_rev>.full.jpg): the crop a contributor chose from their photo",
+  "pool_size": 917
+ },
+ "skipped": [],
+ "photos": [
+  {
+   "code": "5057967395071",
+   "product_rev": 39,
+   "image_rev": 24,
+   "image_id": "5",
+   "image_url": "https://images.openfoodfacts.org/images/products/505/796/739/5071/ingredients_en.24.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 1203
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "5aadfe66f65197de119c790e81b311d5869b658d70609e816dae04bdc4229a0e",
+   "reference_allergens": [
+    "wheat"
+   ]
+  },
+  {
+   "code": "5060088700105",
+   "product_rev": 118,
+   "image_rev": 54,
+   "image_id": "18",
+   "image_url": "https://images.openfoodfacts.org/images/products/506/008/870/0105/ingredients_en.54.full.jpg",
+   "image_size": {
+    "w": 1083,
+    "h": 993
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "56c560897de9313289207c7882125be5c7eb268698d58d44997f4cda2085f3f7",
+   "reference_allergens": [
+    "peanut",
+    "tree_nut"
+   ]
+  },
+  {
+   "code": "0070177075101",
+   "product_rev": 36,
+   "image_rev": 9,
+   "image_id": "2",
+   "image_url": "https://images.openfoodfacts.org/images/products/007/017/707/5101/ingredients_en.9.full.jpg",
+   "image_size": {
+    "w": 1805,
+    "h": 301
+   },
+   "countries": [
+    "en:united-kingdom",
+    "en:united-states"
+   ],
+   "typed_sha256": "6bc28072fecb0c238382047488b2d67093a1a6f9c69b5b15be624192a9b0a25d",
+   "reference_allergens": []
+  },
+  {
+   "code": "8006380226001",
+   "product_rev": 147,
+   "image_rev": 143,
+   "image_id": 26,
+   "image_url": "https://images.openfoodfacts.org/images/products/800/638/022/6001/ingredients_en.143.full.jpg",
+   "image_size": {
+    "w": 968,
+    "h": 72
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "e0b6eb698238b14e8421a972e94527501f382515b493bca5242c9a9507e57748",
+   "reference_allergens": [
+    "milk",
+    "soy",
+    "tree_nut"
+   ]
+  },
+  {
+   "code": "3178530402995",
+   "product_rev": 171,
+   "image_rev": 145,
+   "image_id": "35",
+   "image_url": "https://images.openfoodfacts.org/images/products/317/853/040/2995/ingredients_en.145.full.jpg",
+   "image_size": {
+    "w": 3546,
+    "h": 1335
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "fbb667b7bcab7b51062df86b573da3fb36b176202685d2e21bfae5e823bda7cc",
+   "reference_allergens": [
+    "egg",
+    "milk",
+    "wheat"
+   ]
+  },
+  {
+   "code": "0064144043156",
+   "product_rev": 138,
+   "image_rev": 116,
+   "image_id": 32,
+   "image_url": "https://images.openfoodfacts.org/images/products/006/414/404/3156/ingredients_en.116.full.jpg",
+   "image_size": {
+    "w": 697,
+    "h": 882
+   },
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "typed_sha256": "4dcbc215a75b8818f35ea8a928f4c5abf1d911dd07cc6a997b1f880b57468c71",
+   "reference_allergens": [
+    "milk",
+    "soy",
+    "wheat"
+   ]
+  },
+  {
+   "code": "0060383708825",
+   "product_rev": 48,
+   "image_rev": 37,
+   "image_id": "8",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/038/370/8825/ingredients_en.37.full.jpg",
+   "image_size": {
+    "w": 2234,
+    "h": 374
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "989d78b46e305c4f75de05179400c7ea298ec3c3fa1ed394cf64f8c3edab1a10",
+   "reference_allergens": [
+    "peanut"
+   ]
+  },
+  {
+   "code": "3245550078674",
+   "product_rev": 172,
+   "image_rev": 163,
+   "image_id": "48",
+   "image_url": "https://images.openfoodfacts.org/images/products/324/555/007/8674/ingredients_en.163.full.jpg",
+   "image_size": {
+    "w": 1093,
+    "h": 436
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "b3153d81ab7a0f0d32af551aca857724c0fc87c19ed26b460aef6b8e06216dab",
+   "reference_allergens": [
+    "milk",
+    "soy"
+   ]
+  },
+  {
+   "code": "0068110030768",
+   "product_rev": 77,
+   "image_rev": 63,
+   "image_id": 16,
+   "image_url": "https://images.openfoodfacts.org/images/products/006/811/003/0768/ingredients_en.63.full.jpg",
+   "image_size": {
+    "w": 1814,
+    "h": 752
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "72df3e1fae959b9a101a67b3446255bb962a6d43a6fc0469cf0889e49af68cfa",
+   "reference_allergens": [
+    "soy",
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  {
+   "code": "4052917958390",
+   "product_rev": 22,
+   "image_rev": 17,
+   "image_id": 5,
+   "image_url": "https://images.openfoodfacts.org/images/products/405/291/795/8390/ingredients_en.17.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 3026
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "3c3f06d86c2b7c31fd0479d7a815a3c1390f918d2e92856275f1fe79888bb26c",
+   "reference_allergens": []
+  },
+  {
+   "code": "0096619165049",
+   "product_rev": 52,
+   "image_rev": 49,
+   "image_id": 19,
+   "image_url": "https://images.openfoodfacts.org/images/products/009/661/916/5049/ingredients_en.49.full.jpg",
+   "image_size": {
+    "w": 1150,
+    "h": 371
+   },
+   "countries": [
+    "en:canada",
+    "en:united-kingdom",
+    "en:united-states"
+   ],
+   "typed_sha256": "48c40d61827413fdfede12d94c1c48331806879e8b566590af968cf678dd9a46",
+   "reference_allergens": []
+  },
+  {
+   "code": "0879890002995",
+   "product_rev": 61,
+   "image_rev": 40,
+   "image_id": 13,
+   "image_url": "https://images.openfoodfacts.org/images/products/087/989/000/2995/ingredients_en.40.full.jpg",
+   "image_size": {
+    "w": 1171,
+    "h": 1999
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "377503df93e9c93c94968ea3ff66aca82446ae607ba1ad4b498aa6e54a34cb06",
+   "reference_allergens": [
+    "sesame",
+    "soy"
+   ]
+  },
+  {
+   "code": "0055712465777",
+   "product_rev": 35,
+   "image_rev": 12,
+   "image_id": 4,
+   "image_url": "https://images.openfoodfacts.org/images/products/005/571/246/5777/ingredients_en.12.full.jpg",
+   "image_size": {
+    "w": 1079,
+    "h": 1243
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "76e94e6bc13bf3750886b1783dc4b0e51dc1d3e01d9b531af583359c4055f518",
+   "reference_allergens": [
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  {
+   "code": "4056489695318",
+   "product_rev": 71,
+   "image_rev": 13,
+   "image_id": "3",
+   "image_url": "https://images.openfoodfacts.org/images/products/405/648/969/5318/ingredients_en.13.full.jpg",
+   "image_size": {
+    "w": 2497,
+    "h": 1038
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "1677397502611160d8ff6db5e5acf158cd910a4b81c650da7bea99c828a161c5",
+   "reference_allergens": []
+  },
+  {
+   "code": "0061483000406",
+   "product_rev": 21,
+   "image_rev": 18,
+   "image_id": "4",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/148/300/0406/ingredients_en.18.full.jpg",
+   "image_size": {
+    "w": 1547,
+    "h": 609
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "819a87c97c8632ae8310199dab55403e59449202787f2d403595559ca5dbd74e",
+   "reference_allergens": []
+  },
+  {
+   "code": "0060885000489",
+   "product_rev": 24,
+   "image_rev": 16,
+   "image_id": "5",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/088/500/0489/ingredients_en.16.full.jpg",
+   "image_size": {
+    "w": 929,
+    "h": 1129
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "dee794499a9e52e8c431f69e7e4cb70d7568daa8fb4417b32588ab5c2a672d0b",
+   "reference_allergens": [
+    "sesame",
+    "soy",
+    "wheat"
+   ]
+  },
+  {
+   "code": "50184385",
+   "product_rev": 101,
+   "image_rev": 66,
+   "image_id": "10",
+   "image_url": "https://images.openfoodfacts.org/images/products/50184385/ingredients_en.66.full.jpg",
+   "image_size": {
+    "w": 1856,
+    "h": 1558
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "229a3e909fba41b9d51accd17d6b6f38f968d643ed18dd6e2646b55ebae6dd4b",
+   "reference_allergens": []
+  },
+  {
+   "code": "5059697736582",
+   "product_rev": 15,
+   "image_rev": 10,
+   "image_id": "4",
+   "image_url": "https://images.openfoodfacts.org/images/products/505/969/773/6582/ingredients_en.10.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 938
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "6157c15c128845a9cd679b650b201578716be30f27879197a56d55ef9a7b4c4f",
+   "reference_allergens": []
+  },
+  {
+   "code": "5201054017418",
+   "product_rev": 89,
+   "image_rev": 35,
+   "image_id": "6",
+   "image_url": "https://images.openfoodfacts.org/images/products/520/105/401/7418/ingredients_en.35.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 4032
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "6924043be06a90d46b03eb7ba1853646a47b7b5bf5216701ec3dc757bcdf432d",
+   "reference_allergens": [
+    "milk"
+   ]
+  },
+  {
+   "code": "3451790988677",
+   "product_rev": 234,
+   "image_rev": 214,
+   "image_id": "67",
+   "image_url": "https://images.openfoodfacts.org/images/products/345/179/098/8677/ingredients_en.214.full.jpg",
+   "image_size": {
+    "w": 1007,
+    "h": 442
+   },
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "typed_sha256": "84247d8b018125e98a7f193954c380c26a6a394260948cb3eec1a9a025ffb0db",
+   "reference_allergens": [
+    "milk"
+   ]
+  },
+  {
+   "code": "0037466014630",
+   "product_rev": 49,
+   "image_rev": 28,
+   "image_id": "7",
+   "image_url": "https://images.openfoodfacts.org/images/products/003/746/601/4630/ingredients_en.28.full.jpg",
+   "image_size": {
+    "w": 2201,
+    "h": 890
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "8f5396d324f4bbd3891485d8ebbba4d31415251d47e6f9c66ca9fb450b08fd5d",
+   "reference_allergens": []
+  },
+  {
+   "code": "8005110060007",
+   "product_rev": 186,
+   "image_rev": 149,
+   "image_id": 29,
+   "image_url": "https://images.openfoodfacts.org/images/products/800/511/006/0007/ingredients_en.149.full.jpg",
+   "image_size": {
+    "w": 2368,
+    "h": 465
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "ed2425f59fda929b01973daf1f0321c4bd2a409ec8a5eb5c712612d3fa1f4434",
+   "reference_allergens": []
+  },
+  {
+   "code": "5411188121213",
+   "product_rev": 214,
+   "image_rev": 95,
+   "image_id": "21",
+   "image_url": "https://images.openfoodfacts.org/images/products/541/118/812/1213/ingredients_en.95.full.jpg",
+   "image_size": {
+    "w": 1673,
+    "h": 1446
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "bbfb3543c55d9b0416e7bafcdf087dc3592eeaa308169eacd453cf87eb6efc7f",
+   "reference_allergens": [
+    "milk",
+    "soy"
+   ]
+  },
+  {
+   "code": "8000500310397",
+   "product_rev": 314,
+   "image_rev": 133,
+   "image_id": "24",
+   "image_url": "https://images.openfoodfacts.org/images/products/800/050/031/0397/ingredients_en.133.full.jpg",
+   "image_size": {
+    "w": 2578,
+    "h": 1442
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "dc4311443ac7b126469ce6723e4b44633aab58f0e913e8a177883571fe4799ba",
+   "reference_allergens": [
+    "milk",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  {
+   "code": "0859162007606",
+   "product_rev": 72,
+   "image_rev": 66,
+   "image_id": 13,
+   "image_url": "https://images.openfoodfacts.org/images/products/085/916/200/7606/ingredients_en.66.full.jpg",
+   "image_size": {
+    "w": 2516,
+    "h": 1283
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "3344333c25556af656d26fa87b99826babd84e1cac9122f338b1ba1cdc50344c",
+   "reference_allergens": [
+    "egg",
+    "tree_nut"
+   ]
+  },
+  {
+   "code": "0898999010007",
+   "product_rev": 156,
+   "image_rev": 146,
+   "image_id": 41,
+   "image_url": "https://images.openfoodfacts.org/images/products/089/899/901/0007/ingredients_en.146.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 731
+   },
+   "countries": [
+    "en:canada",
+    "en:united-kingdom",
+    "en:united-states"
+   ],
+   "typed_sha256": "cae733427153f171cbea237804a23b047b70ac920f83c79811318c504b541e7e",
+   "reference_allergens": []
+  },
+  {
+   "code": "0068100083293",
+   "product_rev": 90,
+   "image_rev": 22,
+   "image_id": "8",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/810/008/3293/ingredients_en.22.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 4032
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "2dae2d04b73a07c837e2c6782ea36d22099fff08d2dd8ee80cbc227f6f927e53",
+   "reference_allergens": [
+    "peanut"
+   ]
+  },
+  {
+   "code": "0853496008124",
+   "product_rev": 47,
+   "image_rev": 25,
+   "image_id": "8",
+   "image_url": "https://images.openfoodfacts.org/images/products/085/349/600/8124/ingredients_en.25.full.jpg",
+   "image_size": {
+    "w": 1292,
+    "h": 755
+   },
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "typed_sha256": "d4cac51f8debfb7e52397e8a9ce178ef6cdbcde61cf40bf80642097898441ddc",
+   "reference_allergens": [
+    "crustacean",
+    "egg",
+    "fish",
+    "milk",
+    "peanut",
+    "sesame",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  {
+   "code": "5900085011012",
+   "product_rev": 63,
+   "image_rev": 43,
+   "image_id": "4",
+   "image_url": "https://images.openfoodfacts.org/images/products/590/008/501/1012/ingredients_en.43.full.jpg",
+   "image_size": {
+    "w": 1062,
+    "h": 841
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "7d3d998cd448788c301f7a46a4b2fcfd06d10bec122b526c11d99948a20649d5",
+   "reference_allergens": [
+    "egg"
+   ]
+  },
+  {
+   "code": "0722252100900",
+   "product_rev": 175,
+   "image_rev": 134,
+   "image_id": 35,
+   "image_url": "https://images.openfoodfacts.org/images/products/072/225/210/0900/ingredients_en.134.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 4032
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "73186f565689c84c0eb06615b45fba0f5b4d752c8763939e162ec1dda6803497",
+   "reference_allergens": [
+    "peanut",
+    "soy"
+   ]
+  },
+  {
+   "code": "5000184321064",
+   "product_rev": 161,
+   "image_rev": 55,
+   "image_id": "8",
+   "image_url": "https://images.openfoodfacts.org/images/products/500/018/432/1064/ingredients_en.55.full.jpg",
+   "image_size": {
+    "w": 847,
+    "h": 1613
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "4e5d304730f001970e4e7ef7db9bbec842fc2f8342682d58d74f9481576313d4",
+   "reference_allergens": [
+    "egg"
+   ]
+  },
+  {
+   "code": "0705599011610",
+   "product_rev": 358,
+   "image_rev": 347,
+   "image_id": 81,
+   "image_url": "https://images.openfoodfacts.org/images/products/070/559/901/1610/ingredients_en.347.full.jpg",
+   "image_size": {
+    "w": 2562,
+    "h": 734
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "b78ac61dfd4e4be36644b6923a3c69841241109c958e56fc5d36acc783464810",
+   "reference_allergens": [
+    "egg",
+    "milk",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  {
+   "code": "5000184321071",
+   "product_rev": 58,
+   "image_rev": 32,
+   "image_id": "6",
+   "image_url": "https://images.openfoodfacts.org/images/products/500/018/432/1071/ingredients_en.32.full.jpg",
+   "image_size": {
+    "w": 892,
+    "h": 636
+   },
+   "countries": [
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "26877ae7fc3885690fcb391339bb342e684ebedde35ff17bf8adcdd8a485c9da",
+   "reference_allergens": [
+    "egg"
+   ]
+  },
+  {
+   "code": "0068100084276",
+   "product_rev": 133,
+   "image_rev": 43,
+   "image_id": "8",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/810/008/4276/ingredients_en.43.full.jpg",
+   "image_size": {
+    "w": 893,
+    "h": 786
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "665329045da7f7b4bdc3e4004d52d930320946a1a68e31565b7c12d25de18d4a",
+   "reference_allergens": [
+    "peanut"
+   ]
+  },
+  {
+   "code": "0065172939503",
+   "product_rev": 18,
+   "image_rev": 13,
+   "image_id": "2",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/517/293/9503/ingredients_en.13.full.jpg",
+   "image_size": {
+    "w": 4032,
+    "h": 3024
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "d54589aaf07ea35f9e7ffe40deb2919a911d7590dc8801b8742e72cf990d41bf",
+   "reference_allergens": [
+    "sesame",
+    "tree_nut"
+   ]
+  },
+  {
+   "code": "0055991040863",
+   "product_rev": 119,
+   "image_rev": 100,
+   "image_id": 29,
+   "image_url": "https://images.openfoodfacts.org/images/products/005/599/104/0863/ingredients_en.100.full.jpg",
+   "image_size": {
+    "w": 3024,
+    "h": 4032
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "9e4021e453a0625346a72e2162295766739f9c78dfc81f5473f87b8845f86cb6",
+   "reference_allergens": [
+    "sesame",
+    "wheat"
+   ]
+  },
+  {
+   "code": "0037600110723",
+   "product_rev": 105,
+   "image_rev": 18,
+   "image_id": "2",
+   "image_url": "https://images.openfoodfacts.org/images/products/003/760/011/0723/ingredients_en.18.full.jpg",
+   "image_size": {
+    "w": 1200,
+    "h": 698
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "27a39f8e07e7a6c581f5aed1932cb90a4ad7d1daf292997133910a04f05c8d2b",
+   "reference_allergens": [
+    "peanut"
+   ]
+  },
+  {
+   "code": "0096619316212",
+   "product_rev": 73,
+   "image_rev": 43,
+   "image_id": "12",
+   "image_url": "https://images.openfoodfacts.org/images/products/009/661/931/6212/ingredients_en.43.full.jpg",
+   "image_size": {
+    "w": 1777,
+    "h": 1663
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "db87be4309b613bf6848dc5f11207f6b76cf1c28bec0a4904649c07131248d4b",
+   "reference_allergens": [
+    "sesame",
+    "wheat"
+   ]
+  },
+  {
+   "code": "0770333222027",
+   "product_rev": 40,
+   "image_rev": 22,
+   "image_id": "8",
+   "image_url": "https://images.openfoodfacts.org/images/products/077/033/322/2027/ingredients_en.22.full.jpg",
+   "image_size": {
+    "w": 3706,
+    "h": 1101
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "b3babc7976806a80a340f6e7efaba6abea2ad49d70db3c64bfc06a4f4130eada",
+   "reference_allergens": [
+    "sesame"
+   ]
+  },
+  {
+   "code": "0070303022160",
+   "product_rev": 195,
+   "image_rev": 5,
+   "image_id": "1",
+   "image_url": "https://images.openfoodfacts.org/images/products/007/030/302/2160/ingredients_en.5.full.jpg",
+   "image_size": {
+    "w": 3818,
+    "h": 478
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "4f0a7f2d6435251fa260cd593f86ce7f081ab175148efd42bfff05f3ce4f1eec",
+   "reference_allergens": [
+    "fish"
+   ]
+  },
+  {
+   "code": "0066019800109",
+   "product_rev": 57,
+   "image_rev": 8,
+   "image_id": "3",
+   "image_url": "https://images.openfoodfacts.org/images/products/006/601/980/0109/ingredients_en.8.full.jpg",
+   "image_size": {
+    "w": 1035,
+    "h": 1163
+   },
+   "countries": [
+    "en:canada"
+   ],
+   "typed_sha256": "e8b4327232b3568d11b28b1673b1697cdd2ced2e4e15e6643105f211fdc1e82d",
+   "reference_allergens": [
+    "egg",
+    "fish",
+    "milk"
+   ]
+  },
+  {
+   "code": "8850620888012",
+   "product_rev": 72,
+   "image_rev": 56,
+   "image_id": "2",
+   "image_url": "https://images.openfoodfacts.org/images/products/885/062/088/8012/ingredients_en.56.full.jpg",
+   "image_size": {
+    "w": 1375,
+    "h": 691
+   },
+   "countries": [
+    "en:canada",
+    "en:united-kingdom"
+   ],
+   "typed_sha256": "aeb9e91c7cea24faea8d233e526afd33a1f2cc8f94861e468b9810379cd05c94",
+   "reference_allergens": [
+    "fish"
+   ]
+  },
+  {
+   "code": "0859480006589",
+   "product_rev": 48,
+   "image_rev": 15,
+   "image_id": "6",
+   "image_url": "https://images.openfoodfacts.org/images/products/085/948/000/6589/ingredients_en.15.full.jpg",
+   "image_size": {
+    "w": 3072,
+    "h": 4080
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "f2db0506f2b502ad0cc45a17e2ac012d10fbd673dc3dd08e8c9e285e26550d61",
+   "reference_allergens": [
+    "fish"
+   ]
+  },
+  {
+   "code": "8004030344938",
+   "product_rev": 133,
+   "image_rev": 111,
+   "image_id": 26,
+   "image_url": "https://images.openfoodfacts.org/images/products/800/403/034/4938/ingredients_en.111.full.jpg",
+   "image_size": {
+    "w": 414,
+    "h": 2000
+   },
+   "countries": [
+    "en:canada",
+    "en:united-states"
+   ],
+   "typed_sha256": "ddefe90e1d427a02316cdab16c91e410a4736be82a7977e06c017a160594e947",
+   "reference_allergens": [
+    "fish"
+   ]
+  },
+  {
+   "code": "0096619977819",
+   "product_rev": 397,
+   "image_rev": 22,
+   "image_id": "9",
+   "image_url": "https://images.openfoodfacts.org/images/products/009/661/997/7819/ingredients_en.22.full.jpg",
+   "image_size": {
+    "w": 2473,
+    "h": 478
+   },
+   "countries": [
+    "en:united-states"
+   ],
+   "typed_sha256": "91ec6ed20b0957030396d88c1979ef476ff0c003e0072335a31d30ff0fcc3b06",
+   "reference_allergens": [
+    "fish"
+   ]
+  }
+ ]
+}
