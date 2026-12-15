@@ -34,7 +34,7 @@ import ToolShell from '../../components/ToolShell.astro';
       return `<article class="card"><h2>${esc(MARKETS[m].label)}</h2><p class="small quiet">${esc(HOW[MARKETS[m].declaration] ?? '')}</p>
         ${f.line ? `<p class="line" data-line>${esc(f.line)}</p><button class="btn" type="button" data-copy>Copy the line</button>` : a.allergens.length ? '<p class="line">Declared by emphasis in the list</p>' : '<p class="line">No allergens found</p>'}
         ${MARKETS[m].declaration !== 'contains-line' ? `<p class="label" style="margin-top:14px">Emphasised list</p><p class="list">${markSpans(t, a.hits.map((h) => h.span)).replace(/<mark>/g, '<b>').replace(/<\/mark>/g, '</b>')}</p>` : ''}
-        ${f.note ? `<p class="small">${esc(f.note)}</p>` : ''}
+        ${f.note ? `<p class="small">${esc(f.note.replace(/\s*Use emphasize\(\)[^.]*\./g, "").trim())}</p>` : ''}
         ${a.unknowns.length ? `<p class="small" style="color:var(--ask)">Vague: ${a.unknowns.map((u) => esc(u.term)).join(', ')}. Ask the supplier before printing.</p>` : ''}
         ${notIn.length ? `<p class="small quiet">Not an allergen here: ${notIn.map((id) => esc((ALLERGENS as any)[id].names.EU ?? id) + ' (' + esc((ALLERGENS as any)[id].notIn[m].why) + ')').join('; ')}</p>` : ''}
         <p class="src"><a href="${f.citation.url}" rel="noopener">${esc(f.citation.label)}</a></p></article>`;
