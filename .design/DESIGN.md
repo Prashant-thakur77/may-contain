@@ -61,6 +61,13 @@ Home page, after the supplier note: the label proof feeds through a label press 
 scrubbed by scroll). When the changed ingredient line passes the roller, the press halts, the ON HOLD stamp
 slams down (stamp ease, 180ms down, 1 frame squash, settle, slight shake of the sheet) and the slug bar's status
 flips to HELD · ASK: J. REYES. Mobile: no 3D, the sheet slides and the stamp lands. Reduced motion: stamp appears.
+As built: the print-job sheet is sticky beside four steps. Steps 1-2 run a strip of real Harvest Crunch labels
+between two rollers (0.62s a label, linear) with a printed counter. At step 3 the press finishes the label in the
+window (power3.out) and stops; the counter freezes; the stamp lands 0.35s later and the status line turns HELD
+0.4s after that. Proof marks appear on the stopped label: "roasted soy nuts" struck through with "roasted
+peanuts" written in above it, a caret after SOY with "peanut?", and the run time struck out. Leaving the
+section upwards restores whatever the status line said before; a reader who held the job in the hero is never
+told it is printing again. Phones show the final state.
 
 ## Finale: re-set the line
 Footer: the old CONTAINS line's letters drop into a type case (physics-lite falling sorts), then the corrected line
@@ -77,11 +84,14 @@ correction. Still for reduced motion.
 Halftone objects drawn in code on one plate each (dot grid 45°, dots sized by a shape mask): packet, stamp, tag,
 phone, supplier letter, label reel, magnifier. Proof furniture: crop marks, registration targets, CMYK bar, slug.
 Art never sits behind reading text. Colours come from the plate tokens, so a palette change recolours all art.
+A set of objects shown together (the tool grid) is printed in the page's one plate, with dots coarse enough to
+see at 1x, so it reads as one print run and never as an icon pack. Accents are cyan ink; red is never used in
+drawings except on a HELD stamp, and a stamp for a passed or released state is green.
 
 ## Play
 1. **Swap an ingredient** (home hero): pick a supplier swap (soy nuts → peanuts, oats → oats with egg wash, sugar →
    sugar) — the packet's ingredient line re-sets and the real rules decide: held (stamp) or passed (green).
-2. **Tear the stub** (home, the answer): drag along the perforation to answer; the stub drops into the audit list.
+2. **Tear the stub** (home, the answer): drag along the perforation to answer; the stub falls away and the status line turns ANSWERED.
 3. **Check a label** (Tools): paste any label; matched words light up with the rule and its source.
 4. **Hold a phone over the packet** (Packet check page): a scanner line sweeps a drawn packet, PEANUT is drawn on it.
 5. **Find the hidden name** (Proof): guess which of 6 ingredients hides an allergen, then reveal with the rule.
