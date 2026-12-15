@@ -5,7 +5,7 @@
 //   - isPrecautionaryOnly / splitLabel: tell a declaration ("Contains") from precautionary wording ("may
 //     contain", "made in a facility that also handles") and split a whole panel into its parts.
 //   - checkProposedLabelFix: refuse a fix that only adds "may contain" for an allergen in the recipe.
-import { citation, marketAllergens } from './engine.js';
+import { analyze, citation, marketAllergens } from './engine.js';
 import { TABLE } from './generated/table.js';
 import type { AllergenId, Citation, Hit, Market, Span } from './types.js';
 
@@ -156,7 +156,7 @@ export function emphasize(text: string, hits: readonly Pick<Hit, 'span'>[]): Emp
 
 const PRECAUTIONARY_SOURCE =
   '\\bMAY\\s+(?:ALSO\\s+)?CONTAIN\\b' +
-  '|\\b(?:PRODUCED|MANUFACTURED|MADE|PROCESSED|PACKED|PACKAGED|PREPARED|BAKED)\\s+(?:IN|ON|AT|USING)\\s+(?:A\\s+|THE\\s+SAME\\s+)?(?:FACILITY|FACTORY|PLANT|SITE|KITCHEN|BAKERY|SHARED|EQUIPMENT|LINES?)\\b' +
+  '|\\b(?:PRODUCED|MANUFACTURED|MADE|PROCESSED|PACKED|PACKAGED|PREPARED|BAKED)\\s+(?:IN|ON|AT|USING)\\s+(?:AN?\\s+|OUR\\s+|THE\\s+(?:SAME\\s+)?)?(?:FACILITY|FACTORY|PLANT|SITE|KITCHEN|BAKERY|SHARED|EQUIPMENT|LINES?)\\b' +
   '|\\b(?:MADE|PRODUCED|MANUFACTURED)\\s+ON\\s+SHARED\\s+EQUIPMENT\\b' +
   '|\\bSHARED\\s+(?:EQUIPMENT|FACILITY)\\b' +
   '|\\bNOT\\s+SUITABLE\\s+FOR\\s+(?:PEOPLE|CONSUMERS|THOSE|ANYONE)\\s+WITH\\b' +
@@ -181,10 +181,33 @@ const CONTAINS_SOURCE = '(?:ALLERGENS?(?:\\s+INFORMATION)?\\s*:\\s*(?:CONTAINS\\
 // Global and sticky regexes keep state in lastIndex, so each helper makes its own.
 const containsG = (): RegExp => new RegExp(`\\b${CONTAINS_SOURCE}`, 'gi');
 const CONTAINS_AT = new RegExp(CONTAINS_SOURCE, 'iy');
-const PRECAUTIONARY_AT = new RegExp(
-  `(?:(?:ALLERG(?:Y|EN)S?\\s+(?:ADVICE|INFORMATION|WARNING|STATEMENT)|WARNING|NOTE|CAUTION)\\s*:?\\s*)?(?:THIS\\s+PRODUCT\\s+(?:IS\\s+)?|PRODUCT\\s+(?:IS\\s+)?)?(?:${PRECAUTIONARY_SOURCE})`,
-  'iy',
-);
+// What may come before precautionary wording in the same sentence: a heading ("ALLERGY ADVICE:"), a
+// reason clause ("DUE TO PROCESSING ON SHARED EQUIPMENT, MAY CONTAIN …") and "THIS PRODUCT IS/WAS".
+const PRECAUTIONARY_LEAD =
+  '(?:(?:ALLERG(?:Y|EN)S?\\s+(?:ADVICE|INFORMATION|WARNING|STATEMENT)|WARNING|NOTE|CAUTION)\\s*:?\\s*)?' +
+  '(?:(?:DUE\\s+TO|BECAUSE\\s+OF|AS\\s+A\\s+RESULT\\s+OF)\\b[^.;!\\n]{0,100}?)?' +
+  '(?:(?:THIS\\s+)?PRODUCT\\s+(?:IS\\s+|WAS\\s+)?|IT\\s+(?:IS\\s+|WAS\\s+))?';
+const PRECAUTIONARY_AT = new RegExp(`${PRECAUTIONARY_LEAD}(?:${PRECAUTIONARY_SOURCE})`, 'iy');
+const LEAD_BEFORE = new RegExp(`${PRECAUTIONARY_LEAD}$`, 'i');
+
+// Sentences after the statements that are neither ingredients nor allergen statements ("CAUTION: STEMS
+// MAY BE HARD", "STORE IN A COOL, DRY PLACE", "DISTRIBUTED BY …"). They may follow the statements that
+// close a panel, as long as they name no allergen.
+const ADVISORY_AT =
+  /(?:CAUTION|WARNING|NOTE|IMPORTANT|STORE|STORAGE|KEEP|REFRIGERATE|FREEZE|ONCE\s+OPENED|AFTER\s+OPENING|BEST\s+(?:BEFORE|BY)|USE\s+BY|SELL\s+BY|ENJOY\s+BY|SHAKE|DISTRIBUTED|(?:MANUFACTURED|PACKED|PACKAGED|PRODUCED|MADE|IMPORTED|BOTTLED)\s+(?:FOR|BY)|(?:MADE|PRODUCED|PACKED)\s+IN\s+(?!AN?\b|OUR\b|THE\b|SHARED\b)|PRODUCT\s+OF|NET\s+(?:WT|WEIGHT)|SERVING|NUTRITION|CHOKING|QUESTIONS|COMMENTS)\b/iy;
+const ALLERGEN_POINTER = /^FOR\s+ALLERGENS?\b[^.]*\bSEE\b/i;
+
+/** An advisory sentence starting exactly at `pos` that names no allergen, or null. */
+function advisoryAt(text: string, pos: number): Span | null {
+  ADVISORY_AT.lastIndex = pos;
+  const isPointer = ALLERGEN_POINTER.test(text.slice(pos, pos + 200));
+  if (!isPointer && !ADVISORY_AT.test(text)) return null;
+  const end = statementEnd(text, pos, false);
+  const sentence = text.slice(pos, end);
+  if (isPointer) return [pos, end];
+  if (parseContainsLine(sentence).length > 0 || analyze(sentence).allergens.length > 0) return null;
+  return [pos, end];
+}
 
 /** End of a statement starting at `from`: a newline, a full stop followed by space or the end, or new precautionary wording. */
 function statementEnd(text: string, from: number, stopAtPrecautionary: boolean): number {
@@ -262,12 +285,12 @@ function precautionaryAt(text: string, pos: number): Span | null {
   return [pos, end];
 }
 
-/** True when nothing but Contains statements, precautionary sentences and punctuation follows `pos`. */
+/** True when nothing but Contains statements, precautionary sentences, advisory sentences and punctuation follows `pos`. */
 function onlyStatementsFrom(text: string, pos: number): boolean {
   for (;;) {
     while (pos < text.length && /[\s.;,:]/.test(text[pos] as string)) pos += 1;
     if (pos >= text.length) return true;
-    const next = containsAt(text, pos) ?? precautionaryAt(text, pos);
+    const next = containsAt(text, pos) ?? precautionaryAt(text, pos) ?? advisoryAt(text, pos);
     if (!next || next[1] <= pos) return false;
     pos = next[1];
   }
@@ -302,9 +325,9 @@ export function splitLabel(text: string): SplitLabel {
   pg.lastIndex = begin;
   for (let m = pg.exec(text); m; m = pg.exec(text)) {
     if (contains && m.index >= contains[0] && m.index < contains[1]) continue;
-    // step back over a lead-in such as "ALLERGY ADVICE:" or "THIS PRODUCT", to a sentence boundary
+    // step back over a lead-in such as "ALLERGY ADVICE:", "DUE TO … ," or "THIS PRODUCT", to a sentence boundary
     let s = m.index;
-    const lead = /(?:(?:ALLERG(?:Y|EN)S?\s+(?:ADVICE|INFORMATION|WARNING|STATEMENT)|WARNING|NOTE|CAUTION)\s*:?\s*)?(?:THIS\s+PRODUCT\s+(?:IS\s+)?|PRODUCT\s+(?:IS\s+)?)?$/i.exec(text.slice(begin, s));
+    const lead = LEAD_BEFORE.exec(text.slice(begin, s));
     if (lead) s -= lead[0].length;
     const prev = text.slice(begin, s).trimEnd();
     const atBoundary = prev.length === 0 || /[.;!\n]$/.test(prev) || (contains !== null && begin + prev.length <= contains[1] && s >= contains[1]);

@@ -139,6 +139,79 @@ describe('splitLabel', () => {
     expect(splitLabel(panel)).toEqual({ ingredients, containsLine, precautionary });
   });
 
+  // Precautionary wording as it is printed on real panels: a sentence after it, a reason clause before it,
+  // and the common facility and equipment phrasings.
+  it.each([
+    [
+      'INGREDIENTS: MUSHROOM, SEA SALT, NATURAL FLAVOR. ALLERGY ADVICE: MAY CONTAIN: WHEAT, MILK, PEANUTS, EGG, FISH AND CRUSTACEAN SHELLFISH. CAUTION: STEMS MAY BE HARD WHEN CHEWING.',
+      'MUSHROOM, SEA SALT, NATURAL FLAVOR',
+      null,
+      'ALLERGY ADVICE: MAY CONTAIN: WHEAT, MILK, PEANUTS, EGG, FISH AND CRUSTACEAN SHELLFISH',
+    ],
+    [
+      'INGREDIENTS: WHOLE GRAIN WHEAT FLOUR, WHEY PROTEIN, SEA SALT. CONTAINS MILK AND WHEAT. DUE TO PROCESSING ON SHARED EQUIPMENT, MAY ALSO CONTAIN TRACE AMOUNTS OF EGG, SOY, AND TREE NUTS.',
+      'WHOLE GRAIN WHEAT FLOUR, WHEY PROTEIN, SEA SALT',
+      'CONTAINS MILK AND WHEAT',
+      'DUE TO PROCESSING ON SHARED EQUIPMENT, MAY ALSO CONTAIN TRACE AMOUNTS OF EGG, SOY, AND TREE NUTS',
+    ],
+    [
+      'Ingredients: Oats, Sugar. Because of shared production lines, this product may contain peanuts.',
+      'Oats, Sugar',
+      null,
+      'Because of shared production lines, this product may contain peanuts',
+    ],
+    [
+      'Ingredients: Corn, Salt. Produced in a facility that also processes milk, eggs and wheat.',
+      'Corn, Salt',
+      null,
+      'Produced in a facility that also processes milk, eggs and wheat',
+    ],
+    [
+      'INGREDIENTS: RICE FLOUR, SUGAR. CONTAINS: NONE OF THE ABOVE. MANUFACTURED ON EQUIPMENT SHARED WITH PEANUTS AND SESAME.',
+      'RICE FLOUR, SUGAR. CONTAINS: NONE OF THE ABOVE',
+      null,
+      'MANUFACTURED ON EQUIPMENT SHARED WITH PEANUTS AND SESAME',
+    ],
+    ['Ingredients: Cocoa mass, sugar. May contain traces of milk and hazelnuts.', 'Cocoa mass, sugar', null, 'May contain traces of milk and hazelnuts'],
+    [
+      'INGREDIENTS: POTATOES, SUNFLOWER OIL, SALT. MADE IN A FACTORY THAT HANDLES MILK AND GLUTEN.',
+      'POTATOES, SUNFLOWER OIL, SALT',
+      null,
+      'MADE IN A FACTORY THAT HANDLES MILK AND GLUTEN',
+    ],
+    [
+      'INGREDIENTS: DATES, CASHEWS. CONTAINS: CASHEWS. THIS PRODUCT WAS MADE IN A FACILITY THAT ALSO PROCESSES PEANUTS. STORE IN A COOL, DRY PLACE.',
+      'DATES, CASHEWS',
+      'CONTAINS: CASHEWS',
+      'THIS PRODUCT WAS MADE IN A FACILITY THAT ALSO PROCESSES PEANUTS',
+    ],
+    ['INGREDIENTS: RICE, SALT. CONTAINS: SOY. MADE IN CANADA.', 'RICE, SALT', 'CONTAINS: SOY', null],
+    [
+      'INGREDIENTS: SUGAR, MILK POWDER. CONTAINS: MILK. FOR ALLERGENS, INCLUDING CEREALS CONTAINING GLUTEN, SEE INGREDIENTS IN BOLD. DISTRIBUTED BY EXAMPLE FOODS.',
+      'SUGAR, MILK POWDER',
+      'CONTAINS: MILK',
+      null,
+    ],
+  ])('real precautionary phrasing %j', (panel, ingredients, containsLine, precautionary) => {
+    expect(splitLabel(panel)).toEqual({ ingredients, containsLine, precautionary });
+  });
+
+  // An allergen that is declared or used must never end up only in the precautionary part.
+  it.each([
+    // a component after a mid-panel "may contain" stays in the list
+    ['COOKIE: FLOUR (WHEAT), SUGAR. MAY CONTAIN NUTS. FILLING: PEANUT BUTTER, SALT.', ['peanut', 'wheat']],
+    // a warning sentence that declares an allergen is not skipped as advice
+    ['INGREDIENTS: SUGAR, WHEY. CONTAINS: MILK. WARNING: CONTAINS PEANUTS.', ['milk', 'peanut']],
+    // a reason clause that is not followed by precautionary wording is ingredient text
+    ['INGREDIENTS: OATS, SALT. DUE TO THE ADDED ALMONDS, CRUNCHY.', ['tree_nut']],
+    // advice that names an allergen keeps the Contains line from closing the panel early
+    ['INGREDIENTS: SUGAR, EGG WHITES. CONTAINS: EGG. NOTE: COATING HAS SESAME SEEDS.', ['egg', 'sesame']],
+  ])('keeps the declared allergens of %j', (panel, allergens) => {
+    const s = splitLabel(panel);
+    const got = new Set([...analyze(s.ingredients).allergens, ...(s.containsLine ? parseContainsLine(s.containsLine) : [])]);
+    for (const a of allergens) expect(got).toContain(a);
+  });
+
   it('recovers the ingredients and statement of all 2,645 eval labels (allowing 3 messy panels)', () => {
     let mismatches = 0;
     for (const r of labels()) {
@@ -259,6 +332,11 @@ describe('precautionary wording', () => {
     ['Produced in a facility that also processes milk', true],
     ['Made on shared equipment with sesame', true],
     ['Manufactured in a facility that also contains peanuts', true],
+    ['Due to processing on shared equipment, may contain egg, soy and tree nuts', true],
+    ['Manufactured on equipment shared with wheat', true],
+    ['Made in a factory that handles nuts', true],
+    ['Produced in our facility which also processes sesame', true],
+    ['Contains milk. Due to shared equipment, may contain egg.', false],
     ['Contains: peanuts', false],
     ['Contains peanuts. May contain tree nuts.', false],
     ['Peanuts', false],
