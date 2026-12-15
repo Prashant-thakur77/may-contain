@@ -1,0 +1,369 @@
+{
+ "base": "http://127.0.0.1:5281/",
+ "viewport": [
+  1920,
+  1080
+ ],
+ "dpr": 1.5,
+ "colorScheme": "light",
+ "out": "work/harness",
+ "shots": [
+  {
+   "id": "H1_note",
+   "steps": [
+    {
+     "goto": "?mock=mc-app&seed=ready&theme=light"
+    },
+    {
+     "hold": 900
+    },
+    {
+     "scroll": 820,
+     "scrollMs": 1100
+    },
+    {
+     "hover": "text=Peanut swap",
+     "label": "swap",
+     "after": 600
+    },
+    {
+     "zoom": "text=Due to a crop shortfall",
+     "label": "email",
+     "after": 1400
+    },
+    {
+     "click": "button:has-text('Send this note')",
+     "label": "send",
+     "after": 400
+    },
+    {
+     "waitFor": "[data-testid=send-result]",
+     "timeout": 20000
+    },
+    {
+     "zoom": "[data-testid=send-result]",
+     "label": "result",
+     "after": 1800
+    },
+    {
+     "goto": "?mock=mc-change&issue=SC-1&seed=peanut&theme=light"
+    },
+    {
+     "hold": 1000
+    },
+    {
+     "zoom": "mark:has-text('roasted peanuts'), mark:has-text('peanuts')",
+     "label": "quote",
+     "after": 1800
+    },
+    {
+     "scroll": 420,
+     "scrollMs": 1000
+    },
+    {
+     "zoom": "text=What the note says",
+     "label": "fields",
+     "after": 1800
+    },
+    {
+     "scroll": 520,
+     "scrollMs": 1000
+    },
+    {
+     "zoom": "text=Allergen difference",
+     "label": "diff",
+     "after": 2200
+    }
+   ]
+  },
+  {
+   "id": "H2_hold",
+   "steps": [
+    {
+     "goto": "?mock=mc-answer&issue=LP-1&seed=peanut&theme=light"
+    },
+    {
+     "hold": 900
+    },
+    {
+     "waitFor": "[data-testid=hold-question]"
+    },
+    {
+     "zoom": "[data-testid=hold-question]",
+     "label": "question",
+     "after": 1600
+    },
+    {
+     "zoom": "text=Asking Jordan Reyes",
+     "label": "owner",
+     "after": 1800
+    },
+    {
+     "hover": "text=CONTAINS: WHEAT, MILK, SOY, PEANUT",
+     "label": "proposed",
+     "after": 2000
+    }
+   ]
+  },
+  {
+   "id": "H3_answer",
+   "steps": [
+    {
+     "goto": "?mock=mc-answer&issue=LP-1&seed=peanut&theme=light"
+    },
+    {
+     "hold": 900
+    },
+    {
+     "click": "button:has-text('Declare it')",
+     "label": "option",
+     "after": 900
+    },
+    {
+     "click": "input[id$='-line']",
+     "label": "line",
+     "after": 300
+    },
+    {
+     "press": "Control+a",
+     "after": 100
+    },
+    {
+     "press": "Backspace",
+     "after": 200
+    },
+    {
+     "type": [
+      "input[id$='-line']",
+      "CONTAINS: WHEAT, MILK, SOY."
+     ],
+     "label": "linetyped",
+     "after": 400
+    },
+    {
+     "type": [
+      "input[id$='-pal']",
+      "MAY CONTAIN PEANUTS."
+     ],
+     "label": "pal",
+     "after": 600
+    },
+    {
+     "click": "button:text-is('Change the label')",
+     "label": "submit1",
+     "after": 400
+    },
+    {
+     "waitFor": "[data-testid=refusal]",
+     "timeout": 15000
+    },
+    {
+     "zoom": "[data-testid=refusal]",
+     "label": "refusal",
+     "after": 3200
+    },
+    {
+     "click": "[data-testid=refusal] button",
+     "label": "useline",
+     "after": 1200
+    },
+    {
+     "zoom": "text=New Contains line",
+     "label": "newline",
+     "after": 1600
+    },
+    {
+     "click": "button:text-is('Change the label')",
+     "label": "submit2",
+     "after": 400
+    },
+    {
+     "waitFor": "[data-testid=label-update]",
+     "timeout": 15000
+    },
+    {
+     "zoom": "[data-testid=label-update]",
+     "label": "update",
+     "after": 2000
+    },
+    {
+     "click": "button:text-is('Mark label update done')",
+     "label": "done",
+     "after": 400
+    },
+    {
+     "waitFor": "text=No open questions",
+     "timeout": 15000
+    },
+    {
+     "zoom": "[data-testid=job-status]",
+     "label": "released",
+     "after": 2600
+    }
+   ]
+  },
+  {
+   "id": "H5_harmless",
+   "steps": [
+    {
+     "goto": "?mock=mc-app&seed=ready&theme=light"
+    },
+    {
+     "hold": 700
+    },
+    {
+     "scroll": 820,
+     "scrollMs": 1000
+    },
+    {
+     "hover": "text=Harmless sugar move",
+     "label": "card",
+     "after": 600
+    },
+    {
+     "click": "button:has-text('Send a harmless change')",
+     "label": "send",
+     "after": 400
+    },
+    {
+     "waitFor": "[data-testid=send-result] >> text=Passed",
+     "timeout": 20000
+    },
+    {
+     "zoom": "[data-testid=send-result]",
+     "label": "passed",
+     "after": 2600
+    }
+   ]
+  },
+  {
+   "id": "H6_recall",
+   "steps": [
+    {
+     "goto": "?mock=mc-app&route=/statements&seed=ready&theme=light"
+    },
+    {
+     "hold": 700
+    },
+    {
+     "zoom": "[data-testid=recall-watch]",
+     "label": "watch",
+     "after": 1200
+    },
+    {
+     "type": [
+      "#mc-rw-paste",
+      "Roasted soy nuts from Calder Ingredients, 25 kg bags\nRecalled: may contain undeclared peanut."
+     ],
+     "label": "notice",
+     "delay": 18,
+     "after": 500
+    },
+    {
+     "click": "[data-testid=recall-paste-run]",
+     "label": "check",
+     "after": 400
+    },
+    {
+     "waitFor": "[data-testid=recall-paste-matches]",
+     "timeout": 15000
+    },
+    {
+     "zoom": "[data-testid=recall-paste-matches]",
+     "label": "match",
+     "after": 1800
+    },
+    {
+     "click": "[data-testid=recall-paste-matches] button",
+     "label": "ask",
+     "after": 2400
+    }
+   ]
+  },
+  {
+   "id": "P1_scan",
+   "viewport": [
+    1030,
+    2150
+   ],
+   "dpr": 2.5,
+   "fakeVideo": "work/cam/card.y4m",
+   "steps": [
+    {
+     "goto": "src/scan/harness/index.html?recipe=new&job=LP-1"
+    },
+    {
+     "hold": 1200
+    },
+    {
+     "click": "[data-testid=start-camera]",
+     "label": "camera",
+     "after": 300
+    },
+    {
+     "waitFor": "[data-testid=product]",
+     "timeout": 60000
+    },
+    {
+     "mark": "barcode"
+    },
+    {
+     "waitFor": "[data-testid=missing-label]",
+     "timeout": 240000
+    },
+    {
+     "mark": "verdict"
+    },
+    {
+     "hold": 3500
+    },
+    {
+     "zoom": "[data-testid=verdict-sheet]",
+     "label": "sheet",
+     "after": 3000
+    }
+   ]
+  },
+  {
+   "id": "P2_poor",
+   "viewport": [
+    1030,
+    2150
+   ],
+   "dpr": 2.5,
+   "steps": [
+    {
+     "goto": "src/scan/harness/index.html?recipe=new&job=LP-1"
+    },
+    {
+     "hold": 900
+    },
+    {
+     "upload": [
+      "[data-testid=photo-input]",
+      "work/cam/poor.png"
+     ],
+     "after": 200
+    },
+    {
+     "mark": "uploaded"
+    },
+    {
+     "waitFor": "[data-tone=grey], .mc-scan-card.is-grey",
+     "timeout": 240000
+    },
+    {
+     "mark": "grey"
+    },
+    {
+     "hold": 1500
+    },
+    {
+     "zoom": "[data-tone=grey], .mc-scan-card.is-grey",
+     "label": "grey",
+     "after": 3000
+    }
+   ]
+  }
+ ]
+}

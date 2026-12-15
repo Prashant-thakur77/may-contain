@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Writes film/film.json from the voice timeline, the spoken word times, the capture logs and figures.json.
+
+    python3 video/make_film.py --meta   # work/film_meta.json: scene order, holds and minimum lengths, for vo_timeline.py
+    python3 video/make_film.py          # film/film.json (needs narration/timeline.json and narration/captions/captions.json)
+
+Jira and phone slots: when the owner's recording exists in video/captures/ (J1_note.mp4 ... P1_phone.mp4), that
+file is used, labelled as a real recording; otherwise the app's own React screens captured from the UI harness with
+demo data (work/harness/, made by `node tools/capture.mjs shots.json`), labelled "App screens, demo data".
+An optional captures/<slot>.json may give {"in": s, "out": s} to trim a recording.
+Nothing numeric is typed here: every figure comes from figures.json (scripts/numbers.mjs).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PUB = HERE / "film" / "public"
+MEDIA = PUB / "media"
+HARN = HERE / "work" / "harness"
+CAPS = HERE / "captures"
+FPS = 30
+
+# scene id -> (type, hold after the voice, minimum seconds, lead-in)
+SCENES = [
+    ("S01", "hook", 0.4, 8.5, 0.4),
+    ("S02", "case", 0.8, 0, 0.4),
+    ("S03", "line", 1.0, 0, 0.3),
+    ("S04", "study", 1.2, 0, 0.3),
+    ("S05", "before", 0.7, 0, 0.3),
+    ("S06", "turn", 0.7, 0, 0.3),
+    ("S07", "screen", 0.5, 0, 0.3),
+    ("S08", "tree", 2.0, 0, 0.3),
+    ("S09", "screen", 0.6, 0, 0.3),
+    ("S10", "screen", 0.8, 0, 0.3),
+    ("S11", "screen", 2.6, 0, 0.3),
+    ("S12", "split", 0.9, 0, 0.3),
+    ("S13", "phone", 0.9, 0, 0.3),
+    ("S14", "screen", 0.8, 0, 0.3),
+    ("S15", "proof1", 1.4, 0, 0.3),
+    ("S16", "proof2", 1.2, 0, 0.3),
+    ("S17", "hood", 1.4, 22, 0.3),
+    ("S18", "recap", 0.8, 0, 0.3),
+    ("S19", "close", 5.2, 0, 0.3),
+]
+
+SOURCE_2023 = ("Source: NBC New York, July 2023. The supplier's lawyer says 11 staff at the retailer got the email; "
+               "the retailer says its safety chief was never told. Fault is disputed.")
+
+
+def meta() -> None:
+    out = {"scenes": [{"id": i, "type": ty, "hold": hold, "min": mn, "leadIn": li} for i, ty, hold, mn, li in SCENES]}
+    (HERE / "work").mkdir(exist_ok=True)
+    (HERE / "work" / "film_meta.json").write_text(json.dumps(out, indent=1))
+    print("work/film_meta.json:", len(SCENES), "scenes")
+
+
+def norm(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def cue_finder(words: list[dict], start: float, end: float):
+    inside = [w for w in words if start - 0.05 <= w["s"] < end]
+
+    def cue(token: str, nth: int = 0, default: float | None = None, last: bool = False) -> float:
+        hits = [w for w in inside if norm(w["w"]).startswith(norm(token))]
+        if hits and last:
+            return round(hits[-1]["s"] - start, 3)
+        if len(hits) > nth:
+            return round(hits[nth]["s"] - start, 3)
+        if default is None:
+            raise SystemExit(f"cue '{token}' not spoken between {start:.1f} and {end:.1f}")
+        return default
+    return cue
+
+
+def probe(path: Path) -> tuple[int, int, float]:
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                          "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
+    j = json.loads(out)
+    return j["streams"][0]["width"], j["streams"][0]["height"], float(j["format"]["duration"])
+
+
+def link(src: Path, rel: str) -> str:
+    dst = MEDIA / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime or dst.stat().st_size != src.stat().st_size:
+        shutil.copy2(src, dst)
+    return f"media/{rel}"
+
+
+def events(shot: str) -> list[dict]:
+    return json.loads((HARN / f"{shot}.events.json").read_text())["events"]
+
+
+def plan(ks: list[tuple[float, float, float, float, float]]) -> tuple[list, list]:
+    """Keyframes (scene s, footage s, cx, cy, zoom) -> play and cam lists."""
+    ks = sorted(ks, key=lambda k: k[0])
+    return [[round(a, 3), round(b, 3)] for a, b, *_ in ks], [[round(a, 3), x, y, z] for a, _, x, y, z in ks]
+
+
+def slot(name: str, harness: str, dur: float, ks: list, rings: list | None = None, phone: bool = False) -> dict:
+    """The owner's recording if it exists, else the harness capture with its planned camera."""
+    real = CAPS / f"{name}.mp4"
+    if real.exists():
+        w, h, d = probe(real)
+        trim = json.loads((CAPS / f"{name}.json").read_text()) if (CAPS / f"{name}.json").exists() else {}
+        a, b = float(trim.get("in", 0.0)), float(trim.get("out", d))
+        span = b - a
+        speed = max(1.0, min(3.0, span / dur))
+        play = [[0, a], [dur, a + dur * speed]] if span >= dur else [[0, a], [span, b], [dur, b]]
+        cam = trim.get("cam") or [[0, w / 2, h / 2, 1.0], [dur, w / 2, h / 2, 1.12]]
+        label = ("Phone recording · printed sample card" if phone else "Jira Cloud dev site") + (f" · sped up {speed:.1f}x" if speed > 1.05 else " · real time")
+        return {"src": link(real, f"cap/{name}.mp4"), "css": [w, h], "play": play, "cam": cam, "chip": label, "real": True, "slot": name}
+    w, h, _ = probe(HARN / f"{harness}.mp4")
+    play, cam = plan(ks)
+    return {"src": link(HARN / f"{harness}.mp4", f"h/{harness}.mp4"), "css": [w, h], "play": play, "cam": cam, "rings": rings or [],
+            "chip": "App screens, demo data", "real": False, "slot": name}
+
+
+def footage() -> list[dict]:
+    """The three opening clips, normalised once to 1920x1080, 30 fps, BT.709."""
+    picks = [("pixabay-66", 4.0), ("pixabay-205890", 1.5), ("pixabay-99936", 6.0)]
+    out = []
+    for name, start in picks:
+        src = HERE / "footage" / "raw" / f"{name}.mp4"
+        dst = MEDIA / "footage" / f"{name}.mp4"
+        if not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", str(src), "-t", "6",
+                            "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709",
+                            "-an", "-c:v", "libx264", "-crf", "17", "-preset", "veryfast", str(dst)], check=True)
+        out.append(f"media/footage/{name}.mp4")
+    return out
+
+
+def centre(b: dict) -> tuple[float, float]:
+    return b["x"] + b["w"] / 2, b["y"] + b["h"] / 2
+
+
+def main() -> None:
+    if "--meta" in sys.argv:
+        return meta()
+    tl = json.loads((HERE / "narration" / "timeline.json").read_text())
+    caps = json.loads((HERE / "narration" / "captions" / "captions.json").read_text())
+    words = [{"w": c["text"].strip(), "s": round(c["startMs"] / 1000, 3), "e": round(c["endMs"] / 1000, 3)} for c in caps if c["text"].strip()]
+    figs = json.loads((HERE / "figures.json").read_text())["values"]
+    sc_time = {s["id"]: s for s in tl["scenes"]}
+    clips = footage()
+
+    scenes: list[dict] = []
+    for sid, ty, _h, _m, _l in SCENES:
+        st = sc_time[sid]
+        start, dur = st["start"], st["duration"]
+        cue = cue_finder(words, start, start + dur)
+        s: dict = {"id": sid, "type": ty, "duration": round(dur, 3), "start": round(start, 3)}
+
+        if sid == "S01":
+            n = len(clips)
+            s["clips"] = [{"src": c, "at": round(i * dur / n, 3), "from": 0} for i, c in enumerate(clips)]
+            e = events("H2_hold")
+            q = next(x for x in e if x.get("label") == "question")["box"]
+            s["glimpse"] = {"src": link(HARN / "H2_hold.mp4", "h/H2_hold.mp4"), "ft": 2.4, "css": [1920, 1080], "box": [q["x"] - 10, q["y"] - 10, q["w"] + 20, 520]}
+            s["cue"] = {"mc": cue("may"), "jira": cue("jira"), "glimpse": cue("stops", default=2.5)}
+        elif sid == "S02":
+            s["cue"] = {"peanuts": cue("peanuts"), "eleven": cue("eleven", default=cue("11", default=4)), "label": cue("label"), "died": cue("died"), "disputed": cue("disputed")}
+            s["source"] = SOURCE_2023
+        elif sid == "S03":
+            s["cue"] = {"nobody": cue("nobody")}
+        elif sid == "S04":
+            s["cue"] = {"records": cue("6416", default=cue("records", default=1)), "events": cue("2160", default=cue("events", default=3)),
+                        "why": cue("133", default=cue("only")), "stated": cue("287"), "covered": cue("281")}
+            s["causes"] = [
+                {"key": "packaging", "label": "wrong packet", "n": figs["rs_packaging"], "covered": True},
+                {"key": "label", "label": "allergen left off the label", "n": figs["rs_label"], "covered": True},
+                {"key": "supplier", "label": "supplier change", "n": figs["rs_supplier"], "covered": True},
+                {"key": "recipe", "label": "recipe change", "n": figs["rs_recipe"], "covered": True},
+                {"key": "cross", "label": "cross-contact", "n": figs["rs_cross"], "covered": False},
+            ]
+        elif sid == "S05":
+            s["cue"] = {"inbox": cue("inbox"), "recipe": cue("recipe"), "printer": cue("printer"), "nothing": cue("nothing"), "monday": cue("monday")}
+        elif sid == "S06":
+            s["cue"] = {"hartwell": cue("hartwell"), "jira": cue("jira")}
+            s["still"] = {"src": link(HARN / "H1_note.mp4", "h/H1_note.mp4"), "ft": 4.4, "css": [1920, 1080]}
+        elif sid == "S07":
+            req, reads, roasted = cue("request"), cue("reads"), cue("roasted")
+            e = events("H1_note")
+            res = next(x for x in e if x.get("label") == "result")["box"]
+            quote = next(x for x in e if x.get("label") == "quote")["box"]
+            send = next(x for x in e if x.get("label") == "send")["box"]
+            qx, qy = centre(quote)
+            ks = [(0, 3.0, 960, 560, 1.2), (req - 0.2, 6.5, 960, 540, 1.35), (req + 0.9, 7.5, centre(send)[0] + 300, centre(send)[1], 1.6),
+                  (reads - 0.35, 9.4, 960, centre(res)[1], 1.6), (reads - 0.3, 10.9, qx, qy, 1.3), (roasted - 0.1, 11.7, qx, qy, 1.9),
+                  (min(dur - 1.4, roasted + 3.4), 12.9, qx, qy + 40, 1.9), (dur, 15.6, 760, 600, 1.45)]
+            s["parts"] = [{**slot("J1_note", "H1_note", dur, ks, rings=[{"at": roasted - 0.1, "dur": 3.0, "box": [quote["x"], quote["y"], quote["w"], quote["h"]]}]), "from": 0, "to": dur}]
+            s["working"] = [{"at": req - 0.2, "until": reads - 0.3, "name": "Jira Service Management", "job": "the request"},
+                            {"at": reads, "until": dur, "name": "Forge LLM", "job": "copies quoted fields"}]
+        elif sid == "S08":
+            s["cue"] = {"ingredient": cue("ingredient"), "harvest": cue("harvest"), "honey": cue("honey"), "contains": cue("contains"),
+                        "wheat": cue("wheat"), "milk": cue("milk"), "soy": cue("soy"), "peanut": cue("peanut")}
+        elif sid == "S09":
+            named = cue("named")
+            e = events("H2_hold")
+            own = next(x for x in e if x.get("label") == "owner")["box"]
+            ox, oy = centre(own)
+            ks = [(0, 0.7, 960, 540, 1.15), (0.9, 1.3, 960, 540, 1.25), (named - 0.3, 2.9, ox, oy, 2.0), (dur, 5.4, ox, oy + 40, 2.15)]
+            s["parts"] = [{**slot("J2_hold", "H2_hold", dur, ks, rings=[{"at": named, "dur": dur - named, "box": [own["x"], own["y"], own["w"], own["h"]]}]), "from": 0, "to": dur}]
+            s["holdChip"] = {"text": "May Contain holds the job", "at": 0.3}
+            s["working"] = [{"at": cue("owner", default=named + 1) - 0.2, "until": dur, "name": "Teamwork Graph", "job": "finds the owner"}]
+        elif sid == "S10":
+            they, refused = cue("they"), cue("refused")
+            e = events("H3_answer")
+            ref = next(x for x in e if x.get("label") == "refusal")["box"]
+            pal = next(x for x in e if x.get("label") == "pal" or x.get("text") == "MAY CONTAIN PEANUTS.")["box"]
+            rx, ry = centre(ref)
+            real3 = (CAPS / "J3_refused.mp4").exists()
+            ks = [(0, 0.8, 960, 420, 1.15), (they - 0.35, 1.2, 960, 420, 1.15), (they - 0.3, 8.9, 960, centre(pal)[1], 1.6),
+                  (refused - 0.5, 12.3, 960, centre(pal)[1] + 40, 1.6), (refused + 0.3, 13.4, rx, ry, 1.6), (dur, 16.6, rx, ry, 1.75)]
+            s["parts"] = [{**slot("J3_refused", "H3_answer", dur, ks), "from": 0, "to": dur}]
+            if not s["parts"][0]["real"]:
+                s["parts"][0]["chip"] = "App screens, demo data · edited for time"
+            if not real3:
+                s["validator"] = {"at": 0.25, "until": they - 0.25,
+                                  "text": "Held by May Contain: a supplier change added an allergen. Open the May Contain panel on this print job.",
+                                  "note": "The Send to print validator's message, from manifest.yml (mc-print-gate)"}
+        elif sid == "S11":
+            changes, new, lifts, press = cue("changes"), cue("new"), cue("lifts"), cue("press")
+            e = events("H3_answer")
+            upd = next(x for x in e if x.get("label") == "update")["box"]
+            rel = next(x for x in e if x.get("label") == "released")["box"]
+            ux, uy = centre(upd)
+            gx, gy = centre(rel)
+            ks = [(0, 17.0, 960, 600, 1.5), (changes - 1.2, 19.3, 960, 560, 1.7), (changes - 0.1, 21.9, 800, 690, 1.6), (changes + 0.8, 23.0, ux, uy, 1.6),
+                  (new + 0.6, 25.4, 700, 680, 1.6), (lifts - 0.3, 26.8, gx - 200, gy + 120, 1.9), (press - 0.2, 28.4, gx - 200, gy + 120, 2.0), (dur, 30.0, gx - 200, gy + 120, 2.0)]
+            s["parts"] = [{**slot("J4_answer", "H3_answer", dur, ks, rings=[{"at": lifts - 0.1, "dur": press - lifts, "box": [rel["x"], rel["y"], rel["w"], rel["h"]]}]), "from": 0, "to": dur}]
+            if not s["parts"][0]["real"]:
+                s["parts"][0]["chip"] = "App screens, demo data · edited for time"
+            s["resetAt"] = round(press - 0.15, 3)
+            s["quick"] = True
+        elif sid == "S12":
+            s["cue"] = {"copies": cue("copies"), "checked": cue("checked"), "rules": cue("rules"), "across": cue("across"), "invented": cue("invented")}
+        elif sid == "S13":
+            poor = cue("poor")
+            e1, e2 = events("P1_scan"), events("P2_poor")
+            t_bar = next(x for x in e1 if x.get("label") == "barcode")["t"]
+            t_ver = next(x for x in e1 if x.get("label") == "verdict")["t"]
+            t_grey = next(x for x in e2 if x.get("label") == "grey")["t"]
+            bar, marks = cue("barcode"), cue("marks")
+            p1_to = poor - 0.4
+            ks1 = [(0, 1.6, 515, 700, 1.0), (bar - 0.5, t_bar - 0.6, 515, 700, 1.0), (bar + 0.6, t_bar + 0.5, 515, 760, 1.25),
+                   (marks - 0.2, t_ver - 0.1, 515, 820, 1.3), (p1_to, t_ver + 3.6, 515, 1000, 1.3)]
+            ks2 = [(0, 0.6, 515, 700, 1.0), (1.2, t_grey - 0.2, 515, 900, 1.2), (dur - p1_to, t_grey + 3.0, 515, 1100, 1.25)]
+            p1 = slot("P1_phone", "P1_scan", p1_to, ks1, phone=True)
+            parts = [{**slot("P1_phone", "P1_scan", dur, ks1, phone=True), "from": 0, "to": dur}]
+            if not p1["real"]:
+                p1["chip"] = "App screens, demo data · camera fed the sample card"
+                parts = [{**p1, "from": 0, "to": p1_to}, {**slot("P2_poor", "P2_poor", dur - p1_to, ks2, phone=True), "from": p1_to, "to": dur}]
+                parts[1]["chip"] = "App screens, demo data · a blurred photo"
+            s["parts"] = parts
+            s["steps"] = [
+                {"at": bar - 0.1, "text": "Reads the barcode: Harvest Crunch Cookies, label v3"},
+                {"at": cue("ingredients") - 0.1, "text": "Reads the printed ingredient panel"},
+                {"at": marks - 0.1, "text": "PEANUT: in the new recipe, not on this packet", "tone": "bad"},
+                {"at": poor - 0.1, "text": "Photo too poor: no verdict, rather than a wrong one", "tone": "grey"},
+            ]
+        elif sid == "S14":
+            sugar, passes, rec, click = cue("sugar"), cue("passes"), cue("recall"), cue("click")
+            e5, e6 = events("H5_harmless"), events("H6_recall")
+            ok = next(x for x in e5 if x.get("label") == "passed")["box"]
+            match = next(x for x in e6 if x.get("label") == "match")["box"]
+            ask = next(x for x in e6 if x.get("label") == "ask")["box"]
+            cut = round(rec - 1.6, 3)
+            ks5 = [(0, 2.4, 960, 560, 1.3), (sugar - 0.2, 4.9, 960, 540, 1.45), (passes - 0.2, 7.9, *centre(ok), 1.9), (cut, 10.5, *centre(ok), 2.0)]
+            d6 = dur - cut
+            ks6 = [(0, 5.6, 960, 520, 1.3), (rec - cut - 0.1, 7.8, 960, 520, 1.35), (rec - cut + 0.7, 8.9, *centre(match), 1.6),
+                   (click - cut - 0.2, 11.4, centre(ask)[0] - 120, centre(ask)[1], 1.9), (d6, 14.2, centre(ask)[0] - 160, centre(ask)[1], 1.8)]
+            s["parts"] = [{**slot("J5_harmless", "H5_harmless", cut, ks5), "from": 0, "to": cut},
+                          {**slot("J7_recall", "H6_recall", d6, ks6, rings=[{"at": click - cut, "dur": d6 - (click - cut), "box": [ask["x"], ask["y"], ask["w"], ask["h"]]}]), "from": cut, "to": dur}]
+            s["working"] = [{"at": rec - 0.2, "until": dur, "name": "Recall watch", "job": "FDA recalls shipped with the app"}]
+        elif sid == "S15":
+            s["cue"] = {"why": cue("why"), "tested": cue("tested"), "never": cue("never"), "keyword": cue("keyword", nth=1, default=cue("keyword")), "whey": cue("whey"), "found": cue("176")}
+            s["examples"] = ["whey", "tahini", "casein", "semolina", "albumin"]
+        elif sid == "S16":
+            s["cue"] = {"found": cue("found"), "changed": cue("changed"), "source": cue("source"), "swaps": cue("swaps"),
+                        "modelcaught": cue("871", default=cue("caught")), "rulescaught": cue("938", default=cue("rules")), "misses": cue("misses")}
+        elif sid == "S17":
+            c = {k: cue(k) for k in ("trigger", "llm", "rules", "sql", "assets", "teamwork", "owner", "rovo", "data")}
+            s["nodes"] = [
+                {"id": "jsm", "name": "Jira Service Management", "job": "the supplier's request", "x": 280, "y": 290, "at": 0.4, "ink": "#059df3"},
+                {"id": "trigger", "name": "Forge trigger", "job": "catches it, queues it", "x": 680, "y": 290, "at": c["trigger"], "ink": "#059df3"},
+                {"id": "llm", "name": "Forge LLM", "job": "copies quoted fields", "x": 1080, "y": 290, "at": c["llm"], "ink": "#af1f66"},
+                {"id": "rules", "name": "Rules package", "job": "decides the allergens", "x": 1480, "y": 290, "at": c["rules"], "ink": "#064638"},
+                {"id": "sql", "name": "Forge SQL", "job": "the ingredient tree", "x": 1480, "y": 520, "at": c["sql"], "ink": "#bf9501"},
+                {"id": "assets", "name": "Assets", "job": "suppliers and items", "x": 1080, "y": 520, "at": c["assets"], "ink": "#bf9501"},
+                {"id": "graph", "name": "Teamwork Graph", "job": "helps find the owner", "x": 680, "y": 520, "at": c["teamwork"], "ink": "#af1f66"},
+                {"id": "hold", "name": "Jira issue hold", "job": "Send to print blocked", "x": 280, "y": 520, "at": c["owner"] + 0.5, "ink": "#b3141b"},
+            ]
+            s["code"] = {"path": "src/pipeline/evaluate.ts, line 238", "at": c["rules"] + 0.3, "lines": [
+                "const afterAll = analyze(recipeAfter, opts);",
+                "const addedByChange = ingDiff.added",
+                "  .map((a) => a.allergen)",
+                "  .filter((a) => afterAll.allergens.includes(a));",
+                "const newAllergens = addedByChange",
+                "  .filter((a) => !declared.includes(a));",
+            ]}
+            s["stackAt"] = round(c["rovo"] - 0.3, 3)
+            base = c["rovo"] - 0.2
+            s["layers"] = [{"name": n, "job": j, "ink": ink, "at": round(base + i * 0.22, 3)} for i, (n, j, ink) in enumerate([
+                ("Jira Service Management", "where the supplier's note arrives", "#059df3"),
+                ("Forge trigger and queue", "runs the check on every change", "#059df3"),
+                ("Forge LLM", "copies fields, each with its quote", "#af1f66"),
+                ("Rules package", "decides every allergen", "#064638"),
+                ("Forge SQL", "recipes and labels as a tree", "#bf9501"),
+                ("Assets", "suppliers and their items", "#bf9501"),
+                ("Teamwork Graph", "helps find the label owner", "#af1f66"),
+                ("Jira hold and validator", "the print job waits", "#b3141b"),
+                ("Rovo agent, actions, MCP", "answer “what's on hold?”", "#1d1b16"),
+            ])]
+            s["egressAt"] = c["data"]
+        elif sid == "S18":
+            s["lines"] = [
+                {"text": "It holds the print job, not a report.", "ev": "Jira workflow validator mc-print-gate · manifest.yml", "at": cue("holds")},
+                {"text": "One question, for one named owner.", "ev": "the label version's owner, with a backup · src/graph/teamwork.ts", "at": cue("one")},
+                {"text": "The model copies. The rules decide.", "ev": f"{figs['e4_halluc']} invented fields in {figs['e4_notes']} test notes · packages/rules", "at": cue("model")},
+                {"text": f"{figs['mc_hard_found']} of {figs['hard_declared']} hidden allergens found.", "ev": f"keyword list: {figs['kw_hard_found']} · {figs['test_labels']} held-out labels · eval/results_test.json", "at": cue(figs["mc_hard_found"]), "accent": True},
+            ]
+        elif sid == "S19":
+            s["cue"] = {"now": cue("now"), "endAt": round(cue("may", last=True) - 0.35, 3)}
+        scenes.append(s)
+
+    # the signature transition at the big section changes: the word in play is lifted off one surface and set on the next
+    st = {s["id"]: s["start"] for s in scenes}
+    lifts = [
+        {"at": st["S07"] - 0.35, "dur": 0.6, "word": "peanuts", "from": [960, 420, 1.0], "to": [1150, 470, 0.8]},
+        {"at": st["S12"] - 0.3, "dur": 0.6, "word": "PEANUT", "from": [1480, 470, 1.15], "to": [1420, 300, 0.7]},
+        {"at": st["S17"] - 0.3, "dur": 0.6, "word": "peanuts", "from": [960, 520, 1.0], "to": [280, 170, 0.6]},
+        {"at": st["S19"] - 0.3, "dur": 0.6, "word": "PEANUT.", "from": [760, 760, 0.9], "to": [1500, 512, 1.25]},
+    ]
+    film = {"title": "May Contain", "fps": FPS, "width": 1920, "height": 1080, "scenes": scenes, "lifts": lifts, "figs": figs, "words": words}
+    (HERE / "film" / "film.json").write_text(json.dumps(film, ensure_ascii=False, indent=1))
+    total = sum(s["duration"] for s in scenes)
+    print(f"film/film.json: {len(scenes)} scenes, {total:.1f} s; real recordings: {[p['slot'] for s in scenes for p in s.get('parts', []) if p['real']] or 'none'}")
+
+
+if __name__ == "__main__":
+    main()

@@ -31,6 +31,9 @@ video/captures/
 video/film/node_modules/
 video/film/out/
 video/film/public/media/
+video/film/public/fonts/
+video/film/public/thumb/
+video/film/public/*.png
 video/node_modules/
 video/*.mp4
 video/work/

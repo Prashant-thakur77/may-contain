@@ -1,0 +1,165 @@
+{
+ "bpm": 92,
+ "duration": 264.5,
+ "beats": [
+  {
+   "id": "S01",
+   "start": 0.0,
+   "end": 8.5,
+   "energy": 3,
+   "type": "hook"
+  },
+  {
+   "id": "S02",
+   "start": 8.5,
+   "end": 22.63,
+   "energy": 2,
+   "type": "case"
+  },
+  {
+   "id": "S03",
+   "start": 22.63,
+   "end": 27.2,
+   "energy": 1,
+   "type": "line"
+  },
+  {
+   "id": "S04",
+   "start": 27.2,
+   "end": 51.63,
+   "energy": 2,
+   "type": "study"
+  },
+  {
+   "id": "S05",
+   "start": 51.63,
+   "end": 61.67,
+   "energy": 2,
+   "type": "before"
+  },
+  {
+   "id": "S06",
+   "start": 61.67,
+   "end": 67.03,
+   "energy": 3,
+   "type": "turn"
+  },
+  {
+   "id": "S07",
+   "start": 67.03,
+   "end": 76.57,
+   "energy": 3,
+   "type": "screen"
+  },
+  {
+   "id": "S08",
+   "start": 76.57,
+   "end": 90.3,
+   "energy": 3,
+   "type": "tree"
+  },
+  {
+   "id": "S09",
+   "start": 90.3,
+   "end": 96.57,
+   "energy": 4,
+   "type": "screen"
+  },
+  {
+   "id": "S10",
+   "start": 96.57,
+   "end": 108.87,
+   "energy": 4,
+   "type": "screen"
+  },
+  {
+   "id": "S11",
+   "start": 108.87,
+   "end": 121.53,
+   "energy": 4,
+   "type": "screen"
+  },
+  {
+   "id": "S12",
+   "start": 121.53,
+   "end": 135.97,
+   "energy": 3,
+   "type": "split"
+  },
+  {
+   "id": "S13",
+   "start": 135.97,
+   "end": 149.37,
+   "energy": 3,
+   "type": "phone"
+  },
+  {
+   "id": "S14",
+   "start": 149.37,
+   "end": 162.73,
+   "energy": 3,
+   "type": "screen"
+  },
+  {
+   "id": "S15",
+   "start": 162.73,
+   "end": 181.17,
+   "energy": 4,
+   "type": "proof1"
+  },
+  {
+   "id": "S16",
+   "start": 181.17,
+   "end": 210.3,
+   "energy": 4,
+   "type": "proof2"
+  },
+  {
+   "id": "S17",
+   "start": 210.3,
+   "end": 233.5,
+   "energy": 3,
+   "type": "hood"
+  },
+  {
+   "id": "S18",
+   "start": 233.5,
+   "end": 251.47,
+   "energy": 5,
+   "type": "recap"
+  },
+  {
+   "id": "S19",
+   "start": 251.47,
+   "end": 264.5,
+   "energy": 3,
+   "type": "close"
+  }
+ ],
+ "hits": [
+  {
+   "t": 61.67,
+   "what": "turn: the story moves into Jira, key change to F major"
+  },
+  {
+   "t": 87.44,
+   "what": "the stick jams on PEANUT, music drops out until the hold"
+  },
+  {
+   "t": 90.3,
+   "what": "the real hold, music returns"
+  },
+  {
+   "t": 179.5,
+   "what": "biggest reveal: 176 of 191"
+  },
+  {
+   "t": 233.5,
+   "what": "recap starts, double time"
+  },
+  {
+   "t": 256.57,
+   "what": "end card, final chord"
+  }
+ ]
+}
