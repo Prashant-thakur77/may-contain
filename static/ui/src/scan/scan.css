@@ -282,7 +282,10 @@
 }
 .mc-scan-details summary {
   cursor: pointer;
-  min-height: 32px;
+  /* a 44 px tap target on phones */
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 0;
 }
 .mc-scan-meta {
   color: var(--ds-text-subtlest, #626f86);

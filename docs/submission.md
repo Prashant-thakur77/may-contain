@@ -119,6 +119,13 @@ labels, <!-- n:mc_missed_soy -->33<!-- /n --> of them soy from refined soybean o
 on Declare refined oils raises recall to <!-- n:ro_recall -->99.2%<!-- /n --> and extra flags to
 <!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. The app shows both and leaves the choice to the user.
 
+The packet check was run on <!-- n:photo_n -->45<!-- /n --> public photos of real ingredient panels and
+compared with the ingredient text typed for each product. It gave a verdict on
+<!-- n:photo_verdicts -->16<!-- /n --> and refused <!-- n:photo_grey -->29<!-- /n --> as too poor to read;
+<!-- n:photo_same -->10 of 16<!-- /n --> verdicts listed exactly the typed allergens. <!-- n:photo_unsafe -->3<!-- /n -->
+verdicts missed an allergen: on <!-- n:photo_unsafe_ref -->2<!-- /n --> the photo was read right and the reference
+was wrong, and <!-- n:photo_unsafe_ocr -->1<!-- /n --> came from OCR losing half of a blurred panel.
+
 Two studies sit behind the design. We read all <!-- n:rs_records -->6,416<!-- /n --> FDA food recall records whose
 reason says "undeclared": of <!-- n:rs_events -->2,160<!-- /n --> allergen recall events, only
 <!-- n:rs_stated -->287<!-- /n --> say why. Of those, <!-- n:rs_covered -->281<!-- /n --> name a kind of failure one of
@@ -144,7 +151,7 @@ evaluation could count invented fields, and the answer was zero.
 ## What's next
 
 Reading supplier portal attachments directly, linking the label update to the artwork file, and measuring
-packet check on real phones and real packets. A scheduled reminder for overdue supplier statements, checking
+the packet check's camera flow on real phones. A scheduled reminder for overdue supplier statements, checking
 supplier replies as they arrive instead of on a button, and writing imported data to Assets.
 
 ## Testing instructions

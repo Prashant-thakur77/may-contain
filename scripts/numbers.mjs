@@ -64,11 +64,24 @@ if (e6) {
   const o = e6.summary.overall;
   const f = e6.summary.by_condition.flat;
   Object.assign(V, {
-    packet_kind: e6.kind === 'real' ? 'photos of real packets' : 'synthetic renders (real photos pending)',
+    packet_kind: e6.kind === 'real' ? 'photos of real packets' : 'synthetic renders of the demo packets',
     packet_images: String(o.photos),
     packet_unsafe: String(o.verdict_app_flow.unsafe_different),
     packet_flat_same: `${f.verdict_app_flow.same} of ${f.photos}`,
     packet_grey: String(o.verdict_app_flow.grey_no_verdict),
+  });
+}
+const e8 = j('eval/results/eval8_real_photos.json')?.summary;
+if (e8) {
+  Object.assign(V, {
+    photo_n: String(e8.photos),
+    photo_verdicts: String(e8.verdict_shown),
+    photo_grey: String(e8.grey_no_verdict),
+    photo_same: `${e8.shown_exact_match} of ${e8.verdict_shown}`,
+    photo_unsafe: String(e8.shown_with_missed_allergen),
+    photo_unsafe_ref: String(e8.shown_with_missed_allergen_reference_errors),
+    photo_unsafe_ocr: String(e8.shown_with_missed_allergen_excluding_reference_errors),
+    photo_extra: String(e8.shown_with_extra_allergen),
   });
 }
 const soak = j('eval/results/soak.json');
