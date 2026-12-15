@@ -2,6 +2,7 @@
 // step to KVS (polled) and Realtime. Every created id is recorded in the demo manifest first.
 import { analyze } from '@may-contain/rules';
 import { SUPPLIERS, INGREDIENTS, PRODUCTS, printedIngredients, type DemoProduct } from '../shared/catalog';
+import { REGISTER_SEEDS, seededContains, seededIngredient, seededPal, seededPrinted, statementSeeds } from '../shared/demoSeeds';
 import type { DemoState, DemoStepState } from '../shared/types';
 import * as repo from '../db/repo';
 import { migrate } from '../db/sql';
@@ -94,11 +95,15 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await p.set('suppliers', 'done');
     current = 'ingredients';
     await p.set('ingredients', 'doing');
-    for (const i of INGREDIENTS) {
+    for (const raw of INGREDIENTS) {
+      const i = seededIngredient(raw);
       const r = rulesJson(i.label);
       await repo.upsertIngredient({ id: i.id, supplier_id: i.supplierId, name: i.name, item_code: i.itemCode, label_text: i.label, statement: i.statement, allergens_json: r.allergens, unknowns_json: r.unknowns, assets_id: assetIds?.[i.id] });
     }
-    await p.set('ingredients', 'done');
+    // Statement dates for the supplier statement register: one overdue, one due soon, one undated
+    const today = new Date().toISOString().slice(0, 10);
+    for (const st of statementSeeds(today)) await repo.upsertStatementDates({ ingredient_id: st.ingredientId, statement_date: st.statementDate, review_by: st.reviewBy, updated_by: ownerAccountId });
+    await p.set('ingredients', 'done', 'With statement dates: one overdue for review');
     current = 'recipes';
     await p.set('recipes', 'doing');
     for (const pr of PRODUCTS) {
@@ -112,9 +117,11 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await p.set('labels', 'doing');
     for (const pr of PRODUCTS) {
       const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
-      await repo.upsertLabel({ id: lid, product_id: pr.id, version: pr.labelVersion, ingredients_text: printedIngredients(pr), contains_line: pr.contains, pal_line: pr.pal ?? '', owner_account: pr.ownerIsUser ? ownerAccountId : null, status: 'current', issue_key: null, assets_id: assetIds?.[lid] });
+      await repo.upsertLabel({ id: lid, product_id: pr.id, version: pr.labelVersion, ingredients_text: seededPrinted(pr), contains_line: seededContains(pr), pal_line: seededPal(pr), owner_account: pr.ownerIsUser ? ownerAccountId : null, status: 'current', issue_key: null, assets_id: assetIds?.[lid] });
     }
-    await p.set('labels', 'done');
+    // The register of precautionary-line reasons and claims (one reason recorded, one claim to check)
+    for (const r of REGISTER_SEEDS) await repo.upsertLabelRegister({ product_id: r.productId, pal_reason: r.reason, pal_source: r.source, claims: r.claims, updated_by: ownerAccountId });
+    await p.set('labels', 'done', 'A few are out of step with the recipe, for the label check to find');
 
     // 4 Label print project, workflow and validator
     current = 'project';
@@ -246,7 +253,7 @@ async function buildAssets(m: DemoManifest): Promise<Record<string, string> | nu
     return (ids[local] = o.id);
   };
   for (const s of SUPPLIERS) await make('Supplier', s.id, { Name: s.name, Code: s.code, 'QA contact email': s.qaEmail, Country: s.country }, supA);
-  for (const i of INGREDIENTS) {
+  for (const i of INGREDIENTS.map(seededIngredient)) {
     const r = analyze(i.label);
     await make('Ingredient', i.id, { Name: `${i.name} (${i.itemCode})`, 'Supplier item code': i.itemCode, Supplier: ids[i.supplierId], 'Ingredient statement': i.statement, Allergens: r.allergens.join(', '), 'Unknown parts': r.unknowns.map((u) => u.term).join(', ') }, ingA);
   }
@@ -255,7 +262,7 @@ async function buildAssets(m: DemoManifest): Promise<Record<string, string> | nu
     await make('Recipe', rid, { Name: `${pr.name} recipe`, Version: String(pr.labelVersion), Lines: JSON.stringify(pr.recipe.map((ing, ord) => ({ ingredient: ids[ing], order: ord + 1 }))) }, recA);
     await make('Product', pr.id, { Name: pr.name, GTIN: pr.gtin, 'Product line': pr.line, Recipe: ids[rid], Markets: 'US' }, prdA);
     const lid = `lbl-${pr.id.slice(4)}-v${pr.labelVersion}`;
-    await make('Label version', lid, { Name: `${pr.name} v${pr.labelVersion}`, Product: ids[pr.id], Version: String(pr.labelVersion), 'Printed ingredient list': printedIngredients(pr), 'Printed Contains line': pr.contains, Status: 'current' }, lblA);
+    await make('Label version', lid, { Name: `${pr.name} v${pr.labelVersion}`, Product: ids[pr.id], Version: String(pr.labelVersion), 'Printed ingredient list': seededPrinted(pr), 'Printed Contains line': seededContains(pr), Status: 'current' }, lblA);
   }
   await saveManifest(m);
   return ids;

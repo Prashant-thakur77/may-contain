@@ -20,6 +20,18 @@ import type {
   StartView,
   Synonym,
 } from '@shared/types';
+import type {
+  AuditView,
+  ImportKind,
+  ImportPreview,
+  ImportResult,
+  LabelCheckView,
+  MatrixView,
+  PalRegisterView,
+  QuestionnaireView,
+  StatementView,
+  WhatIfView,
+} from '@shared/registerTypes';
 import { isForge } from './env';
 
 export class ApiError extends Error {
@@ -108,6 +120,34 @@ export const addSynonym = (allergen: string, term: string) => call<Synonym>('add
 export const removeSynonym = (id: string) => call<unknown>('removeSynonym', { id });
 export const runSelfTests = () => call<SelfTest>('runSelfTests');
 
+// Label check and PAL register
+export const getLabelCheck = () => call<LabelCheckView>('getLabelCheck');
+export const openLabelFix = (productId: string) => call<{ issueKey: string; url: string; existing: boolean }>('openLabelFix', { productId });
+export const completeLabelFix = (issueKey: string) => call<unknown>('completeLabelFix', { issueKey });
+export const getPalRegister = () => call<PalRegisterView>('getPalRegister');
+export const savePalEntry = (p: { productId: string; reason: string; source: string; claims: string }) => call<PalRegisterView>('savePalEntry', p);
+
+// Allergen matrix and questionnaire
+export const getMatrix = (p: { line?: string; supplier?: string } = {}) => call<MatrixView>('getMatrix', p);
+export const getQuestionnaire = (productId: string) => call<QuestionnaireView>('getQuestionnaire', { productId });
+
+// Audit evidence
+export const getAudit = (from: string, to: string) => call<AuditView>('getAudit', { from, to });
+
+// What-if
+export const whatIf = (p: { ingredientId: string; statement: string; printedName?: string }) => call<WhatIfView>('whatIf', p);
+
+// Supplier statements
+export const getStatements = () => call<StatementView>('getStatements');
+export const saveStatementDates = (p: { ingredientId: string; statementDate: string; reviewBy: string }) => call<StatementView>('saveStatementDates', p);
+export const requestReconfirmation = (ingredientId: string) => call<{ requestKey: string; url: string }>('requestReconfirmation', { ingredientId });
+export const checkReconfirmationReply = (p: { ingredientId: string; text?: string }) => call<{ requestKey: string; changeId: string; source: string }>('checkReconfirmationReply', p);
+export const markReconfirmed = (p: { ingredientId: string; months?: number }) => call<StatementView>('markReconfirmed', p);
+
+// Import
+export const previewImport = (kind: ImportKind, csv: string) => call<ImportPreview>('previewImport', { kind, csv });
+export const runImport = (kind: ImportKind, csv: string) => call<ImportResult>('runImport', { kind, csv });
+
 export const api = {
   getStart,
   buildDemo,
@@ -137,4 +177,20 @@ export const api = {
   addSynonym,
   removeSynonym,
   runSelfTests,
+  getLabelCheck,
+  openLabelFix,
+  completeLabelFix,
+  getPalRegister,
+  savePalEntry,
+  getMatrix,
+  getQuestionnaire,
+  getAudit,
+  whatIf,
+  getStatements,
+  saveStatementDates,
+  requestReconfirmation,
+  checkReconfirmationReply,
+  markReconfirmed,
+  previewImport,
+  runImport,
 };

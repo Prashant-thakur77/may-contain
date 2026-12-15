@@ -20,6 +20,7 @@ import { SAMPLE_NOTES } from '../shared/catalog';
 import { RESULTS } from './results';
 import { selfTests } from './selftest';
 import type { Settings } from '../shared/types';
+import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry } from '../registers/labelCheck';
 
 const resolver = new Resolver();
 
@@ -284,5 +285,13 @@ define('removeSynonym', async (p, ctx) => {
 });
 define('runSelfTests', async (_p, ctx) => selfTests(ctx.accountId));
 define('checkText', async (p) => analyze(String(p.text ?? ''), { market: (await getSettings()).market }));
+
+// ---------- label check and PAL register ----------
+
+define('getLabelCheck', async (_p, ctx) => getLabelCheck(ctx.accountId));
+define('openLabelFix', async (p, ctx) => openLabelFix(ctx.accountId, String(p.productId ?? '')));
+define('completeLabelFix', async (p, ctx) => completeLabelFix(ctx.accountId, issueKeyOrThrow(p.issueKey)));
+define('getPalRegister', async () => getPalRegister());
+define('savePalEntry', async (p, ctx) => savePalEntry(ctx.accountId, p));
 
 export const handler = resolver.getDefinitions();

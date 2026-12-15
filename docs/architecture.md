@@ -47,7 +47,7 @@ flowchart TD
 | `jira:issuePanel` | `mc-answer` | Answer panel on a print job: the question, evidence card, three answers, history, QR to the packet check | resource `ui`, function `resolver` |
 | `jira:issuePanel` | `mc-change` | Supplier change panel on a request: note with quote highlights, fields, dropped fields, diff, impact, stage timeline, Fix / Confirm / Retry | `ui`, `resolver` |
 | `jira:issueContext` | `mc-glance` | One-line status ("Allergen hold: Peanut · ask …") and a "Check packet" link; the surface the Jira mobile app shows | `ui`, `resolver` |
-| `jira:globalPage` | `mc-app` | Routes `start`, `holds`, `scan`, `results` (`layout: blank`, own header and tabs in `AppShell.tsx`) | `ui`, `resolver` |
+| `jira:globalPage` | `mc-app` | Routes `start`, `holds`, `labels`, `scan`, `results` (`layout: blank`, own header and tabs in `AppShell.tsx`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-setup` | Settings: market, refined oils, escalation time, backup owners, trusted domains, synonyms, self-test (`useAsConfig`) | `ui`, `resolver` |
 | `jira:adminPage` | `mc-start` | "Get started" page: renders the Start view (`useAsGetStarted`) | `ui`, `resolver` |
 | `jira:workflowValidator` | `mc-print-gate` | Expression validator on "Send to print": passes when `maycontain.hold` is missing or `open == 0`, otherwise returns the property's `message` | expression only, no function |
@@ -60,7 +60,7 @@ flowchart TD
 | `scheduledTrigger` | `mc-sync` | Hourly: apply migrations, copy Assets ingredient statements into SQL | `syncAssets`, 900 s |
 | `webtrigger` | `mc-dev` | **Development only** (see below) | `devTools` |
 | `llm` | `mc-llm` | Model access for stage 3 | used by `src/llm/extract.ts` |
-| `sql` | `main` | Forge SQL (mysql engine), 14 migrations in `src/db/schema.ts` | |
+| `sql` | `main` | Forge SQL (mysql engine), 17 migrations in `src/db/schema.ts` | |
 | `objectStore` | `photos` | Packet photos the user chose to save | `photoUploadUrls` resolver |
 | `jira:entityProperty` | `mc-hold-property` | Indexes `maycontain.hold.open` (`maycontainOpen`) and `.allergens` (`maycontainAllergen`) for JQL | |
 | `jira:customField` | `mc-field-hold`, `mc-field-label-version` | Read-only "Allergen hold" and "Label version" fields, set by the app | `src/jira/fields.ts` |
@@ -175,6 +175,22 @@ comment, a notification and a reassignment follow.
 The impact walk always reads the SQL copy. Assets is written by the demo build so the data is visible as
 Assets objects; the hourly sync copies only the "Ingredient statement" attribute back into
 `ingredient.statement`, which the pipeline does not use for allergen decisions (it uses `label_text`).
+
+## Coordinator registers
+
+The global page also carries the coordinator's standing checks. They read the same master data as the
+pipeline and decide nothing themselves: every allergen decision is a call into `packages/rules`.
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| `checkLabel`, `parseClaims` | `packages/rules/src/claims.ts` | One label against a recipe: missing allergens, allergens only in "may contain" (FDA Q&A D.14), allergens declared but not in the recipe, vague ingredients, precautionary lines that name no allergen or have no recorded reason, free-from claims contradicted by the recipe or by "may contain", gluten-free claims with a gluten source (21 CFR 101.91 / Regulation (EU) 828/2014, below 20 ppm). Each finding has a rule id and a citation |
+| Pure register functions | `src/shared/registers.ts` | `labelCheck`, `palRegister` and CSV builders over `SiteData` (`src/shared/registerTypes.ts`). The same code runs in the resolvers and in the UI's mock backend |
+| Loader | `src/registers/data.ts` | Reads `SiteData` from Forge SQL in one go |
+| Label check resolvers | `src/registers/labelCheck.ts` | `getLabelCheck`, `openLabelFix` (a Label update work item in the Label print project with the findings and the Contains line from today's recipe), `completeLabelFix` (the new label version becomes current; a precautionary line that names a recipe allergen is dropped), `getPalRegister`, `savePalEntry` (each change is also an `audit` row). The `avi:jira:updated:issue` trigger completes a label-check Label update moved to Done |
+| Tables | `src/db/schema.ts` v015-v017 | `label_register` (precautionary-line reason, cross-contact source and claims per product), `statement_review` (supplier statement dates and reconfirmation requests), `label_fix` (Label updates opened from the label check) |
+
+Writes (Label update, register entries) need a Jira admin or someone who can browse the Label print
+project. Issue keys shown on these pages are filtered by the caller's Browse permission.
 
 ## Sync and async paths
 

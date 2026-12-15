@@ -9,10 +9,12 @@ import { StartView } from './StartView';
 import { HoldsPage } from './HoldsPage';
 import { ResultsPage } from './ResultsPage';
 import { ScanRoute } from './ScanRoute';
+import { LabelCheckPage } from './LabelCheckPage';
 
 const TABS = [
   { path: '/', label: 'Start' },
   { path: '/holds', label: 'Labels on hold' },
+  { path: '/labels', label: 'Label check' },
   { path: '/scan', label: 'Scan a packet' },
   { path: '/results', label: 'Results' },
 ];
@@ -52,6 +54,7 @@ export function AppShell({ history }: { history: AppHistory }) {
   if (path === '/holds') page = <HoldsPage />;
   else if (path === '/scan') page = <ScanRoute gtin={q.get('gtin') ?? undefined} job={q.get('job') ?? undefined} />;
   else if (path === '/results') page = <ResultsPage />;
+  else if (path === '/labels') page = <LabelCheckPage nav={nav} />;
   else page = <StartView nav={nav} />;
 
   return (

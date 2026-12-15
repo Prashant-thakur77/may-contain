@@ -42,6 +42,27 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
     },
   },
   {
+    name: 'label-check',
+    url: '?mock=mc-app&route=/labels&seed=ready',
+    ready: '[data-testid=run-label-check]',
+    prepare: async (p) => {
+      await p.getByTestId('run-label-check').click();
+      await p.locator('[data-testid=check-row]').first().waitFor();
+      await p.locator('[data-testid=pal-row]').first().waitFor();
+    },
+  },
+  {
+    name: 'label-check-pal-edit',
+    url: '?mock=mc-app&route=/labels&seed=ready',
+    ready: '[data-testid=run-label-check]',
+    prepare: async (p) => {
+      await p.getByTestId('run-label-check').click();
+      await p.getByRole('button', { name: 'Record reason for Maple Pecan Bars' }).click();
+      await p.getByLabel('Why the precautionary line is there').waitFor();
+    },
+  },
+  { name: 'label-check-empty', url: '?mock=mc-app&route=/labels&seed=none', ready: '[data-testid=run-label-check]', prepare: async (p) => { await p.getByTestId('run-label-check').click(); await p.getByTestId('check-empty').waitFor(); } },
+  {
     name: 'settings',
     url: '?mock=mc-setup&seed=ready',
     ready: '[data-testid=settings-page]',

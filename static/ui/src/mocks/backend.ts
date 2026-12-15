@@ -27,6 +27,7 @@ import type {
 import { mockUrl, params, type Surface } from '../env';
 import { CITE, DECLARED_BY, ING_ALLERGENS, SAMPLE_SPECS, allergenLabel, impactFor, mentions, readFreeText, spanOf, type ChangeSpec } from './scenario';
 import { mockResults, mockRerun } from './results';
+import { registerHandlers, resetRegisters } from './registers';
 
 export const YOU: Person = { accountId: '557058:mock-you', displayName: 'Jordan Reyes' };
 const DANA: Person = { accountId: '557058:dana', displayName: 'Dana Whitfield' };
@@ -161,6 +162,7 @@ function save() {
 /** Reset the mock world (tests and the ?seed= param use this). */
 export function resetMock(seed: string = 'none') {
   state = freshState();
+  resetRegisters();
   applySeed(seed);
   save();
 }
@@ -986,6 +988,28 @@ const handlers: Record<string, Handler> = {
     };
   },
 };
+
+Object.assign(
+  handlers,
+  registerHandlers({
+    ready: () => S().demoStatus === 'ready',
+    you: () => YOU,
+    jobs: () => S().jobs,
+    holds: () => S().holds,
+    answers: () => S().answers,
+    changes: () => S().changes,
+    changePanel: (key) => changePanel(key),
+    sendNote: (text, supplier) => {
+      const c = newChange(text, readFreeText(text, supplier));
+      save();
+      scheduleAdvance(mockConfig.processMs);
+      return { requestKey: c.key, changeId: c.id };
+    },
+    fail: (code, message) => {
+      throw new MockError(code, message);
+    },
+  }),
+);
 
 export async function mockInvoke(name: string, payload: Record<string, unknown> = {}): Promise<Result<unknown>> {
   if (mockConfig.latency) await delay(mockConfig.latency);

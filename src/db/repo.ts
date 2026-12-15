@@ -322,9 +322,106 @@ export async function removeSynonym(id: string) {
   await exec('UPDATE synonym SET removed = 1 WHERE id = ?', [id]);
 }
 
+// ---------- registers: label register, statement review, label fixes ----------
+
+export async function allRecipeLines() {
+  return query<{ recipe_id: string; ingredient_id: string; ord: number }>('SELECT recipe_id, ingredient_id, ord FROM recipe_line ORDER BY recipe_id, ord');
+}
+
+export interface LabelRegisterRow {
+  product_id: string;
+  pal_reason: string | null;
+  pal_source: string | null;
+  claims: string | null;
+  updated_by: string | null;
+  updated_at: string | null;
+}
+
+export async function labelRegister(): Promise<LabelRegisterRow[]> {
+  return query<LabelRegisterRow>('SELECT * FROM label_register');
+}
+
+export async function upsertLabelRegister(r: { product_id: string; pal_reason: string; pal_source: string; claims: string; updated_by: string }) {
+  await exec('INSERT INTO label_register (product_id, pal_reason, pal_source, claims, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE pal_reason = VALUES(pal_reason), pal_source = VALUES(pal_source), claims = VALUES(claims), updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)', [r.product_id, r.pal_reason, r.pal_source, r.claims, r.updated_by, toSqlDate()]);
+}
+
+export interface StatementReviewRow {
+  ingredient_id: string;
+  statement_date: string | null;
+  review_by: string | null;
+  request_key: string | null;
+  requested_at: string | null;
+  reconfirmed_at: string | null;
+  updated_by: string | null;
+}
+
+export async function statementReviews(): Promise<StatementReviewRow[]> {
+  return query<StatementReviewRow>('SELECT * FROM statement_review');
+}
+
+export async function statementReview(ingredientId: string): Promise<StatementReviewRow | null> {
+  return (await query<StatementReviewRow>('SELECT * FROM statement_review WHERE ingredient_id = ?', [ingredientId]))[0] ?? null;
+}
+
+export async function statementByRequest(requestKey: string): Promise<StatementReviewRow | null> {
+  return (await query<StatementReviewRow>('SELECT * FROM statement_review WHERE request_key = ?', [requestKey]))[0] ?? null;
+}
+
+export async function upsertStatementDates(r: { ingredient_id: string; statement_date: string | null; review_by: string | null; updated_by: string; reconfirmed?: boolean }) {
+  await exec(
+    'INSERT INTO statement_review (ingredient_id, statement_date, review_by, updated_by, reconfirmed_at) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE statement_date = VALUES(statement_date), review_by = VALUES(review_by), updated_by = VALUES(updated_by), reconfirmed_at = COALESCE(VALUES(reconfirmed_at), reconfirmed_at)',
+    [r.ingredient_id, r.statement_date, r.review_by, r.updated_by, r.reconfirmed ? toSqlDate() : null],
+  );
+}
+
+export async function setStatementRequest(ingredientId: string, requestKey: string, account: string) {
+  await exec('INSERT INTO statement_review (ingredient_id, request_key, requested_at, updated_by) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = VALUES(request_key), requested_at = VALUES(requested_at), updated_by = VALUES(updated_by)', [ingredientId, requestKey, toSqlDate(), account]);
+}
+
+export interface LabelFixRow {
+  id: string;
+  product_id: string;
+  label_version_id: string;
+  issue_key: string;
+  contains_line: string;
+  findings_json: string;
+  state: string;
+  created_by: string;
+  created_at: string;
+  done_at: string | null;
+}
+
+export async function labelFixes(): Promise<LabelFixRow[]> {
+  return query<LabelFixRow>('SELECT * FROM label_fix ORDER BY created_at DESC');
+}
+
+export async function labelFixByIssue(issueKey: string): Promise<LabelFixRow | null> {
+  return (await query<LabelFixRow>('SELECT * FROM label_fix WHERE issue_key = ?', [issueKey]))[0] ?? null;
+}
+
+export async function insertLabelFix(f: { product_id: string; label_version_id: string; issue_key: string; contains_line: string; findings_json: string; created_by: string }) {
+  const id = newId('lf');
+  await exec("INSERT INTO label_fix (id, product_id, label_version_id, issue_key, contains_line, findings_json, state, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?)", [id, f.product_id, f.label_version_id, f.issue_key, f.contains_line, f.findings_json, f.created_by, toSqlDate()]);
+  return id;
+}
+
+export async function setLabelFixDone(id: string) {
+  await exec("UPDATE label_fix SET state = 'done', done_at = ? WHERE id = ?", [toSqlDate(), id]);
+}
+
+// ---------- audit evidence ----------
+
+export async function changesBetween(from: string, to: string): Promise<ChangeRow[]> {
+  return query<ChangeRow>('SELECT * FROM supplier_change WHERE created_at >= ? AND created_at < ? ORDER BY created_at LIMIT 500', [from, to]);
+}
+
+export async function auditBetween(from: string, to: string) {
+  return query<{ id: string; kind: string; account: string; payload_json: string; created_at: string }>('SELECT * FROM audit WHERE created_at >= ? AND created_at < ? ORDER BY created_at LIMIT 1000', [from, to]);
+}
+
 // ---------- demo removal ----------
 
-export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check'];
+export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix'];
 
 /** Remove demo master data and its derived rows. The audit trail (answer, change_event, audit) is kept. */
 export async function clearDemoTables() {

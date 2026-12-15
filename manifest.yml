@@ -47,6 +47,8 @@ modules:
           route: start
         - title: Labels on hold
           route: holds
+        - title: Label check
+          route: labels
         - title: Scan a packet
           route: scan
         - title: Results

@@ -1,7 +1,7 @@
 // Built from data/*.yaml by scripts/gen-table.mjs. Edit the YAML, then run `npm run gen`.
 import type { RuleTable } from '../types.js';
 
-export const RULES_VERSION = '78cad951';
+export const RULES_VERSION = '428e90cc';
 
 export const TABLE: RuleTable = {
  "sources": {
@@ -68,6 +68,14 @@ export const TABLE: RuleTable = {
   "auk_lupin": {
    "label": "Anaphylaxis UK: Lupin allergy factsheet",
    "url": "https://anaphylaxis.org.uk/fact-sheet/lupin-allergy"
+  },
+  "fda_gluten_free": {
+   "label": "FDA: Gluten-free labeling of foods (21 CFR 101.91, below 20 ppm gluten)",
+   "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-F/section-101.91"
+  },
+  "eu_gluten_free": {
+   "label": "Commission Implementing Regulation (EU) No 828/2014 (gluten-free: 20 mg/kg)",
+   "url": "https://eur-lex.europa.eu/eli/reg_impl/2014/828/oj"
   }
  },
  "markets": {

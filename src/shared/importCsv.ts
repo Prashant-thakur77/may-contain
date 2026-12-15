@@ -1,0 +1,289 @@
+// CSV import of a food maker's own master data: ingredients (with supplier statements), products, recipes
+// and current labels. Everything is validated row by row before anything is written; the writes go to the
+// same Forge SQL tables the demo builder fills. Pure: parsing and validation only.
+import type { ImportKind, ImportPreview, ImportRowError, SiteData } from './registerTypes';
+
+export interface TemplateColumn {
+  name: string;
+  required: boolean;
+  help: string;
+}
+
+export interface ImportTemplate {
+  kind: ImportKind;
+  title: string;
+  purpose: string;
+  columns: TemplateColumn[];
+  sample: string;
+}
+
+export const IMPORT_ORDER: ImportKind[] = ['ingredients', 'products', 'recipes', 'labels'];
+
+export const TEMPLATES: Record<ImportKind, ImportTemplate> = {
+  ingredients: {
+    kind: 'ingredients',
+    title: 'Ingredients and supplier statements',
+    purpose: 'One row per supplier item. The rules read "ingredient_statement" exactly as it is printed in your ingredient list, sub-ingredients in brackets.',
+    columns: [
+      { name: 'item_code', required: true, help: "The supplier's item code, e.g. CAL-441. A code already in May Contain is updated." },
+      { name: 'name', required: true, help: 'Your name for the item, e.g. Roasted soy nuts.' },
+      { name: 'supplier', required: true, help: 'Supplier name. A new name adds a supplier.' },
+      { name: 'ingredient_statement', required: true, help: 'As printed: ROASTED SOY NUTS (SOYBEANS, SALT).' },
+      { name: 'supplier_statement', required: false, help: "The supplier's own breakdown from the spec sheet." },
+      { name: 'statement_date', required: false, help: 'Date of the supplier statement, YYYY-MM-DD.' },
+      { name: 'review_by', required: false, help: 'When to ask the supplier again, YYYY-MM-DD.' },
+    ],
+    sample:
+      'item_code,name,supplier,ingredient_statement,supplier_statement,statement_date,review_by\r\n' +
+      'NOR-100,Oat flour,Northfield Grain,OAT FLOUR,OAT FLOUR,2026-06-01,2027-06-01\r\n' +
+      'NOR-210,Seed mix,Northfield Grain,"SEED MIX (SUNFLOWER SEEDS, PUMPKIN SEEDS, SESAME SEEDS)","SUNFLOWER SEEDS, PUMPKIN SEEDS, SESAME SEEDS",2026-03-10,2027-03-10\r\n' +
+      'DRY-300,Skim milk powder,Dale Dairy,SKIM MILK POWDER,SKIMMED MILK POWDER,2025-11-20,2026-11-20\r\n',
+  },
+  products: {
+    kind: 'products',
+    title: 'Products',
+    purpose: 'One row per finished product. A GTIN already in May Contain is updated.',
+    columns: [
+      { name: 'gtin', required: true, help: 'Barcode number, 8 to 14 digits.' },
+      { name: 'name', required: true, help: 'Product name.' },
+      { name: 'line', required: true, help: 'Product line, e.g. Bars. Filters and backup owners use it.' },
+    ],
+    sample: 'gtin,name,line\r\n2004011009991,Seeded Oat Bars,Bars\r\n',
+  },
+  recipes: {
+    kind: 'recipes',
+    title: 'Recipes',
+    purpose: "One row per recipe line, in label order. A product's lines replace its current recipe. Products and items must already be in May Contain (import them first).",
+    columns: [
+      { name: 'gtin', required: true, help: 'The product.' },
+      { name: 'position', required: true, help: '1, 2, 3… in the order the label lists them.' },
+      { name: 'item_code', required: true, help: 'The supplier item at this position.' },
+    ],
+    sample: 'gtin,position,item_code\r\n2004011009991,1,NOR-100\r\n2004011009991,2,NOR-210\r\n2004011009991,3,DRY-300\r\n',
+  },
+  labels: {
+    kind: 'labels',
+    title: 'Current labels',
+    purpose: 'One row per product: the label version on the shelf now. It becomes the current version; an older current version is retired.',
+    columns: [
+      { name: 'gtin', required: true, help: 'The product.' },
+      { name: 'version', required: true, help: 'Label version number.' },
+      { name: 'printed_ingredients', required: true, help: 'The printed ingredient list.' },
+      { name: 'contains_line', required: false, help: 'The printed Contains statement, e.g. CONTAINS: MILK, SESAME.' },
+      { name: 'precautionary_line', required: false, help: 'The printed "may contain" statement, if any.' },
+      { name: 'pal_reason', required: false, help: 'Why the precautionary line is there (shared line, cross-contact source).' },
+      { name: 'pal_source', required: false, help: 'Where the cross-contact comes from, e.g. Line 2 (Maple Pecan Bars).' },
+      { name: 'claims', required: false, help: 'Printed claims, e.g. Gluten-free.' },
+    ],
+    sample:
+      'gtin,version,printed_ingredients,contains_line,precautionary_line,pal_reason,pal_source,claims\r\n' +
+      '2004011009991,1,"INGREDIENTS: OAT FLOUR, SEED MIX (SUNFLOWER SEEDS, PUMPKIN SEEDS, SESAME SEEDS), SKIM MILK POWDER.","CONTAINS: MILK.",,,,\r\n',
+  },
+};
+
+/** RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF. */
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  const s = text.replace(/^﻿/, '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i] as string;
+    if (quoted) {
+      if (c === '"') {
+        if (s[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else quoted = false;
+      } else cell += c;
+      continue;
+    }
+    if (c === '"' && cell === '') quoted = true;
+    else if (c === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && s[i + 1] === '\n') i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += c;
+  }
+  if (cell !== '' || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+}
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const validDate = (s: string) => DATE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+export const MAX_IMPORT_ROWS = 2000;
+
+export type ImportOp =
+  | { kind: 'supplier'; id: string; name: string; code: string }
+  | { kind: 'ingredient'; id: string; supplierId: string; name: string; itemCode: string; labelText: string; statement: string; statementDate: string | null; reviewBy: string | null; create: boolean }
+  | { kind: 'product'; id: string; name: string; gtin: string; line: string; recipeId: string; create: boolean }
+  | { kind: 'recipe'; productId: string; recipeId: string; productName: string; ingredientIds: string[] }
+  | { kind: 'label'; id: string; productId: string; version: number; ingredientsText: string; containsLine: string; palLine: string; palReason: string; palSource: string; claims: string; retire: string | null; create: boolean };
+
+export interface Validated {
+  preview: ImportPreview;
+  ops: ImportOp[];
+}
+
+/** Existing master data the import checks references against (ids by code and GTIN, current labels). */
+export interface ImportContext {
+  suppliers: { id: string; name: string }[];
+  ingredients: { id: string; itemCode: string }[];
+  products: { id: string; gtin: string; name: string; recipeId: string }[];
+  labels: { id: string; productId: string; version: number }[];
+}
+
+export function contextFrom(d: SiteData, recipeIds: Record<string, string> = {}): ImportContext {
+  return {
+    suppliers: d.suppliers.map((s) => ({ id: s.id, name: s.name })),
+    ingredients: d.ingredients.map((i) => ({ id: i.id, itemCode: i.itemCode })),
+    products: d.products.map((p) => ({ id: p.id, gtin: p.gtin, name: p.name, recipeId: recipeIds[p.id] ?? `rcp-${p.id.replace(/^prd-/, '')}` })),
+    labels: d.labels.map((l) => ({ id: l.id, productId: l.productId, version: l.version })),
+  };
+}
+
+export function validateImport(kind: ImportKind, text: string, ctx: ImportContext): Validated {
+  const t = TEMPLATES[kind];
+  const errors: ImportRowError[] = [];
+  const warnings: string[] = [];
+  const ops: ImportOp[] = [];
+  const table = parseCsv(text);
+  const header = (table[0] ?? []).map((h) => h.trim().toLowerCase());
+  const body = table.slice(1);
+  const preview = (valid: number, creates: number, updates: number): ImportPreview => ({
+    kind,
+    columns: header,
+    rows: body.length,
+    valid,
+    errors,
+    warnings,
+    creates,
+    updates,
+    sample: body.slice(0, 5).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? '']))),
+  });
+  if (!table.length) {
+    errors.push({ row: 0, message: 'The file is empty. Download the sample to see the columns.' });
+    return { preview: preview(0, 0, 0), ops };
+  }
+  for (const c of t.columns.filter((c) => c.required)) if (!header.includes(c.name)) errors.push({ row: 0, column: c.name, message: `Missing column "${c.name}".` });
+  const unknown = header.filter((h) => h && !t.columns.some((c) => c.name === h));
+  if (unknown.length) warnings.push(`Columns not in the template are ignored: ${unknown.join(', ')}.`);
+  if (body.length > MAX_IMPORT_ROWS) errors.push({ row: 0, message: `At most ${MAX_IMPORT_ROWS} rows per file; this one has ${body.length}.` });
+  if (errors.length) return { preview: preview(0, 0, 0), ops };
+  if (!body.length) {
+    errors.push({ row: 0, message: 'There are no data rows under the header.' });
+    return { preview: preview(0, 0, 0), ops };
+  }
+
+  const get = (r: string[], name: string) => (r[header.indexOf(name)] ?? '').trim();
+  const rowErrors = (n: number, list: [string, string][]) => {
+    for (const [column, message] of list) errors.push({ row: n, column, message });
+    return list.length === 0;
+  };
+  const required = (r: string[]) => t.columns.filter((c) => c.required && !get(r, c.name)).map((c) => [c.name, `"${c.name}" is required.`] as [string, string]);
+  const codes = new Map(ctx.ingredients.map((i) => [i.itemCode.toUpperCase(), i.id]));
+  const gtins = new Map(ctx.products.map((p) => [p.gtin, p]));
+  let creates = 0;
+  let updates = 0;
+  let valid = 0;
+
+  if (kind === 'ingredients') {
+    const seen = new Set<string>();
+    const sup = new Map(ctx.suppliers.map((s) => [s.name.toLowerCase(), s.id]));
+    body.forEach((r, i) => {
+      const n = i + 1;
+      const e = required(r);
+      const code = get(r, 'item_code').toUpperCase();
+      if (code && seen.has(code)) e.push(['item_code', `${code} appears twice in this file.`]);
+      if (code.length > 64) e.push(['item_code', 'At most 64 characters.']);
+      for (const d of ['statement_date', 'review_by']) if (get(r, d) && !validDate(get(r, d))) e.push([d, `"${get(r, d)}" is not a date in the form YYYY-MM-DD.`]);
+      if (get(r, 'ingredient_statement').length > 4000) e.push(['ingredient_statement', 'At most 4,000 characters.']);
+      if (get(r, 'statement_date') && get(r, 'review_by') && validDate(get(r, 'statement_date')) && validDate(get(r, 'review_by')) && get(r, 'review_by') < get(r, 'statement_date')) e.push(['review_by', 'The review date is before the statement date.']);
+      seen.add(code);
+      if (!rowErrors(n, e)) return;
+      valid++;
+      const sname = get(r, 'supplier');
+      let supplierId = sup.get(sname.toLowerCase());
+      if (!supplierId) {
+        supplierId = `sup-imp-${slug(sname)}`;
+        sup.set(sname.toLowerCase(), supplierId);
+        ops.push({ kind: 'supplier', id: supplierId, name: sname, code: slug(sname).slice(0, 8).toUpperCase() });
+      }
+      const existing = codes.get(code);
+      if (existing) updates++;
+      else creates++;
+      ops.push({ kind: 'ingredient', id: existing ?? `ing-imp-${slug(code)}`, supplierId, name: get(r, 'name'), itemCode: code, labelText: get(r, 'ingredient_statement').toUpperCase(), statement: get(r, 'supplier_statement') || get(r, 'ingredient_statement'), statementDate: get(r, 'statement_date') || null, reviewBy: get(r, 'review_by') || null, create: !existing });
+    });
+  } else if (kind === 'products') {
+    const seen = new Set<string>();
+    body.forEach((r, i) => {
+      const n = i + 1;
+      const e = required(r);
+      const gtin = get(r, 'gtin');
+      if (gtin && !/^\d{8,14}$/.test(gtin)) e.push(['gtin', `"${gtin}" is not 8 to 14 digits.`]);
+      if (gtin && seen.has(gtin)) e.push(['gtin', `${gtin} appears twice in this file.`]);
+      seen.add(gtin);
+      if (!rowErrors(n, e)) return;
+      valid++;
+      const ex = gtins.get(gtin);
+      if (ex) updates++;
+      else creates++;
+      ops.push({ kind: 'product', id: ex?.id ?? `prd-imp-${gtin}`, name: get(r, 'name'), gtin, line: get(r, 'line'), recipeId: ex?.recipeId ?? `rcp-imp-${gtin}`, create: !ex });
+    });
+  } else if (kind === 'recipes') {
+    const lines = new Map<string, { pos: number; id: string; n: number }[]>();
+    body.forEach((r, i) => {
+      const n = i + 1;
+      const e = required(r);
+      const gtin = get(r, 'gtin');
+      const pos = Number(get(r, 'position'));
+      const code = get(r, 'item_code').toUpperCase();
+      if (gtin && !gtins.has(gtin)) e.push(['gtin', `No product with GTIN ${gtin}. Import products first.`]);
+      if (get(r, 'position') && (!Number.isInteger(pos) || pos < 1)) e.push(['position', 'Use a whole number from 1.']);
+      if (code && !codes.has(code)) e.push(['item_code', `No ingredient with item code ${code}. Import ingredients first.`]);
+      const list = lines.get(gtin) ?? [];
+      if (Number.isInteger(pos) && list.some((x) => x.pos === pos)) e.push(['position', `Position ${pos} is used twice for ${gtin}.`]);
+      if (!rowErrors(n, e)) return;
+      valid++;
+      list.push({ pos, id: codes.get(code)!, n });
+      lines.set(gtin, list);
+    });
+    for (const [gtin, list] of lines) {
+      const p = gtins.get(gtin)!;
+      updates++;
+      ops.push({ kind: 'recipe', productId: p.id, recipeId: p.recipeId, productName: p.name, ingredientIds: list.sort((a, b) => a.pos - b.pos).map((x) => x.id) });
+    }
+  } else {
+    const seen = new Set<string>();
+    body.forEach((r, i) => {
+      const n = i + 1;
+      const e = required(r);
+      const gtin = get(r, 'gtin');
+      const version = Number(get(r, 'version'));
+      const p = gtins.get(gtin);
+      if (gtin && !p) e.push(['gtin', `No product with GTIN ${gtin}. Import products first.`]);
+      if (get(r, 'version') && (!Number.isInteger(version) || version < 1)) e.push(['version', 'Use a whole number from 1.']);
+      if (gtin && seen.has(gtin)) e.push(['gtin', `${gtin} has two current labels in this file; keep one.`]);
+      seen.add(gtin);
+      for (const c of ['contains_line', 'precautionary_line', 'claims']) if (get(r, c).length > 500) e.push([c, 'At most 500 characters.']);
+      if (!rowErrors(n, e)) return;
+      valid++;
+      const current = ctx.labels.find((l) => l.productId === p!.id);
+      const id = `lbl-${p!.id.replace(/^prd-/, '')}-v${version}`;
+      if (current && current.id === id) updates++;
+      else creates++;
+      ops.push({ kind: 'label', id, productId: p!.id, version, ingredientsText: get(r, 'printed_ingredients'), containsLine: get(r, 'contains_line'), palLine: get(r, 'precautionary_line'), palReason: get(r, 'pal_reason'), palSource: get(r, 'pal_source'), claims: get(r, 'claims'), retire: current && current.id !== id ? current.id : null, create: !(current && current.id === id) });
+    });
+  }
+  return { preview: preview(valid, creates, updates), ops };
+}

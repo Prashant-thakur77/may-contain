@@ -5,6 +5,7 @@ import { changeQueue, cloudId } from './pipeline/process';
 import { completeLabelUpdate } from './answers';
 import { loadManifest } from './demo/manifest';
 import { supKey } from './demo/jiraSetup';
+import { completeLabelFix } from './registers/labelCheck';
 
 export async function handleIssueEvent(event: any, context: any) {
   const cid = String(context?.installContext ?? '').split('/').pop();
@@ -29,5 +30,8 @@ export async function handleIssueEvent(event: any, context: any) {
     for (const h of await repo.holdsByLabelUpdate(key)) {
       if (h.state === 'awaiting_label') await completeLabelUpdate(h.owner_account, h.id, { fromTrigger: true });
     }
+    // A Label update opened from the label check
+    const fix = await repo.labelFixByIssue(key).catch(() => null);
+    if (fix && fix.state !== 'done') await completeLabelFix(event.user?.accountId ?? null, key, { fromTrigger: true });
   }
 }

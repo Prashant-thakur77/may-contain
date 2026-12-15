@@ -29,6 +29,16 @@ export {
   type ProposedLabelFix,
   type LabelFixCheck,
 } from './label.js';
+export {
+  checkLabel,
+  parseClaims,
+  type Claims,
+  type LabelCheckInput,
+  type LabelCheckResult,
+  type LabelFinding,
+  type LabelFindingKind,
+  type Severity,
+} from './claims.js';
 export { scoreLabels, toLegacyIds, fromLegacyIds, type SiteLabel, type SiteScore } from './evaluate.js';
 export { scoreMetrics, type ScoreMetrics, type ScoredLabel, type Detector } from './score.js';
 export { pyRound } from './pyround.js';
