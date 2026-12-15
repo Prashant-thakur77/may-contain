@@ -258,8 +258,10 @@ const FEATURES = [
   // hero lines rise from a mask
   const lines = document.querySelectorAll<HTMLElement>('[data-hero-lines] > span');
   if (m && !m.reduce && lines.length) {
-    m.gsap.from(lines, { yPercent: 70, opacity: 0, duration: 0.9, ease: 'press', stagger: 0.08, delay: 0.1 });
-    m.gsap.from('.hero .lead, .hero .btn-row, .hero .fine', { y: 18, opacity: 0, duration: 0.7, ease: 'press', stagger: 0.06, delay: 0.45 });
+    m.gsap.from(lines, { yPercent: 70, opacity: 0, duration: 0.9, ease: 'press', stagger: 0.08, delay: 0.02 });
+    // the lead paints at once (it is the largest text on first paint); it only settles into place
+    m.gsap.from('.hero .lead', { y: 14, duration: 0.7, ease: 'press' });
+    m.gsap.from('.hero .btn-row, .hero .fine', { y: 18, opacity: 0, duration: 0.7, ease: 'press', stagger: 0.06, delay: 0.35 });
     m.gsap.from('.hero .play', { y: 30, opacity: 0, duration: 0.9, ease: 'press', delay: 0.3 });
   }
   // feature list: pick a feature to see its screen
