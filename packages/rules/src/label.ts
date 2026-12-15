@@ -1,3 +1,10 @@
+// Reading and writing what is printed on a label, apart from the ingredient list itself:
+//   - parseContainsLine / formatContainsLine: "Contains: wheat, milk, soy" to allergen ids and back, in
+//     each market's wording (the EU and UK fix is emphasis in the ingredient list, not a Contains line).
+//   - emphasize: the spans to set in bold where the declaration is emphasis inside the list (EU, UK, ANZ).
+//   - isPrecautionaryOnly / splitLabel: tell a declaration ("Contains") from precautionary wording ("may
+//     contain", "made in a facility that also handles") and split a whole panel into its parts.
+//   - checkProposedLabelFix: refuse a fix that only adds "may contain" for an allergen in the recipe.
 import { citation, marketAllergens } from './engine.js';
 import { TABLE } from './generated/table.js';
 import type { AllergenId, Citation, Hit, Market, Span } from './types.js';

@@ -1,3 +1,7 @@
+// Ingredient lists are trees: "Chocolate chips (sugar, cocoa butter, milk fat), wheat flour". This parser
+// splits on commas and semicolons at each depth and nests on (), [] and {}, keeping every node's span in the
+// original text so hits can be highlighted and placed under their parent. It never throws on unbalanced
+// brackets: an unclosed bracket closes at the end of the text.
 import type { Node, Span } from './types.js';
 
 const OPEN = new Set(['(', '[', '{']);

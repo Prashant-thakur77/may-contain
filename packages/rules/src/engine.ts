@@ -1,3 +1,22 @@
+// The allergen rules engine. Given ingredient text and a market, analyze() returns every allergen the
+// text contains, each with the exact words, their position in the ingredient tree, the rule row that fired
+// and that rule's source. No model and no I/O: the same text always gives the same answer.
+//
+// How analyze() works:
+//   1. parseTreeInternal() turns "Cookie (flour (wheat), butter), salt" into a tree of sub-ingredients, so a
+//      hit knows its parent ("whey" inside "seasoning").
+//   2. One regex per allergen per market is built from the rule table (generated/table.ts): every name,
+//      hidden name ("tahini" -> sesame) and exception, each in its own capture group, longest first, so
+//      "peanut butter" beats "butter" and the matched group tells us which row fired. Word boundaries are
+//      Unicode lookarounds (text.ts), so "butternut" is not butter.
+//   3. Each match is filtered: "block" rows are exceptions ("wheat glucose syrup" where the market exempts
+//      it), compound rows only count on a leaf with no breakdown, node-only rows (additive codes) must be the
+//      whole sub-ingredient under a matching parent.
+//   4. Soy and peanut inside a highly refined oil become a note instead of a hit where the market exempts
+//      them, unless the site turns "declare refined oils" on (oilContext() recognises three oil shapes).
+//   5. Vague terms with no breakdown ("spice blend", "natural flavour") become unknowns: the app asks the
+//      supplier instead of passing them.
+// diff(before, after) compares two analyses; that difference is what a supplier change is judged on.
 import { TABLE } from './generated/table.js';
 import { B_END, B_START, escapeRegex, normaliseTerm } from './text.js';
 import { locate, ownText, parseTreeInternal, scanText, type ParsedNode } from './tree.js';
