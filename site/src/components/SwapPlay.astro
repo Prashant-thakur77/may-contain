@@ -107,7 +107,7 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
           const names = newAllergens.map(name);
           const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
           const plural = names.length > 1 || /s$/.test(names[0]);
-          verdict.innerHTML = `<b>Held.</b> ${esc(list[0].toUpperCase() + list.slice(1))} ${plural ? 'are' : 'is'} new in this recipe and not on the printed label. The print job waits until its owner answers. <a href="#press">Watch the press stop</a>`;
+          verdict.innerHTML = `<b>Held.</b> ${esc(list[0].toUpperCase() + list.slice(1))} ${plural ? 'are' : 'is'} new in this recipe and not on the printed label. The print job waits until its owner answers. <a href="#press">See the job held</a>`;
           setJob('LP-1 · HELD · ASK THE LABEL OWNER', 'held');
         } else if (newUnknowns.length) {
           show('ask');

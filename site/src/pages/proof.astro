@@ -39,6 +39,19 @@ const label = (k: string) => k.replace(/_/g, ' ');
             </tbody>
           </table>
         </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways" style="margin-top:28px">
+          <table class="data">
+            <caption>The rule tables the app runs today, on the same {N.test_labels} labels</caption>
+            <thead><tr><th></th><th class="num">Frozen rules</th><th class="num">Tables in the app</th><th class="num">In the app, refined oils declared</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Recall</th><td class="num">{N.mc_recall}</td><td class="num"><b>{N.v2_recall}</b></td><td class="num">{N.v2_ro_recall}</td></tr>
+              <tr><th scope="row">Missed (of {N.test_declared})</th><td class="num">{N.mc_missed}</td><td class="num"><b>{N.v2_missed}</b></td><td class="num">{N.v2_ro_missed}</td></tr>
+              <tr><th scope="row">Hidden names found (of {N.hard_declared})</th><td class="num">{N.mc_hard_found}</td><td class="num"><b>{N.v2_hard_found}</b></td><td class="num">{N.v2_hard_found}</td></tr>
+              <tr><th scope="row">Flags not on the label, per 100 labels</th><td class="num">{N.mc_extra}</td><td class="num"><b>{N.v2_extra}</b></td><td class="num">{N.v2_ro_extra}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="quiet small" style="margin-top:12px">The app’s tables are a later version, improved on the other half of the labels and then run on these once. “Hidden” means an allergen the keyword list misses on that label, so the keyword list finds none by definition; the fairer comparison with it is the swap test below.</p>
         {ids.length > 0 && (
           <figure class="fig misses" style="margin-top:40px">
             <figcaption class="fig-cap"><span>Fig. 1 · Missed declared allergens, by allergen</span><span><i class="k"></i> Keyword <i class="r"></i> Rules</span></figcaption>

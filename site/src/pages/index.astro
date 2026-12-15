@@ -8,12 +8,12 @@ import { N } from '../lib/numbers';
 import { INSTALL, TOOLS, EARLY_ACCESS } from '../lib/site';
 
 const FEATURES = [
-  { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1428 },
-  { k: 'Ask', h: 'One question to one owner', p: 'The label owner answers yes, no or “ask the supplier”. A backup owner takes over when the owner is away.', img: '/screens/answer-open.webp', w: 792, hh: 878 },
-  { k: 'Fix', h: 'The label update writes itself', p: 'A yes opens the label change with the new Contains line already set by the rules, ready for the artwork team.', img: '/screens/answer-changed-label.webp', w: 792, hh: 916 },
-  { k: 'Pass', h: 'Harmless changes pass, with a reason', p: 'A new sugar mill or a pack size change does not stop the press. The request records why it passed.', img: '/screens/change-passed.webp', w: 792, hh: 1385 },
-  { k: 'Vague', h: 'Vague ingredients are asked about', p: '“Natural flavouring” is never passed quietly. It becomes a question for the supplier about the sub-ingredients.', img: '/screens/change-unknown.webp', w: 792, hh: 1186 },
-  { k: 'Proof', h: 'Every number on the record', p: 'The results page in Jira shows each evaluation, the method, and where the rules still miss.', img: '/screens/results.webp', w: 1280, hh: 3101 },
+  { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1425 },
+  { k: 'Ask', h: 'One question to one owner', p: 'The label owner picks one of three answers: change the label, reject the ingredient, or not affected. An unanswered question goes to the backup owner.', img: '/screens/answer-open.webp', w: 784, hh: 871 },
+  { k: 'Fix', h: 'The label update writes itself', p: '“Change the label” opens a Label update with the new Contains line already set by the rules, ready for the artwork team.', img: '/screens/answer-changed-label.webp', w: 784, hh: 909 },
+  { k: 'Pass', h: 'Harmless changes pass, with a reason', p: 'A new sugar mill or a pack size change holds nothing. The request records why it passed.', img: '/screens/change-passed.webp', w: 784, hh: 1389 },
+  { k: 'Vague', h: 'Vague ingredients are asked about', p: '“Natural flavouring” is never passed quietly. The job is held until someone gets the sub-ingredients from the supplier.', img: '/screens/change-unknown.webp', w: 784, hh: 1170 },
+  { k: 'Results', h: 'Every number on the record', p: 'The results page in Jira shows each evaluation, the method, and where the rules still miss.', img: '/screens/results.webp', w: 1280, hh: 1397 },
 ];
 // The rest of the app, set like the panel on a packet. Chapter numbers match the In Jira page.
 const ALSO = [
@@ -40,7 +40,7 @@ const ALSO = [
       <div class="copy">
         <p class="lead">May Contain reads supplier notes in Jira. When a change adds an allergen the printed label does not declare, it holds the print job and asks the label owner one question.</p>
         <div class="btn-row">
-          <a class="btn primary" href="/try-it#path">Watch the 2-minute path <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn primary" href="/try-it#path">See the 2-minute path <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn" href={INSTALL.href}>{INSTALL.label}</a>
         </div>
         <p class="small quiet fine">The model only copies out what changed. Whether an allergen is new is decided by a fixed, cited rule table you can read.</p>
@@ -54,7 +54,7 @@ const ALSO = [
   <section class="band" aria-label="What it does, in one line">
     <div class="opener">
       <span class="word">Held.</span>
-      <span class="sub">Not printed, not shipped, not recalled.<small>Before Thursday’s run, not after</small></span>
+      <span class="sub">Not sent to print until one person answers.<small>Before Thursday’s run, not after</small></span>
     </div>
   </section>
 
@@ -65,10 +65,10 @@ const ALSO = [
       <div class="owner-copy">
         <p class="label">One question, one owner</p>
         <h2 id="owner-title">Eleven people can be told. <em>One person is asked.</em></h2>
-        <p class="lead">Supplier changes usually reach a dozen inboxes and nobody owns the answer. May Contain sends one question to the person who owns that label, and keeps the press stopped until they answer.</p>
+        <p class="lead">Supplier changes usually reach a dozen inboxes and nobody owns the answer. May Contain sends one question to the person who owns that label, and Jira refuses Send to print until they answer.</p>
         <ul class="ticks">
           <li>The question carries the evidence: the quote, the matched words, the rule and its source.</li>
-          <li>A backup owner is asked when the owner is away.</li>
+          <li>A backup owner is asked when nobody answers in time.</li>
           <li>The answer is recorded on the hold, with who and when.</li>
         </ul>
       </div>
@@ -142,11 +142,11 @@ const ALSO = [
       <h2 id="proof-title">Measured on {N.test_labels} real labels, including where it misses.</h2>
       <div class="stats" style="--n:4" data-reveal="children">
         <div><b>{N.mc_recall}</b><span>of {N.test_declared} declared allergens found by the rules (a plain keyword search finds {N.kw_recall})</span></div>
-        <div><b data-count>{N.mc_hard_found}</b><span>of {N.hard_declared} hidden allergens found, like casein or semolina (keyword search: {N.kw_hard_found})</span></div>
+        <div><b>{N.swap_mc_caught}</b><span>of new allergens caught when a supplier swaps one ingredient (keyword search: {N.swap_kw_caught})</span></div>
         <div><b data-count>{N.soak_notes}</b><span>supplier notes run through the live app: {N.soak_wrong} wrong outcomes, {N.soak_lost} lost, {N.soak_dup_holds} duplicate holds</span></div>
-        <div><b>{N.e4_app_correct}/{N.e4_test}</b><span>held-out supplier notes read correctly, with {N.e4_halluc} invented quotes</span></div>
+        <div><b>{N.e4_app_correct}/{N.e4_test}</b><span>right hold decisions on held-out supplier notes, with {N.e4_halluc} invented fields</span></div>
       </div>
-      <p class="quiet fine">It still misses {N.mc_missed} declared allergens on the test labels, {N.mc_missed_soy} of them soy. <a href="/proof">Every result and the method</a>.</p>
+      <p class="quiet fine">These are the rules as frozen before the test. They still miss {N.mc_missed} declared allergens, {N.mc_missed_soy} of them soy. The tables the app runs today find {N.v2_recall} on the same labels. <a href="/proof">Every result and the method</a>.</p>
     </div>
   </section>
 

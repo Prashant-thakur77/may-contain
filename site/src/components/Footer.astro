@@ -34,7 +34,7 @@ const newWords = ['Contains:', 'wheat,', 'milk,', 'soy,', 'peanut.'];
     <nav aria-label="Free tools"><h2 class="fh">Free tools</h2><ul>{TOOLS.map((t) => <li><a href={t.href}>{t.h}</a></li>)}</ul></nav>
     <div><h2 class="fh">Proof</h2><ul class="facts">
       <li><b>{N.test_labels}</b> real labels tested</li>
-      <li><b>{N.mc_hard_found} of {N.hard_declared}</b> hidden allergen names found</li>
+      <li><b>{N.swap_mc_caught}</b> of swapped-in allergens caught</li>
       <li><b>{N.soak_notes}</b> supplier notes sent at once, <b>{N.soak_wrong}</b> wrong outcomes</li>
     </ul><a href="/proof">Read the proof →</a></div>
   </div>

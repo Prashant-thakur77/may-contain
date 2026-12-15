@@ -15,7 +15,7 @@ const NEEDS = [
 
 const LEAVES = [
   { h: 'It runs on Atlassian’s cloud', p: 'The app is built on Forge. Its data stays in your site’s app storage, and the app makes no calls to outside servers.' },
-  { h: 'Only the supplier’s note goes to the model', p: 'Atlassian’s own model service reads the note to copy out what changed, each field with its exact quote. Recipes, labels and allergen decisions never go to a model.' },
+  { h: 'The model reads the supplier’s note', p: 'Atlassian’s own model service reads the note to copy out what changed, each field with its exact quote. It is not sent your recipes or labels, and it makes no allergen decision. If you use the Rovo agent, your question and what its read-only actions return go to Atlassian’s Rovo.' },
   { h: 'Packet photos stay on the phone', p: 'The barcode and the ingredient panel are read in the browser. A photo is stored only if you tick “Save photo (30 days)”.' },
   { h: 'Recall data ships with the app', p: 'The FDA recalls in the recall watch are bundled with each release, so nothing is fetched from outside while you use it.' },
 ];
@@ -40,31 +40,31 @@ const STEPS = [
     h: 'Import your data, in order',
     p: 'On the Import page: 1 ingredients and supplier statements, 2 products, 3 recipes, 4 current labels, 5 print jobs. Each file has a template and a sample to download. A print job row either links a Print job you already have in the Label print project or creates one.',
     see: 'Every row is checked first. Problems are listed by row and column, and nothing is written while any row has one. Then the page tells you which file is next.',
-    img: { src: 'import', w: 1560, h: 441, alt: 'The Import page after a file is checked: three problems listed by row and column, and nothing written.' },
+    img: { src: 'import', w: 1096, h: 597, alt: 'The Import page after a file is checked: three problems listed by row and column, and nothing written.' },
   },
   {
     h: 'Check Settings',
     p: 'Choose your market (US, EU, UK, Canada, or Australia and New Zealand), a backup owner for each product line, and how long a question can wait before it goes to the backup.',
     see: 'A backup owner for each product line, and a default backup for everything else: you, after setup.',
-    img: { src: 'settings', w: 913, h: 2423, alt: 'The Settings page: market, refined-oil policy, backup owners per product line and escalation time.', demo: true },
+    img: { src: 'settings', w: 904, h: 1185, alt: 'The Settings page: market, refined-oil policy, backup owners per product line and escalation time.', demo: true },
   },
   {
     h: 'Run the label check',
     p: 'One button compares every current label with today’s recipe. Fix what it finds before the first supplier note comes in, so a later hold is about the change and nothing else.',
     see: 'Each label red, amber or green. Each finding shows the matched words, the ingredient, the rule and its source. A red row can open a Label update.',
-    img: { src: 'label-check', w: 1560, h: 1230, alt: 'Label check: a label flagged because the recipe has barley malt and the label claims gluten-free, with the rule and its source.', demo: true },
+    img: { src: 'label-check', w: 1280, h: 1117, alt: 'Label check: a label flagged because the recipe has barley malt and the label claims gluten-free, with the rule and its source.', demo: true },
   },
   {
     h: 'Bring supplier notes in',
     p: 'Add the Supplier change request type to a portal group (Project settings → Request types) so suppliers can write in, or connect an email address to the Supplier changes project. To test it yourself, paste a note on the Start page.',
     see: 'Each note becomes a request. A note that adds an allergen your label does not declare puts the affected print jobs On hold, with one named person to ask. A harmless note passes, and the request says why.',
-    img: { src: 'change-held', w: 792, h: 1437, alt: 'The change panel on a supplier request: the quoted fields, the new allergen and the held print jobs.', demo: true },
+    img: { src: 'change-held', w: 784, h: 1441, alt: 'The change panel on a supplier request: the quoted fields, the new allergen and the held print jobs.', demo: true },
   },
   {
     h: 'Answer the hold',
     p: 'The person asked opens the held print job and answers in the May Contain panel: change the label, reject the ingredient, or not affected, with a reason.',
     see: 'Jira refuses Send to print until the question is answered. A label change opens a Label update, and the job is released when it is done.',
-    img: { src: 'answer-open', w: 792, h: 878, alt: 'The answer panel on a held print job, asking whether the label needs to change.', demo: true },
+    img: { src: 'answer-open', w: 784, h: 871, alt: 'The answer panel on a held print job, asking whether the label needs to change.', demo: true },
   },
 ];
 
@@ -78,8 +78,10 @@ const FAQ = [
   { q: 'What happens when the owner is away?', a: 'An unanswered question goes to the line’s backup owner after the escalation time you set. A Jira admin can answer too; that answer is recorded as an override.' },
   { q: 'Can I undo an import?', a: 'An import never deletes. Fix the file and import it again: ingredients are matched by item code and products by GTIN, a recipe file replaces that product’s recipe, and a new label version becomes current while the older one is retired. Nothing is written while any row has a problem, and every import is on the audit record.' },
   { q: 'Does importing hold any print jobs?', a: 'No. An import records what you have now. A change from a supplier should come in through the Supplier changes project, so it is checked against your labels.' },
-  { q: 'I built the demo first. How do I switch?', a: 'On the Start page, click Keep the projects, remove the demo data. The fictional bakery goes and the two projects stay for your own data. Remove demo deletes only demo rows, never anything you imported.' },
-  { q: 'Does it send our recipes to a model?', a: 'No. Only the supplier’s note is sent, through Atlassian’s own model service, to copy fields out of it. Recipes, labels and the allergen decision stay with the rule table inside the app.' },
+  { q: 'I built the demo first. How do I switch?', a: 'On the Start page, click Keep the projects, remove the demo data. The fictional bakery goes and the two projects stay for your own data. Remove demo deletes the two projects as well, so it is refused once you have imported your own data.' },
+  { q: 'Does it send our recipes to a model?', a: 'Not to check a change: only the supplier’s note is sent, through Atlassian’s own model service, to copy fields out of it. If you ask the Rovo agent about a hold or an ingredient, what its read-only actions return goes to Atlassian’s Rovo so it can answer.' },
+  { q: 'We do not track print jobs in Jira yet.', a: 'You can start without changing how you print. Set up with your own data, and the app gives you a Label print project with a ready workflow. Create one Print job per run, or import them from CSV. If you only want the checks, skip print jobs: Label check, the matrix, proof check and supplier statements work from your ingredients, recipes and labels alone. A supplier note is still checked, and says which labels need to change.' },
+  { q: 'Does it stop the printer?', a: 'No. It refuses the Send to print step on the print job in Jira. If someone sends artwork to the printer without moving the job, the app cannot see it, so make that step the one that releases artwork.' },
   { q: 'Which markets does it know?', a: 'US, EU, UK, Canada, and Australia and New Zealand, each with its own allergen list and a source for every rule.' },
   { q: 'Does it check the whole label?', a: 'No. It checks the allergen declaration against the recipe: the Contains line, the “may contain” line and free-from claims. It does not check the rest of a label against the law.' },
   { q: 'How do I remove it?', a: 'Uninstall it from Jira’s app settings. The projects it created stay in Jira, with their requests and print jobs, until you delete them yourself.' },

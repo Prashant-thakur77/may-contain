@@ -1,20 +1,20 @@
 ---
-// The signature: a supplier note arrives, the rules read it, the press stops, one person is asked.
-// The steps scroll normally; the press sheet on the right is sticky and changes state as each step is read.
+// The signature: a supplier note arrives, the rules read it, the print job is held, one person is asked.
+// The steps scroll normally; the job sheet on the right is sticky and changes state as each step is read.
 // Without script the sheet shows its final state.
 const STEPS = [
   { t: '09:12', h: 'Calder Ingredients writes in.', p: '“From the next delivery we are replacing roasted soy nuts with roasted peanuts.” It lands in the supplier service desk like every other note.' },
   { t: '09:12', h: 'The note is read, word for word.', p: 'The model only copies out what changed and the exact words that say so. If it cannot quote the note, it does not count. The allergen decision is made next, by a fixed rule table.' },
-  { t: '09:13', h: 'The press stops.', p: 'Rule peanut.name.peanut matches “peanuts”. Peanut is not on the printed label for Harvest Crunch, so print job LP‑1 goes on hold before Thursday’s 06:00 run.' },
-  { t: '09:13', h: 'One person is asked one question.', p: 'The label owner gets a single question with the evidence attached: does the label need to change? Everyone else is told only when it is answered.' },
+  { t: '09:13', h: 'The print job is held.', p: 'Rule peanut.name.peanut matches “peanuts”. Peanut is not on the printed label for Harvest Crunch, so print job LP‑1 goes on hold, and Jira refuses Send to print before Thursday’s 06:00 run.' },
+  { t: '09:13', h: 'One person is asked one question.', p: 'The label owner gets a single question with the evidence attached, and three answers: change the label, reject the ingredient, or not affected, with a reason.' },
 ];
 ---
 <section class="press section" id="press" data-press aria-labelledby="press-title">
   <div class="crop" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="wrap grid">
     <div class="steps">
-      <p class="label">The signature moment</p>
-      <h2 id="press-title">The press stops <em>before</em> the wrong label is printed.</h2>
+      <p class="label">One note, one held job</p>
+      <h2 id="press-title">The job is held <em>before</em> the wrong label goes to print.</h2>
       <ol>
         {STEPS.map((s, i) => (
           <li class="step" data-step={i}>
@@ -37,13 +37,13 @@ const STEPS = [
           <div><dt>Quoted</dt><dd>“roasted peanuts”</dd></div>
           <div><dt>Rule</dt><dd><code>peanut.name.peanut</code></dd></div>
         </dl>
-        <div class="feed" aria-hidden="true"><span class="feed-label">On the press</span><span class="count dots"><span data-count-run>1,204</span> printed</span></div>
+        <div class="feed" aria-hidden="true"><span class="feed-label">Send to print, in Jira</span><span class="count dots" data-gate>blocked</span></div>
         <div class="press-run">
           <span class="roller top" aria-hidden="true"></span>
           <div class="window">
             <div class="strip" data-strip>
-              {[0, 1, 2].map((k) => (
-                <div class="label-proof" aria-hidden={k > 0 ? 'true' : undefined}>
+              {[0].map(() => (
+                <div class="label-proof">
                   <div class="pn packet">Harvest Crunch Cookies</div>
                   <p class="ing"><b>Ingredients:</b> wheat flour, sugar, butter (<b>milk</b>), <span class="sw"><span class="was">roasted <b>soy</b> nuts</span><span class="fix" aria-hidden="true">roasted peanuts</span></span> (12%), oats, salt.</p>
                   <div class="cl packet">Contains: wheat, milk, soy<span class="ins"><span class="fix add" aria-hidden="true">peanut?</span></span>.</div>
@@ -146,27 +146,11 @@ const STEPS = [
     const sheet = sec.querySelector<HTMLElement>('[data-sheet]')!;
     const steps = Array.from(sec.querySelectorAll<HTMLElement>('.step'));
     const stamp = sheet.querySelector<HTMLElement>('.stamp')!;
-    const countEl = sheet.querySelector<HTMLElement>('[data-count-run]')!;
-    const strip = sheet.querySelector<HTMLElement>('[data-strip]')!;
-    const first = strip.firstElementChild as HTMLElement;
-    let printed = 1204;
-    // one label passes the window per loop; the counter ticks as each one is printed
-    const lh = () => first.offsetHeight;
-    const feed = m.gsap.to(strip, { y: () => -lh(), duration: 0.62, ease: 'none', repeat: -1, paused: true,
-      onRepeat: () => { if (cur >= 2) return; printed += 1; countEl.textContent = printed.toLocaleString('en-US'); } });
-    const run = (on: boolean) => {
-      if (m.reduce) return;
-      if (on) { feed.timeScale(1).play(); return; }
-      // the press does not stop dead: it finishes the label in the window and stops on it
-      if (!feed.isActive()) return;
-      feed.pause();
-      const left = (1 - feed.progress()) * 0.62;
-      m.gsap.to(strip, { y: -lh(), duration: Math.max(0.25, left * 2.2), ease: 'power3.out', onComplete: () => { m.gsap.set(strip, { y: 0 }); feed.progress(0).pause(); } });
-    };
+    const gate = sheet.querySelector<HTMLElement>('[data-gate]')!;
     let cur = -1;
     let held: any = null;
     let before: ReturnType<typeof getJob> = null;
-    // a reader who already held the job in the hero is not told it is printing again
+    // a reader who already held the job in the hero is not told it is ready again
     const heldBefore = () => before?.state === 'held' || before?.state === true;
     const set = (i: number) => {
       if (i === cur) return;
@@ -175,20 +159,19 @@ const STEPS = [
       sheet.dataset.state = String(i);
       steps.forEach((s, k) => s.classList.toggle('on', k === i));
       if (i >= 2 && prev < 2) {
-        run(false);
         if (!m.reduce) {
           m.gsap.fromTo(stamp, { scale: 2.2, opacity: 0, rotation: -20 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.42, ease: 'stamp', delay: 0.35, clearProps: 'transform,opacity' });
           m.gsap.fromTo(sheet, { x: 0, y: 0 }, { x: 5, y: 2, duration: 0.05, repeat: 5, yoyo: true, delay: 0.53, clearProps: 'x,y' });
         }
         // the status line changes when the stamp lands, not before
         held?.kill();
-        held = m.gsap.delayedCall(m.reduce ? 0 : 0.4, () => setJob('LP-1 · HELD · ASK THE LABEL OWNER', 'held'));
+        held = m.gsap.delayedCall(m.reduce ? 0 : 0.4, () => { gate.textContent = 'blocked'; setJob('LP-1 · HELD · ASK THE LABEL OWNER', 'held'); });
       }
-      if (i < 2) { held?.kill(); run(true); if ((prev >= 2 || prev < 0) && !heldBefore()) setJob('LP-1 · PRINTING · THU 06:00', 'released'); }
+      if (i < 2) { held?.kill(); gate.textContent = 'allowed'; if ((prev >= 2 || prev < 0) && !heldBefore()) setJob('LP-1 · READY · PRINTS THU 06:00', 'released'); }
     };
     sheet.dataset.state = '0';
     steps.forEach((s, i) => m.ScrollTrigger.create({ trigger: s, start: 'top 55%', end: 'bottom 55%', onToggle: (self: any) => self.isActive && set(i) }));
-    // leaving the section upwards puts back whatever the job line said before the press
-    m.ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onLeaveBack: () => { feed.pause(); held?.kill(); cur = -1; if (before) setJob(before.text, before.state); } });
+    // leaving the section upwards puts back whatever the job line said before it
+    m.ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onLeaveBack: () => { held?.kill(); cur = -1; if (before) setJob(before.text, before.state); } });
   }
 </script>

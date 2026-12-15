@@ -37,17 +37,20 @@ import ToolShell from '../../components/ToolShell.astro';
   let msg = '';
   const run = () => {
     const market = $('a-m').value as Market;
-    const a = analyze($('a-spec').value, { market });
+    const spec = $('a-spec').value.trim();
+    const a = analyze(spec, { market });
     const list = marketAllergens(market).map((x) => (ALLERGENS[x].names[market] ?? x).toLowerCase()).join(', ');
     const vague = [...new Set(a.unknowns.map((u) => u.term.trim()))];
     const found = [...new Set(a.allergens.map((x) => (ALLERGENS[x].names[market] ?? x).toLowerCase()))];
     const item = $('a-item').value.trim() || 'this item';
-    const asks = vague.length
+    const asks = !spec
+      ? `Please send us its full ingredient statement, with every sub-ingredient, and say whether it contains any of: ${list}.`
+      : vague.length
       ? `These ingredients do not say what is in them, so we cannot check them yet:\n\n${vague.map((t) => `- ${t}`).join('\n')}\n\nFor each one, please list its sub-ingredients and say whether it contains any of: ${list}.`
-      : 'Every ingredient in your statement is specific enough for us to check.';
+      : 'We found no vague names in your ingredient statement.';
     const confirm = found.length ? `\n\nPlease also confirm that the item contains ${found.join(', ')}, as your statement shows.` : '';
     msg = `Hello ${$('a-sup').value.trim() || 'there'},\n\nWe are checking the allergen declaration for ${item}. ${asks}${confirm}\n\nPlease tell us before any change to the recipe, the sub-ingredients or where they come from.\n\nThank you,\n${$('a-from').value.trim()}`;
-    out.innerHTML = `<p class="verdict ${vague.length ? 'amber' : 'green'}">${vague.length ? `${vague.length} vague ingredient${vague.length > 1 ? 's' : ''}` : 'Nothing vague found'}</p>${vague.length ? `<p class="qs">${vague.map((t) => `<mark class="unk">${esc(t)}</mark>`).join(' ')}</p>` : ''}<pre>${esc(msg)}</pre>`;
+    out.innerHTML = `<p class="verdict ${vague.length || !spec ? 'amber' : 'green'}">${!spec ? 'No ingredients yet: the message asks for the full statement' : vague.length ? `${vague.length} vague ingredient${vague.length > 1 ? 's' : ''}` : 'Nothing vague found'}</p>${vague.length ? `<p class="qs">${vague.map((t) => `<mark class="unk">${esc(t)}</mark>`).join(' ')}</p>` : ''}<pre>${esc(msg)}</pre>`;
     mail.href = `mailto:?subject=${encodeURIComponent(`Allergen information for ${item}`)}&body=${encodeURIComponent(msg)}`;
   };
   ['a-spec', 'a-item', 'a-sup', 'a-from', 'a-m'].forEach((id) => $(id).addEventListener('input', run));

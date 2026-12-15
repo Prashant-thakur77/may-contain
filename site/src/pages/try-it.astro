@@ -4,17 +4,17 @@ import PageHead from '../components/PageHead.astro';
 import { INSTALL, EARLY_ACCESS } from '../lib/site';
 
 const PATH = [
-  { h: 'Build the demo', p: 'Open Apps → May Contain and click Build the Hartwell Bakehouse demo. About a minute: a supplier desk, a label print project and twelve products.', img: 'judge-1-building', w: 1280, hh: 752 },
-  { h: 'Send the peanut swap', p: 'Click Send a supplier change → Peanut swap. Within about 20 seconds two print jobs go On hold, with you as the owner.', img: 'judge-2-holds', w: 1280, hh: 666 },
-  { h: 'Try to print anyway', p: 'Open the held print job and try Send to print. Jira blocks it and says who must answer.', img: 'holds-busy', w: 1280, hh: 1428 },
-  { h: 'Try a lazy fix', p: 'In the May Contain panel, try to fix the label with “may contain peanuts” only. It is refused: the recipe contains peanut.', img: 'judge-3-refused', w: 792, hh: 1330 },
-  { h: 'Accept the new Contains line', p: 'A linked Label update is created with the line the rules wrote. The job stays held until the update is done.', img: 'judge-4-label-update', w: 792, hh: 916 },
-  { h: 'Release', p: 'Complete the label update. The print job is released and the answer is on the record.', img: 'judge-5-released', w: 792, hh: 964 },
-  { h: 'Send something harmless', p: 'Send the Harmless change. Nothing is held, and the reason it passed is posted on the request.', img: 'judge-6-harmless', w: 1280, hh: 2154 },
+  { h: 'Build the demo', p: 'Open Apps → May Contain and click Build the Hartwell Bakehouse demo. About a minute: a supplier desk, a label print project and twelve products.', img: 'demo-1-building', w: 1280, hh: 745 },
+  { h: 'Send the peanut swap', p: 'Click Send a supplier change → Peanut swap. Within about 30 seconds two print jobs go On hold, with you as the owner.', img: 'demo-2-holds', w: 1280, hh: 661 },
+  { h: 'Try to print anyway', p: 'Open the held print job and try Send to print. Jira blocks it and says who must answer.', img: 'holds-busy', w: 1280, hh: 1425 },
+  { h: 'Try a lazy fix', p: 'In the May Contain panel, try to fix the label with “may contain peanuts” only. It is refused: the recipe contains peanut.', img: 'demo-3-refused', w: 784, hh: 1327 },
+  { h: 'Accept the new Contains line', p: 'A linked Label update is created with the line the rules wrote. The job stays held until the update is done.', img: 'demo-4-label-update', w: 784, hh: 909 },
+  { h: 'Release', p: 'Complete the label update. The print job is released and the answer is on the record.', img: 'demo-5-released', w: 784, hh: 961 },
+  { h: 'Send something harmless', p: 'Send the Harmless change. Nothing is held, and the reason it passed is posted on the request.', img: 'demo-6-harmless', w: 1096, hh: 747 },
 ];
 ---
 <Base title="Try it" description="Install May Contain on Jira, build the demo bakery and follow the two-minute path from a supplier note to a held print job." plate="var(--plate-m)" job="DEMO · 2 MINUTES">
-  <PageHead look="sheet" motif="stamp" word="Try it." sub="Two minutes, one bakery, one stopped press." small="Hartwell Bakehouse is fictional" label="Try it" />
+  <PageHead look="sheet" motif="stamp" word="Try it." sub="Two minutes, one bakery, one held print job." small="Hartwell Bakehouse is fictional" label="Try it" />
 
   <section class="section install" id="install" aria-labelledby="install-t">
     <div class="wrap grid">
