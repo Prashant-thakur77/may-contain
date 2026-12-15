@@ -55,6 +55,9 @@ Around that core:
 - Supplier statements tracks when each statement is due, opens a reconfirmation request on the supplier desk and
   checks the reply like any other note. A what-if preview shows which labels a supplier switch would change,
   without creating anything.
+- Recall watch lists the FDA undeclared-allergen recalls that name one of your suppliers or are for the same kind
+  of ingredient you buy, checks any recall notice you paste, and offers the same reconfirmation request with the
+  recall named in it. The recalls ship with each release, so the app makes no outside calls.
 - The audit record lists each change and decision for a date range, with the quotes, the rule, who answered,
   when and why, as CSV or a printable page.
 - Import brings in ingredients, products, recipes and labels from CSV, checking every row before anything is
@@ -115,6 +118,15 @@ The result against us: the rules still miss <!-- n:mc_missed -->59<!-- /n --> de
 labels, <!-- n:mc_missed_soy -->33<!-- /n --> of them soy from refined soybean oil, which US law exempts. Turning
 on Declare refined oils raises recall to <!-- n:ro_recall -->99.2%<!-- /n --> and extra flags to
 <!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. The app shows both and leaves the choice to the user.
+
+Two studies sit behind the design. We read all <!-- n:rs_records -->6,416<!-- /n --> FDA food recall records whose
+reason says "undeclared": of <!-- n:rs_events -->2,160<!-- /n --> allergen recall events, only
+<!-- n:rs_stated -->287<!-- /n --> say why. Of those, <!-- n:rs_covered -->281<!-- /n --> name a kind of failure one of
+the app's checks looks for (wrong package, a label that left the allergen out, a supplier change), and
+<!-- n:rs_cross -->6<!-- /n --> were cross-contact, which the app does not check. A person reading
+<!-- n:rs_audit_n -->100<!-- /n --> of them agreed with the cause rules on <!-- n:rs_audit_agree -->92<!-- /n -->. An
+ablation switches off one part of the rules at a time: without hidden names the swap test catches
+<!-- n:abl_nohidden_swap -->84.6% to 87.5%<!-- /n --> instead of <!-- n:swap_mc_caught -->93.8% to 95.0%<!-- /n -->.
 
 ## Challenges
 
