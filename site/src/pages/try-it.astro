@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+
+// The public install link is set at build time once the app is released; until then the page says so.
+const INSTALL_URL = import.meta.env.PUBLIC_INSTALL_URL as string | undefined;
+
+const PATH = [
+  { h: 'Build the demo', p: 'Open Apps → May Contain and click Build the Hartwell Bakehouse demo. About a minute: a supplier desk, a label print project and forty products.', img: 'judge-1-building', w: 1280, hh: 752 },
+  { h: 'Send the peanut swap', p: 'Click Send a supplier change → Peanut swap. Within about 20 seconds two print jobs go On hold, with you as the owner.', img: 'judge-2-holds', w: 1280, hh: 666 },
+  { h: 'Try to print anyway', p: 'Open the held print job and try Send to print. Jira blocks it and says who must answer.', img: 'holds-busy', w: 1280, hh: 1428 },
+  { h: 'Try a lazy fix', p: 'In the May Contain panel, try to fix the label with “may contain peanuts” only. It is refused: the recipe contains peanut.', img: 'judge-3-refused', w: 792, hh: 1330 },
+  { h: 'Accept the new Contains line', p: 'A linked Label update is created with the line the rules wrote. The job stays held until the update is done.', img: 'judge-4-label-update', w: 792, hh: 916 },
+  { h: 'Release', p: 'Complete the label update. The print job is released and the answer is on the record.', img: 'judge-5-released', w: 792, hh: 964 },
+  { h: 'Send something harmless', p: 'Send the Harmless change. Nothing is held, and the reason it passed is posted on the request.', img: 'judge-6-harmless', w: 1280, hh: 2154 },
+];
+const FAQ = [
+  { q: 'What do I need?', a: 'A Jira Cloud site with Jira Service Management, and permission to install apps. The demo creates two projects; Remove demo deletes them.' },
+  { q: 'Does it send our recipes to a model?', a: 'Only the supplier’s note is sent to the model, through Atlassian’s own model service, to copy fields out of it. Recipes, labels and the allergen decision stay with the rule table inside the app.' },
+  { q: 'Can I write my own notes instead of the demo buttons?', a: 'Yes. Create a request in the Supplier changes desk and type or paste any note: a new supplier, a new sub-ingredient, a vague “natural flavouring”. Each one gets a hold, a pass with a reason, or a question.' },
+  { q: 'Which markets does it know?', a: 'US, EU, UK, Canada, and Australia and New Zealand, each with its own allergen list and its own source for every rule.' },
+  { q: 'What happens when the owner is away?', a: 'An overdue question goes to the line’s backup owner after the escalation time you set. A Jira admin can answer too; that answer is recorded as an override.' },
+  { q: 'Is the label then correct?', a: 'It checks the allergen declaration against the recipe. It does not check the rest of a label against the law, and it never calls a label compliant.' },
+];
+---
+<Base title="Try it" description="Install May Contain on Jira, build the demo bakery and follow the two-minute path from a supplier note to a held print job." plate="var(--plate-m)" job="DEMO · 2 MINUTES">
+  <PageHead word="Try it." sub="Two minutes, one bakery, one stopped press." small="Hartwell Bakehouse is fictional" label="Try it" />
+
+  <section class="section install" id="install" aria-labelledby="install-t">
+    <div class="wrap grid">
+      <div class="in-copy">
+        <p class="label">Install</p>
+        <h2 id="install-t">Install on Jira.</h2>
+        <ol class="in-steps">
+          <li>Install the app on a Jira Cloud site with Jira Service Management.</li>
+          <li>Open <b>Apps → May Contain</b>. The self-test should show every line green.</li>
+          <li>Click <b>Build the Hartwell Bakehouse demo</b>.</li>
+        </ol>
+      </div>
+      <div class="in-cta">
+        {INSTALL_URL
+          ? <a class="btn primary big" href={INSTALL_URL} rel="noopener">Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
+          : <div class="callout"><p class="label">Install link</p><p>The install link appears here when the app is released.</p></div>}
+        <p class="quiet small">Runs on Atlassian’s cloud: no outside servers, no outside network calls.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section path" id="path" aria-labelledby="path-t">
+    <div class="wrap">
+      <p class="label">The two-minute path</p>
+      <h2 id="path-t">Seven steps, <em>from a note to a release.</em></h2>
+      <div class="slider" data-slider>
+        <div class="slider-bar">
+          <div class="slider-count dots" data-slider-count aria-live="polite">Step 1 of {PATH.length}</div>
+          <div class="slider-ctl">
+            <button class="btn" type="button" data-slider-prev aria-label="Previous step">←</button>
+            <button class="btn" type="button" data-slider-next aria-label="Next step">→</button>
+          </div>
+        </div>
+        <ol class="track" data-track tabindex="0" aria-label="The two-minute path, one step per slide">
+          {PATH.map((s, i) => (
+            <li class="slide" aria-roledescription="slide" aria-label={`Step ${i + 1} of ${PATH.length}`}>
+              <div class="s-copy"><span class="n dots">{String(i + 1).padStart(2, '0')}</span><h3>{s.h}</h3><p>{s.p}</p></div>
+              <figure class="fig"><div class="fig-body"><img src={`/screens/${s.img}.webp`} width={s.w} height={s.hh} alt={`Step ${i + 1}: ${s.h}.`} loading="lazy" decoding="async" /></div></figure>
+            </li>
+          ))}
+        </ol>
+        <div class="slider-progress" aria-hidden="true"><i data-slider-progress></i></div>
+      </div>
+      <p class="quiet" style="margin-top:24px">Then scan the QR code on the panel with a phone, or upload a photo of the sample card: PEANUT shows as not declared. <a href="/packet-check">About packet check</a>.</p>
+    </div>
+  </section>
+
+  <section class="section faq-sec" aria-labelledby="faq-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Questions</p><h2 id="faq-t">Before you install.</h2></div>
+      <div class="faq">
+        {FAQ.map((f) => <details><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .in-copy { grid-column: 1 / span 7; }
+  .in-cta { grid-column: 9 / span 4; align-self: center; display: grid; gap: 14px; }
+  .btn.big { min-height: 64px; font-size: 18px; justify-content: center; }
+  .in-steps { margin: 24px 0 0; padding-left: 22px; display: grid; gap: 10px; font-size: 18px; max-width: 52ch; }
+  @media (max-width: 860px) { .in-copy, .in-cta { grid-column: 1 / -1; } .in-cta { margin-top: 24px; } }
+  .path { background: var(--paper-inset); }
+  .path h2 { margin-bottom: 32px; }
+  .slider-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .slider-ctl { display: flex; gap: 8px; }
+  .slider-ctl .btn { min-width: 48px; justify-content: center; padding: 10px 14px; }
+  .track { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; align-items: start; padding-right: 2px; }
+  .s-copy .n { font-size: 15px; color: var(--hold-ink); }
+  .s-copy h3 { font-size: clamp(30px, 3.4vw, 48px); margin: 8px 0 14px; }
+  .s-copy p { color: var(--ink-quiet); max-width: 40ch; }
+  .slide .fig { margin: 0; }
+  .slide .fig-body { padding: 0; max-height: 62vh; overflow: hidden; }
+  .slider-progress { height: 3px; background: var(--rule); margin-top: 18px; }
+  .slider-progress i { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transition: transform var(--t-ui) var(--e-press); }
+  @media (max-width: 860px) { .slide { grid-template-columns: 1fr; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const count = root.querySelector<HTMLElement>('[data-slider-count]')!;
+    const bar = root.querySelector<HTMLElement>('[data-slider-progress]')!;
+    let cur = 0;
+    const go = (i: number) => { cur = Math.max(0, Math.min(slides.length - 1, i)); track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    const sync = () => {
+      cur = Math.round(track.scrollLeft / track.clientWidth);
+      count.textContent = `Step ${cur + 1} of ${slides.length}`;
+      bar.style.transform = `scaleX(${(cur + 1) / slides.length})`;
+      slides.forEach((s, k) => s.toggleAttribute('inert', k !== cur));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    root.querySelector('[data-slider-prev]')!.addEventListener('click', () => go(cur - 1));
+    root.querySelector('[data-slider-next]')!.addEventListener('click', () => go(cur + 1));
+    track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); } });
+    sync();
+  });
+</script>

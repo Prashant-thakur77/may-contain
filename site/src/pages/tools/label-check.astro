@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+<Base title="Label checker" description="Paste a recipe and the printed label. See what the Contains line is missing, which 'may contain' lines cannot stand, and which free-from claims conflict." plate="var(--plate-g)" job="TOOL · LABEL CHECK">
+  <ToolShell no="01" name="Label check." purpose="Today’s recipe against the printed label.">
+    <div class="examples" data-examples>
+      <span class="label">Try:</span>
+      <button type="button" data-ex="peanut">Peanut swap</button>
+      <button type="button" data-ex="pal">“May contain” only</button>
+      <button type="button" data-ex="gf">Gluten-free claim</button>
+      <button type="button" data-ex="ok">A label that matches</button>
+    </div>
+    <div class="tool-grid2" data-lc>
+      <form data-form onsubmit="return false">
+        <div class="field"><label for="lc-recipe">Today’s recipe (ingredient list)</label>
+          <textarea id="lc-recipe" rows="6" name="recipe" spellcheck="false"></textarea></div>
+        <div class="field"><label for="lc-contains">Printed Contains line</label>
+          <input id="lc-contains" name="contains" autocomplete="off" /></div>
+        <div class="field"><label for="lc-pal">Printed “may contain” line <span class="hint">(optional)</span></label>
+          <input id="lc-pal" name="pal" autocomplete="off" /></div>
+        <div class="field"><label for="lc-claims">Printed claims <span class="hint">(optional, e.g. “Gluten-free”, “Peanut free”)</span></label>
+          <input id="lc-claims" name="claims" autocomplete="off" /></div>
+        <div class="inline-fields">
+          <div class="field"><label for="lc-market">Market</label>
+            <select id="lc-market" name="market"><option value="US">US</option><option value="EU">EU</option><option value="UK">UK</option><option value="CA">Canada</option><option value="ANZ">Australia and New Zealand</option></select></div>
+          <button class="btn primary" type="submit" data-run>Check the label</button>
+        </div>
+      </form>
+      <div class="out" data-out aria-live="polite"><p class="quiet">Pick an example or paste your own, then check.</p></div>
+    </div>
+  </ToolShell>
+</Base>
+<script>
+  import { checkLabel, type Market } from '@may-contain/rules';
+  import { esc, markSpans } from '../../lib/mark';
+  const EX: Record<string, Record<string, string>> = {
+    peanut: { recipe: 'Enriched wheat flour (wheat flour, niacin, reduced iron, thiamine mononitrate, riboflavin, folic acid), cane sugar, butter (cream, salt), rolled oats, roasted peanuts (peanuts, peanut oil, salt), dark brown sugar, soy lecithin, baking soda, sea salt, vanilla extract', contains: 'Contains: wheat, milk, soy.', pal: '', claims: '' },
+    pal: { recipe: 'Rolled oats, honey, enriched wheat flour, butter (cream, salt), roasted peanuts (peanuts, salt), brown sugar, salt', contains: 'Contains: wheat, milk.', pal: 'May contain peanuts.', claims: '' },
+    gf: { recipe: 'Rice flour, sugar, sunflower oil, barley malt extract, salt', contains: '', pal: '', claims: 'Gluten-free' },
+    ok: { recipe: 'Sesame seeds, enriched wheat flour (wheat flour, niacin), honey, canola oil, salt', contains: 'Contains: sesame, wheat.', pal: '', claims: '' },
+  };
+  const root = document.querySelector<HTMLElement>('[data-lc]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const f = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const SEV: Record<string, string> = { red: 'Must fix', amber: 'Check', info: 'Note' };
+  const VERDICT = { red: 'The label does not match the recipe', amber: 'Check before printing', green: 'The declaration matches' };
+  const run = () => {
+    const recipe = f('recipe').value.trim();
+    if (!recipe) { out.innerHTML = '<p class="verdict grey">Paste a recipe first</p>'; return; }
+    const r = checkLabel({ recipe, containsLine: f('contains').value.trim() || null, precautionary: f('pal').value.trim() || null, claims: f('claims').value.trim() || null }, { market: f('market').value as Market });
+    let html = `<p class="verdict ${r.status}">${VERDICT[r.status]}</p>`;
+    html += `<p class="hl">${markSpans(recipe, r.analysis.hits.map((h) => h.span), r.analysis.unknowns.map((u) => u.span))}</p>`;
+    for (const x of r.findings) {
+      html += `<div class="finding"><span class="chip ${x.severity} sev">${SEV[x.severity]}</span><b>${esc(x.message)}</b>`;
+      if (x.hits?.length) html += `<p>Matched: ${[...new Set(x.hits.map((h) => h.matched_text.toLowerCase()))].slice(0, 4).map((t) => `<mark>${esc(t)}</mark>`).join(', ')}</p>`;
+      html += `<p class="cite">Rule <code>${esc(x.ruleId)}</code> · <a href="${x.citation.url}" rel="noopener">${esc(x.citation.label)}</a></p></div>`;
+    }
+    if (!r.findings.length) html += `<p>Every allergen the rules find in the recipe is on the Contains line, and nothing else on the label conflicts.</p>`;
+    out.innerHTML = html;
+  };
+  form.addEventListener('submit', run);
+  root.parentElement!.querySelectorAll<HTMLButtonElement>('[data-ex]').forEach((b) => b.addEventListener('click', () => {
+    const e = EX[b.dataset.ex!]; f('recipe').value = e.recipe; f('contains').value = e.contains; f('pal').value = e.pal; f('claims').value = e.claims; run();
+  }));
+  document.querySelector<HTMLElement>('[data-examples]')?.querySelector<HTMLButtonElement>('[data-ex]')?.click();
+</script>

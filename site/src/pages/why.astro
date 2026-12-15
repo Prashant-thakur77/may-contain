@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { INSTALL_HREF } from '../lib/site';
+const ENVELOPES = Array.from({ length: 11 }, (_, i) => i);
+---
+<Base title="Why" description="A supplier change that reaches many inboxes and no owner. Why May Contain asks one person one question before the label prints." plate="var(--plate-c)" job="WHY · ONE OWNER">
+  <PageHead word="Why." sub="Eleven people were told. Nobody was asked." small="The gap between a supplier’s note and the label" label="Why" />
+
+  <section class="section promise" aria-labelledby="promise-t">
+    <div class="wrap grid">
+      <div class="pr-copy">
+        <h2 id="promise-t">The back of a packet <em>is a promise.</em></h2>
+        <p class="lead">For someone with a food allergy, the Contains line is the last check between them and a reaction. It is only as true as the last recipe change that reached it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section case" aria-labelledby="case-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">July 2023</p><h2 id="case-t">One ingredient changed.</h2></div>
+      <div class="prose">
+        <p class="lead">A cookie supplier switched a soy-nut ingredient to peanuts. The supplier’s lawyer says 11 staff at the retailer got the email; the retailer says its safety lead was never told.</p>
+        <p>The label never changed, and a customer with a peanut allergy died. Fault is disputed, and this page does not try to settle it.</p>
+        <p class="src">Source: <a href="https://www.nbcnewyork.com/news/national-international/cookie-company-says-it-alerted-stew-leonards-about-recipe-change-before-customers-death/5071186/?amp=1" rel="noopener">NBC New York</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section envelopes" aria-labelledby="env-t">
+    <div class="wrap">
+      <p class="label">The gap</p>
+      <h2 id="env-t">Being told is not <em>being asked.</em></h2>
+      <div class="env-stage" data-env aria-hidden="true">
+        {ENVELOPES.map((i) => <span class="env" style={`--i:${i}`}><i></i></span>)}
+        <span class="one-tag packet">One owner</span>
+      </div>
+      <p class="lead env-lead">An email reaches a dozen inboxes and nobody owns the answer. A supplier’s note and the label printing today are never in the same place. May Contain puts them side by side and gives the question to one person.</p>
+    </div>
+  </section>
+
+  <section class="section often" aria-labelledby="often-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Not a one-off</p><h2 id="often-t">It happens often enough <em>to be counted.</em></h2></div>
+      <ol class="rows">
+        <li><span class="n">—</span><div><h3>A named root cause</h3><p>FDA staff who analysed allergen recalls named “allergen information not carried from an ingredient to the final label, often because a supplier changed its formulation” as the third most common root cause.</p><p class="src"><a href="https://food-safety.com/articles/4312-learning-from-fda-food-allergen-recalls-and-reportable-foods" rel="noopener">Food Safety Magazine</a></p></div></li>
+        <li><span class="n">—</span><div><h3>Close to half of recalls</h3><p>In 2025, 115 of 251 FDA food and beverage recalls were for undeclared allergens, by one industry analysis that calls its figures directional.</p><p class="src"><a href="https://www.esko.com/en/blog/fda-food-and-beverage-recalls-2025" rel="noopener">Esko, 2025 recall analysis</a></p></div></li>
+        <li><span class="n">—</span><div><h3>After, not before</h3><p>Recall tools start after the food ships. May Contain starts before the label prints.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section who" aria-labelledby="who-t">
+    <div class="wrap grid">
+      <div class="who-copy">
+        <p class="label">Who it is for</p>
+        <h2 id="who-t">The label coordinator <em>at a small or mid-size food maker.</em></h2>
+        <p class="lead">The person who already runs supplier requests and print jobs in Jira, and who is the last one to see a recipe before the artwork goes to print.</p>
+      </div>
+      <div class="who-not">
+        <h3>What it is not</h3>
+        <ul class="not-list">
+          <li>Not a recall tool.</li>
+          <li>Not cross-contact management.</li>
+          <li>Not a full check of a label against a market’s labelling law.</li>
+          <li>It covers allergen declarations, and says so on every screen.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section next" aria-label="Next">
+    <div class="wrap btn-row">
+      <a class="btn primary" href="/try-it">Try it on the demo bakery <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href={INSTALL_HREF}>Install on Jira</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pr-copy { grid-column: 1 / span 9; }
+  .pr-copy h2 { font-size: clamp(44px, 7vw, 112px); line-height: .9; }
+  .pr-copy .lead { margin-top: 28px; }
+  @media (max-width: 860px) { .pr-copy { grid-column: 1 / -1; } }
+  .prose p { max-width: 62ch; }
+  .prose .lead { margin-bottom: 18px; }
+  .envelopes { background: var(--ink); color: var(--paper); }
+  .envelopes .label { color: #c9bfa8; }
+  .env-stage { position: relative; height: clamp(240px, 30vw, 380px); margin: 40px 0; }
+  .env { position: absolute; left: calc(4% + var(--i) * 8%); top: 30%; width: clamp(64px, 8vw, 110px); aspect-ratio: 3 / 2; background: var(--paper); border: 2px solid var(--paper); transform: rotate(calc((var(--i) - 5) * 3deg)); }
+  .env i { position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49%, var(--ink-quiet) 50%, transparent 51%), linear-gradient(to bottom left, transparent 49%, var(--ink-quiet) 50%, transparent 51%); background-size: 100% 60%; background-repeat: no-repeat; }
+  .one-tag { position: absolute; right: 4%; bottom: 0; background: var(--mark); color: var(--hold-ink); padding: 10px 18px 10px 30px; font-size: clamp(26px, 3vw, 40px); clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); }
+  .env-lead { max-width: 56ch; }
+  .who-copy { grid-column: 1 / span 7; }
+  .who-copy .lead { margin-top: 20px; }
+  .who-not { grid-column: 9 / span 4; align-self: end; }
+  .who-not h3 { margin-bottom: 16px; }
+  @media (max-width: 860px) { .who-copy, .who-not { grid-column: 1 / -1; } .who-not { margin-top: 32px; } }
+</style>
+<script>
+  const m = (window as any).__mc;
+  const st = document.querySelector<HTMLElement>('[data-env]');
+  if (st && m && !m.reduce) {
+    const envs = st.querySelectorAll<HTMLElement>('.env');
+    const tag = st.querySelector<HTMLElement>('.one-tag');
+    const tl = m.gsap.timeline({ scrollTrigger: { trigger: st, start: 'top 75%', end: 'bottom 35%', scrub: 0.8 } });
+    tl.from(envs, { y: -160, opacity: 0, stagger: 0.05, ease: 'power2.out' })
+      .to(envs, { y: (i: number) => 60 + (i % 3) * 40, x: (i: number) => (i - 5) * 12, rotation: (i: number) => (i - 5) * 9, opacity: 0.35, stagger: 0.02, ease: 'power1.in' })
+      .from(tag, { scale: 1.8, opacity: 0, rotation: -10, ease: 'stamp' }, '<0.3');
+  }
+</script>

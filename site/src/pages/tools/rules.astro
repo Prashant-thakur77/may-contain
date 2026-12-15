@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { ALLERGENS, MARKETS, MARKET_IDS, ALLERGEN_IDS } from '@may-contain/rules';
+---
+<Base title="The rule table" description="Which allergens each market regulates, where each market differs, and the source behind every rule. Look up any ingredient word." plate="var(--plate-g)" job="TOOL · RULES">
+  <ToolShell no="07" name="The rules." purpose="Every allergen, every market, every source.">
+    <div class="lookup">
+      <div class="field"><label for="r-q">Look up an ingredient word</label><input id="r-q" value="semolina" autocomplete="off" spellcheck="false" /></div>
+      <div class="out" data-out aria-live="polite"></div>
+    </div>
+    <div class="table-scroll" style="margin-top:48px">
+      <table class="data grid-t">
+        <caption>Allergens by market · ● regulated · ○ deliberately not, with the reason</caption>
+        <thead><tr><th scope="col">Allergen</th>{MARKET_IDS.map((m) => <th scope="col" class="m">{m}</th>)}</tr></thead>
+        <tbody>
+          {ALLERGEN_IDS.map((id) => (
+            <tr>
+              <th scope="row">{ALLERGENS[id].names.US ?? ALLERGENS[id].names.EU ?? id}</th>
+              {MARKET_IDS.map((m) => ALLERGENS[id].markets.includes(m)
+                ? <td class="m"><span aria-label={`regulated in ${m} as ${ALLERGENS[id].names[m]}`}>●</span>{ALLERGENS[id].names[m] && ALLERGENS[id].names[m] !== (ALLERGENS[id].names.US ?? ALLERGENS[id].names.EU) && <small>{ALLERGENS[id].names[m]}</small>}</td>
+                : ALLERGENS[id].notIn[m] ? <td class="m no" title={ALLERGENS[id].notIn[m]!.why}><span aria-label={`not regulated in ${m}`}>○</span><small>{ALLERGENS[id].notIn[m]!.why}</small></td> : <td class="m"></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h2 class="laws">The law behind each market</h2>
+    <ul class="law-list">
+      {MARKET_IDS.map((m) => <li><b>{MARKETS[m].label}</b> <a href={MARKETS[m].law.url} rel="noopener">{MARKETS[m].law.label}</a> · <a href={MARKETS[m].precautionary.url} rel="noopener">“May contain” guidance</a></li>)}
+    </ul>
+  </ToolShell>
+</Base>
+<style>
+  .lookup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px; align-items: start; }
+  @media (max-width: 860px) { .lookup { grid-template-columns: 1fr; } }
+  .grid-t td.m, .grid-t th.m { text-align: center; }
+  .grid-t td.m small { display: block; font-size: 12px; color: var(--ink-quiet); max-width: 22ch; margin: 2px auto 0; line-height: 1.3; }
+  .grid-t td.no { color: var(--ink-quiet); }
+  .laws { font-size: clamp(30px, 3vw, 44px); margin: 56px 0 16px; }
+  .law-list { padding: 0; list-style: none; display: grid; gap: 10px; }
+  .law-list b { display: inline-block; min-width: 230px; }
+</style>
+<script>
+  import { analyze, MARKET_IDS, ALLERGENS } from '@may-contain/rules';
+  import { esc } from '../../lib/mark';
+  const q = document.getElementById('r-q') as HTMLInputElement;
+  const out = document.querySelector<HTMLElement>('.lookup [data-out]')!;
+  const run = () => {
+    const t = q.value.trim();
+    if (!t) { out.innerHTML = '<p class="quiet">Type a word such as whey, tahini or natural flavour.</p>'; return; }
+    out.innerHTML = MARKET_IDS.map((m) => {
+      const a = analyze(t, { market: m });
+      const h = a.hits[0], u = a.unknowns[0], n = a.notes[0];
+      const what = h ? `<span class="chip red">${esc((ALLERGENS as any)[h.allergen].names[m] ?? h.allergen)}</span> rule <code>${esc(h.rule_id)}</code> · <a href="${h.citation.url}" rel="noopener">${esc(h.citation.label)}</a>`
+        : u ? `<span class="chip amber">Ask</span> needs sub-ingredients · rule <code>${esc(u.rule_id)}</code>`
+        : n ? `<span class="chip info">Exempt</span> ${esc(n.reason)}` : '<span class="quiet">No allergen</span>';
+      return `<div class="finding"><b>${m}</b> &nbsp; ${what}</div>`;
+    }).join('');
+  };
+  q.addEventListener('input', run); run();
+</script>

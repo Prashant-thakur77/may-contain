@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { N, results } from '../lib/numbers';
+
+const test = results('eval/results_test.json');
+const kw = test?.keyword_baseline?.missed_by_allergen ?? {};
+const mc = test?.may_contain_rules?.missed_by_allergen ?? {};
+const ids = [...new Set([...Object.keys(kw), ...Object.keys(mc)])].sort((a, b) => (kw[b] ?? 0) + (mc[b] ?? 0) - (kw[a] ?? 0) - (mc[a] ?? 0));
+const max = Math.max(1, ...ids.map((k) => Math.max(kw[k] ?? 0, mc[k] ?? 0)));
+const label = (k: string) => k.replace(/_/g, ' ');
+---
+<Base title="Proof" description="Every evaluation of May Contain, with the method and the results against it. Every number is written by the evaluation scripts." plate="var(--plate-k)" job={`PROOF · RULES ${N.rules_sha1}`}>
+  <PageHead word="Proof." sub="Every number, the method, and the misses." small="Written by the evaluation scripts, not by hand" label="Proof"
+    lead={`The rules were tuned on one half of a public label set, frozen (sha1 ${N.rules_sha1}) and run once on the other half. Every figure on this page is computed at build time from the committed results files, the same files the README and the in-app Results page read.`} />
+
+  <nav class="wrap toc" aria-label="On this page">
+    <a href="#labels">Real labels</a><a href="#swap">Swap test</a><a href="#model">The model alone</a><a href="#notes">Reading notes</a><a href="#recalls">Recall replay</a><a href="#packets">Packets</a><a href="#soak">Soak</a><a href="#against">Against us</a>
+  </nav>
+
+  <section class="section" id="labels" aria-labelledby="labels-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 1</p><h2 id="labels-t">{N.test_labels} real labels.</h2><p class="quiet">US branded food labels from USDA FoodData Central (public domain). Each prints its own Contains line, which is the answer key.</p></div>
+      <div>
+        <div class="stats" style="--n:3">
+          <div><b>{N.mc_recall}</b><span>declared allergens found by the rules</span></div>
+          <div><b>{N.kw_recall}</b><span>found by a plain keyword list</span></div>
+          <div><b>{N.mc_hard_found}<small>/{N.hard_declared}</small></b><span>hidden behind another name (keyword list: {N.kw_hard_found})</span></div>
+        </div>
+        <div class="table-scroll" style="margin-top:40px">
+          <table class="data">
+            <caption>Declared allergens on {N.test_labels} test labels</caption>
+            <thead><tr><th></th><th class="num">Keyword list</th><th class="num">May Contain rules</th><th class="num">Rules, refined oils declared</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Found (of {N.test_declared})</th><td class="num">{N.kw_found}</td><td class="num"><b>{N.mc_found}</b></td><td class="num">—</td></tr>
+              <tr><th scope="row">Recall</th><td class="num">{N.kw_recall}</td><td class="num"><b>{N.mc_recall}</b></td><td class="num">{N.ro_recall}</td></tr>
+              <tr><th scope="row">Hidden names found (of {N.hard_declared})</th><td class="num">{N.kw_hard_found}</td><td class="num"><b>{N.mc_hard_found}</b></td><td class="num">—</td></tr>
+              <tr><th scope="row">Flags not on the label, per 100 labels</th><td class="num">{N.kw_extra}</td><td class="num"><b>{N.mc_extra}</b></td><td class="num">{N.ro_extra}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        {ids.length > 0 && (
+          <figure class="fig misses" style="margin-top:40px">
+            <figcaption class="fig-cap"><span>Fig. 1 · Missed declared allergens, by allergen</span><span><i class="k"></i> Keyword <i class="r"></i> Rules</span></figcaption>
+            <div class="fig-body">
+              <ul class="bars">
+                {ids.map((k) => (
+                  <li>
+                    <span class="nm">{label(k)}</span>
+                    <span class="b"><i class="k" style={`width:${((kw[k] ?? 0) / max) * 100}%`}></i><em>{kw[k] ?? 0}</em></span>
+                    <span class="b"><i class="r" style={`width:${((mc[k] ?? 0) / max) * 100}%`}></i><em>{mc[k] ?? 0}</em></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </figure>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="swap" aria-labelledby="swap-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 2</p><h2 id="swap-t">The supplier swap test.</h2><p class="quiet">One ingredient in a real label is replaced by a compound ingredient from another real label that declares one allergen the first lacks. Three seeds of 1,000 changes.</p></div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th></th><th class="num">Keyword list</th><th class="num">May Contain rules</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">New allergen caught</th><td class="num">{N.swap_kw_caught}</td><td class="num"><b>{N.swap_mc_caught}</b></td></tr>
+            <tr><th scope="row">Other allergens wrongly reported</th><td class="num">{N.swap_kw_other}</td><td class="num"><b>{N.swap_mc_other}</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="model" aria-labelledby="model-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 3</p><h2 id="model-t">Why not just ask a model?</h2></div>
+      <div class="prose">
+        <p class="lead">We sent the same test labels to {N.llm_model}, three runs at temperature 0. It found {N.llm_recall} of declared allergens: more than the rules.</p>
+        <p>But it is worse at the job this app does. In the swap test it caught {N.llm_swap_caught} of the allergens a change added, mostly because it had already flagged them on the unchanged label. It gave a different answer on {N.llm_disagree_labels} labels ({N.llm_disagree_share}) across three identical runs, and it cites no source.</p>
+        <p>So the model reads the supplier’s note, and the rules decide. Cost of the model alone: {N.llm_cost_1000} per 1,000 labels.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="notes" aria-labelledby="notes-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 4</p><h2 id="notes-t">Reading supplier notes.</h2><p class="quiet">{N.e4_notes} hand-labelled notes, clear, messy and harmless; {N.e4_test} held out for testing.</p></div>
+      <div class="stats" style="--n:2">
+        <div><b>{N.e4_app_correct}/{N.e4_test}</b><span>right hold decision, as the app routes notes ({N.e4_haiku_correct} across three model runs)</span></div>
+        <div><b>{N.e4_halluc}</b><span>fields not in the note that reached the panel</span></div>
+        <div><b>{N.e4_harmless_held}/{N.e4_harmless_n}</b><span>harmless notes wrongly held</span></div>
+        <div><b>{N.e4_pattern_correct}</b><span>right with the pattern reader alone, the fallback when the model is down</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="recalls" aria-labelledby="recalls-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 5</p><h2 id="recalls-t">Real recalls, replayed.</h2></div>
+      <div class="prose">
+        <p class="lead">{N.recall_events} FDA undeclared-allergen recall events whose reason names a supplier or vendor.</p>
+        <p>A supplier note could be written from {N.recall_notes} of them, and the pipeline holds all {N.recall_held}. {N.recall_no_ingredient} name no ingredient at all, so no note could catch them. These are small numbers, and we say so.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="packets" aria-labelledby="packets-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 6</p><h2 id="packets-t">Packet check.</h2></div>
+      <div class="prose">
+        <p class="lead">{N.packet_images} images: {N.packet_kind}.</p>
+        <p>On flat packets the verdict matched the transcription on {N.packet_flat_same}. Unsafe verdicts: {N.packet_unsafe}. When the photo was too poor, the app gave no verdict rather than a wrong one ({N.packet_grey} images).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="soak" aria-labelledby="soak-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Evaluation 7</p><h2 id="soak-t">{N.soak_notes} notes at once.</h2><p class="quiet">Sent in a burst through the full pipeline on a development site, more than the model’s per-minute limit.</p></div>
+      <div>
+        <div class="stats" style="--n:3">
+          <div><b>{N.soak_wrong}</b><span>wrong outcomes</span></div>
+          <div><b>{N.soak_lost}</b><span>notes lost</span></div>
+          <div><b>{N.soak_dup_holds}</b><span>duplicate holds</span></div>
+        </div>
+        <p class="quiet" style="margin-top:20px">Median {N.soak_p50} s from send to hold or pass (p95 {N.soak_p95} s, while busy notes waited and retried). {N.soak_fallback} were read by the pattern reader. {N.soak_errors} errors, {N.soak_twice} processed twice.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section against" id="against" aria-labelledby="against-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Against us</p><h2 id="against-t">The negative result.</h2></div>
+      <div class="callout hold prose">
+        <p class="lead">The rules still miss {N.mc_missed} declared allergens on the test labels. {N.mc_missed_soy} of them are soy.</p>
+        <p>Makers often declare highly refined soybean oil, which US law exempts. With the <b>Declare refined oils</b> setting on, recall rises to {N.ro_recall}, and extra flags rise to {N.ro_extra} per 100 labels. Both numbers are shown in the app; the trade-off is yours.</p>
+        <p>It covers allergen declarations only. It is not a recall tool, not cross-contact management, and it does not judge a whole label against a market’s labelling law.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 20px; font-size: 15px; }
+  .stats b small { font-size: .45em; color: var(--ink-quiet); }
+  .prose p { max-width: 62ch; }
+  .prose .lead { margin-bottom: 18px; }
+  .misses .fig-cap i { display: inline-block; width: 12px; height: 10px; margin: 0 4px 0 10px; vertical-align: middle; }
+  i.k { background: var(--paper-inset); outline: 1px solid var(--ink-quiet); } i.r { background: var(--ink); }
+  .bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .bars li { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 12px; align-items: center; font-size: 14px; }
+  .bars .nm { text-transform: capitalize; }
+  .bars .b { display: flex; align-items: center; gap: 8px; }
+  .bars .b i { display: block; height: 14px; min-width: 1px; }
+  .bars em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink-quiet); font-size: 13px; }
+  @media (max-width: 600px) { .bars li { grid-template-columns: 80px 1fr 1fr; } }
+</style>

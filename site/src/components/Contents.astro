@@ -1,0 +1,44 @@
+---
+import { PAGES, pageNo } from '../lib/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const no = pageNo(path);
+---
+<dialog id="contents" class="contents" aria-labelledby="contents-title">
+  <div class="head">
+    <h4 id="contents-title">In this proof</h4>
+    <span class="dots">{PAGES.length} pages</span>
+    <button type="button" class="close" data-close-contents aria-label="Close contents">×</button>
+  </div>
+  <ol>
+    {PAGES.map((p, i) => (
+      <li>
+        <a href={p.href} style={`--plate:${p.plate}`} aria-current={no === i + 1 ? 'page' : undefined}>
+          <span class="swatch" aria-hidden="true"></span>
+          <span class="no dots">{i === 0 ? 'Front' : `Page ${i + 1}`}</span>
+          <span class="t">{p.title}</span>
+          <span class="l">{p.line}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</dialog>
+<style>
+  .contents { position: fixed; inset: auto 0 var(--slug-h) 0; margin: 0; width: 100%; max-width: none; max-height: min(80vh, 620px); padding: 0; border: 0; border-top: 1px solid var(--ink); background: var(--paper-raised); color: var(--ink); overflow: auto; }
+  .contents::backdrop { background: #1d1b1640; }
+  .contents[open] { animation: drawer var(--t-ui) var(--e-press); }
+  @keyframes drawer { from { transform: translateY(24px); opacity: 0; } }
+  .head { display: flex; align-items: center; gap: 16px; padding: 14px var(--gutter); border-bottom: 1px solid var(--rule); }
+  .head .dots { font-size: 12px; color: var(--ink-quiet); margin-left: auto; }
+  .close { width: 40px; height: 40px; border: 1px solid var(--ink); background: none; font-size: 22px; cursor: pointer; color: var(--ink); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); }
+  li + li { border-left: 1px solid var(--rule); }
+  a { display: flex; flex-direction: column; gap: 6px; padding: 16px 14px 20px; text-decoration: none; height: 100%; }
+  a:hover, a[aria-current] { background: var(--paper); }
+  a[aria-current] .t { text-decoration: underline; text-decoration-thickness: 2px; }
+  .swatch { height: 26px; background: radial-gradient(circle, var(--plate) 40%, transparent 42%) 0 0 / 6px 6px; }
+  .no { font-size: 11px; color: var(--ink-quiet); }
+  .t { font: 400 24px/1 var(--serif); }
+  .l { font-size: 13px; line-height: 1.35; color: var(--ink-quiet); }
+  @media (max-width: 1080px) { ol { grid-template-columns: 1fr; } li + li { border-left: 0; border-top: 1px solid var(--rule); } a { display: grid; grid-template-columns: 34px 70px 1fr; align-items: center; padding: 12px var(--gutter); } .l { display: none; } .swatch { height: 18px; } }
+  @media (prefers-reduced-motion: reduce) { .contents[open] { animation: none; } }
+</style>

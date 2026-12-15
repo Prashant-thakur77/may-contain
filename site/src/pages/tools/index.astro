@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Halftone from '../../components/Halftone.astro';
+const TOOLS = [
+  { href: '/tools/label-check', no: '01', h: 'Label checker', p: 'Today’s recipe against the printed Contains line, “may contain” line and free-from claims. Each finding names its rule.', who: 'Before a reprint', shape: 'tag' },
+  { href: '/tools/ingredients', no: '02', h: 'Ingredient checker', p: 'Paste any list. Every allergen word is marked, hidden names included, with vague ingredients flagged.', who: 'Reading a new spec', shape: 'wheat' },
+  { href: '/tools/compare', no: '03', h: 'Compare two statements', p: 'A supplier’s old and new statement side by side. Only the allergen difference is shown.', who: 'When a supplier writes in', shape: 'hazelnut' },
+  { href: '/tools/matrix', no: '04', h: 'Allergen matrix', p: 'Many recipes in, one product-by-allergen grid out, to print or download as CSV.', who: 'For customers and audits', shape: 'sesame' },
+  { href: '/tools/declaration', no: '05', h: 'Declaration builder', p: 'One recipe, the declaration for the US, EU, UK, Canada and Australia and New Zealand, each with its source.', who: 'Selling abroad', shape: 'milk' },
+  { href: '/tools/pal', no: '06', h: '“May contain” action levels', p: 'Is a cross-contact level high enough to call for a precautionary line? From the reference dose and the serving.', who: 'Shared lines', shape: 'peanut' },
+  { href: '/tools/rules', no: '07', h: 'The rule table', p: 'Which allergens each market regulates, where markets differ, and the source behind every rule.', who: 'Checking our working', shape: 'wash' },
+];
+---
+<Base title="Free tools" description="Seven free allergen label tools that run in your browser on the same cited rule table as May Contain. Nothing you paste is sent anywhere." plate="var(--plate-g)" job="TOOLS · 7 FREE">
+  <PageHead word="Free tools." sub="The same rules, in your browser." small="No sign-in · nothing is sent" label="Free tools"
+    lead="Seven tools for anyone who writes or checks food labels, built on the rule table inside May Contain. They run entirely in this page." />
+  <section class="section" aria-label="Tools">
+    <div class="wrap">
+      <ul class="tool-list" data-reveal="children">
+        {TOOLS.map((t) => (
+          <li>
+            <a href={t.href}>
+              <span class="no dots">{t.no}</span>
+              <span class="art"><Halftone shape={t.shape} size={200} cell={9} /></span>
+              <span class="txt"><span class="h">{t.h}</span><span class="p">{t.p}</span></span>
+              <span class="who label">{t.who}</span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="small quiet" style="margin-top:28px;max-width:70ch">These tools check allergen declarations only. They do not check the rest of a label against the law, and they are not a substitute for your own review.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .tool-list { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
+  .tool-list li { border-bottom: 1px solid var(--ink); }
+  .tool-list a { display: grid; grid-template-columns: 56px 96px minmax(0, 1fr) 200px 40px; gap: 24px; align-items: center; padding: 22px 8px; text-decoration: none; transition: background var(--t-feedback); }
+  .tool-list a:hover { background: var(--paper-raised); }
+  .tool-list .no { font-size: 15px; color: var(--hold-ink); }
+  .tool-list .art :global(.halftone) { width: 96px; transition: transform var(--t-ui) var(--e-press); }
+  .tool-list a:hover .art :global(.halftone) { transform: rotate(-8deg) scale(1.08); }
+  .tool-list .h { display: block; font-family: var(--serif); font-size: clamp(28px, 3vw, 44px); line-height: 1; }
+  .tool-list .p { display: block; margin-top: 8px; color: var(--ink-quiet); max-width: 62ch; }
+  .tool-list .go { font-size: 28px; transition: transform var(--t-ui) var(--e-press); }
+  .tool-list a:hover .go { transform: translateX(6px); }
+  @media (max-width: 860px) { .tool-list a { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 16px; } .tool-list .no, .tool-list .go { display: none; } .tool-list .art { grid-row: span 2; } .tool-list .art :global(.halftone) { width: 64px; } }
+</style>

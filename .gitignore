@@ -21,3 +21,4 @@ test-results/
 eval/cache/
 eval/eval6_packets/synthetic/photos/
 .vitest/
+.design-refs/

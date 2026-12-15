@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Halftone from '../components/Halftone.astro';
+---
+<Base title="Not found" description="This page may contain nothing." plate="var(--plate-k)" job="404 · NOTHING TO HOLD">
+  <section class="section nf">
+    <div class="wrap grid">
+      <div class="nf-copy">
+        <p class="dots">Error 404</p>
+        <h1>This page <em>may contain</em> nothing.</h1>
+        <p class="lead">We checked every ingredient. There is no page at this address.</p>
+        <div class="btn-row"><a class="btn primary" href="/">Back to the front page <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="/tools">Free tools</a></div>
+      </div>
+      <div class="nf-art"><Halftone shape="tag" size={360} cell={11} /><span class="stamp release">Nothing found</span></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf-copy { grid-column: 1 / span 7; align-self: center; }
+  .nf-copy h1 { font-size: clamp(52px, 8vw, 128px); margin: 12px 0 24px; }
+  .nf-copy .lead { margin-bottom: 28px; }
+  .nf-art { grid-column: 9 / span 4; position: relative; }
+  .nf-art .stamp { left: 10%; top: 55%; }
+  @media (max-width: 860px) { .nf-copy, .nf-art { grid-column: 1 / -1; } .nf-art { max-width: 260px; margin-top: 32px; } }
+</style>

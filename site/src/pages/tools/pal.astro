@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+// Reference doses (ED05, mg of total allergen protein) recommended by the FAO/WHO expert consultation, 2022.
+const RFD: [string, number][] = [
+  ['Almond', 1], ['Cashew', 1], ['Pecan', 1], ['Pistachio', 1], ['Walnut', 1],
+  ['Peanut', 2], ['Egg', 2], ['Sesame', 2], ['Milk (cows’ milk protein)', 2],
+  ['Hazelnut', 3], ['Wheat', 5], ['Fish', 5], ['Crustacea', 200],
+];
+---
+<Base title="“May contain” action levels" description="Work out whether a cross-contact level calls for a precautionary 'may contain' statement, from the reference dose and the serving size." plate="var(--plate-g)" job="TOOL · ACTION LEVEL">
+  <ToolShell no="06" name="Action level." purpose="Does this cross-contact call for “may contain”?">
+    <div class="tool-grid2" data-pal>
+      <form onsubmit="return false">
+        <div class="field"><label for="p-a">Allergen</label>
+          <select id="p-a">{RFD.map(([n, d]) => <option value={d}>{n} — {d} mg</option>)}<option value="custom">Another allergen: enter the reference dose</option></select></div>
+        <div class="field" data-custom hidden><label for="p-rfd">Reference dose, mg of allergen protein</label><input id="p-rfd" type="number" min="0.001" step="any" value="1" inputmode="decimal" /></div>
+        <div class="field"><label for="p-ppm">Cross-contact level, mg of allergen protein per kg of food (ppm)</label><input id="p-ppm" type="number" min="0" step="any" value="15" inputmode="decimal" /><span class="hint">From your own testing or a supplier’s statement. Convert from whole food to protein first.</span></div>
+        <div class="field"><label for="p-serv">Largest amount eaten in one go, grams</label><input id="p-serv" type="number" min="1" step="any" value="60" inputmode="decimal" /></div>
+      </form>
+      <div class="out" data-out aria-live="polite"></div>
+    </div>
+    <div class="how">
+      <h2>How this is worked out</h2>
+      <p>Exposure in one eating occasion = cross-contact level (mg protein per kg) × amount eaten (kg). If that is at or above the reference dose, the cross-contact is at a level where a precautionary statement is indicated. The action level is the concentration at which a serving reaches the reference dose.</p>
+      <p>The reference doses are the ED05 values recommended by an FAO/WHO expert consultation in 2022: the dose expected to provoke a reaction in about 5% of people with that allergy. They are not a level at which no one reacts.</p>
+      <p class="src">Source: <a href="https://www.who.int/publications/i/item/9789240065420" rel="noopener">FAO and WHO, Risk assessment of food allergens, Part 2 (2022)</a></p>
+      <p class="small quiet">A precautionary statement is never a substitute for declaring an allergen that is in the recipe. This calculator is one input to your own risk assessment, not a replacement for it.</p>
+    </div>
+  </ToolShell>
+</Base>
+<style>
+  .how { margin-top: clamp(40px, 5vw, 72px); max-width: 70ch; }
+  .how h2 { font-size: clamp(30px, 3vw, 44px); margin-bottom: 16px; }
+  .out :global(.big) { font: 400 clamp(44px, 5vw, 72px)/1 var(--serif); margin: 0 0 4px; }
+  .out :global(.meter) { position: relative; height: 14px; background: var(--paper-inset); margin: 16px 0 6px; }
+  .out :global(.meter i) { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+  .out :global(.meter b) { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--hold); }
+</style>
+<script>
+  import { esc } from '../../lib/mark';
+  const sel = document.getElementById('p-a') as HTMLSelectElement;
+  const rfdIn = document.getElementById('p-rfd') as HTMLInputElement, ppmIn = document.getElementById('p-ppm') as HTMLInputElement, servIn = document.getElementById('p-serv') as HTMLInputElement;
+  const custom = document.querySelector<HTMLElement>('[data-custom]')!;
+  const out = document.querySelector<HTMLElement>('[data-pal] [data-out]')!;
+  const fmt = (n: number) => String(Number(n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)));
+  const run = () => {
+    custom.hidden = sel.value !== 'custom';
+    const rfd = sel.value === 'custom' ? Number(rfdIn.value) : Number(sel.value);
+    const ppm = Number(ppmIn.value), serv = Number(servIn.value);
+    if (!(rfd > 0) || !(ppm >= 0) || !(serv > 0)) { out.innerHTML = '<p class="verdict grey">Enter a number in each field</p>'; return; }
+    const dose = (ppm * serv) / 1000;
+    const action = (rfd * 1000) / serv;
+    const over = dose >= rfd;
+    const pct = Math.min(100, (dose / (rfd * 2)) * 100);
+    out.innerHTML = `<p class="verdict ${over ? 'red' : 'green'}">${over ? 'Precautionary statement indicated' : 'Below the reference dose'}</p>
+      <p class="big">${esc(fmt(dose))} mg</p><p class="quiet">of allergen protein in ${esc(fmt(serv))} g, against a reference dose of ${esc(fmt(rfd))} mg.</p>
+      <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i><b style="left:50%"></b></div>
+      <p class="small quiet">The red mark is the reference dose.</p>
+      <p>Action level for this serving: <b>${esc(fmt(action))} mg/kg</b>. ${over ? 'Reduce the cross-contact below this, or label it.' : 'Below this, a serving stays under the reference dose.'}</p>`;
+  };
+  [sel, rfdIn, ppmIn, servIn].forEach((e) => e.addEventListener('input', run)); run();
+</script>

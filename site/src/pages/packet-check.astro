@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Halftone from '../components/Halftone.astro';
+import { N } from '../lib/numbers';
+
+const STEPS = [
+  { k: 'Tap', h: 'Nothing loads until you ask', p: 'Start camera, upload a photo or paste text. The text reader and barcode reader load on the first tap, about 8.7 MB once, then from the browser cache.' },
+  { k: 'Code', h: 'The barcode finds the product', p: 'EAN-13 or UPC-A, normalised to a GTIN with its check digit. The product, its label on file and the recipe as it will be (open changes applied) come back.' },
+  { k: 'Still', h: 'It waits for a steady hand', p: 'Three sharp, still frames in a row inside the guide box trigger one capture. No shutter button to miss.' },
+  { k: 'Read', h: 'The panel is read in the browser', p: 'Text recognition runs on the phone. Common misreads (0 for O, 1 for I) are fixed inside words, never inside numbers or codes.' },
+  { k: 'Gate', h: 'A weak read gives no verdict', p: 'If the words are not confident and familiar enough, it says “Can’t read clearly. Try flatter or brighter” and offers the paste box. It never guesses green or red.' },
+  { k: 'Draw', h: 'What is missing is drawn on the packet', p: 'Outlines on the allergen words in the printed list, a dashed box on the Contains line, and a red tag under it: “PEANUT — not declared”. The overlay follows the packet as it moves.' },
+];
+const SAMPLE = `INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, BUTTER (CREAM, SALT), ROLLED OATS, ROASTED PEANUTS (PEANUTS, PEANUT OIL, SALT), DARK BROWN SUGAR, SOY LECITHIN, BAKING SODA, SEA SALT, VANILLA EXTRACT.
+CONTAINS: WHEAT, MILK, SOY.`;
+---
+<Base title="Packet check" description="Hold a phone over the packet on the line. It reads the printed panel, compares it with today's recipe, and draws what the label is missing." plate="var(--plate-y)" job="PACKET · READY">
+  <PageHead word="Packet check." sub="Is the packet in my hand still true?" small="A phone, a packet, two seconds" label="Packet check"
+    lead="On the line, the question is not what the spec says. It is what this printed packet says. Hold a phone over it: the barcode finds the recipe, the camera reads the panel, and the rules draw what is missing." />
+
+  <section class="section scene" aria-labelledby="scene-title">
+    <div class="wrap grid">
+      <div class="sc-art" aria-hidden="true">
+        <div class="packet-card">
+          <div class="pn packet">Harvest Crunch Cookies</div>
+          <p class="ing">Ingredients: enriched wheat flour, cane sugar, butter (cream, salt), rolled oats, <span class="hit">roasted peanuts</span> (<span class="hit">peanuts</span>, <span class="hit">peanut</span> oil, salt), dark brown sugar, soy lecithin, baking soda, sea salt, vanilla extract.</p>
+          <div class="cl-box"><span class="packet">Contains: wheat, milk, soy.</span></div>
+          <span class="miss packet">Peanut — not declared</span>
+          <div class="barcode"><Halftone shape="wash" size={120} cell={6} plates={[{ colour: 'var(--ink)', angle: 0 }]} /></div>
+        </div>
+        <div class="viewfinder"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="sc-copy">
+        <p class="label">What you see</p>
+        <h2 id="scene-title">It draws the missing word <em>on the packet itself.</em></h2>
+        <p class="lead">Not a report to read later. The allergen words the rules matched are outlined where they are printed, and the missing declaration sits right under the Contains line.</p>
+        <p class="quiet">No phone? Upload a photo of the packet, or paste the text. All three run the same checks.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <div class="wrap cols">
+      <div class="side"><p class="label">How it reads</p><h2 id="steps-title">Six steps, <em>all on the phone.</em></h2></div>
+      <ol class="rows">
+        {STEPS.map((s, i) => (
+          <li data-reveal><span class="n">{String(i + 1).padStart(2, '0')}</span><div><span class="label">{s.k}</span><h3>{s.h}</h3><p>{s.p}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section try" id="try" aria-labelledby="try-title">
+    <div class="wrap">
+      <p class="label">Try the text path here</p>
+      <h2 id="try-title">Paste what the packet says.</h2>
+      <p class="lead">The same rules the phone uses, run in this page. Paste the ingredient list and the Contains line from any packet. Nothing is sent anywhere.</p>
+      <div class="try-grid" data-pc>
+        <div>
+          <label class="label" for="pc-text">Packet text</label>
+          <textarea id="pc-text" rows="9" spellcheck="false" data-pc-text>{SAMPLE}</textarea>
+          <div class="pc-row">
+            <label class="label" for="pc-market">Market</label>
+            <select id="pc-market" data-pc-market><option>US</option><option>EU</option><option>UK</option><option>CA</option><option>ANZ</option></select>
+            <button class="btn primary" type="button" data-pc-run>Check the packet</button>
+          </div>
+        </div>
+        <div class="pc-out" data-pc-out aria-live="polite">
+          <p class="quiet">The verdict appears here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section honest" aria-labelledby="honest-title">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Measured, and not yet</p><h2 id="honest-title">What we know <em>and what we don’t.</em></h2></div>
+      <div>
+        <div class="stats" style="--n:3">
+          <div><b>{N.packet_images}</b><span>packet images in the evaluation: {N.packet_kind}</span></div>
+          <div><b>{N.packet_unsafe}</b><span>unsafe verdicts: a packet called fine when it was not</span></div>
+          <div><b>{N.packet_grey}</b><span>images where it refused to give a verdict because the read was too poor</span></div>
+        </div>
+        <h3 style="margin-top:48px">Where it still struggles</h3>
+        <ul class="not-list" style="margin-top:16px">
+          <li>Glossy or curved packets: glare breaks words, so it asks you to flatten or tilt the pack.</li>
+          <li>Very small type needs the phone close, and some cameras will not focus that near.</li>
+          <li>Panels set in two columns read out of order and usually fail the confidence check.</li>
+          <li>Timings on real phones have not been measured yet; on a desktop it takes about two seconds from tap to verdict.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section next" aria-label="Next">
+    <div class="wrap btn-row">
+      <a class="btn primary" href="/tools/label-check">Check a label against a recipe <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href="/proof">Next: the proof</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sc-art { grid-column: 1 / span 6; position: relative; padding: 28px; }
+  .sc-copy { grid-column: 8 / span 5; align-self: center; }
+  .sc-copy .lead { margin: 20px 0; }
+  .packet-card { position: relative; background: var(--paper-raised); border: 2px solid var(--ink); padding: 22px 24px 28px; transform: rotate(-2deg); box-shadow: 12px 14px 0 var(--paper-inset); }
+  .packet-card .pn { font-size: clamp(26px, 2.6vw, 36px); line-height: 1; border-bottom: 9px solid var(--ink); padding-bottom: 6px; }
+  .packet-card .ing { margin: 14px 0; font-size: 14.5px; line-height: 1.5; text-transform: uppercase; }
+  .packet-card .hit { outline: 2px solid var(--hold); outline-offset: 1px; }
+  .cl-box { border: 2px dashed var(--hold); padding: 4px 8px; }
+  .cl-box .packet { font-size: clamp(20px, 2vw, 26px); }
+  .miss { display: inline-block; margin-top: 10px; background: var(--hold); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 20px; letter-spacing: .03em; }
+  .barcode { position: absolute; right: 18px; bottom: 16px; width: 70px; opacity: .8; }
+  .viewfinder { position: absolute; inset: 0; pointer-events: none; }
+  .viewfinder i { position: absolute; width: 36px; height: 36px; border: 4px solid var(--plate-c); }
+  .viewfinder i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .viewfinder i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+  .viewfinder i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+  .viewfinder i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  @media (max-width: 860px) { .sc-art, .sc-copy { grid-column: 1 / -1; } .sc-copy { margin-top: 32px; } }
+  .try { background: var(--paper-inset); }
+  .try .lead { margin: 16px 0 32px; }
+  .try-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  @media (max-width: 860px) { .try-grid { grid-template-columns: 1fr; } }
+  textarea, select { width: 100%; font: 400 15px/1.5 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--paper-raised); border: 2px solid var(--ink); padding: 12px; margin-top: 6px; }
+  select { width: auto; font-family: var(--sans); padding: 10px; min-height: 48px; margin: 0; }
+  .pc-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .pc-out { background: var(--paper-raised); border: 2px solid var(--ink); padding: 20px; min-height: 220px; }
+  .pc-out :global(.v) { font: 900 clamp(26px, 3vw, 38px)/1 var(--sans); font-stretch: 62%; text-transform: uppercase; margin: 0 0 12px; }
+  .pc-out :global(.v.red) { color: var(--hold-ink); } .pc-out :global(.v.green) { color: var(--release); } .pc-out :global(.v.grey) { color: var(--ink-quiet); }
+  .pc-out :global(ul) { padding-left: 18px; margin: 0 0 12px; }
+  .pc-out :global(li) { margin-bottom: 6px; }
+  .pc-out :global(mark) { background: var(--mark); color: inherit; }
+</style>
+<script>
+  import { splitLabel, analyze, parseContainsLine, isPrecautionaryOnly, ALLERGENS, type Market, type AllergenId } from '@may-contain/rules';
+  const root = document.querySelector<HTMLElement>('[data-pc]');
+  if (root) {
+    const ta = root.querySelector<HTMLTextAreaElement>('[data-pc-text]')!;
+    const mk = root.querySelector<HTMLSelectElement>('[data-pc-market]')!;
+    const out = root.querySelector<HTMLElement>('[data-pc-out]')!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const nm = (a: AllergenId, m: Market) => (ALLERGENS[a].names[m] ?? ALLERGENS[a].names.US ?? a);
+    const run = () => {
+      const market = mk.value as Market;
+      const sp = splitLabel(ta.value);
+      if (!sp.ingredients) { out.innerHTML = `<p class="v grey">No ingredient list found</p><p>Start the text with “Ingredients:”.</p>`; return; }
+      if (!sp.containsLine) { out.innerHTML = `<p class="v grey">The Contains line wasn’t found</p><p>Add the line that starts with “Contains:”. Without it there is no verdict, never a match.</p>`; return; }
+      const a = analyze(sp.ingredients, { market });
+      const declared = new Set(parseContainsLine(sp.containsLine, market));
+      const missing = a.allergens.filter((x) => !declared.has(x));
+      const extra = [...declared].filter((x) => !a.allergens.includes(x));
+      let html = '';
+      if (missing.length) {
+        html += `<p class="v red">${missing.map((x) => esc(nm(x, market))).join(', ')} — not declared</p><ul>`;
+        for (const x of missing) { const h = a.hits.find((k) => k.allergen === x)!; html += `<li><mark>${esc(h.matched_text)}</mark> matched rule <code>${esc(h.rule_id)}</code> · <a href="${h.citation.url}" rel="noopener">${esc(h.citation.label)}</a></li>`; }
+        html += `</ul>`;
+      } else if (a.unknowns.length) {
+        html += `<p class="v grey">Ask the supplier</p>`;
+      } else {
+        html += `<p class="v green">Match</p><p>Every allergen in the list is on the Contains line.</p>`;
+      }
+      if (a.unknowns.length) html += `<p>Vague: ${a.unknowns.map((u) => `<mark>${esc(u.term)}</mark>`).join(', ')}. The packet does not say what is in ${a.unknowns.length > 1 ? 'them' : 'it'}.</p>`;
+      if (extra.length) html += `<p class="quiet">Declared but not in this list: ${extra.map((x) => esc(nm(x, market))).join(', ')}. The label may be out of date, or the allergen comes from an ingredient not shown.</p>`;
+      if (sp.precautionary && isPrecautionaryOnly(sp.precautionary)) html += `<p class="quiet">The “may contain” line is not counted as a declaration.</p>`;
+      out.innerHTML = html;
+    };
+    root.querySelector('[data-pc-run]')!.addEventListener('click', run);
+    run();
+  }
+</script>

@@ -1,0 +1,41 @@
+---
+// The proof's slug line, fixed at the bottom: contents, page number, reading progress, job status.
+import { PAGES, pageNo, INSTALL_HREF } from '../lib/site';
+interface Props { job?: string }
+const { job = 'PROOF · READY' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const no = pageNo(path);
+const page = no ? PAGES[no - 1] : null;
+---
+<div class="slug" style="view-transition-name: slug">
+  <div class="inner">
+    <span class="mark" aria-hidden="true"><i></i>MAY CONTAIN</span>
+    <button class="contents-btn" type="button" aria-haspopup="dialog" aria-controls="contents" data-open-contents>
+      <span class="sq" style={`--plate:${page?.plate ?? 'var(--plate-k)'}`}></span>
+      <b>Contents</b>
+      <span class="where">{page ? `Page ${no} · ${page.short}` : 'Off the proof'}</span>
+      <span class="plus" aria-hidden="true">+</span>
+    </button>
+    <div class="progress" aria-hidden="true"><i data-progress></i></div>
+    <span class="job dots" data-job aria-live="polite">{job}</span>
+    <a class="install" href={INSTALL_HREF}>Install</a>
+  </div>
+</div>
+<style>
+  .slug { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: var(--slug-h); background: var(--paper-raised); border-top: 1px solid var(--ink); }
+  .inner { height: 100%; display: flex; align-items: center; gap: 18px; padding: 0 var(--gutter); }
+  .mark { display: flex; align-items: center; gap: 8px; font: 800 11px/1 var(--sans); letter-spacing: .1em; }
+  .mark i { width: 10px; height: 16px; background: linear-gradient(var(--ink) 72%, var(--hold) 72%); clip-path: polygon(25% 0, 75% 0, 100% 22%, 100% 100%, 0 100%, 0 22%); }
+  .contents-btn { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 500 13px/1 var(--sans); cursor: pointer; }
+  .contents-btn:hover { background: var(--ink); color: var(--paper); }
+  .contents-btn b { font-weight: 800; letter-spacing: .08em; font-size: 11.5px; }
+  .sq { width: 12px; height: 12px; background: var(--plate); }
+  .plus { font-size: 17px; line-height: 1; }
+  .progress { flex: 1; height: 3px; background: var(--rule); position: relative; overflow: hidden; }
+  .progress i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+  .job { font-size: 12.5px; color: var(--ink-quiet); white-space: nowrap; }
+  :global(.job.held) { color: var(--hold); }
+  :global(.job.released) { color: var(--release); }
+  .install { font: 700 13px/1 var(--sans); text-decoration: none; padding: 9px 12px; background: var(--ink); color: var(--paper); }
+  @media (max-width: 760px) { .mark, .job { display: none; } .where { display: none; } }
+</style>

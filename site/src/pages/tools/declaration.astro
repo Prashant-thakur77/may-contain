@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+<Base title="Declaration builder" description="One recipe in, the allergen declaration for the US, EU, UK, Canada and Australia and New Zealand out, each with its source." plate="var(--plate-g)" job="TOOL · DECLARATION">
+  <ToolShell no="05" name="Declare." purpose="One recipe, five markets.">
+    <div class="field"><label for="d-text">Ingredient list</label>
+      <textarea id="d-text" rows="5" spellcheck="false">Wheat flour, sugar, butter (cream, salt), hazelnut paste, egg, soy lecithin, mussels, mustard seed, celery salt</textarea></div>
+    <div class="dec-grid" data-out aria-live="polite"></div>
+  </ToolShell>
+</Base>
+<style>
+  .dec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 20px; }
+  .dec-grid :global(.card) { background: var(--paper-raised); border: 2px solid var(--ink); padding: 18px; }
+  .dec-grid :global(.card h2) { font-size: 30px; margin-bottom: 6px; }
+  .dec-grid :global(.line) { font: 900 22px/1.15 var(--sans); font-stretch: 62%; text-transform: uppercase; border-top: 3px solid var(--ink); padding-top: 6px; margin: 12px 0; }
+  .dec-grid :global(.list b) { font-weight: 850; }
+  .dec-grid :global(.list) { font-size: 14px; text-transform: uppercase; }
+  .dec-grid :global(button) { margin-top: 8px; }
+</style>
+<script>
+  import { analyze, formatContainsLine, MARKETS, MARKET_IDS, ALLERGENS } from '@may-contain/rules';
+  import { esc, markSpans } from '../../lib/mark';
+  const ta = document.getElementById('d-text') as HTMLTextAreaElement;
+  const out = document.querySelector<HTMLElement>('[data-out]')!;
+  const HOW: Record<string, string> = { 'contains-line': 'A Contains line after the ingredients.', emphasis: 'Allergens emphasised in the ingredient list (for example in bold).', 'emphasis-and-contains': 'Allergens emphasised in the list, and a summary statement.' };
+  const run = () => {
+    const t = ta.value.trim();
+    if (!t) { out.innerHTML = '<p class="quiet">Paste an ingredient list.</p>'; return; }
+    out.innerHTML = MARKET_IDS.map((m) => {
+      const a = analyze(t, { market: m });
+      const f = formatContainsLine(a.allergens, m);
+      const notIn = Object.keys(ALLERGENS).filter((id) => (ALLERGENS as any)[id].notIn[m] && analyze(t, { market: 'EU' }).allergens.includes(id as any));
+      return `<article class="card"><h2>${esc(MARKETS[m].label)}</h2><p class="small quiet">${esc(HOW[MARKETS[m].declaration] ?? '')}</p>
+        ${f.line ? `<p class="line" data-line>${esc(f.line)}</p><button class="btn" type="button" data-copy>Copy the line</button>` : a.allergens.length ? '<p class="line">Declared by emphasis in the list</p>' : '<p class="line">No allergens found</p>'}
+        ${MARKETS[m].declaration !== 'contains-line' ? `<p class="label" style="margin-top:14px">Emphasised list</p><p class="list">${markSpans(t, a.hits.map((h) => h.span)).replace(/<mark>/g, '<b>').replace(/<\/mark>/g, '</b>')}</p>` : ''}
+        ${f.note ? `<p class="small">${esc(f.note)}</p>` : ''}
+        ${a.unknowns.length ? `<p class="small" style="color:var(--ask)">Vague: ${a.unknowns.map((u) => esc(u.term)).join(', ')}. Ask the supplier before printing.</p>` : ''}
+        ${notIn.length ? `<p class="small quiet">Not an allergen here: ${notIn.map((id) => esc((ALLERGENS as any)[id].names.EU ?? id) + ' (' + esc((ALLERGENS as any)[id].notIn[m].why) + ')').join('; ')}</p>` : ''}
+        <p class="src"><a href="${f.citation.url}" rel="noopener">${esc(f.citation.label)}</a></p></article>`;
+    }).join('');
+    out.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const line = b.previousElementSibling?.textContent ?? '';
+      try { await navigator.clipboard.writeText(line); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy the line'; }
+      setTimeout(() => (b.textContent = 'Copy the line'), 1600);
+    }));
+  };
+  ta.addEventListener('input', run); run();
+</script>

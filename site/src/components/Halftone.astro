@@ -1,0 +1,18 @@
+---
+// A two-plate halftone of a motif, slightly out of register like a press proof.
+import { SHAPES, platePath } from '../lib/halftone';
+interface Props { shape: keyof typeof SHAPES | string; size?: number; cell?: number; plates?: { colour: string; angle: number; dx?: number; dy?: number; gain?: number }[]; label?: string; class?: string }
+const { shape, size = 400, cell = 11, label, class: cls,
+  plates = [
+    { colour: 'var(--plate-m)', angle: 75, dx: 4, dy: 3, gain: 0.85 },
+    { colour: 'var(--ink)', angle: 45, gain: 0.95 },
+  ] } = Astro.props;
+const field = SHAPES[shape] ?? SHAPES.wash;
+const paths = plates.map((p) => ({ d: platePath(field, size, cell, p), colour: p.colour }));
+---
+<svg class:list={['halftone', cls]} viewBox={`0 0 ${size} ${size}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} data-halftone>
+  {paths.map((p, i) => <path d={p.d} fill={p.colour} class={`plate plate-${i}`} style="mix-blend-mode: multiply" />)}
+</svg>
+<style>
+  .halftone { width: 100%; height: auto; overflow: visible; }
+</style>

@@ -1,0 +1,26 @@
+---
+// Hold-tag mark + wordmark. The stub tears a little on hover (see global .logo styles).
+interface Props { size?: 'sm' | 'lg'; label?: boolean }
+const { size = 'sm', label = true } = Astro.props;
+---
+<span class:list={['logo', size]}>
+  <svg class="tag" viewBox="0 0 170 280" aria-hidden="true">
+    <path class="body" d="M42 4h86l38 38v160H4V42Z" />
+    <circle cx="85" cy="46" r="17" class="eye" />
+    <path class="perf" d="M4 206h162" />
+    <path class="stub" d="M4 212h162v64H4z" />
+  </svg>
+  {label && <span class="word">May Contain</span>}
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: .45em; color: var(--ink); text-decoration: none; }
+  .tag { height: 1.45em; width: auto; overflow: visible; }
+  .body { fill: var(--ink); }
+  .eye { fill: var(--paper); }
+  .perf { stroke: var(--ink); stroke-width: 10; stroke-dasharray: 14 12; }
+  .stub { fill: var(--hold); transition: transform var(--t-ui) var(--e-press); transform-origin: 4px 212px; }
+  :global(a:hover) .stub, .logo:hover .stub { transform: translateY(10px) rotate(3deg); }
+  .word { font: 400 1.32em/1 var(--serif); letter-spacing: -0.01em; white-space: nowrap; }
+  .lg .word { font-size: 1.6em; }
+  @media (prefers-reduced-motion: reduce) { .stub { transition: none; } }
+</style>

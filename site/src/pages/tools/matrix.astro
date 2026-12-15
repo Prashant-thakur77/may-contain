@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+const SAMPLE = `Harvest Crunch Cookies: enriched wheat flour, cane sugar, butter (cream, salt), rolled oats, roasted soy nuts (soybeans, salt), soy lecithin, sea salt
+Sesame Snaps: sesame seeds, wheat flour, honey, canola oil, salt
+Sea Salt Crackers: enriched flour, canola oil, Seasoning 44 (salt, onion powder, whey, garlic), baking soda
+Caesar Crisps: wheat flour, sunflower oil, Worcestershire powder (vinegar, anchovy, tamarind), parmesan cheese, salt
+Choco Chunk Cookies: wheat flour, dark chocolate (sugar, chocolate liquor, cocoa butter, soy lecithin), butter, eggs, natural flavour`;
+---
+<Base title="Allergen matrix" description="Paste many recipes, get one product-by-allergen grid ready to print or download, with vague ingredients flagged." plate="var(--plate-g)" job="TOOL · MATRIX">
+  <ToolShell no="04" name="Matrix." purpose="Many recipes in, one grid out.">
+    <div class="field"><label for="mx-text">One product per line: name, a colon, then its ingredients</label><textarea id="mx-text" rows="8" spellcheck="false">{SAMPLE}</textarea></div>
+    <div class="inline-fields" style="margin-bottom:24px">
+      <div class="field"><label for="mx-m">Market</label><select id="mx-m"><option value="US">US</option><option value="EU">EU</option><option value="UK">UK</option><option value="CA">Canada</option><option value="ANZ">Australia and New Zealand</option></select></div>
+      <button class="btn" type="button" data-csv>Download CSV</button>
+      <button class="btn" type="button" data-print>Print</button>
+    </div>
+    <div class="table-scroll mx" data-out aria-live="polite"></div>
+    <p class="small quiet" style="margin-top:12px"><b>●</b> contains · <b>?</b> a vague ingredient that could contain it: ask the supplier · blank: not found by the rules.</p>
+  </ToolShell>
+</Base>
+<style>
+  .mx :global(table) { min-width: 640px; }
+  .mx :global(th.a) { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 12.5px; padding: 8px 4px; text-align: left; }
+  .mx :global(td.c) { text-align: center; font-weight: 800; width: 34px; padding: 8px 2px; }
+  .mx :global(td.c.y) { background: var(--mark); }
+  .mx :global(td.c.q) { color: var(--ask); }
+  @media print { .tool-head, .tool-foot, .field, .inline-fields { display: none !important; } }
+</style>
+<script>
+  import { analyze, marketAllergens, ALLERGENS, type Market } from '@may-contain/rules';
+  import { esc, download } from '../../lib/mark';
+  const ta = document.getElementById('mx-text') as HTMLTextAreaElement, m = document.getElementById('mx-m') as HTMLSelectElement;
+  const out = document.querySelector<HTMLElement>('[data-out]')!;
+  let rows: { name: string; cells: string[] }[] = [], cols: string[] = [];
+  const run = () => {
+    const market = m.value as Market;
+    const ids = marketAllergens(market);
+    cols = ids.map((a) => ALLERGENS[a].names[market] ?? a);
+    rows = ta.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
+      const k = l.indexOf(':'); const name = k > 0 ? l.slice(0, k).trim() : `Product ${i + 1}`; const text = k > 0 ? l.slice(k + 1) : l;
+      const a = analyze(text, { market });
+      return { name, cells: ids.map((id) => (a.allergens.includes(id) ? '●' : a.unknowns.length ? '?' : '')) };
+    });
+    out.innerHTML = `<table class="data"><caption>Allergen matrix · ${esc(market)} · ${rows.length} products</caption><thead><tr><th>Product</th>${cols.map((c) => `<th class="a" scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.cells.map((c, i) => `<td class="c ${c === '●' ? 'y' : c === '?' ? 'q' : ''}" aria-label="${esc(cols[i])}: ${c === '●' ? 'contains' : c === '?' ? 'ask the supplier' : 'not found'}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  };
+  [ta, m].forEach((e) => e.addEventListener('input', run));
+  document.querySelector('[data-csv]')!.addEventListener('click', () => {
+    const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+    download(`allergen-matrix-${m.value}.csv`, [['Product', ...cols].map(q).join(','), ...rows.map((r) => [r.name, ...r.cells.map((c) => (c === '●' ? 'yes' : c === '?' ? 'ask' : ''))].map(q).join(','))].join('\n'));
+  });
+  document.querySelector('[data-print]')!.addEventListener('click', () => print());
+  run();
+</script>

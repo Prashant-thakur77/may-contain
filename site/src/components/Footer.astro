@@ -1,0 +1,75 @@
+---
+import Logo from './Logo.astro';
+import { PAGES } from '../lib/site';
+import { N } from '../lib/numbers';
+const oldLine = 'Contains: wheat, milk, soy.';
+const newWords = ['Contains:', 'wheat,', 'milk,', 'soy,', 'peanut.'];
+const TOOLS = [
+  ['/tools/label-check', 'Label checker'], ['/tools/ingredients', 'Ingredient checker'], ['/tools/compare', 'Compare two statements'],
+  ['/tools/matrix', 'Allergen matrix builder'], ['/tools/declaration', 'Declaration builder'], ['/tools/pal', '"May contain" action levels'], ['/tools/rules', 'The rule table'],
+];
+---
+<footer class="footer">
+  <section class="finale" data-finale aria-labelledby="finale-title">
+    <div class="wrap">
+      <p class="label" id="finale-title">The last proof</p>
+      <div class="case" aria-hidden="true">
+        <div class="old packet" data-old>{[...oldLine].map((ch) => <span class="sort">{ch === ' ' ? ' ' : ch}</span>)}</div>
+        <div class="pile" data-pile></div>
+      </div>
+      <p class="newline packet" data-new>
+        {newWords.map((w, i) => <span class:list={['w', { added: i === 4 }]}>{w}</span>)}
+      </p>
+      <p class="sr-only">The label's Contains line is set again: Contains: wheat, milk, soy, peanut.</p>
+      <div class="mark-row">
+        <svg class="correction" viewBox="0 0 720 150" role="img" aria-label="May Contain, corrected to Contains">
+          <text x="8" y="112" class="wm" textLength="590" lengthAdjust="spacingAndGlyphs">May Contain</text>
+          <path class="strike" d="M6 82 L196 76" pathLength="1" />
+          <path class="caret" d="M598 128 l12 -26 l12 26" pathLength="1" />
+          <text x="600" y="72" class="ins">s</text>
+        </svg>
+        <p class="quiet closing">Recall tools start after the food ships.<br />May Contain starts before the label prints.</p>
+      </div>
+    </div>
+  </section>
+  <div class="cols wrap">
+    <div><a href="/" class="home" aria-label="Front page"><Logo size="lg" /></a><p class="quiet small">A Jira app that holds the label print job when a supplier change adds an allergen, and asks the one person who must answer.</p></div>
+    <nav aria-label="Pages"><h4>Pages</h4><ul>{PAGES.map((p) => <li><a href={p.href}>{p.title}</a></li>)}<li><a href="/privacy">Privacy and data</a></li></ul></nav>
+    <nav aria-label="Free tools"><h4>Free tools</h4><ul>{TOOLS.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
+    <div><h4>Proof</h4><ul class="facts">
+      <li><b>{N.test_labels}</b> real labels tested</li>
+      <li><b>{N.mc_hard_found} of {N.hard_declared}</b> hidden allergen names found</li>
+      <li><b>{N.soak_notes}</b> notes in the soak, <b>{N.soak_wrong}</b> wrong outcomes</li>
+    </ul><a href="/proof">Read the proof →</a></div>
+  </div>
+  <div class="legal wrap">
+    <span class="dots">RULES {N.rules_sha1.toUpperCase()} · NUMBERS FROM EVAL RESULTS</span>
+    <span>Checks allergen declarations only, not the rest of labelling law. Hartwell Bakehouse is a fictional company.</span>
+  </div>
+</footer>
+<style>
+  .footer { border-top: 2px solid var(--ink); background: var(--paper); }
+  .finale { padding-block: clamp(64px, 9vw, 120px) clamp(40px, 6vw, 72px); overflow: hidden; }
+  .case { position: relative; height: clamp(150px, 18vw, 230px); border-bottom: 3px solid var(--ink); margin-top: 18px; }
+  .old { font-size: clamp(30px, 5.4vw, 84px); line-height: 1; white-space: nowrap; }
+  .sort { display: inline-block; will-change: transform; }
+  .newline { font-size: clamp(30px, 5.4vw, 84px); line-height: 1; margin: 18px 0 0; display: flex; flex-wrap: wrap; column-gap: .28em; }
+  .newline .w { display: inline-block; }
+  .newline .added { background: var(--mark); padding: 0 .08em; }
+  .mark-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-top: clamp(40px, 6vw, 80px); }
+  .correction { width: min(720px, 100%); height: auto; overflow: visible; }
+  .wm { font: 400 118px/1 var(--serif); fill: var(--ink); letter-spacing: -2px; }
+  .strike, .caret { fill: none; stroke: var(--hold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .ins { font: italic 400 74px/1 var(--serif); fill: var(--hold); }
+  .closing { font: 400 clamp(20px, 2vw, 28px)/1.25 var(--serif); color: var(--ink); max-width: 26ch; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; padding-block: 48px; border-top: 1px solid var(--rule); }
+  .cols ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; font-size: 15px; }
+  .cols a { text-decoration: none; } .cols a:hover { text-decoration: underline; }
+  .small { font-size: 14px; margin-top: 14px; max-width: 34ch; }
+  .facts b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+  .facts + a { display: inline-block; margin-top: 12px; font-weight: 650; font-size: 15px; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 16px 24px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-quiet); }
+  .legal .dots { font-size: 11.5px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
+</style>

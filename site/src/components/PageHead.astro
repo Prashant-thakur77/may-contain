@@ -1,0 +1,35 @@
+---
+// Inner-page opener: masthead line with the page number, the reversed headline band, and the lead.
+import { PAGES, pageNo } from '../lib/site';
+interface Props { word: string; sub: string; small?: string; lead?: string; label?: string }
+const { word, sub, small, lead, label } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const no = pageNo(path);
+---
+<header class="page-head">
+  <div class="crop" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap masthead">
+    <span class="dots">{no ? `Page ${String(no).padStart(2, '0')} of ${String(PAGES.length).padStart(2, '0')}` : 'Off the proof'}</span>
+    {label && <span class="label">{label}</span>}
+    <span class="plate-chip" aria-hidden="true"></span>
+  </div>
+  <div class="wrap">
+    <h1 class="opener" data-opener><span class="word">{word}</span><span class="sub">{sub}{small && <small>{small}</small>}</span></h1>
+    {lead && <p class="lead page-lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+<style>
+  .page-head { position: relative; padding: clamp(24px, 4vw, 48px) 0 clamp(40px, 6vw, 80px); }
+  .masthead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); margin-bottom: clamp(24px, 3vw, 40px); font-size: 13px; }
+  h1.opener { margin: 0; font-weight: 400; background: var(--ink); color: var(--paper); box-shadow: inset 0 10px 0 var(--plate); padding-top: clamp(28px, 3vw, 40px); }
+  .page-lead { margin-top: clamp(24px, 3vw, 40px); max-width: 52ch; }
+</style>
+<script>
+  const m = (window as any).__mc;
+  const o = document.querySelector<HTMLElement>('[data-opener]');
+  if (o && m && !m.reduce) {
+    m.gsap.from(o, { clipPath: 'inset(0 100% 0 0)', duration: 0.9, ease: 'press' });
+    m.gsap.from(o.querySelectorAll('.word, .sub'), { yPercent: 40, opacity: 0, duration: 0.8, ease: 'press', stagger: 0.08, delay: 0.25 });
+  }
+</script>

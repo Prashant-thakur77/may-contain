@@ -1,0 +1,40 @@
+---
+// Frame for a free tool: title band, one-line purpose, the "runs in your browser" note, and related tools.
+import { RULES } from '../lib/rules-meta';
+interface Props { no: string; name: string; purpose: string }
+const { no, name, purpose } = Astro.props;
+const ALL = [
+  ['/tools/label-check', 'Label checker'], ['/tools/ingredients', 'Ingredient checker'], ['/tools/compare', 'Compare two statements'],
+  ['/tools/matrix', 'Allergen matrix'], ['/tools/declaration', 'Declaration builder'], ['/tools/pal', '“May contain” action levels'], ['/tools/rules', 'The rule table'],
+];
+const here = Astro.url.pathname.replace(/\/$/, '');
+---
+<header class="tool-head">
+  <div class="wrap">
+    <div class="masthead"><a class="dots" href="/tools">Free tools</a><span class="dots">Tool {no} of 07</span><span class="dots">Rules {RULES}</span></div>
+    <h1 class="opener"><span class="word">{name}</span><span class="sub">{purpose}<small>Runs in your browser · nothing is sent</small></span></h1>
+  </div>
+</header>
+<section class="section tool-body">
+  <div class="wrap"><slot /></div>
+</section>
+<section class="section tool-foot">
+  <div class="wrap">
+    <p class="small quiet limits">Checks allergen declarations only, against a fixed rule table with a source for every rule. It does not check the rest of a label against the law and does not replace your own review.</p>
+    <nav aria-label="Other free tools" class="others">
+      {ALL.filter(([h]) => h !== here).map(([h, t]) => <a href={h}>{t} <span aria-hidden="true">→</span></a>)}
+    </nav>
+  </div>
+</section>
+<style>
+  .tool-head { padding: clamp(24px, 4vw, 48px) 0 0; }
+  .masthead { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); margin-bottom: 28px; font-size: 13px; }
+  .masthead a { text-decoration: none; }
+  h1.opener { margin: 0; font-weight: 400; background: var(--ink); color: var(--paper); box-shadow: inset 0 10px 0 var(--plate); padding-top: 34px; }
+  h1.opener .word { font-size: clamp(48px, 8vw, 132px); }
+  .tool-body { padding-top: clamp(32px, 4vw, 56px); }
+  .limits { max-width: 70ch; }
+  .others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .others a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); text-decoration: none; font-size: 15px; }
+  .others a:hover { background: var(--ink); color: var(--paper); }
+</style>

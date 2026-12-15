@@ -4,13 +4,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const j = (p) => (existsSync(join(root, p)) ? JSON.parse(readFileSync(join(root, p), 'utf8')) : null);
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 const int = (x) => Number(x).toLocaleString('en-US');
 
-export async function numbers() {
+export async function numbers(root = defaultRoot) {
+const j = (p) => (existsSync(join(root, p)) ? JSON.parse(readFileSync(join(root, p), 'utf8')) : null);
 const test = j('eval/results_test.json');
 const seeds = [7, 11, 23].map((s) => j(`eval/results_swap_seed${s}.json`));
 const kw = test.keyword_baseline;

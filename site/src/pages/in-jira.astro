@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { INSTALL_HREF } from '../lib/site';
+
+interface Shot { src: string; w: number; h: number; alt: string }
+const S = (src: string, w: number, h: number, alt: string): Shot => ({ src: `/screens/${src}.webp`, w, h, alt });
+const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
+  { k: 'Start', h: 'One click builds a bakery to try it on', p: ['The welcome page builds Hartwell Bakehouse, a fictional bakery: a supplier service desk, a label print project, forty products and their print jobs. A self-test shows the queue, the model and the rule table are working.', 'Remove demo deletes all of it, projects included.'], shots: [S('start-ready', 1280, 2056, 'The May Contain welcome page with the demo built and every self-test passing.')] },
+  { k: 'Change', h: 'The change panel shows its working', p: ['On the supplier’s request: each field read from the note with its quote highlighted, the allergen difference, and every affected product, label and print job.', 'A harmless change says why it passed. A vague one says what is missing.'], shots: [S('change-held', 792, 1437, 'The change panel for a peanut swap: quoted fields, the new allergen and two held print jobs.'), S('change-unknown', 792, 1186, 'The change panel for a vague ingredient, asking the supplier for the sub-ingredients.')] },
+  { k: 'Answer', h: 'One question, three answers', p: ['On the held print job: change the label (the new Contains line is already written by the rules), reject the ingredient (a reply goes to the supplier), or not affected (a reason is required and kept).', 'A label that only says “may contain peanuts” is refused when the recipe contains peanut.'], shots: [S('answer-open', 792, 878, 'The answer panel on a held print job, asking whether the label needs to change.'), S('judge-3-refused', 792, 1330, 'A “may contain peanuts” fix refused because the recipe contains peanut.')] },
+  { k: 'Guard', h: 'Send to print waits for the answer', p: ['A workflow validator blocks the print job while a question is open and names the person who must answer. A yes opens a linked Label update; the job stays held until it is done.'], shots: [S('judge-4-label-update', 792, 916, 'The answer panel after choosing to change the label, with the linked label update.'), S('judge-5-released', 792, 964, 'The print job released after the label update was completed.')] },
+  { k: 'Queue', h: 'Every held job on one page, live', p: ['Labels on hold lists each held job with the evidence and the owner, updated live. Filter by line, supplier or allergen. Overdue questions go to the backup owner.'], shots: [S('holds-busy', 1280, 1428, 'The Labels on hold page with several held print jobs and their evidence.')] },
+  { k: 'Glance', h: 'Visible from the issue at a glance', p: ['A glance on the print job shows the hold and who must answer, before anyone opens the panel.'], shots: [S('glance-held', 392, 152, 'The issue glance showing the print job is on hold.')] },
+  { k: 'Settings', h: 'Your market, your policy, your backups', p: ['Choose the market (US, EU, UK, Canada, Australia and New Zealand), whether refined oils are declared, backup owners per line, the escalation time, and your own synonyms for the rule table.'], shots: [S('settings', 913, 2423, 'The settings page: market, refined oil policy, backup owners and custom synonyms.')] },
+  { k: 'Results', h: 'The evaluation, inside the app', p: ['The results page shows every evaluation with its method and its misses, and can re-run the rules on your own labels.'], shots: [S('results', 1280, 3101, 'The results page showing the evaluation tables.')] },
+];
+---
+<Base title="In Jira" description="Every screen a label coordinator uses, inside Jira: the change panel, the answer panel, the print guard, Labels on hold, settings and results." plate="var(--plate-m)" job="JIRA · 8 SURFACES">
+  <PageHead word="In Jira." sub="Every screen a label coordinator uses." small="Real captures from the app" label="In Jira"
+    lead="May Contain lives where supplier requests and print jobs already are: Jira, Jira Service Management and Assets. Nothing new to log in to." />
+
+  <nav class="wrap chapter-index" aria-label="Chapters">
+    {CHAPTERS.map((c, i) => <a href={`#ch-${i + 1}`}><span class="dots">{String(i + 1).padStart(2, '0')}</span> {c.k}</a>)}
+    <a href="#ch-rovo"><span class="dots">09</span> Rovo</a>
+  </nav>
+
+  {CHAPTERS.map((c, i) => (
+    <section class:list={['section', 'chapter', { flip: i % 2 === 1 }]} id={`ch-${i + 1}`} aria-labelledby={`ch-${i + 1}-t`}>
+      <div class="wrap ch-grid">
+        <div class="ch-copy">
+          <p class="label"><span class="dots">{String(i + 1).padStart(2, '0')}</span> · {c.k}</p>
+          <h2 id={`ch-${i + 1}-t`}>{c.h}</h2>
+          {c.p.map((t) => <p class="quiet">{t}</p>)}
+        </div>
+        <div class:list={['ch-shots', { two: c.shots.length > 1 }]}>
+          {c.shots.map((s, k) => (
+            <figure class="fig" data-reveal>
+              <figcaption class="fig-cap"><span>Fig. {i + 1}{c.shots.length > 1 ? String.fromCharCode(97 + k) : ''}</span><span>{c.k}</span></figcaption>
+              <div class="fig-body"><img src={s.src} width={s.w} height={s.h} alt={s.alt} loading="lazy" decoding="async" /></div>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section chapter" id="ch-rovo" aria-labelledby="ch-rovo-t">
+    <div class="wrap ch-grid">
+      <div class="ch-copy">
+        <p class="label"><span class="dots">09</span> · Rovo and MCP</p>
+        <h2 id="ch-rovo-t">Ask what is on hold, in plain words</h2>
+        <p class="quiet">A read-only Rovo agent, a skill and MCP tools answer: what is on hold and why, who must answer, which products use an ingredient, and does this ingredient list contain an allergen. They read; only a person can release a hold.</p>
+      </div>
+      <div class="chat" aria-label="An example conversation with the agent">
+        <p class="q">What’s on hold for Calder Ingredients?</p>
+        <p class="a">Two print jobs: <b>LP-1 Harvest Crunch Cookies</b> and <b>LP-2 Honey Oat Bars</b>. Calder replaced roasted soy nuts with roasted peanuts; peanut is not on either label. The label owner must answer.</p>
+        <p class="q">Which products use roasted soy nuts?</p>
+        <p class="a">Harvest Crunch Cookies and Honey Oat Bars, both from Calder item CAL-441.</p>
+        <p class="note small quiet">Illustrative exchange on the demo data.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section next" aria-label="Next">
+    <div class="wrap btn-row">
+      <a class="btn primary" href={INSTALL_HREF}>Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href="/packet-check">Next: packet check</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .chapter-index { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 24px; }
+  .chapter-index a { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--ink); text-decoration: none; font-size: 14px; }
+  .chapter-index a:hover { background: var(--ink); color: var(--paper); }
+  .chapter-index .dots { font-size: 12px; }
+  .ch-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+  .flip .ch-copy { order: 2; }
+  .ch-copy { position: sticky; top: 100px; }
+  .ch-copy h2 { font-size: clamp(34px, 4vw, 60px); margin: 10px 0 20px; }
+  .ch-copy p.quiet { max-width: 48ch; }
+  .ch-shots { display: grid; gap: 20px; }
+  .ch-shots.two { grid-template-columns: 1fr 1fr; align-items: start; }
+  .ch-shots .fig-body { padding: 0; max-height: 78vh; overflow: hidden; }
+  #ch-6 .ch-shots .fig-body { padding: 24px; }
+  .chat { display: grid; gap: 12px; }
+  .chat p { margin: 0; padding: 14px 16px; max-width: 46ch; }
+  .chat .q { justify-self: end; background: var(--ink); color: var(--paper); }
+  .chat .a { background: var(--paper-raised); border: 1px solid var(--ink); }
+  .chat .note { padding: 0; }
+  @media (max-width: 960px) {
+    .ch-grid { grid-template-columns: 1fr; }
+    .flip .ch-copy { order: 0; }
+    .ch-copy { position: static; }
+  }
+  @media (max-width: 600px) { .ch-shots.two { grid-template-columns: 1fr; } }
+</style>

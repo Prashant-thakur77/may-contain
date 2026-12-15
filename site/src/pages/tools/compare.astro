@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+<Base title="Compare two statements" description="Put a supplier's old and new ingredient statement side by side. Only the allergen difference is shown, with the rule for each." plate="var(--plate-g)" job="TOOL · COMPARE">
+  <ToolShell no="03" name="Compare." purpose="Old supplier statement against new.">
+    <div class="examples"><span class="label">Try:</span>
+      <button type="button" data-a="Roasted soy nuts (soybeans, salt)" data-b="Roasted peanuts (peanuts, peanut oil, salt)">Soy nuts to peanuts</button>
+      <button type="button" data-a="Dark chocolate chunks (sugar, chocolate liquor, cocoa butter, soy lecithin, vanilla)" data-b="Dark chocolate chunks (sugar, chocolate liquor, cocoa butter, milkfat, soy lecithin, natural flavour)">New chocolate spec</button>
+      <button type="button" data-a="Cane sugar" data-b="Beet sugar">Harmless</button>
+    </div>
+    <div class="tool-grid2" data-cmp>
+      <div class="field"><label for="c-a">Before</label><textarea id="c-a" rows="6" spellcheck="false"></textarea></div>
+      <div class="field"><label for="c-b">After</label><textarea id="c-b" rows="6" spellcheck="false"></textarea></div>
+    </div>
+    <div class="inline-fields" style="margin-bottom:20px">
+      <div class="field"><label for="c-m">Market</label><select id="c-m"><option value="US">US</option><option value="EU">EU</option><option value="UK">UK</option><option value="CA">Canada</option><option value="ANZ">Australia and New Zealand</option></select></div>
+    </div>
+    <div class="out" data-out aria-live="polite"></div>
+  </ToolShell>
+</Base>
+<script>
+  import { diff, ALLERGENS, type Market } from '@may-contain/rules';
+  import { esc, markSpans } from '../../lib/mark';
+  const a = document.getElementById('c-a') as HTMLTextAreaElement, b = document.getElementById('c-b') as HTMLTextAreaElement, m = document.getElementById('c-m') as HTMLSelectElement;
+  const out = document.querySelector<HTMLElement>('[data-out]')!;
+  const run = () => {
+    const market = m.value as Market;
+    if (!a.value.trim() || !b.value.trim()) { out.innerHTML = '<p class="quiet">Fill in both statements.</p>'; return; }
+    const d = diff(a.value, b.value, { market });
+    const nm = (x: string) => esc((ALLERGENS as any)[x].names[market] ?? x);
+    let h = `<p class="verdict ${d.added.length ? 'red' : d.unknownAdded.length ? 'amber' : 'green'}">${d.added.length ? 'New: ' + d.added.map((e) => nm(e.allergen)).join(', ') : d.unknownAdded.length ? 'Ask the supplier' : 'No allergen difference'}</p>`;
+    h += `<div class="tool-grid2"><div><p class="label">Before</p><p class="hl">${markSpans(a.value, d.before.hits.map((x) => x.span), d.before.unknowns.map((u) => u.span))}</p></div><div><p class="label">After</p><p class="hl">${markSpans(b.value, d.after.hits.map((x) => x.span), d.after.unknowns.map((u) => u.span))}</p></div></div>`;
+    for (const e of d.added) h += `<div class="finding"><span class="chip red sev">Added</span><b>${nm(e.allergen)}</b><p>Matched ${[...new Set(e.hits.map((x) => x.matched_text.toLowerCase()))].map((t) => `<mark>${esc(t)}</mark>`).join(', ')}</p><p class="cite">Rule <code>${esc(e.hits[0].rule_id)}</code> · <a href="${e.hits[0].citation.url}" rel="noopener">${esc(e.hits[0].citation.label)}</a></p></div>`;
+    for (const e of d.removed) h += `<div class="finding"><span class="chip info sev">Removed</span><b>${nm(e.allergen)}</b><p>No longer in the statement. The label may now declare something the product does not contain.</p></div>`;
+    for (const u of d.unknownAdded) h += `<div class="finding"><span class="chip amber sev">Vague</span><b>“${esc(u.term)}”</b><p>New and unspecified: ask for the sub-ingredients.</p></div>`;
+    if (d.unchanged.length) h += `<p class="quiet" style="margin-top:12px">Unchanged: ${d.unchanged.map(nm).join(', ')}.</p>`;
+    out.innerHTML = h;
+  };
+  [a, b, m].forEach((e) => e.addEventListener('input', run));
+  document.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((x) => x.addEventListener('click', () => { a.value = x.dataset.a!; b.value = x.dataset.b!; run(); }));
+  (document.querySelector('[data-a]') as HTMLButtonElement).click();
+</script>

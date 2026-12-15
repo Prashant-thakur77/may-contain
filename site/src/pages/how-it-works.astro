@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { N } from '../lib/numbers';
+import { INSTALL_HREF } from '../lib/site';
+
+const STAGES = [
+  { h: 'The note comes in', p: 'A supplier change arrives as a Jira Service Management request: typed, pasted from an email, or a PDF. The app fingerprints the note so a resend is not processed twice.', tag: 'Intake' },
+  { h: 'The text is gathered', p: 'Summary, description, small text attachments and the text layer of PDFs up to 20 pages. A scanned PDF with no text asks the coordinator to paste it.', tag: 'Text' },
+  { h: 'The model copies out what changed', p: 'Supplier, date, and for each change: what kind, the item code, the old and new ingredient, the sub-ingredients. Every field comes with the exact words it was read from. The model is told not to name allergens, and its output has no place for one.', tag: 'Read' },
+  { h: 'Every quote is checked by code', p: 'A field whose quote is not word for word in the note is dropped and shown as “not found in the note”. When the model is busy the note waits and tries again; after three tries a pattern reader does the same job and is checked the same way.', tag: 'Verify' },
+  { h: 'The ingredient is matched', p: 'By item code, then supplier and name, then a close name match. A close match is never trusted quietly: it adds a question asking someone to confirm the item.', tag: 'Match' },
+  { h: 'The rules compare before and after', p: 'The rule table runs on the ingredient before and after the change and on the whole recipe, then compares the result with the printed Contains line. New and undeclared means hold. Already declared is not news. A vague ingredient is a question, never a pass.', tag: 'Rules' },
+  { h: 'Every affected print job is found', p: 'Ingredient, recipe lines, products, the current label version, and the print jobs that are still in Draft, Ready or On hold.', tag: 'Impact' },
+  { h: 'One owner, one hold, one question', p: 'For each held job the app picks one owner: the label owner, then the last approver, then a recent contributor, then the line’s backup, and says why. It writes the hold, moves the job to On hold, assigns it and asks the question. Send to print is blocked until it is answered.', tag: 'Act' },
+];
+---
+<Base title="How it works" description="From a supplier email to a held print job in eight steps: the model reads with quotes, the rule table decides." plate="var(--plate-c)" job="FLOW · 8 STAGES">
+  <PageHead word="Eight steps." sub="From a supplier email to a held print job." small="About 20 seconds on a quiet day" label="How it works"
+    lead="The model only reads. The rule table decides. A person answers. Each step leaves a line on the change’s timeline, so anyone can see why a job was held or passed." />
+
+  <section class="section flow" aria-labelledby="flow-title">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">The pipeline</p>
+        <h2 id="flow-title">One note, <em>eight stages.</em></h2>
+        <svg class="rail" viewBox="0 0 40 400" aria-hidden="true" preserveAspectRatio="none"><path d="M20 0 V400" pathLength="1" data-rail /></svg>
+      </div>
+      <ol class="rows stages">
+        {STAGES.map((s, i) => (
+          <li data-reveal>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div><span class="label">{s.tag}</span><h3>{s.h}</h3><p>{s.p}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section split" aria-labelledby="split-title">
+    <div class="wrap">
+      <p class="label">Who decides what</p>
+      <h2 id="split-title">The model reads. <em>The rules decide.</em></h2>
+      <div class="table-scroll" style="margin-top:40px">
+        <table class="data">
+          <caption>Two jobs, kept apart</caption>
+          <thead><tr><th></th><th>The model</th><th>The rule table</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Reads</th><td>The supplier’s note, and nothing else</td><td>The ingredient before and after, the recipe, the printed Contains line, your settings</td></tr>
+            <tr><th scope="row">Gives back</th><td>Fields, each with the exact words from the note</td><td>Allergen matches with the rule, the matched words and the source</td></tr>
+            <tr><th scope="row">Decides allergens</th><td><b>No.</b> It has no field for one</td><td><b>Yes</b>, from one cited file per allergen</td></tr>
+            <tr><th scope="row">Checked by</th><td>Code: a field without its quote is dropped</td><td>Unit tests and a golden test against the frozen evaluation rules</td></tr>
+            <tr><th scope="row">If it is down</th><td>A pattern reader returns the same fields, checked the same way</td><td>Plain TypeScript with no network: the same code runs in Jira, your browser and the evaluations</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="quiet" style="margin-top:24px;max-width:62ch">Why not let a model decide? On the same {N.test_labels} labels, a model alone found slightly more allergens, but it gave a different answer on {N.llm_disagree_labels} labels across three identical runs and cites no source. <a href="/proof#model">The comparison</a>.</p>
+    </div>
+  </section>
+
+  <section class="section rules-sec" aria-labelledby="rules-title">
+    <div class="wrap grid">
+      <div class="r-copy">
+        <p class="label">Rules a reviewer can read</p>
+        <h2 id="rules-title">Whey is milk. Tahini is sesame. <em>Cocoa butter is not.</em></h2>
+        <p class="lead">The rule table knows the hidden names, the exceptions and the market differences: molluscs count in the EU and not in the US; refined soybean oil is exempt in the US unless you say otherwise.</p>
+        <a class="btn" href="/tools/rules">Browse the rule table <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="r-list" data-reveal="children">
+        <li><span class="w">whey</span><span class="a">milk</span></li>
+        <li><span class="w">tahini</span><span class="a">sesame</span></li>
+        <li><span class="w">semolina</span><span class="a">wheat</span></li>
+        <li><span class="w">anchovy</span><span class="a">fish</span></li>
+        <li><span class="w">casein</span><span class="a">milk</span></li>
+        <li><span class="w">praline</span><span class="a">tree nut</span></li>
+        <li class="no"><span class="w">cocoa butter</span><span class="a">not milk</span></li>
+        <li class="q"><span class="w">spice blend</span><span class="a">ask</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section fail" aria-labelledby="fail-title">
+    <div class="wrap cols">
+      <div class="side"><p class="label">When things go wrong</p><h2 id="fail-title">It fails <em>towards asking.</em></h2></div>
+      <ol class="rows">
+        <li><span class="n">—</span><div><h3>The model is busy or down</h3><p>The note waits 30, 60, then 120 seconds and tries again. After that the pattern reader takes over. The timeline says which one read it.</p></div></li>
+        <li><span class="n">—</span><div><h3>No ingredient matches</h3><p>Nothing is held, because the app cannot tell which jobs are affected. The request gets a comment and a coordinator fixes the item from words that are in the note.</p></div></li>
+        <li><span class="n">—</span><div><h3>A new allergen with no print job</h3><p>The change says so plainly: “New on the label, but no print job to hold.”</p></div></li>
+        <li><span class="n">—</span><div><h3>Something breaks</h3><p>The change shows the failure and a Retry button. Retrying is safe: each hold is unique per change, job and allergen.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section next" aria-label="Next">
+    <div class="wrap btn-row">
+      <a class="btn primary" href="/in-jira">See every screen in Jira <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href={INSTALL_HREF}>Install on Jira</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rail { width: 40px; height: 260px; margin-top: 32px; }
+  .rail path { stroke: var(--hold); stroke-width: 4; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; }
+  @media (max-width: 860px) { .rail { display: none; } }
+  .r-copy { grid-column: 1 / span 6; }
+  .r-copy .lead { margin: 20px 0 28px; }
+  .r-list { grid-column: 8 / span 5; list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
+  .r-list li { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .r-list .w { font-family: var(--serif); font-size: 28px; line-height: 1; }
+  .r-list .a { font: 900 18px/1 var(--sans); font-stretch: 62%; text-transform: uppercase; letter-spacing: .04em; color: var(--hold-ink); }
+  .r-list .no .a { color: var(--release); }
+  .r-list .q .a { color: var(--ask); }
+  @media (max-width: 860px) { .r-copy, .r-list { grid-column: 1 / -1; } .r-list { margin-top: 32px; } }
+</style>
+<script>
+  const m = (window as any).__mc;
+  const rail = document.querySelector<SVGPathElement>('[data-rail]');
+  if (rail && m && !m.reduce) {
+    m.gsap.fromTo(rail, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.stages', start: 'top 60%', end: 'bottom 60%', scrub: 0.6 } });
+  }
+</script>

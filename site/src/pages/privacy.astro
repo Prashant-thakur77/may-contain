@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+---
+<Base title="Privacy and data" description="What May Contain stores, what it sends to the model, and what the free tools and this site do with your data." plate="var(--plate-k)" job="DATA · ON ATLASSIAN">
+  <PageHead word="Your data." sub="What is stored, what is sent, and where." label="Privacy and data" />
+  <section class="section">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Plainly</p><h2>Four facts.</h2></div>
+      <ol class="rows">
+        <li><span class="n">01</span><div><h3>It runs on Atlassian’s cloud</h3><p>The app is built on Forge. Its data stays in your Atlassian site’s app storage, and the app makes no calls to outside servers.</p></div></li>
+        <li><span class="n">02</span><div><h3>Only the supplier’s note goes to the model</h3><p>Through Atlassian’s own model service, to copy fields out of the note. Recipes, labels and allergen decisions never go to a model.</p></div></li>
+        <li><span class="n">03</span><div><h3>Packet photos stay on the phone</h3><p>The packet is read on the device. A photo is stored only if you tick “Save photo (30 days)”, and is kept for 30 days.</p></div></li>
+        <li><span class="n">04</span><div><h3>The record is kept</h3><p>Answers and events are stored insert-only, so the history of who answered what, and when, cannot be edited. Remove demo deletes everything the demo created.</p></div></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap cols">
+      <div class="side"><p class="label">This website</p><h2>No tracking.</h2></div>
+      <div><p class="lead">This site sets no cookies and runs no analytics. The free tools run inside the page: nothing you paste is sent anywhere.</p></div>
+    </div>
+  </section>
+</Base>

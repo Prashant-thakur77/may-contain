@@ -1,0 +1,86 @@
+---
+// One question, one owner: tear the perforated stub off the hold tag to answer it.
+---
+<div class="tagplay" data-tagplay>
+  <div class="tag" data-tag>
+    <div class="body">
+      <span class="hole" aria-hidden="true"></span>
+      <span class="hd packet">Hold</span>
+      <dl>
+        <div><dt>Product</dt><dd>Harvest Crunch Cookies</dd></div>
+        <div><dt>Change</dt><dd>soy nuts → roasted peanuts</dd></div>
+        <div><dt>Question</dt><dd>Does the label need to change?</dd></div>
+        <div><dt>Owner</dt><dd>The label owner</dd></div>
+      </dl>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+    <button class="stub" type="button" data-stub aria-describedby="tag-help">
+      <span class="packet">Answer</span>
+      <small>Tear here</small>
+    </button>
+  </div>
+  <p id="tag-help" class="help quiet">Tear the stub (click, tap or press Enter) to answer the question.</p>
+  <div class="result" data-result aria-live="polite" hidden>
+    <p><span class="chip pass">Answered</span> <b>Yes, the label changes.</b> The label update is opened, the old label is kept on hold, and everyone who was only told gets one short note with the answer.</p>
+    <button class="btn" type="button" data-reset>Put the tag back</button>
+  </div>
+</div>
+<style>
+  .tagplay { display: grid; gap: 14px; justify-items: start; }
+  .tag { display: flex; align-items: stretch; filter: drop-shadow(6px 8px 0 var(--paper-inset)); }
+  .tag .body { position: relative; width: min(360px, 68vw); background: var(--mark); padding: 18px 20px 16px 44px; clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%); }
+  .tag .hole { position: absolute; left: 14px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tag .hd { display: block; font-size: 40px; line-height: .9; color: var(--hold-ink); }
+  .tag dl { margin: 10px 0 0; display: grid; gap: 6px; }
+  .tag dl div { display: grid; grid-template-columns: 76px 1fr; gap: 8px; font-size: 14px; line-height: 1.35; }
+  .tag dt { font: 650 11.5px/1.5 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #5a4a16; }
+  .tag dd { margin: 0; }
+  .tag .perf { width: 0; border-left: 3px dotted var(--ink); background: var(--mark); }
+  .tag .stub { width: 96px; background: var(--mark); border: 0; padding: 12px 8px; display: grid; align-content: center; justify-items: center; gap: 6px; cursor: grab; color: var(--ink); transform-origin: 0 0; touch-action: none; }
+  .tag .stub .packet { font-size: 22px; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .tag .stub small { font: 650 11px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+  .tag .stub:hover { background: #efe2b8; }
+  .tag .stub:focus-visible { outline-offset: -4px; }
+  .tag.torn .stub { visibility: hidden; }
+  .tag.torn .perf { border-left-style: solid; border-left-width: 1px; border-color: #0000; }
+  .result { max-width: 52ch; }
+  .result p { margin-bottom: 12px; }
+</style>
+<script>
+  const m = (window as any).__mc;
+  document.querySelectorAll<HTMLElement>('[data-tagplay]').forEach((root) => {
+    const tag = root.querySelector<HTMLElement>('[data-tag]')!;
+    const stub = root.querySelector<HTMLButtonElement>('[data-stub]')!;
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const help = root.querySelector<HTMLElement>('.help')!;
+    const tear = () => {
+      if (tag.classList.contains('torn')) return;
+      const done = () => { tag.classList.add('torn'); result.hidden = false; help.hidden = true; result.querySelector<HTMLElement>('[data-reset]')?.focus(); };
+      if (m && !m.reduce) {
+        const ghost = stub.cloneNode(true) as HTMLElement;
+        const r = stub.getBoundingClientRect();
+        Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none' });
+        document.body.appendChild(ghost);
+        done();
+        m.gsap.timeline({ onComplete: () => ghost.remove() })
+          .to(ghost, { rotation: 14, x: 10, duration: 0.14, ease: 'power2.out' })
+          .to(ghost, { y: innerHeight - r.top + 40, x: 90, rotation: 62, duration: 0.8, ease: 'power2.in' });
+      } else done();
+    };
+    stub.addEventListener('click', tear);
+    // drag the stub away from the tag to tear it
+    let sx = 0, sy = 0, dragging = false;
+    stub.addEventListener('pointerdown', (e) => { dragging = true; sx = e.clientX; sy = e.clientY; stub.setPointerCapture(e.pointerId); });
+    stub.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      stub.style.transform = `rotate(${Math.max(-4, Math.min(18, dx / 6 + dy / 10))}deg)`;
+      if (Math.hypot(dx, dy) > 70) { dragging = false; stub.style.transform = ''; tear(); }
+    });
+    stub.addEventListener('pointerup', () => { dragging = false; stub.style.transform = ''; });
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      tag.classList.remove('torn'); result.hidden = true; help.hidden = false; stub.focus();
+      if (m && !m.reduce) m.gsap.from(stub, { y: -30, opacity: 0, duration: 0.4, ease: 'stamp' });
+    });
+  });
+</script>

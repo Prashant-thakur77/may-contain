@@ -1,0 +1,286 @@
+---
+import Base from '../layouts/Base.astro';
+import SwapPlay from '../components/SwapPlay.astro';
+import PressStops from '../components/PressStops.astro';
+import HoldTag from '../components/HoldTag.astro';
+import Halftone from '../components/Halftone.astro';
+import { N } from '../lib/numbers';
+import { INSTALL_HREF } from '../lib/site';
+
+const FEATURES = [
+  { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1428 },
+  { k: 'Ask', h: 'One question to one owner', p: 'The label owner answers yes, no or “ask the supplier”. A backup owner takes over when the owner is away.', img: '/screens/answer-open.webp', w: 792, hh: 878 },
+  { k: 'Fix', h: 'The label update writes itself', p: 'A yes opens the label change with the new Contains line already set by the rules, ready for the artwork team.', img: '/screens/answer-changed-label.webp', w: 792, hh: 916 },
+  { k: 'Pass', h: 'Harmless changes pass, with a reason', p: 'A new sugar mill or a pack size change does not stop the press. The request records why it passed.', img: '/screens/change-passed.webp', w: 792, hh: 1385 },
+  { k: 'Vague', h: 'Vague ingredients are asked about', p: '“Natural flavouring” is never passed quietly. It becomes a question for the supplier about the sub-ingredients.', img: '/screens/change-unknown.webp', w: 792, hh: 1186 },
+  { k: 'Proof', h: 'Every number on the record', p: 'The results page in Jira shows each evaluation, the method, and where the rules still miss.', img: '/screens/results.webp', w: 1280, hh: 3101 },
+];
+const TOOLS = [
+  { href: '/tools/label-check', h: 'Label checker', p: 'Paste a recipe and a printed label. See what the Contains line is missing.', shape: 'tag' },
+  { href: '/tools/ingredients', h: 'Ingredient checker', p: 'Paste any ingredient list. Each allergen word is marked with its rule.', shape: 'wheat' },
+  { href: '/tools/compare', h: 'Compare two statements', p: 'Old supplier spec against new. Only the allergen difference is shown.', shape: 'hazelnut' },
+  { href: '/tools/matrix', h: 'Allergen matrix', p: 'Many recipes in, one product-by-allergen grid out, ready to print.', shape: 'sesame' },
+  { href: '/tools/declaration', h: 'Declaration builder', p: 'One recipe, the Contains line for the US, EU, UK, Canada and ANZ.', shape: 'milk' },
+  { href: '/tools/pal', h: '“May contain” action levels', p: 'Work out whether a cross-contact level calls for a precautionary line.', shape: 'peanut' },
+];
+---
+<Base title="May Contain" description="A Jira app that holds a food label's print job when a supplier change adds an allergen, and asks one person one question." plate="var(--plate-k)">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="crop" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap masthead">
+      <span class="dots">Proof No. 01</span>
+      <span class="label">For food makers who print their own labels · inside Jira</span>
+      <span class="dots">Rules {N.rules_sha1}</span>
+    </div>
+    <div class="wrap">
+      <h1 id="hero-title" data-hero-lines><span>A supplier changes one ingredient.</span> <span><em>The label waits.</em></span></h1>
+    </div>
+    <div class="wrap grid hero-grid">
+      <div class="copy">
+        <p class="lead">May Contain reads supplier notes in Jira. When a change adds an allergen the printed label does not declare, it holds the print job and asks the label owner one question.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="/try-it#path">Watch the 2-minute path <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href={INSTALL_HREF}>Install on Jira</a>
+        </div>
+        <p class="small quiet fine">The model only copies out what changed. Whether an allergen is new is decided by a fixed, cited rule table you can read.</p>
+      </div>
+      <div class="play">
+        <SwapPlay />
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="What it does, in one line">
+    <div class="opener">
+      <span class="word">Held.</span>
+      <span class="sub">Not printed, not shipped, not recalled.<small>Before Thursday’s run, not after</small></span>
+    </div>
+  </section>
+
+  <PressStops />
+
+  <section class="section owner" id="the-question" aria-labelledby="owner-title">
+    <div class="wrap grid">
+      <div class="owner-copy">
+        <p class="label">One question, one owner</p>
+        <h2 id="owner-title">Eleven people can be told. <em>One person is asked.</em></h2>
+        <p class="lead">Supplier changes usually reach a dozen inboxes and nobody owns the answer. May Contain sends one question to the person who owns that label, and keeps the press stopped until they answer.</p>
+        <ul class="ticks">
+          <li>The question carries the evidence: the quote, the matched words, the rule and its source.</li>
+          <li>A backup owner is asked when the owner is away.</li>
+          <li>The answer is recorded on the hold, with who and when.</li>
+        </ul>
+      </div>
+      <div class="owner-play"><HoldTag /></div>
+    </div>
+  </section>
+
+  <section class="section packet-teaser" aria-labelledby="packet-title">
+    <div class="wrap grid">
+      <div class="pt-art" aria-hidden="true">
+        <div class="phone">
+          <div class="screen">
+            <div class="pk packet">Harvest Crunch</div>
+            <div class="lines"><i></i><i></i><i></i><i></i></div>
+            <div class="cl packet">Contains: wheat, milk, soy. <span class="add">+ peanut</span></div>
+            <span class="scan"></span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-copy">
+        <p class="label">Packet check</p>
+        <h2 id="packet-title">Hold a phone over the packet on the line.</h2>
+        <p class="lead">The camera reads the printed panel, compares it with today’s recipe, and draws what the label is missing. It runs in the browser, and the photo stays on the phone unless you choose to save it.</p>
+        <a class="btn" href="/packet-check">How packet check works <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section features" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="label">In Jira</p>
+      <h2 id="features-title">Everything a label coordinator needs, <em>where the supplier notes already are.</em></h2>
+    </div>
+    <div class="wrap feat-grid" data-feat>
+      <ol class="feat-list">
+        {FEATURES.map((f, i) => (
+          <li>
+            <button type="button" class:list={['feat', { on: i === 0 }]} data-feat-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="k dots">{f.k}</span>
+              <span class="h">{f.h}</span>
+            </button>
+            <p class="fp">{f.p}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="feat-shots">
+        {FEATURES.map((f, i) => (
+          <figure class:list={['fig', 'shot', { on: i === 0 }]} data-shot={i}>
+            <figcaption class="fig-cap"><span>Fig. {i + 1}</span><span>{f.h}</span></figcaption>
+            <div class="fig-body"><img src={f.img} width={f.w} height={f.hh} alt={`The ${f.k.toLowerCase()} screen in Jira: ${f.h.toLowerCase()}.`} loading="lazy" decoding="async" /></div>
+          </figure>
+        ))}
+      </div>
+    </div>
+    <div class="wrap more"><a class="btn" href="/in-jira">See every screen <span class="arrow" aria-hidden="true">→</span></a></div>
+  </section>
+
+  <section class="section proof" aria-labelledby="proof-title">
+    <div class="wrap">
+      <p class="label">Proof, from the evaluation scripts</p>
+      <h2 id="proof-title">Measured on {N.test_labels} real labels, <em>including where it misses.</em></h2>
+      <div class="stats" style="--n:4" data-reveal="children">
+        <div><b>{N.mc_recall}</b><span>of {N.test_declared} declared allergens found by the rules (a plain keyword search finds {N.kw_recall})</span></div>
+        <div><b data-count>{N.mc_hard_found}</b><span>of {N.hard_declared} hidden allergens found, like casein or semolina (keyword search: {N.kw_hard_found})</span></div>
+        <div><b data-count>{N.soak_notes}</b><span>supplier notes run through the live app: {N.soak_wrong} wrong outcomes, {N.soak_lost} lost, {N.soak_dup_holds} duplicate holds</span></div>
+        <div><b>{N.e4_app_correct}/{N.e4_test}</b><span>held-out supplier notes read correctly, with {N.e4_halluc} invented quotes</span></div>
+      </div>
+      <p class="quiet fine">It still misses {N.mc_missed} declared allergens on the test labels, {N.mc_missed_soy} of them soy. <a href="/proof">Every result and the method</a>.</p>
+    </div>
+  </section>
+
+  <section class="section tools" aria-labelledby="tools-title">
+    <div class="wrap">
+      <p class="label">Free tools, no sign-in</p>
+      <h2 id="tools-title">The same rules, <em>in your browser.</em></h2>
+      <p class="lead">Nothing you paste is sent anywhere. Each result names the rule and its source.</p>
+      <ul class="tool-grid" data-reveal="children">
+        {TOOLS.map((t) => (
+          <li>
+            <a class="tool" href={t.href}>
+              <Halftone shape={t.shape} size={220} cell={9} />
+              <span class="h">{t.h}</span>
+              <span class="p">{t.p}</span>
+              <span class="go" aria-hidden="true">Open →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn" href="/tools">All free tools <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="section cta" aria-labelledby="cta-title">
+    <div class="wrap grid">
+      <div class="cta-copy">
+        <h2 id="cta-title">Install it, build the demo bakery, <em>stop a press in two minutes.</em></h2>
+        <p class="lead">One click builds Hartwell Bakehouse in your Jira: forty products, nine waiting holds and a supplier desk full of notes.</p>
+        <div class="btn-row">
+          <a class="btn primary" href={INSTALL_HREF}>Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/how-it-works">How it works</a>
+        </div>
+      </div>
+      <div class="cta-art"><Halftone shape="peanut" size={420} cell={12} label="A peanut, printed as a two-colour halftone" /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 7vw, 104px); }
+  .masthead { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); margin-bottom: clamp(28px, 4vw, 56px); font-size: 13px; }
+  .masthead .label { text-align: center; }
+  .hero-grid { align-items: start; row-gap: 48px; }
+  .hero h1 { font-size: clamp(50px, 7.4vw, 118px); margin-bottom: clamp(28px, 3.4vw, 48px); }
+  .hero h1 span { display: block; }
+  .hero .copy { grid-column: 1 / span 6; }
+  .hero .play { grid-column: 8 / span 5; }
+  .hero h1 em { color: var(--hold-ink); }
+  .hero .lead { margin-top: 0; }
+  .hero .btn-row { margin-top: 28px; }
+  .fine { font-size: 14px; max-width: 58ch; margin-top: 18px; }
+  .small { font-size: 14px; }
+  @media (max-width: 1100px) { .hero .copy { grid-column: 1 / -1; } .hero .play { grid-column: 1 / -1; max-width: 560px; } }
+  @media (max-width: 600px) { .masthead .label { display: none; } }
+
+  .band .opener { border-block: 1px solid var(--ink); }
+
+  .owner-copy { grid-column: 1 / span 6; }
+  .owner-play { grid-column: 8 / span 5; align-self: center; }
+  .ticks { padding: 0; list-style: none; margin: 24px 0 0; display: grid; gap: 10px; max-width: 52ch; }
+  .ticks li { padding-left: 28px; position: relative; }
+  .ticks li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 14px; height: 7px; border-left: 2px solid var(--release); border-bottom: 2px solid var(--release); transform: rotate(-45deg); }
+  @media (max-width: 860px) { .owner-copy, .owner-play { grid-column: 1 / -1; } .owner-play { margin-top: 32px; } }
+
+  .packet-teaser { background: var(--paper-inset); }
+  .pt-art { grid-column: 1 / span 5; display: grid; place-items: center; }
+  .pt-copy { grid-column: 7 / span 6; align-self: center; }
+  .phone { width: min(280px, 70vw); aspect-ratio: 9 / 17; border: 3px solid var(--ink); border-radius: 34px; padding: 14px; background: var(--ink); }
+  .screen { position: relative; height: 100%; border-radius: 22px; background: var(--paper-raised); padding: 26px 16px; overflow: hidden; }
+  .screen .pk { font-size: 26px; line-height: 1; border-bottom: 6px solid var(--ink); padding-bottom: 4px; }
+  .screen .lines { display: grid; gap: 7px; margin: 14px 0; } .screen .lines i { height: 7px; background: var(--paper-inset); } .screen .lines i:nth-child(odd) { width: 80%; }
+  .screen .cl { font-size: 19px; line-height: 1.15; border-top: 3px solid var(--ink); padding-top: 6px; }
+  .screen .add { display: inline-block; color: var(--hold-ink); border: 2px solid var(--hold); padding: 0 5px; margin-top: 4px; transform: rotate(-3deg); }
+  .screen .scan { position: absolute; left: 0; right: 0; top: 30%; height: 2px; background: var(--plate-c); box-shadow: 0 0 12px var(--plate-c); }
+  @media (prefers-reduced-motion: no-preference) { .screen .scan { animation: scan 3.2s var(--e-press) infinite alternate; } }
+  @keyframes scan { from { transform: translateY(-60px); } to { transform: translateY(200px); } }
+  @media (max-width: 860px) { .pt-art, .pt-copy { grid-column: 1 / -1; } .pt-copy { margin-top: 32px; } }
+
+  .features h2 { max-width: 20ch; margin-bottom: clamp(32px, 4vw, 56px); }
+  .feat-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .feat-list { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
+  .feat-list li { border-bottom: 1px solid var(--rule); }
+  .feat { width: 100%; display: flex; gap: 16px; align-items: baseline; padding: 16px 0 8px; background: none; border: 0; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  .feat .k { width: 56px; flex: none; font-size: 13px; color: var(--ink-quiet); }
+  .feat .h { font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.1; }
+  .feat:hover .h { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .feat.on .k { color: var(--hold-ink); }
+  .feat-list .fp { margin: 0 0 16px 72px; color: var(--ink-quiet); font-size: 15.5px; max-width: 44ch; }
+  .feat-shots { position: sticky; top: 90px; display: grid; }
+  .feat-shots .shot { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity var(--t-ui), visibility var(--t-ui); }
+  .feat-shots .shot.on { opacity: 1; visibility: visible; }
+  .feat-shots .fig-body { max-height: 64vh; overflow: hidden; padding: 0; }
+  .more { margin-top: 32px; }
+  @media (max-width: 860px) {
+    .feat-grid { grid-template-columns: 1fr; }
+    .feat-shots { position: static; order: -1; }
+    .feat-list .fp { margin-left: 0; }
+  }
+
+  .proof h2 { max-width: 22ch; margin-bottom: clamp(32px, 4vw, 56px); }
+  .proof .stats b { color: var(--ink); }
+
+  .tools .lead { margin: 18px 0 36px; }
+  .tool-grid { list-style: none; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+  .tool-grid li { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .tool { display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto 1fr auto; column-gap: 18px; padding: 20px; height: 100%; text-decoration: none; background: var(--paper); transition: background var(--t-feedback); }
+  .tool:hover { background: var(--paper-raised); text-decoration: none; }
+  .tool :global(.halftone) { grid-row: 1 / span 3; width: 88px; transition: transform var(--t-ui) var(--e-press); }
+  .tool:hover :global(.halftone) { transform: rotate(-6deg) scale(1.06); }
+  .tool .h { font-family: var(--serif); font-size: 26px; line-height: 1.05; }
+  .tool .p { font-size: 15px; color: var(--ink-quiet); margin-top: 6px; }
+  .tool .go { margin-top: 10px; font: 650 13px/1 var(--sans); }
+  @media (max-width: 1000px) { .tool-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .tool-grid { grid-template-columns: 1fr; } }
+
+  .cta-copy { grid-column: 1 / span 7; align-self: center; }
+  .cta-copy .lead { margin: 20px 0 28px; }
+  .cta-art { grid-column: 9 / span 4; }
+  @media (max-width: 860px) { .cta-copy, .cta-art { grid-column: 1 / -1; } .cta-art { max-width: 280px; margin-top: 32px; } }
+</style>
+
+<script>
+  const m = (window as any).__mc;
+  // hero lines rise from a mask
+  const lines = document.querySelectorAll<HTMLElement>('[data-hero-lines] > span');
+  if (m && !m.reduce && lines.length) {
+    m.gsap.from(lines, { yPercent: 70, opacity: 0, duration: 0.9, ease: 'press', stagger: 0.08, delay: 0.1 });
+    m.gsap.from('.hero .lead, .hero .btn-row, .hero .fine', { y: 18, opacity: 0, duration: 0.7, ease: 'press', stagger: 0.06, delay: 0.45 });
+    m.gsap.from('.hero .play', { y: 30, opacity: 0, duration: 0.9, ease: 'press', delay: 0.3 });
+  }
+  // feature list: pick a feature to see its screen
+  const root = document.querySelector<HTMLElement>('[data-feat]');
+  if (root) {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-feat-i]'));
+    const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-shot]'));
+    const pick = (i: number) => {
+      btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+      shots.forEach((s, k) => s.classList.toggle('on', k === i));
+    };
+    btns.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('mouseenter', () => !m?.touch && pick(i)); });
+  }
+  // halftone plates drift into register as they enter
+  if (m && !m.reduce) {
+    document.querySelectorAll<SVGElement>('.cta-art [data-halftone] .plate-0').forEach((p) =>
+      m.gsap.fromTo(p, { x: 14, y: -10 }, { x: 0, y: 0, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'center 45%', scrub: 0.8 } }));
+  }
+</script>

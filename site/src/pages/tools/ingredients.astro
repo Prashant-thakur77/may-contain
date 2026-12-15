@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+<Base title="Ingredient checker" description="Paste any ingredient list. Each allergen word is marked with the rule that matched it and its source, including hidden names like whey, tahini and semolina." plate="var(--plate-g)" job="TOOL · INGREDIENTS">
+  <ToolShell no="02" name="Ingredients." purpose="Every allergen word, with its rule.">
+    <div class="examples"><span class="label">Try:</span>
+      <button type="button" data-ex="Enriched flour, canola oil, Seasoning 44 (salt, onion powder, whey, garlic), baking soda">Hidden milk</button>
+      <button type="button" data-ex="Wheat flour, sunflower oil, Worcestershire powder (vinegar, molasses, anchovy, tamarind), salt">Hidden fish</button>
+      <button type="button" data-ex="Rolled oats, honey, natural flavouring, spice blend, cocoa butter, soybean oil">Vague and exempt</button>
+    </div>
+    <div class="tool-grid2" data-ic>
+      <div>
+        <div class="field"><label for="ic-text">Ingredient list</label><textarea id="ic-text" rows="8" spellcheck="false"></textarea></div>
+        <div class="inline-fields">
+          <div class="field"><label for="ic-market">Market</label><select id="ic-market"><option value="US">US</option><option value="EU">EU</option><option value="UK">UK</option><option value="CA">Canada</option><option value="ANZ">Australia and New Zealand</option></select></div>
+          <div class="field"><label><input type="checkbox" id="ic-oil" style="width:auto;min-height:0;margin-right:8px" />Declare refined oils</label></div>
+        </div>
+      </div>
+      <div class="out" data-out aria-live="polite"><p class="quiet">Results update as you type.</p></div>
+    </div>
+  </ToolShell>
+</Base>
+<script>
+  import { analyze, ALLERGENS, type Market } from '@may-contain/rules';
+  import { esc, markSpans } from '../../lib/mark';
+  const ta = document.getElementById('ic-text') as HTMLTextAreaElement;
+  const mk = document.getElementById('ic-market') as HTMLSelectElement;
+  const oil = document.getElementById('ic-oil') as HTMLInputElement;
+  const out = document.querySelector<HTMLElement>('[data-ic] [data-out]')!;
+  const run = () => {
+    const t = ta.value; const market = mk.value as Market;
+    if (!t.trim()) { out.innerHTML = '<p class="quiet">Paste an ingredient list.</p>'; return; }
+    const a = analyze(t, { market, declareRefinedOils: oil.checked });
+    const names = a.allergens.map((x) => ALLERGENS[x].names[market] ?? x);
+    let h = `<p class="verdict ${a.allergens.length ? 'red' : a.unknowns.length ? 'amber' : 'green'}">${a.allergens.length ? 'Contains: ' + esc(names.join(', ')) : a.unknowns.length ? 'Ask the supplier' : 'No allergens found'}</p>`;
+    h += `<p class="hl">${markSpans(t, a.hits.map((x) => x.span), a.unknowns.map((u) => u.span))}</p>`;
+    for (const x of a.hits) h += `<div class="finding"><span class="chip red sev">${esc(ALLERGENS[x.allergen].names[market] ?? x.allergen)}</span><b>“${esc(x.matched_text)}”</b>${x.reason ? `<p>${esc(x.reason)}</p>` : ''}<p class="cite">Rule <code>${esc(x.rule_id)}</code> · <a href="${x.citation.url}" rel="noopener">${esc(x.citation.label)}</a></p></div>`;
+    for (const u of a.unknowns) h += `<div class="finding"><span class="chip amber sev">Vague</span><b>“${esc(u.term)}”</b><p>Does not say what is in it: ask for the sub-ingredients.</p><p class="cite">Rule <code>${esc(u.rule_id)}</code> · <a href="${u.citation.url}" rel="noopener">${esc(u.citation.label)}</a></p></div>`;
+    for (const n of a.notes) h += `<div class="finding"><span class="chip info sev">Note</span><b>“${esc(n.matched_text)}”</b><p>${esc(n.reason)}</p><p class="cite">Rule <code>${esc(n.rule_id)}</code> · <a href="${n.citation.url}" rel="noopener">${esc(n.citation.label)}</a></p></div>`;
+    out.innerHTML = h;
+  };
+  [ta, mk, oil].forEach((e) => e.addEventListener('input', run));
+  document.querySelectorAll<HTMLButtonElement>('[data-ex]').forEach((b) => b.addEventListener('click', () => { ta.value = b.dataset.ex!; run(); }));
+  ta.value = document.querySelector<HTMLButtonElement>('[data-ex]')!.dataset.ex!; run();
+</script>

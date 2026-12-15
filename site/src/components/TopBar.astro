@@ -1,0 +1,42 @@
+---
+import Logo from './Logo.astro';
+import { PAGES, INSTALL_HREF } from '../lib/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="topbar" style="view-transition-name: topbar">
+  <nav class="plates" aria-label="Pages">
+    {PAGES.map((p, i) => (
+      <a href={p.href} style={`--plate:${p.plate}`} aria-current={isCurrent(p.href) ? 'page' : undefined}>
+        <i></i><span>{p.short}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="bar wrap">
+    <a href="/" class="home" aria-label="May Contain, front page"><Logo /></a>
+    <nav class="main" aria-label="Main">
+      {PAGES.slice(1).map((p) => <a href={p.href} aria-current={isCurrent(p.href) ? 'page' : undefined}>{p.short}</a>)}
+    </nav>
+    <a class="pill" href={INSTALL_HREF}>Install on Jira <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<style>
+  .topbar { position: sticky; top: 0; z-index: 40; background: color-mix(in oklab, var(--paper) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--ink); transition: transform var(--t-ui) var(--e-press); }
+  :global(.topbar.hidden) { transform: translateY(-100%); }
+  .plates { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 6px var(--gutter) 0; }
+  .plates a { display: block; text-decoration: none; color: var(--ink-quiet); }
+  .plates i { display: block; height: 7px; background: var(--plate); opacity: .9; transition: height var(--t-ui) var(--e-press); }
+  .plates span { display: block; font: 650 9.5px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plates a:hover i, .plates a[aria-current] i { height: 11px; }
+  .plates a[aria-current] span { color: var(--ink); }
+  .bar { display: flex; align-items: center; gap: 24px; min-height: 58px; }
+  .home { text-decoration: none; font-size: 17px; }
+  .main { display: flex; gap: 22px; margin-left: auto; }
+  .main a { font: 550 14px/1 var(--sans); text-decoration: none; padding: 8px 0; position: relative; }
+  .main a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--t-ui) var(--e-press); }
+  .main a:hover::after, .main a[aria-current]::after { transform: scaleX(1); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; background: var(--ink); color: var(--paper); font: 650 14px/1 var(--sans); text-decoration: none; border: 2px solid var(--ink); transition: background var(--t-feedback), color var(--t-feedback); }
+  .pill:hover { background: var(--paper); color: var(--ink); }
+  @media (max-width: 1080px) { .main { display: none; } .pill { margin-left: auto; } }
+  @media (max-width: 560px) { .plates span { display: none; } .pill { padding: 8px 12px; font-size: 13px; } }
+</style>
