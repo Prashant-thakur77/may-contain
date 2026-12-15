@@ -2,6 +2,7 @@
 import resultsTest from '../../../../eval/results_test.json';
 import resultsDev from '../../../../eval/results_dev.json';
 import resultsV2Dev from '../../../../eval/results_v2_dev.json';
+import resultsV2Test from '../../../../eval/results_v2_test.json';
 import swap7 from '../../../../eval/results_swap_seed7.json';
 import swap11 from '../../../../eval/results_swap_seed11.json';
 import swap23 from '../../../../eval/results_swap_seed23.json';
@@ -17,6 +18,7 @@ export async function mockResults(): Promise<ResultsView> {
       results_test: resultsTest,
       results_dev: resultsDev,
       results_v2_dev: resultsV2Dev,
+      results_v2_test: resultsV2Test,
       swap_seed7: swap7,
       swap_seed11: swap11,
       swap_seed23: swap23,

@@ -1,6 +1,6 @@
 // Hartwell Bakehouse, part two: a few label and supplier records that are deliberately not in order, so the
 // label check, the allergen matrix, the PAL register and the statement register each have something to
-// show right after "Build demo". Only products with no print job this week are touched, so the judge's
+// show right after "Build demo". Only products with no print job this week are touched, so the
 // path (peanut note -> LP-1 and LP-2 held) does not change.
 import { INGREDIENTS, type DemoIngredient, type DemoProduct } from './catalog';
 

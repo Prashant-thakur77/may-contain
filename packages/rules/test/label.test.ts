@@ -284,7 +284,7 @@ describe('parseContainsLine', () => {
 
   it('refuses a fix that names the new allergen only as "may contain" or "free from"', () => {
     for (const proposedContains of ['Contains: milk. May contain peanuts.', 'Contains: milk, peanut free', 'Contains: milk. No peanuts.'])
-      expect(checkProposedLabelFix({ recipeAllergens: ['milk', 'peanut'], proposedContains }, 'US').ok, proposedContains).toBe(false);
+      expect(checkProposedLabelFix({ recipeAllergens: ['milk', 'peanut'], proposedContains, proposedPrecautionary: null }, 'US').ok, proposedContains).toBe(false);
   });
 
   it('agrees with the frozen answer key on all 2,645 statements', () => {

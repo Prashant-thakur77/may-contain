@@ -1,4 +1,4 @@
-"""The judge's two-minute path (docs/PLAN.md), run against the development site through the dev trigger.
+"""The two-minute path, run against the development site through the dev trigger.
 
     python3 eval/demo_path.py --account <accountId>            # demo already built
     python3 eval/demo_path.py --account <accountId> --build    # remove the demo, then build it from nothing

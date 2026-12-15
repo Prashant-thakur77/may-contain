@@ -1,6 +1,6 @@
 // The film seed: a busier Hartwell Bakehouse for screenshots and the video. 28 more products (40 in all),
 // five more supplier items used only by them, and five supplier notes that hold nine of their print jobs.
-// It never touches the base demo's products, so the judge's path (peanut, harmless) still works after it.
+// It never touches the base demo's products, so the demo path (peanut, harmless) still works after it.
 import { analyze, formatContainsLine } from '@may-contain/rules';
 import { INGREDIENTS, type DemoIngredient, type DemoProduct } from './catalog';
 

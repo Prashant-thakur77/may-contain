@@ -5,7 +5,7 @@ import { getAppContext } from '@forge/api';
 import { jira, jiraStatus, JiraError, enc } from '../jira/client';
 import { starting, type DemoManifest } from './manifest';
 
-// Project key pairs, tried in order. A judge's site may already hold projects called SUP or LP; the demo
+// Project key pairs, tried in order. A site may already hold projects called SUP or LP; the demo
 // never reuses a project it did not make (marked by DEMO_MARK in its description), it moves to the next pair.
 // The trigger filter in manifest.yml lists the same keys.
 export const KEY_PAIRS = [['SUP', 'LP'], ['HBSUP', 'HBLP'], ['MCSUP', 'MCLP'], ['MCSUP2', 'MCLP2']] as const;

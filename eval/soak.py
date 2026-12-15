@@ -94,7 +94,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="run even if answered holds have already changed recipes")
     a = ap.parse_args()
     # The expected outcomes assume the recipes of a freshly built demo. An answered hold (for example
-    # from the judge path) changes a recipe, so the same note can rightly pass instead of being held.
+    # from the demo path) changes a recipe, so the same note can rightly pass instead of being held.
     answered = dev({"op": "sql", "q": "SELECT COUNT(*) AS n FROM answer a JOIN hold h ON h.id = a.hold_id"})
     n_answered = answered[0]["n"] if isinstance(answered, list) and answered else None
     if n_answered and not a.force:

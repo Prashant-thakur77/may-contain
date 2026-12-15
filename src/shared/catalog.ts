@@ -31,7 +31,7 @@ export interface DemoProduct {
   pal?: string; // precautionary statement, if any
   labelVersion: number;
   printJob: boolean; // a print job is scheduled this week
-  ownerIsUser?: boolean; // the judge owns this label
+  ownerIsUser?: boolean; // whoever builds the demo owns this label
   twist?: string;
 }
 

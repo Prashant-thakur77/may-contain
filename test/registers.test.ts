@@ -137,6 +137,17 @@ describe('what-if substitution', () => {
     expect(v.note).toMatch(/nothing is held/i);
   });
 
+  it('says which labels lack the allergen when the recipe on file already has it', () => {
+    const d = data();
+    d.ingredients.find((i) => i.id === 'ing-soynuts')!.labelText = 'ROASTED PEANUTS (PEANUTS, SALT)';
+    const harvest = d.products.find((p) => p.name === 'Harvest Crunch Cookies')!;
+    d.labels.find((l) => l.productId === harvest.id)!.containsLine = 'CONTAINS: WHEAT, MILK, SOY, PEANUT.';
+    const v = whatIf(d, 'ing-soynuts', 'Roasted peanuts, salt')!;
+    expect(v.added).toEqual([]);
+    expect(v.summary).toBe(`The recipe on file already has peanut from Roasted soy nuts, but 1 of the 2 product labels using it does not declare it.`);
+    expect(v.products.filter((p) => p.newAllergens.length).map((p) => p.product)).toEqual(['Honey Oat Bars']);
+  });
+
   it('lists vague parts as questions for the supplier', () => {
     const v = whatIf(data(), 'ing-seasoning44', 'salt, onion powder, natural flavour')!;
     expect(v.unknowns.map((u) => u.term.toLowerCase())).toEqual(['natural flavour']);

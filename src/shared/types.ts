@@ -331,6 +331,8 @@ export interface ResultsView {
     swap_seed11: Record<string, SwapMetrics>;
     swap_seed23: Record<string, SwapMetrics>;
     results_v2_dev?: Record<string, ScoreMetrics>;
+    /** The tables the app runs, scored once on the test half. */
+    results_v2_test?: Record<string, ScoreMetrics>;
     llm_baseline?: unknown;
     extraction?: unknown;
     replay?: unknown;

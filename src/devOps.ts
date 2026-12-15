@@ -99,8 +99,8 @@ registerDevOp('complete', async ({ accountId, holdId }) => completeLabelUpdate(a
 registerDevOp('escalate', async ({ now }) => escalateHolds(now ?? Date.now()));
 registerDevOp('holdsFor', async ({ key }) => repo.holdsForIssue(key));
 
-import { listHoldsAction, explainAction, usingAction, checkAction } from './rovo/actions';
-registerDevOp('rovo', async ({ action, payload, accountId }) => ({ list: listHoldsAction, explain: explainAction, using: usingAction, check: checkAction } as Record<string, (p: any, a?: string) => Promise<unknown>>)[action](payload ?? {}, accountId));
+import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction, forCoordinators } from './rovo/actions';
+registerDevOp('rovo', async ({ action, payload, accountId }) => ({ list: listHoldsAction, explain: explainAction, using: forCoordinators(usingAction), check: checkAction, whatif: forCoordinators(whatIfAction), recall: forCoordinators(recallAction) } as Record<string, (p: any, a?: string) => Promise<unknown>>)[action](payload ?? {}, accountId));
 
 import { tinyPdf } from './dev/tinyPdf';
 import { noteFromIssue } from './pipeline/noteText';

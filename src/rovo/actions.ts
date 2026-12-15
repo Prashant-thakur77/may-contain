@@ -5,11 +5,18 @@ import { listHolds, holdDetail, OPEN_STATES } from '../views';
 import { siteUrl } from '../pipeline/process';
 import { getSettings, ruleOptions } from '../settings';
 import { filterVisible, canBrowseIssue } from '../jira/access';
+import { canCoordinate } from '../registers/labelCheck';
 import { whatIfPreview } from '../registers/statements';
 import { checkRecallNotice, getRecallWatch } from '../registers/recallWatch';
 import type { RecallMatch } from '../shared/recallWatch';
 
 const MARKETS = ['US', 'EU', 'UK', 'CA', 'ANZ'];
+
+/** Recipes and supplier statements are only for people who can see the Label print project, in chat as in the app. */
+export const forCoordinators =
+  (fn: (payload: any, accountId?: string) => Promise<unknown>) =>
+  async (payload: any, accountId?: string) =>
+    (await canCoordinate(accountId)) ? fn(payload, accountId) : { message: 'Only a Jira admin or someone who can see the Label print project can see recipes and supplier statements.' };
 
 export async function listHoldsAction(payload: any, accountId?: string) {
   const all = await listHolds({ product: payload?.product || undefined });

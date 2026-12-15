@@ -339,7 +339,7 @@ export function whatIf(data: SiteData, ingredientId: string, statement: string, 
       const r = recipeOf(data, p);
       const idx = r.parts.findIndex((x) => x.ing.id === ing.id);
       const label = labels.get(p.id);
-      const v = evaluateProduct(r.labels, idx, { before, after, summary: '', quote: '' }, { ingredients_text: label?.ingredientsText ?? '', contains_line: label?.containsLine ?? '', version: label?.version ?? 0 }, opts);
+      const v = evaluateProduct(r.labels, idx, { before, after, summary: '', quote: '', stated: after }, { ingredients_text: label?.ingredientsText ?? '', contains_line: label?.containsLine ?? '', version: label?.version ?? 0 }, opts);
       const newAllergens = v.newAllergens.map((id) => ({ id, label: allergenName(id, market), matched: [...new Set((v.hitsByAllergen[id] ?? []).map((h) => h.matched_text))], ruleIds: [...new Set((v.hitsByAllergen[id] ?? []).map((h) => h.rule_id))] }));
       return {
         productId: p.id,
@@ -357,8 +357,13 @@ export function whatIf(data: SiteData, ingredientId: string, statement: string, 
     .sort((x, y) => Number(y.changesLabel) - Number(x.changesLabel) || x.product.localeCompare(y.product));
   const unknowns = a.unknowns.filter((u) => !known.has(u.term.toLowerCase())).map((u) => ({ term: u.term, ruleId: u.rule_id, why: `Ask ${ing.supplierName || 'the supplier'} for the sub-ingredients of "${u.term}".` }));
   const changing = products.filter((p) => p.changesLabel).length;
+  // The recipe on file can already have this ingredient while a printed label still lacks it
+  const gaps = products.filter((p) => p.newAllergens.length);
+  const missing = [...new Set(gaps.flatMap((p) => p.newAllergens.map((x) => x.label.toLowerCase())))].join(', ');
   const summary = added.length
     ? `This statement adds ${added.map((x) => allergenName(x, market).toLowerCase()).join(', ')} to ${ing.name}: ${changing} of the ${products.length} product label${products.length === 1 ? '' : 's'} using it would need a new Contains line${changing < products.length ? ' (the others already declare it)' : ''}.`
+    : gaps.length
+      ? `The recipe on file already has ${missing} from ${ing.name}, but ${gaps.length} of the ${products.length} product label${products.length === 1 ? '' : 's'} using it ${gaps.length === 1 ? 'does' : 'do'} not declare it.`
     : unknowns.length
       ? `No new allergen found, but ${unknowns.length} part${unknowns.length === 1 ? '' : 's'} need a breakdown before you can switch.`
       : `No allergen difference for the ${products.length} product${products.length === 1 ? '' : 's'} that use it.`;

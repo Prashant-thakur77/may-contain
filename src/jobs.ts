@@ -1,4 +1,5 @@
 // Scheduled work. No user context; may run twice, so every step is idempotent.
+import { analyze } from '@may-contain/rules';
 import * as repo from './db/repo';
 import { migrate } from './db/sql';
 import { fromSqlDate } from './db/sql';
@@ -112,7 +113,8 @@ export async function syncFromAssets(): Promise<{ checked: number; updated: numb
     const statement = attr('Ingredient statement');
     const ing = all.find((i) => i.item_code === code);
     if (ing && statement && statement !== ing.statement) {
-      await repo.upsertIngredient({ ...ing, statement, allergens_json: '[]', unknowns_json: '[]' } as any);
+      const a = analyze(statement);
+      await repo.upsertIngredient({ ...ing, statement, allergens_json: JSON.stringify(a.allergens), unknowns_json: JSON.stringify(a.unknowns.map((u) => u.term)) } as any);
       updated++;
     }
   }

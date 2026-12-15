@@ -8,10 +8,10 @@ import { Banner, ErrorState, Spinner, errorText, useResource } from '../componen
 
 const SYSTEM_NAMES: Record<string, string> = {
   keyword_baseline: 'Keyword list',
-  may_contain_rules: 'May Contain rules',
-  may_contain_rules_declare_refined_oils: 'May Contain + refined oils',
-  may_contain_rules_v2: 'May Contain rules v2',
-  may_contain_rules_v2_declare_refined_oils: 'May Contain v2 + refined oils',
+  may_contain_rules: 'Frozen rules',
+  may_contain_rules_declare_refined_oils: 'Frozen + refined oils',
+  may_contain_rules_v2: 'Tables in this app',
+  may_contain_rules_v2_declare_refined_oils: 'In this app + refined oils',
 };
 const systemName = (k: string) => SYSTEM_NAMES[k] ?? titleCase(k);
 const isOurs = (k: string) => k.startsWith('may_contain');
@@ -87,7 +87,7 @@ function Tiles({ systems }: { systems: [string, ScoreMetrics][] }) {
           {mc.hard_found} of {mc.hard_declared}
         </span>
         <span className="mc-metric__label">
-          allergens hidden behind another name found{kw ? ` (keyword list: ${kw.hard_found})` : ''}
+          allergens the keyword list missed, found by the rules{kw ? ` (keyword list: ${kw.hard_found}, by definition)` : ''}
         </span>
       </div>
       <div className="mc-metric">
@@ -387,6 +387,7 @@ export function ResultsPage() {
   const test = scoreSystems(files.results_test);
   const dev = scoreSystems(files.results_dev);
   const v2 = scoreSystems(files.results_v2_dev);
+  const v2test = scoreSystems(files.results_v2_test);
   const mc = test.find(([k]) => k === 'may_contain_rules')?.[1];
   const ro = test.find(([k]) => k === 'may_contain_rules_declare_refined_oils')?.[1];
   const optional: [string, unknown][] = (['llm_baseline', 'extraction', 'replay', 'packet', 'soak', 'ablation'] as const)
@@ -431,10 +432,23 @@ export function ResultsPage() {
           </div>
         </div>
         <div className="mc-grid-2">
-          {mc ? <MissesByAllergen m={mc} title="Misses by allergen: May Contain rules" /> : null}
+          {mc ? <MissesByAllergen m={mc} title="Misses by allergen: frozen rules" /> : null}
           {ro ? <MissesByAllergen m={ro} title="Misses by allergen: with refined oils declared" /> : null}
         </div>
       </section>
+
+      {v2test.length ? (
+        <section className="mc-stack" aria-labelledby="mc-v2t-h" data-testid="v2-test">
+          <h2 id="mc-v2t-h" className="mc-h2">
+            The tables this app runs, on the same test half
+          </h2>
+          <p className="mc-p mc-subtle">
+            The app uses a later version of the rule tables, improved on the dev half. They were then run on the test half once. The frozen rules above stay the
+            headline.
+          </p>
+          <MetricTable systems={[...test.filter(([k]) => k === 'may_contain_rules'), ...v2test]} caption="Test half: frozen rules and the tables in this app" />
+        </section>
+      ) : null}
 
       <NegativeResult systems={test} />
 
@@ -451,9 +465,9 @@ export function ResultsPage() {
       {v2.length ? (
         <section className="mc-stack" aria-labelledby="mc-v2-h">
           <h2 id="mc-v2-h" className="mc-h3">
-            Rules v2 on the dev half
+            The tables in this app, on the dev half
           </h2>
-          <MetricTable systems={v2} caption="Rules v2, dev half" />
+          <MetricTable systems={v2} caption="Tables in this app, dev half" />
         </section>
       ) : null}
 

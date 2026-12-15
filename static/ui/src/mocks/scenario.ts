@@ -124,7 +124,7 @@ const peanutCore = {
   newName: 'roasted peanuts',
   newLabel: 'ROASTED PEANUTS (PEANUTS, PEANUT OIL, SALT)',
   newAllergens: ['peanut'],
-  hits: [{ allergen: 'peanut', matched: 'PEANUTS', ruleId: 'peanut.name', citation: CITE.fda }],
+  hits: [{ allergen: 'peanut', matched: 'PEANUTS', ruleId: 'peanut.name.peanut', citation: CITE.fda }],
   quote: 'replacing roasted soy nuts with roasted peanuts',
 };
 
@@ -235,7 +235,7 @@ export const SAMPLE_SPECS: Record<string, ChangeSpec> = {
       { path: 'effective_date', label: 'Effective date', value: '2027-03-01', quote: 'From 1 March 2027' },
     ],
     dropped: [],
-    unclear: ['“natural flavour” has no breakdown. It can carry milk, soy, wheat or other allergens, so the supplier is asked.'],
+    unclear: ['“natural flavour” has no breakdown in the note.'],
   },
   injection: {
     ...peanutCore,
@@ -265,8 +265,8 @@ export const SAMPLE_SPECS: Record<string, ChangeSpec> = {
 };
 
 const TERMS: [string, string, string][] = [
-  ['peanuts', 'peanut', 'peanut.name'],
-  ['peanut', 'peanut', 'peanut.name'],
+  ['peanuts', 'peanut', 'peanut.name.peanut'],
+  ['peanut', 'peanut', 'peanut.name.peanut'],
   ['hazelnut', 'tree_nut', 'tree_nut.name.hazelnut'],
   ['almond', 'tree_nut', 'tree_nut.name.almond'],
   ['walnut', 'tree_nut', 'tree_nut.name.walnut'],
@@ -275,17 +275,17 @@ const TERMS: [string, string, string][] = [
   ['whey', 'milk', 'milk.derived.whey'],
   ['casein', 'milk', 'milk.derived.casein'],
   ['cheese', 'milk', 'milk.derived.cheese'],
-  ['milk', 'milk', 'milk.name'],
-  ['egg', 'egg', 'egg.name'],
+  ['milk', 'milk', 'milk.name.milk'],
+  ['egg', 'egg', 'egg.name.egg'],
   ['anchovy', 'fish', 'fish.derived.anchovy'],
   ['worcestershire', 'fish', 'fish.derived.worcestershire'],
-  ['shrimp', 'crustacean', 'crustacean.name.shrimp'],
-  ['crab', 'crustacean', 'crustacean.name.crab'],
-  ['sesame', 'sesame', 'sesame.name'],
+  ['shrimp', 'crustacean', 'crustacean.derived.shrimp'],
+  ['crab', 'crustacean', 'crustacean.derived.crab'],
+  ['sesame', 'sesame', 'sesame.name.sesame'],
   ['tahini', 'sesame', 'sesame.derived.tahini'],
-  ['soy', 'soy', 'soy.name'],
-  ['wheat', 'wheat', 'wheat.name'],
-  ['mustard', 'mustard', 'mustard.name'],
+  ['soy', 'soy', 'soy.name.soy'],
+  ['wheat', 'wheat', 'wheat.name.wheat'],
+  ['mustard', 'mustard', 'mustard.name.mustard'],
 ];
 const UNKNOWN_TERMS = ['natural flavour', 'natural flavor', 'spice blend', 'spices', 'vegetable oil', 'flavouring'];
 

@@ -6,12 +6,14 @@ const watch = vi.hoisted(() => ({
 }));
 vi.mock('../src/registers/recallWatch', () => watch);
 vi.mock('../src/registers/statements', () => ({ whatIfPreview: vi.fn() }));
+const access = vi.hoisted(() => ({ canCoordinate: vi.fn() }));
+vi.mock('../src/registers/labelCheck', () => access);
 vi.mock('../src/db/repo', () => ({}));
 vi.mock('../src/views', () => ({ listHolds: vi.fn(), holdDetail: vi.fn(), OPEN_STATES: [] }));
 vi.mock('../src/pipeline/process', () => ({ siteUrl: vi.fn() }));
 vi.mock('../src/settings', () => ({ getSettings: vi.fn() }));
 vi.mock('../src/jira/access', () => ({ filterVisible: vi.fn(), canBrowseIssue: vi.fn() }));
-import { recallAction } from '../src/rovo/actions';
+import { recallAction, forCoordinators } from '../src/rovo/actions';
 
 const match = {
   recall: { recallNumber: 'pasted', date: '', firm: '', product: '', reason: '' },
@@ -41,5 +43,17 @@ describe('Rovo recall check', () => {
     const out: any = await recallAction({});
     expect(out).toMatchObject({ snapshot_date: '2026-12-15', recalls_checked: 112, matches: [] });
     expect(out.message).toMatch(/No recent FDA allergen recall/);
+  });
+});
+
+describe('Rovo answers about recipes and statements', () => {
+  it('go only to people who can see the Label print project', async () => {
+    const fn = vi.fn(async () => ({ products: ['Harvest Crunch'] }));
+    access.canCoordinate.mockResolvedValue(false);
+    expect(await forCoordinators(fn)({}, 'guest')).toEqual({ message: expect.stringContaining('Label print project') });
+    expect(fn).not.toHaveBeenCalled();
+    access.canCoordinate.mockResolvedValue(true);
+    expect(await forCoordinators(fn)({ a: 1 }, 'coordinator')).toEqual({ products: ['Harvest Crunch'] });
+    expect(fn).toHaveBeenCalledWith({ a: 1 }, 'coordinator');
   });
 });

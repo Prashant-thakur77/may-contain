@@ -73,11 +73,12 @@ export function errorText(e: unknown): string {
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const forbidden = error instanceof ApiError && error.code === 'forbidden';
   return (
-    <Banner tone="danger" title="Something went wrong" role="alert">
+    <Banner tone="danger" title={forbidden ? 'You do not have access to this' : 'Something went wrong'} role="alert">
       <div className="mc-stack">
         <span>{errorText(error)}</span>
-        {onRetry ? (
+        {onRetry && !forbidden ? (
           <span>
             <button type="button" className="mc-btn mc-btn--small" onClick={onRetry}>
               Try again

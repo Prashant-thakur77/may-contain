@@ -48,6 +48,14 @@ function define(name: string, fn: (payload: any, ctx: Ctx) => Promise<unknown>) 
   });
 }
 
+/** Pages that show recipes, labels and supplier statements: only for people who can see the Label print project. */
+function defineForCoordinators(name: string, fn: (p: any, ctx: Ctx) => Promise<unknown>) {
+  define(name, async (p, ctx) => {
+    await requireCoordinator(ctx.accountId, 'see recipes, labels and supplier statements');
+    return fn(p, ctx);
+  });
+}
+
 /** The issue the surface is on; a key passed in the payload must be one the user can see. */
 async function issueFor(p: any, ctx: Ctx): Promise<string> {
   const own = ctx.extension?.issue?.key;
@@ -297,7 +305,7 @@ resolver.define('photoUploadUrls', async (req: any) => {
 // ---------- results ----------
 
 define('getResults', async () => ({ ...RESULTS, rulesVersion: RULES_VERSION, legacySha1: LEGACY_RULES_SHA1 }));
-define('rerunOnSite', async () => {
+defineForCoordinators('rerunOnSite', async () => {
   const s = await getSettings();
   const labels = await repo.allCurrentLabels();
   const usable = labels.filter((l) => l.contains_line && l.ingredients_text).map((l) => ({ ingredients: splitLabel(l.ingredients_text).ingredients || l.ingredients_text, containsLine: l.contains_line }));
@@ -352,31 +360,31 @@ define('checkText', async (p) => analyze(String(p.text ?? ''), await ruleOptions
 
 // ---------- label check and PAL register ----------
 
-define('getLabelCheck', async (_p, ctx) => getLabelCheck(ctx.accountId));
+defineForCoordinators('getLabelCheck', async (_p, ctx) => getLabelCheck(ctx.accountId));
 define('openLabelFix', async (p, ctx) => openLabelFix(ctx.accountId, String(p.productId ?? '')));
 define('completeLabelFix', async (p, ctx) => completeLabelFix(ctx.accountId, issueKeyOrThrow(p.issueKey)));
-define('getPalRegister', async () => getPalRegister());
+defineForCoordinators('getPalRegister', async () => getPalRegister());
 define('savePalEntry', async (p, ctx) => savePalEntry(ctx.accountId, p));
 
 // ---------- allergen matrix and customer questionnaire ----------
 
-define('getMatrix', async (p) => allergenMatrix(await loadSiteData(), { line: p.line ? String(p.line) : undefined, supplier: p.supplier ? String(p.supplier) : undefined }));
-define('getQuestionnaire', async (p) => {
+defineForCoordinators('getMatrix', async (p) => allergenMatrix(await loadSiteData(), { line: p.line ? String(p.line) : undefined, supplier: p.supplier ? String(p.supplier) : undefined }));
+defineForCoordinators('getQuestionnaire', async (p) => {
   const q = questionnaire(await loadSiteData(), String(p.productId ?? ''));
   if (!q) throw new UserError('not_found', 'That product is not in May Contain.');
   return q;
 });
-define('checkProof', async (p) => checkProof(p));
+defineForCoordinators('checkProof', async (p) => checkProof(p));
 define('getAudit', async (p, ctx) => getAudit(ctx.accountId, p.from, p.to));
-define('getStatements', async (_p, ctx) => getStatements(ctx.accountId));
+defineForCoordinators('getStatements', async (_p, ctx) => getStatements(ctx.accountId));
 define('saveStatementDates', async (p, ctx) => saveStatementDates(ctx.accountId, p));
-define('getRecallWatch', async (_p, ctx) => getRecallWatch(ctx.accountId));
-define('checkRecallNotice', async (p) => checkRecallNotice(p.text));
+defineForCoordinators('getRecallWatch', async (_p, ctx) => getRecallWatch(ctx.accountId));
+defineForCoordinators('checkRecallNotice', async (p) => checkRecallNotice(p.text));
 define('requestFromRecall', async (p, ctx) => requestFromRecall(ctx.accountId, p));
 define('requestReconfirmation', async (p, ctx) => requestReconfirmation(ctx.accountId, String(p.ingredientId ?? '')));
 define('checkReconfirmationReply', async (p, ctx) => checkReconfirmationReply(ctx.accountId, String(p.ingredientId ?? ''), p.text));
 define('markReconfirmed', async (p, ctx) => markReconfirmed(ctx.accountId, String(p.ingredientId ?? ''), p.months));
-define('whatIf', async (p) => whatIfPreview(p));
+defineForCoordinators('whatIf', async (p) => whatIfPreview(p));
 define('previewImport', async (p, ctx) => previewImport(ctx.accountId, p.kind, p.csv));
 define('runImport', async (p, ctx) => runImport(ctx.accountId, p.kind, p.csv));
 define('getInventory', async (_p, ctx) => getInventory(ctx.accountId));

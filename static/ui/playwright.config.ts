@@ -34,6 +34,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}/`,
     viewport: { width: 1280, height: 900 },
+    // MC_DPR=2 gives the sharper screenshots the website uses (site/scripts/screens.mjs)
+    deviceScaleFactor: Number(process.env.MC_DPR ?? 1),
     trace: 'off',
     launchOptions: { executablePath: executablePath() },
   },
