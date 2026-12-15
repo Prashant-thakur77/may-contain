@@ -6,6 +6,8 @@ import { siteUrl } from '../pipeline/process';
 import { getSettings } from '../settings';
 import { filterVisible, canBrowseIssue } from '../jira/access';
 import { whatIfPreview } from '../registers/statements';
+import { checkRecallNotice, getRecallWatch } from '../registers/recallWatch';
+import type { RecallMatch } from '../shared/recallWatch';
 
 const MARKETS = ['US', 'EU', 'UK', 'CA', 'ANZ'];
 
@@ -90,5 +92,45 @@ export async function whatIfAction(payload: any, accountId?: string) {
     ask_the_supplier_first: v.unknowns.map((u) => u.why),
     products: products.map((p) => ({ product: p.product, printed_contains_line: p.containsLine, contains_line_needed: p.changesLabel ? p.proposedContainsLine : 'no change', open_print_jobs: p.printJobs.map((j) => j.issueKey) })),
     note: v.note,
+  };
+}
+
+const recallMatch = (m: RecallMatch) => ({
+  ingredient: `${m.ingredient.name} (${m.ingredient.itemCode}, ${m.ingredient.supplierName})`,
+  why: m.why === 'supplier' ? 'The recall names this supplier' : 'The recall is for the same kind of ingredient',
+  matched_words: m.matchedWords,
+  recall: m.recall.recallNumber === 'pasted' ? 'the pasted notice' : `FDA ${m.recall.recallNumber} (${m.recall.date})`,
+  allergens_in_recall: m.allergens.map((a) => a.label),
+  not_on_statement_on_file: m.notOnStatement.map((a) => a.label),
+  products: m.products,
+  open_reconfirmation_request: m.requestKey ?? null,
+});
+
+/** Read-only: match a pasted recall notice, or the shipped FDA recall snapshot, to the site's suppliers and ingredients. */
+export async function recallAction(payload: any) {
+  const text = String(payload?.text ?? '').trim();
+  const next = 'To ask a supplier to confirm, use Recall watch on the Supplier statements page. This action creates nothing.';
+  if (text) {
+    try {
+      const v = await checkRecallNotice(text);
+      return {
+        allergens_named: v.allergens.map((a) => a.label),
+        matches: v.matches.map(recallMatch),
+        message: v.matches.length ? `${v.matches.length} of your ingredients match this notice.` : 'None of your suppliers or ingredients match this notice.',
+        next,
+      };
+    } catch (e: any) {
+      return { message: e?.message ?? 'Could not read that notice.' };
+    }
+  }
+  const w = await getRecallWatch(undefined);
+  return {
+    source: w.source,
+    snapshot_date: w.fetchedAt?.slice(0, 10) ?? null,
+    recalls_checked: w.recallsChecked,
+    allergen_recalls: w.allergenRecalls,
+    matches: w.matches.map(recallMatch),
+    message: w.matches.length ? `${w.matches.length} matches between recent FDA allergen recalls and your suppliers or ingredients.` : 'No recent FDA allergen recall matches your suppliers or ingredients.',
+    next,
   };
 }

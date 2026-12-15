@@ -32,7 +32,7 @@ flowchart TD
   RT --> UI["Custom UI surfaces<br/>Labels on hold, panels, glance"]
   SQL --> UI
   UI -->|"answers through resolvers"| SQL
-  RV["Rovo agent mc-agent<br/>MCP module mc-mcp"] -->|"4 read-only actions"| A["rovo/actions.ts + views.ts"]
+  RV["Rovo agent mc-agent<br/>MCP module mc-mcp"] -->|"read-only actions"| A["rovo/actions.ts + views.ts"]
   A --> SQL
   PH["Phone browser, route /scan<br/>barcode, OCR and rules on the device"] -->|"lookupGtin"| SQL
   PH -->|"Report: savePacketCheck"| SQL
@@ -65,9 +65,9 @@ flowchart TD
 | `jira:entityProperty` | `mc-hold-property` | Indexes `maycontain.hold.open` (`maycontainOpen`) and `.allergens` (`maycontainAllergen`) for JQL | |
 | `jira:customField` | `mc-field-hold`, `mc-field-label-version` | Read-only "Allergen hold" and "Label version" fields, set by the app | `src/jira/fields.ts` |
 | `rovo:agent` | `mc-agent` | Explains holds; prompt in `resource/agent/prompts/agent.md` | actions below |
-| `action` | `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-check-list`, `mc-what-if` | All `actionVerb: GET`; read Forge SQL and the rules package. `mc-what-if` (agent only, not an MCP tool) previews an alternate supplier statement and creates nothing | `actListHolds`, `actExplain`, `actUsing`, `actCheck`, `actWhatIf` → `src/rovo/actions.ts` |
+| `action` | `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-check-list`, `mc-what-if`, `mc-recall-check` | All `actionVerb: GET`; read Forge SQL and the rules package. `mc-what-if` (agent only, not an MCP tool) previews an alternate supplier statement and creates nothing. `mc-recall-check` matches a pasted recall notice, or the shipped FDA recall snapshot, to the site's suppliers and ingredients and creates nothing | `actListHolds`, `actExplain`, `actUsing`, `actCheck`, `actWhatIf`, `actRecall` → `src/rovo/actions.ts` |
 | `rovo:skill` | `mc-allergen-check` | Skill directory `skills/allergen-check` that uses `mc-check-list` and `mc-explain-hold` | |
-| `rovo:mcp` | `mc-mcp` | Exposes the first four actions as MCP tools | |
+| `rovo:mcp` | `mc-mcp` | Exposes the first four actions and `mc-recall-check` as MCP tools | |
 
 All Custom UI surfaces are one React build (`static/ui/build`). The UI picks a surface from
 `view.getContext().moduleKey` (`static/ui/src/env.ts`). Every resolver is defined in

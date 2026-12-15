@@ -1,0 +1,45 @@
+import { describe, it, expect, vi } from 'vitest';
+
+const watch = vi.hoisted(() => ({
+  getRecallWatch: vi.fn(),
+  checkRecallNotice: vi.fn(),
+}));
+vi.mock('../src/registers/recallWatch', () => watch);
+vi.mock('../src/registers/statements', () => ({ whatIfPreview: vi.fn() }));
+vi.mock('../src/db/repo', () => ({}));
+vi.mock('../src/views', () => ({ listHolds: vi.fn(), holdDetail: vi.fn(), OPEN_STATES: [] }));
+vi.mock('../src/pipeline/process', () => ({ siteUrl: vi.fn() }));
+vi.mock('../src/settings', () => ({ getSettings: vi.fn() }));
+vi.mock('../src/jira/access', () => ({ filterVisible: vi.fn(), canBrowseIssue: vi.fn() }));
+import { recallAction } from '../src/rovo/actions';
+
+const match = {
+  recall: { recallNumber: 'pasted', date: '', firm: '', product: '', reason: '' },
+  why: 'supplier', matchedWords: 'Ostrander Seasonings',
+  allergens: [{ id: 'peanut', label: 'Peanut' }], notOnStatement: [{ id: 'peanut', label: 'Peanut' }],
+  ingredient: { id: 'i1', name: 'Seasoning 44', itemCode: 'OST-644', supplierName: 'Ostrander Seasonings' },
+  products: ['Harvest Crunch'],
+};
+
+describe('Rovo recall check', () => {
+  it('matches pasted text and creates nothing', async () => {
+    watch.checkRecallNotice.mockResolvedValue({ recall: match.recall, allergens: [{ id: 'peanut', label: 'Peanut' }], matches: [match] });
+    const out: any = await recallAction({ text: 'Ostrander Seasonings recalls seasoning for undeclared peanut' });
+    expect(out.allergens_named).toEqual(['Peanut']);
+    expect(out.matches[0]).toMatchObject({ ingredient: 'Seasoning 44 (OST-644, Ostrander Seasonings)', why: 'The recall names this supplier', recall: 'the pasted notice', not_on_statement_on_file: ['Peanut'], open_reconfirmation_request: null });
+    expect(out.next).toMatch(/creates nothing/);
+  });
+
+  it('returns the error message for a notice that is too short', async () => {
+    watch.checkRecallNotice.mockRejectedValue(new Error('Paste the recall notice: the product and why it was recalled.'));
+    const out: any = await recallAction({ text: 'peanut' });
+    expect(out.message).toMatch(/Paste the recall notice/);
+  });
+
+  it('with no text, checks the shipped snapshot', async () => {
+    watch.getRecallWatch.mockResolvedValue({ source: 'openFDA', fetchedAt: '2026-12-15T07:56:08Z', windowDays: 90, recallsChecked: 112, allergenRecalls: 78, matches: [], recent: [], canRequest: false });
+    const out: any = await recallAction({});
+    expect(out).toMatchObject({ snapshot_date: '2026-12-15', recalls_checked: 112, matches: [] });
+    expect(out.message).toMatch(/No recent FDA allergen recall/);
+  });
+});

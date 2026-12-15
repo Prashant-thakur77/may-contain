@@ -161,12 +161,14 @@ modules:
         - What's on hold and why?
         - Which products use Calder's roasted soy nuts?
         - Check this ingredient list for allergens
+        - Does this recall notice affect any of our suppliers?
       actions:
         - mc-list-holds
         - mc-explain-hold
         - mc-products-using
         - mc-check-list
         - mc-what-if
+        - mc-recall-check
       skills:
         - mc-allergen-check
   action:
@@ -240,6 +242,17 @@ modules:
           type: string
           required: false
           description: How the ingredient would be named on the label, if different
+    - key: mc-recall-check
+      name: Check a recall notice
+      function: actRecall
+      actionVerb: GET
+      description: Match an allergen recall notice to the site's suppliers and ingredients. With no text, checks the FDA allergen recalls shipped with this app version. Read-only; creates nothing.
+      inputs:
+        text:
+          title: Recall notice
+          type: string
+          required: false
+          description: The recall notice text (product, firm and reason). Leave empty to check recent FDA recalls.
   rovo:skill:
     - key: mc-allergen-check
       source:
@@ -256,6 +269,7 @@ modules:
         - mc-list-holds
         - mc-explain-hold
         - mc-products-using
+        - mc-recall-check
   function:
     - key: resolver
       handler: index.resolver
@@ -290,6 +304,8 @@ modules:
       handler: index.actCheck
     - key: actWhatIf
       handler: index.actWhatIf
+    - key: actRecall
+      handler: index.actRecall
 
 resources:
   - key: ui
