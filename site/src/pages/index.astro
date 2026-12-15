@@ -172,22 +172,24 @@ const FEATURES = [
   .masthead { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); margin-bottom: clamp(28px, 4vw, 56px); font-size: 13px; }
   .masthead .label { text-align: center; }
   .hero-grid { align-items: start; row-gap: 48px; }
-  .hero h1 { font-size: clamp(50px, 7.4vw, 118px); margin-bottom: clamp(28px, 3.4vw, 48px); }
+  .hero h1 { font-size: clamp(46px, 6.2vw, 100px); margin-bottom: clamp(24px, 2.6vw, 40px); }
   .hero h1 span { display: block; }
-  .hero .copy { grid-column: 1 / span 6; }
-  .hero .play { grid-column: 8 / span 5; }
+  .hero .copy { grid-column: 1 / span 4; }
+  .hero .play { grid-column: 5 / span 8; }
+  .hero .lead { font-size: clamp(18px, 1.4vw, 21px); }
   .hero h1 em { color: var(--hold-ink); }
   .hero .lead { margin-top: 0; }
   .hero .btn-row { margin-top: 28px; }
   .fine { font-size: 14px; max-width: 58ch; margin-top: 18px; }
   .small { font-size: 14px; }
-  @media (max-width: 1100px) { .hero .copy { grid-column: 1 / -1; } .hero .play { grid-column: 1 / -1; max-width: 560px; } }
+  @media (max-width: 1100px) { .hero .copy { grid-column: 1 / -1; } .hero .play { grid-column: 1 / -1; max-width: 620px; } }
   @media (max-width: 600px) { .masthead .label { display: none; } }
 
   .band .opener { border-block: 1px solid var(--ink); }
 
   .owner-copy { grid-column: 1 / span 6; }
   .owner-play { grid-column: 8 / span 5; align-self: center; }
+  .owner-copy h2 { margin-bottom: 22px; }
   .ticks { padding: 0; list-style: none; margin: 24px 0 0; display: grid; gap: 10px; max-width: 52ch; }
   .ticks li { padding-left: 28px; position: relative; }
   .ticks li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 14px; height: 7px; border-left: 2px solid var(--release); border-bottom: 2px solid var(--release); transform: rotate(-45deg); }
@@ -215,7 +217,7 @@ const FEATURES = [
   .feat .k { width: 56px; flex: none; font-size: 13px; color: var(--ink-quiet); }
   .feat .h { font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.1; }
   .feat:hover .h { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-  .feat.on .k { color: var(--hold-ink); }
+  .feat.on .k { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .feat-list .fp { margin: 0 0 16px 72px; color: var(--ink-quiet); font-size: 15.5px; max-width: 44ch; }
   .feat-shots { position: sticky; top: 90px; display: grid; }
   .feat-shots .shot { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity var(--t-ui), visibility var(--t-ui); }
@@ -251,7 +253,8 @@ const FEATURES = [
 </style>
 
 <script>
-  const m = (window as any).__mc;
+  import { motion, setJob } from '../lib/motion';
+  const m = motion;
   // hero lines rise from a mask
   const lines = document.querySelectorAll<HTMLElement>('[data-hero-lines] > span');
   if (m && !m.reduce && lines.length) {

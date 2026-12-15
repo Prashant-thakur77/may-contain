@@ -114,7 +114,8 @@ const STAGES = [
   @media (max-width: 860px) { .r-copy, .r-list { grid-column: 1 / -1; } .r-list { margin-top: 32px; } }
 </style>
 <script>
-  const m = (window as any).__mc;
+  import { motion, setJob } from '../lib/motion';
+  const m = motion;
   const rail = document.querySelector<SVGPathElement>('[data-rail]');
   if (rail && m && !m.reduce) {
     m.gsap.fromTo(rail, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.stages', start: 'top 60%', end: 'bottom 60%', scrub: 0.6 } });

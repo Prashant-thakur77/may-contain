@@ -26,7 +26,8 @@ const no = pageNo(path);
   .page-lead { margin-top: clamp(24px, 3vw, 40px); max-width: 52ch; }
 </style>
 <script>
-  const m = (window as any).__mc;
+  import { motion, setJob } from '../lib/motion';
+  const m = motion;
   const o = document.querySelector<HTMLElement>('[data-opener]');
   if (o && m && !m.reduce) {
     m.gsap.from(o, { clipPath: 'inset(0 100% 0 0)', duration: 0.9, ease: 'press' });

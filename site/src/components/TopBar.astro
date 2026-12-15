@@ -5,9 +5,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 <header class="topbar" style="view-transition-name: topbar">
-  <nav class="plates" aria-label="Pages">
+  <nav class="plates" aria-hidden="true">
     {PAGES.map((p, i) => (
-      <a href={p.href} aria-label={p.short} style={`--plate:${p.plate}`} aria-current={isCurrent(p.href) ? 'page' : undefined}>
+      <a href={p.href} tabindex="-1" style={`--plate:${p.plate}`} data-current={isCurrent(p.href) ? '' : undefined}>
         <i></i><span>{p.short}</span>
       </a>
     ))}
@@ -21,14 +21,14 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   </div>
 </header>
 <style>
-  .topbar { position: sticky; top: 0; z-index: 40; background: color-mix(in oklab, var(--paper) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--ink); transition: transform var(--t-ui) var(--e-press); }
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--paper); border-bottom: 1px solid var(--ink); transition: transform var(--t-ui) var(--e-press); }
   :global(.topbar.hidden) { transform: translateY(-100%); }
   .plates { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 6px var(--gutter) 0; }
   .plates a { display: block; text-decoration: none; color: var(--ink-quiet); }
-  .plates i { display: block; height: 7px; background: var(--plate); opacity: .9; transition: height var(--t-ui) var(--e-press); }
+  .plates i { display: block; height: 7px; background: var(--plate); opacity: .9; transform-origin: top; transition: transform var(--t-ui) var(--e-press); }
   .plates span { display: block; font: 650 9.5px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .plates a:hover i, .plates a[aria-current] i { height: 11px; }
-  .plates a[aria-current] span { color: var(--ink); }
+  .plates a:hover i, .plates a[data-current] i { transform: scaleY(1.6); }
+  .plates a[data-current] span { color: var(--ink); }
   .bar { display: flex; align-items: center; gap: 24px; min-height: 58px; }
   .home { text-decoration: none; font-size: 17px; }
   .main { display: flex; gap: 22px; margin-left: auto; }

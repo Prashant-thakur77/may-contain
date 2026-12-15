@@ -1,18 +1,9 @@
 // Shared behaviour for every page: smooth scroll, header hide/show, reading progress, contents drawer,
 // reveals, and the footer finale. Content is readable without any of it.
 import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CustomEase } from 'gsap/CustomEase';
+import { motion } from '../lib/motion';
 
-gsap.registerPlugin(ScrollTrigger, CustomEase);
-CustomEase.create('press', '0.2,0.8,0.1,1');
-CustomEase.create('stamp', 'M0,0 C0.3,0 0.38,1.08 0.45,1.08 0.55,1.08 0.6,0.97 0.7,0.97 0.8,0.97 0.85,1 1,1');
-
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch = matchMedia('(pointer: coarse)').matches;
-export const motion = { reduce, touch, gsap, ScrollTrigger };
-(window as any).__mc = motion;
+const { reduce, touch, gsap, ScrollTrigger } = motion;
 
 // ---------- smooth scroll ----------
 let lenis: Lenis | null = null;

@@ -22,12 +22,16 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
   <article class="panel" aria-labelledby="hc-name">
     <div class="name" id="hc-name">Harvest Crunch Cookies</div>
     <div class="meta dots"><span>LP-1 · LABEL V3</span><span data-gtin>GTIN 20040110001 18</span></div>
+    <div class="slot" aria-hidden="true">
+      <span class="slot-label">Print job</span>
+      <span class="stamp" data-stamp hidden>On hold</span>
+      <span class="stamp release" data-pass hidden>Passed</span>
+      <span class="stamp ask" data-ask hidden>Ask supplier</span>
+      <span class="idle dots" data-idle>Waiting · Thu 06:00</span>
+    </div>
     <p class="ing" data-ing><b>Ingredients:</b> {BASE.replace('{X}', start.x).replace('{V}', start.v)}</p>
     <p class="contains">Contains: wheat, milk, soy.</p>
     <p class="foot" data-foot>Printed label. Pick a supplier note to see what the rules decide.</p>
-    <span class="stamp" data-stamp hidden>On hold</span>
-    <span class="stamp release" data-pass hidden>Passed</span>
-    <span class="stamp ask" data-ask hidden>Ask supplier</span>
   </article>
   <div class="verdict" data-verdict aria-live="polite"></div>
 </div>
@@ -41,7 +45,13 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
   .choice input { margin-top: 3px; accent-color: var(--ink); width: 17px; height: 17px; flex: none; }
   .choice b { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
   .meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-quiet); margin-top: 6px; }
-  .panel .stamp { right: 14px; top: 96px; }
+  .slot { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; margin: 10px 0 2px; padding: 0 0 0 10px; border: 1px dashed var(--rule); }
+  .slot-label { font: 650 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-quiet); }
+  .slot .idle { font-size: 12px; color: var(--ink-quiet); padding-right: 12px; }
+  .slot .stamp { position: relative; margin-right: 14px; }
+  .slot:has(.stamp:not([hidden])) .idle { display: none; }
+  .swap { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1100px) { .swap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 20px; align-items: start; } .swap .verdict { grid-column: 1 / -1; } }
   .stamp.ask { --c: var(--ask); transform: rotate(-4deg); }
   .verdict { min-height: 3.2em; font-size: 15px; line-height: 1.45; }
   .verdict a { font-weight: 650; }
@@ -49,8 +59,9 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
   :global(.swap .gone) { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--ink-quiet); }
 </style>
 <script>
+  import { motion, setJob } from '../lib/motion';
   import { diff, parseContainsLine, ALLERGENS } from '@may-contain/rules';
-  const motion = (window as any).__mc;
+  
   document.querySelectorAll<HTMLElement>('[data-swap]').forEach((root) => {
     const base = root.dataset.base!;
     const swaps = JSON.parse(root.dataset.swaps!);
@@ -67,13 +78,15 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
       for (const [k, el] of Object.entries(stamps)) {
         if (k !== which) { el.hidden = true; continue; }
         el.hidden = false;
-        if (motion && !motion.reduce) motion.gsap.fromTo(el, { scale: 1.9, opacity: 0, rotation: k === 'pass' ? 12 : -16 }, { scale: 1, opacity: 1, rotation: k === 'pass' ? 5 : k === 'ask' ? -4 : -8, duration: 0.42, ease: 'stamp' });
+        if (!motion.reduce) motion.gsap.fromTo(el, { scale: 1.9, opacity: 0, rotation: k === 'pass' ? 12 : -16 }, { scale: 1, opacity: 1, rotation: k === 'pass' ? 5 : k === 'ask' ? -4 : -8, duration: 0.42, ease: 'stamp' });
       }
     };
-    const job = document.querySelector<HTMLElement>('[data-job]');
     root.querySelectorAll<HTMLInputElement>('input[name=swap]').forEach((r) =>
       r.addEventListener('change', () => {
         const s = swaps.find((x: any) => x.id === r.value);
+        const panelEl = root.querySelector<HTMLElement>('.panel')!;
+        const pr = panelEl.getBoundingClientRect();
+        if (pr.bottom > innerHeight - 40) panelEl.scrollIntoView({ behavior: motion.reduce ? 'auto' : 'smooth', block: 'nearest' });
         const after = base.replace('{X}', s.x).replace('{V}', s.v);
         const d = diff(before, after, { market: 'US' });
         // Show the after text, with the changed words marked and allergen words in bold.
@@ -81,25 +94,22 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
         const changed = [s.x !== start.x ? s.x : null, s.v !== start.v ? s.v : null].filter(Boolean) as string[];
         for (const c of changed) html = html.replace(esc(c), `<span class="new-word">${esc(c)}</span>`);
         ing.innerHTML = `<b>Ingredients:</b> ${html}`;
-        if (motion && !motion.reduce) motion.gsap.fromTo(ing.querySelectorAll('.new-word'), { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'press' });
+        if (!motion.reduce) motion.gsap.fromTo(ing.querySelectorAll('.new-word'), { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'press' });
         const newAllergens = d.added.map((e) => e.allergen).filter((x) => !declared.has(x));
         const newUnknowns = d.unknownAdded;
         if (newAllergens.length) {
           const hit = d.added.find((e) => e.allergen === newAllergens[0])!.hits[0];
           show('hold');
           foot.innerHTML = `<sup>1</sup> Rule <code>${esc(hit.rule_id)}</code> matched “${esc(hit.matched_text)}” · <a href="${hit.citation.url}" rel="noopener">${esc(hit.citation.label)}</a>`;
-          verdict.innerHTML = `<b>Held.</b> ${newAllergens.map(name).join(', ')} is new in this recipe and not on the printed label. The print job waits until its owner answers. <a href="#the-question">See the question</a>`;
-          if (job) { job.textContent = 'LP-1 · HELD · ASK J. REYES'; job.className = 'job dots held'; }
+          verdict.innerHTML = `<b>Held.</b> ${newAllergens.map(name).join(', ')} is new in this recipe and not on the printed label. The print job waits until its owner answers. <a href="#press">Watch the press stop</a>`;
         } else if (newUnknowns.length) {
           show('ask');
           foot.textContent = `“${newUnknowns[0].term}” does not say what is in it (${newUnknowns[0].reason}).`;
           verdict.innerHTML = `<b>Held as a question.</b> A vague ingredient is never passed: May Contain asks the supplier for the sub-ingredients.`;
-          if (job) { job.textContent = 'LP-1 · HELD · ASK SUPPLIER'; job.className = 'job dots held'; }
         } else {
           show('pass');
           foot.textContent = 'No allergen difference between the old and the new recipe.';
           verdict.innerHTML = `<b>Passed, with a reason.</b> The change adds no allergen, so the job prints as planned and the request says why.`;
-          if (job) { job.textContent = 'LP-1 · PASSED'; job.className = 'job dots released'; }
         }
       }),
     );

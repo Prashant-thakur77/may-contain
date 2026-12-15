@@ -84,10 +84,10 @@ const ENVELOPES = Array.from({ length: 11 }, (_, i) => i);
   @media (max-width: 860px) { .pr-copy { grid-column: 1 / -1; } }
   .prose p { max-width: 62ch; }
   .prose .lead { margin-bottom: 18px; }
-  .envelopes { background: var(--ink); color: var(--paper); }
+  .envelopes { background: var(--ink); color: var(--paper); overflow-x: clip; }
   .envelopes .label { color: #c9bfa8; }
   .env-stage { position: relative; height: clamp(240px, 30vw, 380px); margin: 40px 0; }
-  .env { position: absolute; left: calc(4% + var(--i) * 8%); top: 30%; width: clamp(64px, 8vw, 110px); aspect-ratio: 3 / 2; background: var(--paper); border: 2px solid var(--paper); transform: rotate(calc((var(--i) - 5) * 3deg)); }
+  .env { position: absolute; left: calc(2% + var(--i) * 7.4%); top: 30%; width: clamp(64px, 8vw, 110px); aspect-ratio: 3 / 2; background: var(--paper); border: 2px solid var(--paper); transform: rotate(calc((var(--i) - 5) * 3deg)); }
   .env i { position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49%, var(--ink-quiet) 50%, transparent 51%), linear-gradient(to bottom left, transparent 49%, var(--ink-quiet) 50%, transparent 51%); background-size: 100% 60%; background-repeat: no-repeat; }
   .one-tag { position: absolute; right: 4%; bottom: 0; background: var(--mark); color: var(--hold-ink); padding: 10px 18px 10px 30px; font-size: clamp(26px, 3vw, 40px); clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); }
   .env-lead { max-width: 56ch; }
@@ -98,7 +98,8 @@ const ENVELOPES = Array.from({ length: 11 }, (_, i) => i);
   @media (max-width: 860px) { .who-copy, .who-not { grid-column: 1 / -1; } .who-not { margin-top: 32px; } }
 </style>
 <script>
-  const m = (window as any).__mc;
+  import { motion, setJob } from '../lib/motion';
+  const m = motion;
   const st = document.querySelector<HTMLElement>('[data-env]');
   if (st && m && !m.reduce) {
     const envs = st.querySelectorAll<HTMLElement>('.env');

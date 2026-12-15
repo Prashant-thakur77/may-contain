@@ -5,7 +5,7 @@
 const STEPS = [
   { t: '09:12', h: 'Calder Ingredients writes in.', p: '“From the next delivery we are replacing roasted soy nuts with roasted peanuts.” It lands in the supplier service desk like every other note.' },
   { t: '09:12', h: 'The note is read, word for word.', p: 'The model only copies out what changed and the exact words that say so. If it cannot quote the note, it does not count. The allergen decision is made next, by a fixed rule table.' },
-  { t: '09:13', h: 'The press stops.', p: 'Rule peanut.name.peanut matches “peanuts”. Peanut is not on the printed label for Harvest Crunch, so print job LP-1 goes on hold before Thursday’s 06:00 run.' },
+  { t: '09:13', h: 'The press stops.', p: 'Rule peanut.name.peanut matches “peanuts”. Peanut is not on the printed label for Harvest Crunch, so print job LP‑1 goes on hold before Thursday’s 06:00 run.' },
   { t: '09:13', h: 'One person is asked one question.', p: 'The label owner gets a single question with the evidence attached: does the label need to change? Everyone else is told only when it is answered.' },
 ];
 ---
@@ -37,6 +37,7 @@ const STEPS = [
           <div><dt>Quoted</dt><dd>“roasted peanuts”</dd></div>
           <div><dt>Rule</dt><dd><code>peanut.name.peanut</code></dd></div>
         </dl>
+        <div class="feed" aria-hidden="true"><span class="roll"></span><span class="count dots"><span data-count-run>1,204</span> printed</span></div>
         <div class="label-proof">
           <div class="pn packet">Harvest Crunch Cookies</div>
           <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -53,8 +54,18 @@ const STEPS = [
   </div>
 </section>
 <style>
-  .press .steps { grid-column: 1 / span 6; }
-  .press .sheet-col { grid-column: 8 / span 5; }
+  .press .steps { grid-column: 1 / span 5; }
+  .press .sheet-col { grid-column: 7 / span 6; }
+  .feed { display: flex; align-items: center; gap: 12px; margin: 14px 14px 0; }
+  .feed .roll { flex: 1; height: 14px; border: 1px solid var(--ink); background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 18px); background-size: 18px 100%; }
+  .feed .count { font-size: 13px; white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .sheet .roll { animation: feed .5s linear infinite; }
+    .js .sheet[data-state='2'] .roll, .js .sheet[data-state='3'] .roll { animation-play-state: paused; }
+  }
+  @keyframes feed { to { background-position: 18px 0; } }
+  .sheet[data-state='2'] .feed .count, .sheet[data-state='3'] .feed .count { color: var(--hold-ink); }
+  .press .step h3 .nw, .sheet .nw { white-space: nowrap; }
   .press ol { list-style: none; padding: 0; margin: var(--s7) 0 0; }
   .press .step { position: relative; min-height: 62vh; padding: var(--s6) 0 var(--s6) 22px; border-top: 1px solid var(--rule); }
   .press .step::before { content: ''; position: absolute; left: 0; top: var(--s6); height: 0; width: 4px; background: var(--hold); transition: height var(--t-ui) var(--e-press); }
@@ -63,7 +74,7 @@ const STEPS = [
   .press .step h3 { margin: 6px 0 12px; font-size: clamp(28px, 3vw, 44px); }
   .press .step p { max-width: 46ch; color: var(--ink-quiet); }
   .press .step:last-child { min-height: 40vh; }
-  .sheet { position: sticky; top: calc(50vh - 260px); margin: 0; background: var(--paper-raised); border: 2px solid var(--ink); padding: 0 0 16px; box-shadow: 10px 10px 0 var(--paper-inset); }
+  .sheet { position: sticky; top: calc(50vh - 300px); margin: 0; background: var(--paper-raised); border: 2px solid var(--ink); padding: 0 0 16px; box-shadow: 10px 10px 0 var(--paper-inset); }
   .sheet .cap { display: flex; justify-content: space-between; padding: 8px 14px; border-bottom: 2px solid var(--ink); font: 650 12px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .sheet .note { margin: 14px; padding: 12px 14px; background: var(--paper); border-left: 4px solid var(--plate-c-ink); font-size: 15px; }
   .sheet .note p { margin: 4px 0 0; font-family: var(--serif); font-size: 21px; line-height: 1.25; }
@@ -100,13 +111,18 @@ const STEPS = [
   }
 </style>
 <script>
-  const m = (window as any).__mc;
+  import { motion as m, setJob } from '../lib/motion';
   const sec = document.querySelector<HTMLElement>('[data-press]');
-  if (sec && m && matchMedia('(min-width: 861px)').matches) {
+  if (sec && matchMedia('(min-width: 861px)').matches) {
     const sheet = sec.querySelector<HTMLElement>('[data-sheet]')!;
     const steps = Array.from(sec.querySelectorAll<HTMLElement>('.step'));
     const stamp = sheet.querySelector<HTMLElement>('.stamp')!;
-    const job = document.querySelector<HTMLElement>('[data-job]');
+    const countEl = sheet.querySelector<HTMLElement>('[data-count-run]')!;
+    let printed = 1204, timer = 0;
+    const run = (on: boolean) => {
+      clearInterval(timer);
+      if (on && !m.reduce) timer = window.setInterval(() => { printed += 1; countEl.textContent = printed.toLocaleString('en-US'); }, 140);
+    };
     let cur = -1;
     const set = (i: number) => {
       if (i === cur) return;
@@ -114,13 +130,18 @@ const STEPS = [
       sheet.dataset.state = String(i);
       steps.forEach((s, k) => s.classList.toggle('on', k === i));
       if (i >= 2 && prev < 2) {
-        if (!m.reduce) m.gsap.fromTo(stamp, { scale: 1.9, opacity: 0, rotation: -18 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.42, ease: 'stamp', clearProps: 'transform,opacity' });
-        if (!m.reduce) m.gsap.fromTo(sheet, { x: 0 }, { x: 3, duration: 0.05, repeat: 3, yoyo: true, delay: 0.2, clearProps: 'x' });
-        if (job) { job.textContent = 'LP-1 · HELD'; job.classList.add('held'); }
+        run(false);
+        if (!m.reduce) {
+          m.gsap.fromTo(stamp, { scale: 2.2, opacity: 0, rotation: -20 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.42, ease: 'stamp', clearProps: 'transform,opacity' });
+          m.gsap.fromTo(sheet, { x: 0, y: 0 }, { x: 5, y: 2, duration: 0.05, repeat: 5, yoyo: true, delay: 0.18, clearProps: 'x,y' });
+        }
+        setJob('LP-1 · HELD · ASK THE LABEL OWNER', true);
       }
-      if (i < 2 && prev >= 2 && job) { job.textContent = 'LP-1 · PRINTING THU 06:00'; job.classList.remove('held'); }
+      if (i < 2) { run(true); if (prev >= 2 || prev < 0) setJob('LP-1 · PRINTING · THU 06:00', false); }
     };
     set(0);
     steps.forEach((s, i) => m.ScrollTrigger.create({ trigger: s, start: 'top 55%', end: 'bottom 55%', onToggle: (self: any) => self.isActive && set(i) }));
+    // leaving the section upwards resets the job line
+    m.ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onLeaveBack: () => { run(false); setJob('PROOF · READY', false); } });
   }
 </script>
