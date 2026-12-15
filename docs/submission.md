@@ -1,0 +1,163 @@
+# Submission text
+
+Text for the Devpost form, ready to paste. Every number sits between number markers (see the README) and is
+written by `node scripts/readme-numbers.mjs` from the committed results files, the same as the README.
+CI fails if a number here is out of date. Links in brackets are filled in at submission time.
+
+## Tagline
+
+Holds the label print job in Jira when a supplier change adds an allergen, and asks the one person who must answer.
+
+## The one-sentence demo
+
+A supplier emails that soy nuts are now peanuts. Within seconds the cookie's label print job is on hold in Jira
+with one named owner, and a phone held over the packet draws PEANUT where the label says nothing.
+
+## Inspiration
+
+In July 2023 a cookie supplier switched a soy-nut ingredient to peanuts. The supplier's lawyer says 11 staff at
+the retailer got the email; the retailer says its safety lead was never told. The label never changed, and a
+customer with a peanut allergy died. Fault is disputed
+([NBC New York](https://www.nbcnewyork.com/news/national-international/cookie-company-says-it-alerted-stew-leonards-about-recipe-change-before-customers-death/5071186/?amp=1)).
+
+Eleven people were told. Nobody was asked.
+
+It is not rare. FDA staff who studied allergen recalls named "allergen information not carried from an
+ingredient to the final label, often because a supplier changed its formulation" as the third most common root
+cause ([Food Safety Magazine](https://food-safety.com/articles/4312-learning-from-fda-food-allergen-recalls-and-reportable-foods)).
+Recall tools start after the food ships. We wanted something that starts before the label prints, in the place
+where supplier requests and print jobs already live.
+
+## What it does
+
+A supplier change arrives in Jira Service Management as typed text, a pasted email or a PDF. The model copies
+out what changed, and every field must quote the note word for word; code drops any field whose quote is not
+there. A rule table with a source for every row then compares the recipe before and after with the printed
+Contains line. If an allergen is new and undeclared, every affected print job goes On hold, one owner is picked
+(label owner, last approver, a recent contributor found through Teamwork Graph, then the line's backup), and
+that person gets one question with the evidence attached. Send to print is blocked until they answer.
+
+The answer panel offers three answers. Change the label comes with the new Contains line already written by
+the rules; a label that only adds "may contain peanuts" is refused when the recipe contains peanut. Reject the
+ingredient replies to the supplier. Not affected needs a reason, which is kept.
+
+Around that core:
+
+- Labels on hold lists every held job live, with filters by line, supplier and allergen.
+- Label check runs every current label against today's recipe, and the precautionary label register records why
+  each "may contain" line is there.
+- Packet check reads the printed panel with a phone camera in the browser and draws what is missing on the
+  packet. No phone? Upload a photo or paste the text.
+- Settings cover the market (US, EU, UK, Canada, Australia and New Zealand), the refined-oil policy, backup
+  owners, escalation and custom synonyms. Results shows every evaluation inside the app.
+- A read-only Rovo agent, skill and MCP tools answer what is on hold and why, who must answer, and which
+  products use an ingredient.
+
+The public website has seven free tools that run the same rule table in the browser: a label checker, an
+ingredient checker, a supplier statement compare, an allergen matrix, a declaration builder for five markets,
+a "may contain" action-level calculator and the rule table itself.
+
+It covers allergen declarations. It is not a recall tool, not cross-contact management, and it does not check
+a whole label against a market's labelling law.
+
+## How we built it
+
+Forge modules: Jira issue panels, an issue glance, a global page, admin pages, a workflow validator, custom
+fields, an entity property, product triggers, queues, scheduled jobs, Forge SQL, KVS, Object Store, Realtime,
+Forge LLM, a Rovo agent with actions and a skill, and MCP. Nothing leaves Atlassian's cloud: the app has no
+outside egress, and the packet check's OCR and barcode reader ship as app resources.
+
+The model and the rules have separate jobs. The model reads the note into fields with quotes, and its schema
+has no allergen field. `packages/rules` is plain TypeScript with no Forge imports, so the same code runs in the
+functions, in the browser and in the evaluations. A golden test checks it against the frozen evaluation rules
+on 2,645 labels.
+
+The pipeline is a queue consumer with eight stages, each logged on the change's timeline. When the model is
+busy, a note waits 30, 60 and then 120 seconds before a pattern reader takes over, and its output goes through
+the same quote check. Holds are unique per change, job and allergen, so a retry never holds twice. Answers and
+events are insert-only.
+
+## Proof
+
+The rules were tuned on half of a public set of real US labels, frozen (sha1 <!-- n:rules_sha1 -->2dd05ac3<!-- /n -->)
+and run once on the other <!-- n:test_labels -->1,322<!-- /n -->.
+
+| | Keyword list | May Contain rules |
+| --- | --- | --- |
+| Declared allergens found (of <!-- n:test_declared -->2,956<!-- /n -->) | <!-- n:kw_recall -->93.5%<!-- /n --> | <!-- n:mc_recall -->98.0%<!-- /n --> |
+| Hidden names found, like casein or semolina (of <!-- n:hard_declared -->191<!-- /n -->) | <!-- n:kw_hard_found -->0<!-- /n --> | <!-- n:mc_hard_found -->176<!-- /n --> |
+| New allergen caught in the supplier swap test | <!-- n:swap_kw_caught -->76.6% to 81.0%<!-- /n --> | <!-- n:swap_mc_caught -->93.8% to 95.0%<!-- /n --> |
+
+A model alone found <!-- n:llm_recall -->99.4%<!-- /n --> of declared allergens, more than the rules, but gave a
+different answer on <!-- n:llm_disagree_labels -->30<!-- /n --> labels across three identical runs and cites no
+source. So the model reads and the rules decide.
+
+On <!-- n:e4_test -->80<!-- /n --> held-out supplier notes the app made the right hold decision on
+<!-- n:e4_app_correct -->80<!-- /n -->, with <!-- n:e4_halluc -->0<!-- /n --> invented fields reaching the panel and
+<!-- n:e4_harmless_held -->0<!-- /n --> of <!-- n:e4_harmless_n -->20<!-- /n --> harmless notes held. A burst of
+<!-- n:soak_notes -->525<!-- /n --> notes through the live app ended with <!-- n:soak_wrong -->0<!-- /n --> wrong
+outcomes, <!-- n:soak_lost -->0<!-- /n --> lost and <!-- n:soak_dup_holds -->0<!-- /n --> duplicate holds.
+
+The result against us: the rules still miss <!-- n:mc_missed -->59<!-- /n --> declared allergens on the test
+labels, <!-- n:mc_missed_soy -->33<!-- /n --> of them soy from refined soybean oil, which US law exempts. Turning
+on Declare refined oils raises recall to <!-- n:ro_recall -->99.2%<!-- /n --> and extra flags to
+<!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. The app shows both and leaves the choice to the user.
+
+## Challenges
+
+The print guard is a Forge expression validator: it can block Send to print and return a message, and nothing
+more, so the message names who must answer and the panel does the rest. The camera inside the Jira iframe needed its own worker and asset
+loading, since nothing may come from a CDN. The refined-oil exemption is a real policy choice with no right
+answer, so it became a setting with both numbers shown. A deleted Jira project keeps its key in the trash, which
+broke the demo builder on reused sites until it learned to check for that.
+
+## What we learned
+
+Keeping the model to one narrow job made everything else testable. Once every field had to quote the note, the
+evaluation could count invented fields, and the answer was zero.
+
+## What's next
+
+Reading supplier portal attachments directly, linking the label update to the artwork file, and measuring
+packet check on real phones and real packets.
+
+## Testing instructions
+
+1. Open the install link and pick your Jira site (Jira Service Management is needed). Approve the scopes.
+2. Open Apps → May Contain. Expected: the self-test lines are green.
+3. Click Build the Hartwell Bakehouse demo. Expected after about a minute: "Ready", with links to the two new
+   projects.
+4. Click Send a supplier change → Peanut swap. Expected within about 20 seconds: Labels on hold shows Harvest
+   Crunch Cookies and Honey Oat Bars on hold, with you as the owner.
+5. Open the first held print job and try Send to print. Expected: blocked, naming who must answer.
+6. In the May Contain panel, choose Change the label and try "may contain peanuts" only. Expected: refused,
+   with the reason. Then accept the proposed Contains line. Expected: a linked Label update, and the job stays
+   held until it is done. Complete it. Expected: the job is released.
+7. **No phone? Use the upload button.** Scan the QR code on the panel with a phone, or upload the sample card
+   from the welcome page. Expected: PEANUT shown as not declared.
+8. Send Harmless change. Expected: nothing held, and a comment giving the reason.
+9. Write your own note. Create a request in the Supplier changes desk and paste any of these, or your own words:
+   "From March our Seasoning 44 (item OST-644) will include whey powder for a creamier taste." (holds Sea Salt Crackers for
+   milk), "Vanilla extract is being replaced by natural flavouring in item OST-610." (asks the supplier),
+   "Our cane sugar now comes from the second mill; nothing else changes." (passes, with the reason).
+10. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?"
+11. Remove demo deletes everything the demo created.
+
+## Bonus prizes
+
+Teamwork Graph. When a held label has no owner, the app does not pick a name at random. It asks Teamwork Graph,
+as a person on the site because the graph is permission-filtered, who commented on the related work items in the last 90 days, who is
+still active, and who shares a team with them. The chosen owner is shown with the reason, for example
+"Recent contributor: commented 2 days ago, on the line owner's team". The graph does a visible job: it decides who is asked.
+
+Rovo agents. The May Contain agent answers what is on hold and why, who must answer, which products use an
+ingredient, and whether an ingredient list contains an allergen. It reads only; a hold can be released only by a
+person through the answer panel.
+
+Atlassian MCP. The same read-only tools are exposed over MCP, with a skill file describing how an outside agent
+should use them.
+
+## Built with
+
+forge, jira, jira-service-management, assets, teamwork-graph, rovo, mcp, forge-sql, forge-llm, typescript,
+react, tesseract.js, zxing, astro
