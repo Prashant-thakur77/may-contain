@@ -22,7 +22,7 @@ import { selfTests } from './selftest';
 import type { Settings } from '../shared/types';
 import { loadSiteData } from '../registers/data';
 import { allergenMatrix, questionnaire } from '../shared/registers';
-import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry } from '../registers/labelCheck';
+import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry, checkProof } from '../registers/labelCheck';
 import { getAudit } from '../registers/audit';
 import { previewImport, runImport } from '../registers/importer';
 import { getStatements, saveStatementDates, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from '../registers/statements';
@@ -307,6 +307,7 @@ define('getQuestionnaire', async (p) => {
   if (!q) throw new UserError('not_found', 'That product is not in May Contain.');
   return q;
 });
+define('checkProof', async (p) => checkProof(p));
 define('getAudit', async (p, ctx) => getAudit(ctx.accountId, p.from, p.to));
 define('getStatements', async (_p, ctx) => getStatements(ctx.accountId));
 define('saveStatementDates', async (p, ctx) => saveStatementDates(ctx.accountId, p));

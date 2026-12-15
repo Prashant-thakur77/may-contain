@@ -6,6 +6,7 @@ import { matrixCsv, questionnaireCsv } from '@shared/registers';
 import * as api from '../api';
 import { ErrorState, JiraLink, Spinner, useResource } from '../components/ui';
 import { ExportBar } from '../components/ExportBar';
+import { LawFor, MarketContext } from '../components/LawFor';
 import { Info } from '../components/icons';
 import { printableHtml, stamp } from '../lib/download';
 
@@ -28,6 +29,7 @@ function Why({ row, allergen, cell }: { row: MatrixRow; allergen: string; cell: 
               <>
                 {' '}
                 · <JiraLink href={w.citation.url} newTab>{w.citation.label}</JiraLink>
+                <LawFor url={w.citation.url} />
               </>
             ) : null}
           </li>
@@ -148,6 +150,7 @@ export function Questionnaire({ productId, onClose }: { productId: string; onClo
                         <>
                           {' '}
                           <JiraLink href={x.source.url} newTab>{x.source.label}</JiraLink>
+                          <LawFor url={x.source.url} market={q.market} />
                         </>
                       ) : null}
                     </td>
@@ -188,6 +191,7 @@ export function MatrixPage({ nav }: { nav?: Nav }) {
     );
 
   return (
+    <MarketContext.Provider value={v?.market}>
     <div className="mc-stack mc-stack--xl" data-testid="matrix-page">
       <div className="mc-stack">
         <h1 className="mc-h1">Allergen matrix</h1>
@@ -263,6 +267,6 @@ export function MatrixPage({ nav }: { nav?: Nav }) {
         </>
       ) : null}
     </div>
+    </MarketContext.Provider>
   );
 }
-

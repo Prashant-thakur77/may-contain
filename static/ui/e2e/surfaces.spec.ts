@@ -61,6 +61,20 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
       await p.getByLabel('Why the precautionary line is there').waitFor();
     },
   },
+  {
+    name: 'label-check-proof',
+    url: '?mock=mc-app&route=/labels&seed=ready',
+    ready: '[data-testid=run-label-check]',
+    prepare: async (p) => {
+      await p.getByTestId('run-label-check').click();
+      await p.getByTestId('proof-check').waitFor();
+      await p.getByLabel('Product').selectOption({ label: 'Harvest Crunch Cookies' });
+      await p.getByLabel('Or paste the proof text').fill('INGREDIENTS: ENRICHED WHEAT FLOUR, BUTTER (CREAM, SALT), ROASTED SOY NUTS (SOYBEANS, SALT).\nCONTAINS: WHEAT, SOY.');
+      await p.getByTestId('proof-run').click();
+      await p.getByTestId('proof-checks').waitFor();
+      await p.getByTestId('proof-check').scrollIntoViewIfNeeded();
+    },
+  },
   { name: 'label-check-empty', url: '?mock=mc-app&route=/labels&seed=none', ready: '[data-testid=run-label-check]', prepare: async (p) => { await p.getByTestId('run-label-check').click(); await p.getByTestId('check-empty').waitFor(); } },
   {
     name: 'matrix-products',

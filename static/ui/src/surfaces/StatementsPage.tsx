@@ -7,6 +7,7 @@ import { statementCsv } from '@shared/registers';
 import * as api from '../api';
 import { ErrorState, JiraLink, Lozenge, Spinner, errorText, useResource } from '../components/ui';
 import { ExportBar } from '../components/ExportBar';
+import { LawFor } from '../components/LawFor';
 import { Info, Warning } from '../components/icons';
 import { stamp } from '../lib/download';
 
@@ -207,6 +208,7 @@ export function WhatIf({ rows, picked, onPick }: { rows: StatementRow[]; picked:
                       <>
                         {' '}
                         · <JiraLink href={a.sources[0].url} newTab>{a.sources[0].label}</JiraLink>
+                        <LawFor url={a.sources[0].url} market={res.market} />
                       </>
                     ) : null}
                   </li>

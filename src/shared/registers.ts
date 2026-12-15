@@ -25,6 +25,8 @@ import type {
   StatementView,
   WhatIfView,
   AuditView,
+  ProofCheckItem,
+  ProofView,
 } from './registerTypes';
 
 export const NOT_A_CLAIM =
@@ -355,6 +357,7 @@ export function whatIf(data: SiteData, ingredientId: string, statement: string, 
     removed: removed.map((id) => ({ id, label: allergenName(id, market) })),
     unknowns,
     products,
+    market,
     summary,
     note: 'A preview only: nothing is held, no issue is created and no data changes.',
   };
@@ -529,4 +532,101 @@ export function auditCsv(v: AuditView): string {
   }
   for (const o of v.other) rows.push(['Decision', '', o.at, '', auditKindLabel(o.kind), '', '', '', '', '', '', '', '', o.by, o.at, '', o.detail, '', '', '']);
   return toCsv(['Record', 'Request', 'Received / at', 'Supplier', 'Change', 'Status', 'Fields read (with quotes)', 'Rule hits (words, rule, source)', 'Print job', 'Product', 'Allergen', 'Owner', 'Hold opened', 'Answered by', 'Answered at', 'Answer', 'Reason', 'New Contains line', 'Label update', 'Released at'], [...rows, ['Note', '', v.generatedAt, '', v.note, '', '', '', '', '', '', '', '', '', '', '', `Range ${v.from} to ${v.to}`, '', '', '']]);
+}
+
+// ---------- proof check ----------
+
+const squash = (s: string) => s.toUpperCase().replace(/\s+/g, ' ').trim();
+const tokens = (s: string) => squash(s).split(/[^A-Z0-9%]+/).filter(Boolean);
+
+/** The ingredient list, Contains line and precautionary line as printed on a proof (plain text from a PDF or pasted). */
+export function readProof(text: string): { ingredients: string | null; contains: string | null; pal: string | null } {
+  const t = squash(text);
+  const stop = '(?=\\b(?:(?<!MAY )CONTAINS?\\b\\s*:|MAY CONTAIN|MADE (?:ON|IN)\\b|PRODUCED (?:ON|IN)\\b|PACKED (?:ON|IN)\\b|NET (?:WT|WEIGHT)|NUTRITION|BEST (?:BEFORE|BY)|STORE\\b|DISTRIBUTED)|$)';
+  const ing = t.match(new RegExp(`\\bINGREDIENTS?\\s*:\\s*(.+?)${stop}`));
+  const rest = ing ? t.replace(ing[0], ' ') : t;
+  const con = rest.match(/(?<!MAY )\bCONTAINS(?:\s*:\s*|\s+(?!\d|LESS\b|ONE OR MORE\b))([^.]*[A-Z][^.]*)\.?/);
+  const pal = rest.match(/\b((?:MAY CONTAIN|MADE (?:ON|IN)|PRODUCED (?:ON|IN)|PACKED (?:ON|IN))\b[^.]*)\.?/);
+  return {
+    ingredients: ing ? `INGREDIENTS: ${ing[1]!.trim().replace(/\.$/, '')}.` : null,
+    contains: con ? `CONTAINS: ${con[1]!.trim()}.` : null,
+    pal: pal ? `${pal[1]!.trim()}.` : null,
+  };
+}
+
+/** Words in `a` and not in `b` (and the reverse), in order, grouped into phrases, from a longest common subsequence. */
+export function wordDiff(a: string, b: string): { missing: string[]; extra: string[] } {
+  const x = tokens(a);
+  const y = tokens(b);
+  const n = x.length;
+  const m = y.length;
+  const L: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i]![j] = x[i] === y[j] ? L[i + 1]![j + 1]! + 1 : Math.max(L[i + 1]![j]!, L[i]![j + 1]!);
+  const missing: string[] = [];
+  const extra: string[] = [];
+  let i = 0;
+  let j = 0;
+  let mi: string[] = [];
+  let ej: string[] = [];
+  const flush = () => {
+    if (mi.length) missing.push(mi.join(' '));
+    if (ej.length) extra.push(ej.join(' '));
+    mi = [];
+    ej = [];
+  };
+  while (i < n || j < m) {
+    if (i < n && j < m && x[i] === y[j]) {
+      flush();
+      i++;
+      j++;
+    } else if (j < m && (i >= n || L[i]![j + 1]! >= L[i + 1]![j]!)) ej.push(y[j++]!);
+    else mi.push(x[i++]!);
+  }
+  flush();
+  return { missing, extra };
+}
+
+/** A printer's proof against the approved (current) label and today's recipe. Allergen findings come from checkLabel. */
+export function proofCheck(data: SiteData, productId: string, proofText: string): ProofView | null {
+  const p = data.products.find((x) => x.id === productId);
+  if (!p) return null;
+  const label = data.labels.find((l) => l.productId === p.id);
+  const reg = data.pal.find((x) => x.productId === p.id);
+  const opts = analyzeOptions(data);
+  const market = data.market;
+  const r = recipeOf(data, p);
+  const found = readProof(proofText);
+  const checks: ProofCheckItem[] = [];
+  const approvedIng = label?.ingredientsText ?? '';
+  if (!found.ingredients) checks.push({ id: 'ingredients', title: 'Ingredient list', status: 'red', approved: approvedIng, found: null, detail: 'No ingredient list found on the proof (looked for "Ingredients:").' });
+  else {
+    const d = wordDiff(approvedIng, found.ingredients);
+    const same = !d.missing.length && !d.extra.length;
+    checks.push({ id: 'ingredients', title: 'Ingredient list', status: same ? 'green' : 'amber', approved: approvedIng, found: found.ingredients, detail: same ? 'Same words as the approved label.' : 'The words differ from the approved label.', missing: d.missing, extra: d.extra });
+  }
+  const approvedCon = label?.containsLine ?? '';
+  const a = parseContainsLine(approvedCon, market);
+  const f = parseContainsLine(found.contains ?? '', market);
+  const lost = a.filter((x) => !f.includes(x)).map((x) => allergenName(x, market));
+  const added = f.filter((x) => !a.includes(x)).map((x) => allergenName(x, market));
+  if (!found.contains && !approvedCon) checks.push({ id: 'contains', title: 'Contains line', status: 'green', approved: '', found: null, detail: 'Neither the approved label nor the proof has a Contains line.' });
+  else if (!found.contains) checks.push({ id: 'contains', title: 'Contains line', status: 'red', approved: approvedCon, found: null, detail: 'The approved label has a Contains line; the proof does not.' });
+  else if (lost.length || added.length) checks.push({ id: 'contains', title: 'Contains line', status: 'red', approved: approvedCon, found: found.contains, detail: [lost.length ? `Missing from the proof: ${lost.join(', ')}.` : '', added.length ? `On the proof but not the approved label: ${added.join(', ')}.` : ''].filter(Boolean).join(' ') });
+  else checks.push({ id: 'contains', title: 'Contains line', status: 'green', approved: approvedCon, found: found.contains, detail: squash(approvedCon).replace(/\.$/, '') === squash(found.contains).replace(/\.$/, '') ? 'Same as the approved label.' : 'Same allergens as the approved label, worded differently.' });
+  const approvedPal = label?.palLine ?? '';
+  const samePal = squash(approvedPal).replace(/\.$/, '') === squash(found.pal ?? '').replace(/\.$/, '');
+  checks.push({ id: 'precautionary', title: 'Precautionary line', status: samePal ? 'green' : 'amber', approved: approvedPal, found: found.pal, detail: samePal ? (approvedPal ? 'Same as the approved label.' : 'None on either.') : !found.pal ? 'The approved label has a precautionary line; the proof does not.' : !approvedPal ? 'The proof has a precautionary line the approved label does not.' : 'Worded differently from the approved label.' });
+  const res = checkLabel({ recipe: r.text, containsLine: found.contains ?? '', precautionary: found.pal ?? '', claims: reg?.claims ?? '', palReason: reg?.reason ?? '', checkPalReason: false }, opts);
+  const findings = res.findings.filter((x) => x.severity !== 'info').map((x) => findingView(x, market, r.parts, r.text));
+  const worst = [...checks.map((c) => c.status), res.status].reduce<CheckStatus>((w, s) => (RANK[s] < RANK[w] ? s : w), 'green');
+  return {
+    productId: p.id,
+    product: p.name,
+    labelVersion: label?.version ?? 0,
+    status: worst,
+    checks,
+    findings,
+    proofChars: proofText.length,
+    note: 'Compares the ingredient list, Contains line and precautionary line on the proof with the approved label, and the proof with today\'s recipe. It does not check the rest of the artwork or the rest of labelling law.',
+  };
 }

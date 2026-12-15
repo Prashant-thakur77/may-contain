@@ -4,6 +4,7 @@
 import { Fragment, type ReactNode } from 'react';
 import type { Evidence, RuleHit } from '@shared/types';
 import { JiraLink, Stamp } from './ui';
+import { LawFor } from './LawFor';
 
 export type StampKind = 'held' | 'unknown' | 'awaiting' | 'released' | null;
 
@@ -252,6 +253,7 @@ export function EvidenceCard({
                 <JiraLink href={h.citation.url} newTab>
                   {h.citation.label}
                 </JiraLink>
+                <LawFor url={h.citation.url} market={evidence.market} />
               </span>
             ))}
           </div>

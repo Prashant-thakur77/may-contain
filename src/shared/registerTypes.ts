@@ -224,6 +224,7 @@ export interface WhatIfView {
   removed: { id: string; label: string }[];
   unknowns: { term: string; ruleId: string; why: string }[];
   products: WhatIfProduct[];
+  market: Market;
   summary: string;
   note: string;
 }
@@ -320,4 +321,28 @@ export interface ImportPreview {
 
 export interface ImportResult extends ImportPreview {
   written: number;
+}
+
+// ---------- proof check ----------
+
+export interface ProofCheckItem {
+  id: 'ingredients' | 'contains' | 'precautionary';
+  title: string;
+  status: CheckStatus;
+  approved: string;
+  found: string | null;
+  detail: string;
+  missing?: string[];
+  extra?: string[];
+}
+
+export interface ProofView {
+  productId: string;
+  product: string;
+  labelVersion: number;
+  status: CheckStatus;
+  checks: ProofCheckItem[];
+  findings: FindingView[];
+  proofChars: number;
+  note: string;
 }

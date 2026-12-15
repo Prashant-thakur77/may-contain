@@ -22,6 +22,7 @@ import type {
 } from '@shared/types';
 import type {
   AuditView,
+  ProofView,
   ImportKind,
   ImportPreview,
   ImportResult,
@@ -126,6 +127,9 @@ export const openLabelFix = (productId: string) => call<{ issueKey: string; url:
 export const completeLabelFix = (issueKey: string) => call<unknown>('completeLabelFix', { issueKey });
 export const getPalRegister = () => call<PalRegisterView>('getPalRegister');
 export const savePalEntry = (p: { productId: string; reason: string; source: string; claims: string }) => call<PalRegisterView>('savePalEntry', p);
+
+// Proof check
+export const checkProof = (p: { productId: string; text?: string; pdfBase64?: string }) => call<ProofView>('checkProof', p);
 
 // Allergen matrix and questionnaire
 export const getMatrix = (p: { line?: string; supplier?: string } = {}) => call<MatrixView>('getMatrix', p);

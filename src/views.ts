@@ -64,7 +64,7 @@ export async function holdRow(h: repo.HoldRowDb, site?: string): Promise<HoldRow
     ownerReason: h.owner_reason,
     backup: h.backup_account ? await person(h.backup_account) : undefined,
     escalated: !!h.escalated_at,
-    evidence: { quote: ev.quote ?? '', oldIngredient: ev.oldIngredient, newIngredient: ev.newIngredient, supplier: ev.supplier, requestKey: ev.requestKey ?? '', hits: ev.hits ?? [] },
+    evidence: { quote: ev.quote ?? '', oldIngredient: ev.oldIngredient, newIngredient: ev.newIngredient, supplier: ev.supplier, requestKey: ev.requestKey ?? '', hits: ev.hits ?? [], market: h.market || settings.market },
     requestKey: ev.requestKey ?? '',
     requestUrl: `${s}/browse/${ev.requestKey ?? ''}`,
   };

@@ -3,7 +3,8 @@
 import { analyze } from '@may-contain/rules';
 import * as repo from '../db/repo';
 import { loadSiteData } from './data';
-import { keepPal, labelCheck, palRegister, printedStyle, recipeOf } from '../shared/registers';
+import { keepPal, labelCheck, palRegister, printedStyle, proofCheck, recipeOf } from '../shared/registers';
+import { pdfText, PDF_MAX_PAGES } from '../pipeline/pdf';
 import type { LabelCheckView, PalRegisterView } from '../shared/registerTypes';
 import { jira, jiraStatus } from '../jira/client';
 import { adf, comment, isDone, isJiraAdmin, person, transitionTo } from '../jira/holds';
@@ -127,4 +128,22 @@ export async function completeLabelFix(accountId: string | null, issueKey: strin
   await repo.insertAudit('label_fix_done', accountId ?? 'trigger', { productId: fix.product_id, issueKey, containsLine: fix.contains_line, by: accountId ? (await person(accountId)).displayName : 'Done in Jira' });
   await publish(HOLDS_CHANNEL, 'label-fixed', [fix.product_id]);
   return { ok: true };
+}
+
+/** A printer's proof (PDF or pasted text) against the approved label and today's recipe. Reads only. */
+export async function checkProof(p: { productId?: unknown; text?: unknown; pdfBase64?: unknown }) {
+  let text = String(p.text ?? '').trim();
+  if (!text && p.pdfBase64) {
+    const b64 = String(p.pdfBase64);
+    if (b64.length > 4_000_000) throw new UserError('too_big', 'That PDF is over 3 MB. Paste the proof text instead.');
+    const pdf = await pdfText(new Uint8Array(Buffer.from(b64, 'base64'))).catch(() => null);
+    if (!pdf) throw new UserError('pdf_unreadable', "Couldn't read that PDF. Paste the proof text instead.");
+    if (!pdf.text.trim()) throw new UserError('pdf_no_text', 'That PDF has no text layer (an image or outlined text?). Paste the proof text instead.');
+    text = pdf.text + (pdf.truncated ? `\n[Only the first ${PDF_MAX_PAGES} pages were read.]` : '');
+  }
+  if (text.length < 10) throw new UserError('empty', "Add the printer's proof: a PDF with text, or paste its text.");
+  if (text.length > 50_000) text = text.slice(0, 50_000);
+  const v = proofCheck(await loadSiteData(), String(p.productId ?? ''), text);
+  if (!v) throw new UserError('not_found', 'That product is not in May Contain.');
+  return v;
 }

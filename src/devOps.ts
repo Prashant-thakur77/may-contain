@@ -150,3 +150,6 @@ registerDevOp('whatIf', async (p) => whatIfPreview(p));
 
 import { previewImport, runImport } from './registers/importer';
 registerDevOp('import', async ({ accountId, kind, csv, run }) => (run ? runImport(accountId, kind, csv) : previewImport(accountId, kind, csv)));
+
+import { checkProof } from './registers/labelCheck';
+registerDevOp('proof', async (p) => checkProof(p));

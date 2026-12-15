@@ -8,8 +8,8 @@ the code that does it), a manual checklist that still needs a person, and the ga
 `static/ui/e2e/surfaces.spec.ts` (run with `npm run test:e2e -w @may-contain/ui`) loads each screen below in
 Chromium, in **light and dark** colour modes, with `prefers-reduced-motion: reduce` emulated. It runs axe
 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and fails on any **serious or
-critical** violation (moderate and minor ones are not failures) or any page error. 36 screens × 2 modes =
-72 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
+critical** violation (moderate and minor ones are not failures) or any page error. 37 screens × 2 modes =
+74 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
 
 | Screen | Surface (module) | State |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ critical** violation (moderate and minor ones are not failures) or any page erro
 | results | Results (`mc-app`, `/results`) | After "Re-run on this site" |
 | label-check | Label check (`mc-app`, `/labels`) | After "Check all labels": red, amber and green rows with findings |
 | label-check-pal-edit | Label check | Recording a precautionary-line reason in the register |
+| label-check-proof | Label check | Proof check result for a proof missing milk |
 | label-check-empty | Label check | No labels yet |
 | matrix-products | Allergen matrix (`mc-app`, `/matrix`) | Product × allergen, one cell's evidence open |
 | matrix-raw-materials | Allergen matrix | Raw material × allergen, a "needs a breakdown" cell open |

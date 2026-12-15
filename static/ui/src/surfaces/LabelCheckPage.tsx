@@ -5,6 +5,8 @@ import { labelCheckCsv, toCsv } from '@shared/registers';
 import * as api from '../api';
 import { Banner, ErrorState, JiraLink, Lozenge, Spinner, errorText, useResource } from '../components/ui';
 import { ExportBar, StatusPill } from '../components/ExportBar';
+import { LawFor, MarketContext } from '../components/LawFor';
+import { ProofCheck } from './ProofCheck';
 import { CheckCircle, ErrorIcon, Info, Warning } from '../components/icons';
 import { printableHtml, stamp } from '../lib/download';
 
@@ -43,6 +45,7 @@ export function Finding({ f }: { f: FindingView }) {
             <>
               {' '}
               · <JiraLink href={f.citation.url} newTab>{f.citation.label}</JiraLink>
+              <LawFor url={f.citation.url} />
             </>
           ) : null}
         </span>
@@ -388,6 +391,7 @@ export function LabelCheckPage({ nav }: { nav?: Nav }) {
   const green = rows.filter((r) => r.status === 'green');
 
   return (
+    <MarketContext.Provider value={view?.market}>
     <div className="mc-stack mc-stack--xl" data-testid="label-check-page">
       <div className="mc-page-head" style={{ marginBottom: 0 }}>
         <div className="mc-stack">
@@ -515,8 +519,10 @@ export function LabelCheckPage({ nav }: { nav?: Nav }) {
             </section>
           ) : null}
           <PalRegister key={palKey} canEdit={view.canFix} onSaved={() => void run(true)} />
+          <ProofCheck products={view.rows.map((r) => ({ id: r.productId, name: r.product })).sort((a, b) => a.name.localeCompare(b.name))} />
         </>
       ) : null}
     </div>
+    </MarketContext.Provider>
   );
 }

@@ -3,7 +3,7 @@
 import { analyze } from '@may-contain/rules';
 import { PRODUCTS } from '@shared/catalog';
 import { demoSiteData } from '@shared/demoSiteData';
-import { AUDIT_NOTE, addDays, allergenMatrix, keepPal, labelCheck, palRegister, printedStyle, questionnaire, recipeOf, statementRegister, whatIf } from '@shared/registers';
+import { AUDIT_NOTE, proofCheck, addDays, allergenMatrix, keepPal, labelCheck, palRegister, printedStyle, questionnaire, recipeOf, statementRegister, whatIf } from '@shared/registers';
 import { contextFrom, validateImport, type ImportOp } from '@shared/importCsv';
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
@@ -226,6 +226,12 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
     },
     getMatrix: (p) => allergenMatrix(siteData(w), { line: (p.line as string) || undefined, supplier: (p.supplier as string) || undefined }),
     getQuestionnaire: (p) => questionnaire(siteData(w), String(p.productId)) ?? w.fail('not_found', 'That product is not in May Contain.'),
+    checkProof: (p) => {
+      if (!String(p.text ?? '').trim() && p.pdfBase64) w.fail('pdf_unreadable', 'The preview reads pasted text only; in Jira a PDF with text works too.');
+      const text = String(p.text ?? '').trim();
+      if (text.length < 10) w.fail('empty', "Add the printer's proof: a PDF with text, or paste its text.");
+      return proofCheck(siteData(w), String(p.productId ?? ''), text) ?? w.fail('not_found', 'That product is not in May Contain.');
+    },
     getAudit: (p) => {
       if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can export the audit record.');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(p.from)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.to))) w.fail('bad_date', 'Use dates in the form YYYY-MM-DD.');

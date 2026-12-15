@@ -33,6 +33,8 @@ export interface Evidence {
   supplier?: string;
   requestKey: string;
   hits: RuleHit[];
+  /** The market the hold was checked for; a non-US market shows its own law next to each source. */
+  market?: string;
 }
 
 export type HoldState = 'open' | 'awaiting_label' | 'answered' | 'escalated';

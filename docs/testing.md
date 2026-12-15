@@ -13,10 +13,10 @@ npm install
 
 | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- |
-| Backend (vitest, Node) | `npm run test:backend` | 79 in 12 files | 15 Dec 2026: all pass |
+| Backend (vitest, Node) | `npm run test:backend` | 85 in 13 files | 15 Dec 2026: all pass |
 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,154 in 7 files | 15 Dec 2026: all pass |
-| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 71 in 13 files | 15 Dec 2026: all pass |
-| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 73 | 15 Dec 2026: all pass |
+| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 73 in 14 files | 15 Dec 2026: all pass |
+| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 75 | 15 Dec 2026: all pass |
 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | Not re-run for this document |
 | Type check | `npm run typecheck` | | |
@@ -56,6 +56,7 @@ calls Jira or a model.
 | `complete.test.ts` | 10 | Breakdowns read from a later sentence ("The lemon paste contains sugar, lemon oil and egg white") are quoted spans and hold for egg; a given breakdown is left alone; a compound food with no breakdown is an open question; walnut replacing pecan holds even though tree nuts are declared; the same nut in another form holds nothing; a change the model marked "other" that names an ingredient is checked; an addition that names no item goes to the one item the rest of the note is about |
 | `film.test.ts` | 3 | Film data: 40 products with unique GTINs; every film label declares what the rules find today; the five film notes hold exactly nine film print jobs and no base demo product |
 | `importCsv.test.ts` | 8 | CSV parsing (quotes, doubled quotes, CRLF and LF); every sample validates against the demo data; a missing column stops at the header; each bad row gets its own error and column; an existing item code is an update with a warning that an import does not hold print jobs; a new label version retires the current one, an older one is refused; the row limit |
+| `proof.test.ts` | 6 | Reading a proof's ingredient list, Contains line and precautionary line from PDF-like text ("contains 2% or less of" stays in the list); the word diff; a matching proof is green; a proof that drops milk is red with the rule finding; a changed ingredient list is amber and names the words; a proof with no ingredient list is red |
 | `registers.test.ts` | 21 | The coordinator's registers on the demo data as built: the label check finds exactly the seeded problems (Ginger Snaps egg only in "may contain", Oat & Raisin soy no longer in the recipe, Cheddar Rounds natural flavor, Cocoa Crunch gluten-free with barley malt, Maple Pecan precautionary line with no reason) and leaves every print-job product green; matched words name their ingredient; a supplier change turns a label red; CSV quoting and formula cells; the PAL register; the allergen matrix, its filters and the questionnaire; the what-if preview changes nothing; the statement register; the audit CSV (one row per answer, pass and decision, all the same width) and its wording; the reconfirmation request text |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |
 
@@ -97,17 +98,18 @@ mock backend (`src/mocks/backend.ts`).
 | `src/__tests__/labelCheck.test.tsx` | 2 | One button checks all labels and announces the counts; Ginger Snaps is red with the matched word, ingredient and rule; a vague ingredient offers no Label update; opening and finishing a Label update turns the row green; recording a precautionary-line reason turns its register row green |
 | `src/__tests__/matrix.test.tsx` | 3 | A matrix cell explains itself with the matched words and the rule; a vague raw material shows "?" (needs a breakdown); the per-product questionnaire shows contains and may contain and says not in recipe is not a free-from claim |
 | `src/__tests__/statements.test.tsx` | 4 | The overdue statement is listed first; Request reconfirmation is announced and the row becomes requested, then reconfirmed; a pasted reply goes through the supplier-change pipeline; a bad date is refused; the what-if preview for a peanut supplier names Harvest Crunch Cookies and its new Contains line and says nothing is held |
+| `src/__tests__/proof.test.tsx` | 2 | The proof check flags a Contains line missing milk and says it does not check the rest of the artwork; the market's law is shown next to a non-law source for the EU and not for the US |
 | `src/__tests__/results.test.tsx` | 2 | The Results page renders the committed numbers and changes when the data changes (no number is typed into the page) |
 | `src/scan/__tests__/*.test.ts` | 45 | Packet check: OCR text cleaner (7), GTIN/UPC normalisation and EAN-13 check digit and encoder (11), coordinate mapping, steady counter and re-tracking (8), verdicts including match, not declared, may-contain, can't read, no Contains line, label on file and text only (19) |
 
 ## UI end to end: Playwright
 
-### `npm run test:e2e -w @may-contain/ui` (73 tests)
+### `npm run test:e2e -w @may-contain/ui` (75 tests)
 
 Config `static/ui/playwright.config.ts`: starts Vite on `127.0.0.1:${MC_PORT:-5179}` (reuses a server that is
 already running), Chromium, the UI in mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
 
-- `e2e/surfaces.spec.ts`, 72 tests: 36 screens × light and dark. Each loads the screen with reduced motion,
+- `e2e/surfaces.spec.ts`, 74 tests: 37 screens × light and dark. Each loads the screen with reduced motion,
   checks `data-color-mode`, runs axe (WCAG 2.0/2.1 A and AA, 2.2 AA) and fails on any serious or critical
   violation or any page error, and saves a screenshot to `test-results/screens/`. Screens are listed in
   `docs/accessibility.md`.
