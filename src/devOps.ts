@@ -113,3 +113,21 @@ registerDevOp('pdfNote', async ({ key, line }) => {
 
 import { kvs } from '@forge/kvs';
 registerDevOp('quiet', async ({ on }) => (on ? kvs.set('dev:quiet', true) : kvs.delete('dev:quiet')).then(() => ({ quiet: !!on })));
+
+// Coordinator registers (label check and the rest), for checking a deployment from the command line.
+import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister } from './registers/labelCheck';
+registerDevOp('labelCheck', async ({ accountId }) => {
+  const v = await getLabelCheck(accountId);
+  return { counts: v.counts, rows: v.rows.map((r) => ({ product: r.product, status: r.status, findings: r.findings.map((f) => `${f.severity}:${f.kind}:${f.ruleId}:${f.matched.map((m) => m.words).join('|')}`), fix: r.labelFix?.issueKey })) };
+});
+registerDevOp('labelFix', async ({ accountId, productId, issueKey }) => (issueKey ? completeLabelFix(accountId, issueKey) : openLabelFix(accountId, productId)));
+registerDevOp('palRegister', async () => getPalRegister());
+
+import { loadSiteData } from './registers/data';
+import { allergenMatrix, questionnaire } from './shared/registers';
+registerDevOp('matrix', async ({ line, supplier }) => {
+  const m = allergenMatrix(await loadSiteData(), { line, supplier });
+  const cell = (r: any) => Object.fromEntries(Object.entries(r.cells).filter(([, c]: any) => c.state !== 'none').map(([a, c]: any) => [a, c.state]));
+  return { allergens: m.allergens.map((a) => a.id), products: m.products.map((r) => ({ name: r.name, cells: cell(r) })), ingredients: m.ingredients.length };
+});
+registerDevOp('questionnaire', async ({ productId }) => questionnaire(await loadSiteData(), productId));

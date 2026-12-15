@@ -63,6 +63,35 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
   },
   { name: 'label-check-empty', url: '?mock=mc-app&route=/labels&seed=none', ready: '[data-testid=run-label-check]', prepare: async (p) => { await p.getByTestId('run-label-check').click(); await p.getByTestId('check-empty').waitFor(); } },
   {
+    name: 'matrix-products',
+    url: '?mock=mc-app&route=/matrix&seed=ready',
+    ready: '[data-testid=matrix]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /C Contains: Tree nuts, Maple Pecan Bars/ }).click();
+      await p.getByTestId('matrix-why').waitFor();
+    },
+  },
+  {
+    name: 'matrix-raw-materials',
+    url: '?mock=mc-app&route=/matrix&seed=ready',
+    ready: '[data-testid=matrix]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Raw materials' }).click();
+      await p.getByRole('button', { name: /\? Needs a breakdown: Egg, Cheddar cheese powder/ }).click();
+      await p.getByTestId('matrix-why').waitFor();
+    },
+  },
+  {
+    name: 'matrix-questionnaire',
+    url: '?mock=mc-app&route=/matrix&seed=ready',
+    ready: '[data-testid=matrix]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Questionnaire for Maple Pecan Bars' }).click();
+      await p.getByTestId('questionnaire').getByText('May contain').first().waitFor();
+    },
+  },
+  { name: 'matrix-empty', url: '?mock=mc-app&route=/matrix&seed=none', ready: '[data-testid=matrix-empty]' },
+  {
     name: 'settings',
     url: '?mock=mc-setup&seed=ready',
     ready: '[data-testid=settings-page]',

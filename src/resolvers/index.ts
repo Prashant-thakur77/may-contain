@@ -20,6 +20,8 @@ import { SAMPLE_NOTES } from '../shared/catalog';
 import { RESULTS } from './results';
 import { selfTests } from './selftest';
 import type { Settings } from '../shared/types';
+import { loadSiteData } from '../registers/data';
+import { allergenMatrix, questionnaire } from '../shared/registers';
 import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry } from '../registers/labelCheck';
 
 const resolver = new Resolver();
@@ -293,5 +295,14 @@ define('openLabelFix', async (p, ctx) => openLabelFix(ctx.accountId, String(p.pr
 define('completeLabelFix', async (p, ctx) => completeLabelFix(ctx.accountId, issueKeyOrThrow(p.issueKey)));
 define('getPalRegister', async () => getPalRegister());
 define('savePalEntry', async (p, ctx) => savePalEntry(ctx.accountId, p));
+
+// ---------- allergen matrix and customer questionnaire ----------
+
+define('getMatrix', async (p) => allergenMatrix(await loadSiteData(), { line: p.line ? String(p.line) : undefined, supplier: p.supplier ? String(p.supplier) : undefined }));
+define('getQuestionnaire', async (p) => {
+  const q = questionnaire(await loadSiteData(), String(p.productId ?? ''));
+  if (!q) throw new UserError('not_found', 'That product is not in May Contain.');
+  return q;
+});
 
 export const handler = resolver.getDefinitions();

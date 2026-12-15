@@ -49,6 +49,8 @@ modules:
           route: holds
         - title: Label check
           route: labels
+        - title: Allergen matrix
+          route: matrix
         - title: Scan a packet
           route: scan
         - title: Results

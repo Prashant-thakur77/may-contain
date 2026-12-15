@@ -8,8 +8,8 @@ the code that does it), a manual checklist that still needs a person, and the ga
 `static/ui/e2e/surfaces.spec.ts` (run with `npm run test:e2e -w @may-contain/ui`) loads each screen below in
 Chromium, in **light and dark** colour modes, with `prefers-reduced-motion: reduce` emulated. It runs axe
 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and fails on any **serious or
-critical** violation (moderate and minor ones are not failures) or any page error. 21 screens × 2 modes =
-42 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
+critical** violation (moderate and minor ones are not failures) or any page error. 28 screens × 2 modes =
+56 tests; the last recorded run passed all of them (`docs/PROGRESS.md`).
 
 | Screen | Surface (module) | State |
 | --- | --- | --- |
@@ -33,6 +33,13 @@ critical** violation (moderate and minor ones are not failures) or any page erro
 | glance-held | Glance (`mc-glance`) | Held |
 | glance-clear | Glance | Clear |
 | results | Results (`mc-app`, `/results`) | After "Re-run on this site" |
+| label-check | Label check (`mc-app`, `/labels`) | After "Check all labels": red, amber and green rows with findings |
+| label-check-pal-edit | Label check | Recording a precautionary-line reason in the register |
+| label-check-empty | Label check | No labels yet |
+| matrix-products | Allergen matrix (`mc-app`, `/matrix`) | Product × allergen, one cell's evidence open |
+| matrix-raw-materials | Allergen matrix | Raw material × allergen, a "needs a breakdown" cell open |
+| matrix-questionnaire | Allergen matrix | Customer questionnaire for one product |
+| matrix-empty | Allergen matrix | No master data yet |
 | settings | Settings (`mc-setup`) | After "Run self-test" |
 
 Limits of this check: it runs the UI in mock mode in a plain browser tab, not inside the Jira iframe; the

@@ -15,8 +15,8 @@ npm install
 | --- | --- | --- | --- |
 | Backend (vitest, Node) | `npm run test:backend` | 68 in 11 files | 15 Dec 2026: all pass |
 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,154 in 7 files | 15 Dec 2026: all pass |
-| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 58 in 9 files | 15 Dec 2026: all pass |
-| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 49 | 15 Dec 2026: all pass |
+| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 61 in 10 files | 15 Dec 2026: all pass |
+| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 57 | 15 Dec 2026: all pass |
 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | Not re-run for this document |
 | Type check | `npm run typecheck` | | |
@@ -92,17 +92,18 @@ mock backend (`src/mocks/backend.ts`).
 | `src/__tests__/answerFlow.test.tsx` | 2 | "May contain" is refused for a recipe allergen, the declared line is accepted, and the job is released after the label update; "Not affected" needs a reason and keeps it in the history |
 | `src/__tests__/filters.test.tsx` | 3 | Labels on hold filters by allergen, line and supplier; both names show on an escalated question; the empty state lists passes |
 | `src/__tests__/labelCheck.test.tsx` | 2 | One button checks all labels and announces the counts; Ginger Snaps is red with the matched word, ingredient and rule; a vague ingredient offers no Label update; opening and finishing a Label update turns the row green; recording a precautionary-line reason turns its register row green |
+| `src/__tests__/matrix.test.tsx` | 3 | A matrix cell explains itself with the matched words and the rule; a vague raw material shows "?" (needs a breakdown); the per-product questionnaire shows contains and may contain and says not in recipe is not a free-from claim |
 | `src/__tests__/results.test.tsx` | 2 | The Results page renders the committed numbers and changes when the data changes (no number is typed into the page) |
 | `src/scan/__tests__/*.test.ts` | 45 | Packet check: OCR text cleaner (7), GTIN/UPC normalisation and EAN-13 check digit and encoder (11), coordinate mapping, steady counter and re-tracking (8), verdicts including match, not declared, may-contain, can't read, no Contains line, label on file and text only (19) |
 
 ## UI end to end: Playwright
 
-### `npm run test:e2e -w @may-contain/ui` (49 tests)
+### `npm run test:e2e -w @may-contain/ui` (57 tests)
 
 Config `static/ui/playwright.config.ts`: starts Vite on `127.0.0.1:${MC_PORT:-5179}` (reuses a server that is
 already running), Chromium, the UI in mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
 
-- `e2e/surfaces.spec.ts`, 48 tests: 24 screens × light and dark. Each loads the screen with reduced motion,
+- `e2e/surfaces.spec.ts`, 56 tests: 28 screens × light and dark. Each loads the screen with reduced motion,
   checks `data-color-mode`, runs axe (WCAG 2.0/2.1 A and AA, 2.2 AA) and fails on any serious or critical
   violation or any page error, and saves a screenshot to `test-results/screens/`. Screens are listed in
   `docs/accessibility.md`.
