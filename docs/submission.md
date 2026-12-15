@@ -44,14 +44,27 @@ ingredient replies to the supplier. Not affected needs a reason, which is kept.
 Around that core:
 
 - Labels on hold lists every held job live, with filters by line, supplier and allergen.
-- Label check runs every current label against today's recipe, and the precautionary label register records why
-  each "may contain" line is there.
+- Label check runs every current label against today's recipe: the Contains line, the "may contain" line and
+  any free-from claim, red, amber or green, each finding with the matched words, the ingredient and the rule. The
+  precautionary label register records why each "may contain" line is there, and never accepts one in place of an
+  ingredient that is in the recipe.
+- Proof check compares a printer's proof (a PDF with a text layer, or pasted text) with the approved label and
+  today's recipe before sign-off.
+- The allergen matrix shows products and raw materials by allergen, each cell with its reason, and exports a
+  customer questionnaire per product.
+- Supplier statements tracks when each statement is due, opens a reconfirmation request on the supplier desk and
+  checks the reply like any other note. A what-if preview shows which labels a supplier switch would change,
+  without creating anything.
+- The audit record lists each change and decision for a date range, with the quotes, the rule, who answered,
+  when and why, as CSV or a printable page.
+- Import brings in ingredients, products, recipes and labels from CSV, checking every row before anything is
+  written.
 - Packet check reads the printed panel with a phone camera in the browser and draws what is missing on the
   packet. No phone? Upload a photo or paste the text.
 - Settings cover the market (US, EU, UK, Canada, Australia and New Zealand), the refined-oil policy, backup
   owners, escalation and custom synonyms. Results shows every evaluation inside the app.
 - A read-only Rovo agent, skill and MCP tools answer what is on hold and why, who must answer, and which
-  products use an ingredient.
+  products use an ingredient. The agent can also preview a supplier switch.
 
 The public website has eight free tools that run the same rule table in the browser: a label checker, an
 ingredient checker, a supplier statement compare, an "ask the supplier" message builder, an allergen matrix, a declaration builder for five markets,
@@ -119,7 +132,8 @@ evaluation could count invented fields, and the answer was zero.
 ## What's next
 
 Reading supplier portal attachments directly, linking the label update to the artwork file, and measuring
-packet check on real phones and real packets.
+packet check on real phones and real packets. A scheduled reminder for overdue supplier statements, checking
+supplier replies as they arrive instead of on a button, and writing imported data to Assets.
 
 ## Testing instructions
 
@@ -140,8 +154,11 @@ packet check on real phones and real packets.
    "From March our Seasoning 44 (item OST-644) will include whey powder for a creamier taste." (holds Sea Salt Crackers for
    milk), "Vanilla extract is being replaced by natural flavouring in item OST-610." (asks the supplier),
    "Our cane sugar now comes from the second mill; nothing else changes." (passes, with the reason).
-10. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?"
-11. Remove demo deletes everything the demo created.
+10. Optional: open Label check and click Check all labels again. Expected: Cocoa Crunch Bars and Ginger Snaps
+    red (a gluten-free claim with barley malt in the recipe; egg only in the "may contain" line), with the rule
+    for each. Open Allergen matrix and click any cell to see why.
+11. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?"
+12. Remove demo deletes everything the demo created.
 
 ## Bonus prizes
 
