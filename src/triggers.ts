@@ -4,7 +4,7 @@ import * as repo from './db/repo';
 import { changeQueue, cloudId } from './pipeline/process';
 import { completeLabelUpdate } from './answers';
 import { loadManifest } from './demo/manifest';
-import { supKey } from './demo/jiraSetup';
+import { supKey, lpKey } from './demo/jiraSetup';
 import { completeLabelFix } from './registers/labelCheck';
 
 export async function handleIssueEvent(event: any, context: any) {
@@ -26,6 +26,13 @@ export async function handleIssueEvent(event: any, context: any) {
     return;
   }
   if (event.eventType === 'avi:jira:updated:issue') {
+    // A print job moved in Jira (printed, sent, back to draft): keep the app's copy in step, so a printed job
+    // is never held again.
+    const moved = (event.changelog?.items ?? []).find((i: any) => i.field === 'status');
+    if (moved?.toString && project === lpKey(await loadManifest())) {
+      const job = await repo.printJob(key).catch(() => null);
+      if (job && job.status !== moved.toString) await repo.setPrintJob(key, { status: String(moved.toString) });
+    }
     const toDone = (event.changelog?.items ?? []).some((i: any) => i.field === 'status' && /done/i.test(i.toString ?? ''));
     if (!toDone) return;
     for (const h of await repo.holdsByLabelUpdate(key)) {

@@ -66,7 +66,7 @@ export function AppShell({ history }: { history: AppHistory }) {
   else if (path === '/matrix') page = <MatrixPage nav={nav} />;
   else if (path === '/audit') page = <AuditPage nav={nav} />;
   else if (path === '/statements') page = <StatementsPage nav={nav} />;
-  else if (path === '/import') page = <ImportPage nav={nav} />;
+  else if (path === '/import') page = <ImportPage key={q.get('kind') ?? ''} nav={nav} initialKind={q.get('kind') ?? undefined} />;
   else page = <StartView nav={nav} />;
 
   return (

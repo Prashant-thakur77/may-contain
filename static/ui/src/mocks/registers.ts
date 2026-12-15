@@ -4,7 +4,7 @@ import { analyze } from '@may-contain/rules';
 import { PRODUCTS } from '@shared/catalog';
 import { demoSiteData } from '@shared/demoSiteData';
 import { AUDIT_NOTE, proofCheck, addDays, allergenMatrix, keepPal, labelCheck, palRegister, printedStyle, questionnaire, recipeOf, statementRegister, whatIf } from '@shared/registers';
-import { contextFrom, validateImport, type ImportOp } from '@shared/importCsv';
+import { IMPORT_ORDER, TEMPLATES, contextFrom, validateImport, type ImportOp } from '@shared/importCsv';
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
 import { params } from '../env';
@@ -20,6 +20,8 @@ export interface MockWorld {
   changes(): { key: string; createdAt: number; processed: boolean }[];
   changePanel(key: string): ChangePanel;
   sendNote(text: string, supplier?: string): { requestKey: string; changeId: string };
+  /** The Supplier changes and Label print projects exist (demo or own setup). */
+  hasProjects(): boolean;
   fail(code: string, message: string): never;
 }
 
@@ -32,6 +34,7 @@ interface RegState {
   ingredients: Record<string, SiteIngredient>;
   products: Record<string, SiteProduct>;
   suppliers: Record<string, SiteSupplier>;
+  printJobs?: { key: string; productId: string; labelId: string; status: string }[];
   audit: AuditOtherRow[];
   seq: number;
 }
@@ -76,7 +79,8 @@ const SITE = 'https://hartwell-demo.atlassian.net';
 function siteData(w: MockWorld): SiteData {
   const r = R();
   if (!w.ready()) {
-    return { market: 'US', declareRefinedOils: false, synonyms: [], suppliers: Object.values(r.suppliers), ingredients: Object.values(r.ingredients), products: Object.values(r.products), labels: Object.values(r.labels), pal: Object.values(r.pal), statements: [], openHolds: [], printJobs: [], labelFixes: [] };
+    const statements = Object.entries(r.statements).map(([id, st]) => ({ ingredientId: id, statementDate: null, reviewBy: null, requestKey: null, requestedAt: null, reconfirmedAt: null, ...st }) as SiteStatement);
+    return { market: 'US', declareRefinedOils: false, synonyms: [], suppliers: Object.values(r.suppliers), ingredients: Object.values(r.ingredients), products: Object.values(r.products), labels: Object.values(r.labels), pal: Object.values(r.pal), statements, openHolds: [], printJobs: (r.printJobs ?? []).map((j) => ({ productId: j.productId, issueKey: j.key, status: j.status })), labelFixes: [] };
   }
   const d = demoSiteData(today());
   // A finished label update changed the recipe: the job carries the recipe after the change.
@@ -104,6 +108,37 @@ function siteData(w: MockWorld): SiteData {
   d.labelFixes = r.fixes.map((f) => ({ productId: f.productId, labelId: f.labelId, issueKey: f.issueKey, state: f.state, containsLine: f.containsLine }));
   return d;
 }
+
+function importContext(w: MockWorld) {
+  const d = siteData(w);
+  return { ...contextFrom(d), printJobs: d.printJobs.map((j) => ({ issueKey: j.issueKey, productId: j.productId })), labelPrintKey: w.hasProjects() ? 'LP' : null };
+}
+
+/** Counts for the getting-started checklist. */
+export function mockCounts(w: MockWorld) {
+  const d = siteData(w);
+  return {
+    ingredients: d.ingredients.length,
+    products: d.products.length,
+    recipes: d.products.filter((p) => p.recipe.length).length,
+    labels: d.labels.length,
+    printJobs: d.printJobs.filter((j) => ['Draft', 'Ready', 'On hold'].includes(j.status)).length,
+  };
+}
+
+export function mockLines(w: MockWorld) {
+  return [...new Set(siteData(w).products.map((p) => p.line).filter(Boolean))].sort();
+}
+
+/** The "own-data" seed: a small bakery's own files, imported through the same validator as the Import page. */
+export function seedOwnData() {
+  const ctx = () => ({ ...contextFrom(siteData(OWN_WORLD)), printJobs: [], labelPrintKey: 'LP' });
+  for (const k of IMPORT_ORDER) {
+    const v = validateImport(k, TEMPLATES[k].sample, ctx());
+    applyOps(v.ops, OWN_WORLD);
+  }
+}
+const OWN_WORLD = { ready: () => false } as unknown as MockWorld;
 
 function note(kind: string, detail: string, w: MockWorld) {
   R().audit.push({ at: new Date().toISOString(), kind, by: w.you().displayName, detail });
@@ -142,6 +177,10 @@ function applyOps(ops: ImportOp[], w: MockWorld) {
     } else if (op.kind === 'recipe') {
       const p = r.products[op.productId] ?? d.products.find((x) => x.id === op.productId);
       if (p) r.products[op.productId] = { ...p, recipe: op.ingredientIds };
+    } else if (op.kind === 'printjob') {
+      const list = (r.printJobs ??= []);
+      const key = op.issueKey ?? `LP-${100 + list.length + 1}`;
+      r.printJobs = [...list.filter((j) => j.key !== key), { key, productId: op.productId, labelId: op.labelId, status: 'Ready' }];
     } else if (op.kind === 'label') {
       r.labels[op.productId] = { id: op.id, productId: op.productId, version: op.version, ingredientsText: op.ingredientsText, containsLine: op.containsLine, palLine: op.palLine };
       if (op.palReason || op.palSource || op.claims) r.pal[op.productId] = { productId: op.productId, reason: op.palReason, source: op.palSource, claims: op.claims };
@@ -318,10 +357,10 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
       note('reconfirmed', `${id}: reconfirmed, review again in ${months} months`, w);
       return done(statementsView(w));
     },
-    previewImport: (p) => validateImport(p.kind as ImportKind, String(p.csv ?? ''), contextFrom(siteData(w))).preview,
+    previewImport: (p) => validateImport(p.kind as ImportKind, String(p.csv ?? ''), importContext(w)).preview,
     runImport: (p) => {
       if (!canEdit()) w.fail('forbidden', 'Only a Jira admin can import master data.');
-      const v = validateImport(p.kind as ImportKind, String(p.csv ?? ''), contextFrom(siteData(w)));
+      const v = validateImport(p.kind as ImportKind, String(p.csv ?? ''), importContext(w));
       if (v.preview.errors.length) w.fail('invalid', `Nothing was written: fix the ${v.preview.errors.length} problem${v.preview.errors.length === 1 ? '' : 's'} first.`);
       applyOps(v.ops, w);
       note('import', `${p.kind}: ${v.preview.valid} rows (${v.preview.creates} new, ${v.preview.updates} updated)`, w);

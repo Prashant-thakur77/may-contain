@@ -1,6 +1,7 @@
-// Start: build the Hartwell Bakehouse demo, send supplier changes, remove it all.
+// Start: set up for your own data or build the Hartwell Bakehouse demo, follow the getting-started
+// checklist, send supplier changes, and remove the demo (all of it, or only its data).
 import { useEffect, useRef, useState } from 'react';
-import type { ChangePanel, DemoState, SampleNote, StartView as StartData } from '@shared/types';
+import type { ChangePanel, DemoState, SampleNote, SetupCounts, StartView as StartData } from '@shared/types';
 import * as api from '../api';
 import { subscribeHolds } from '../realtime';
 import { isForge } from '../env';
@@ -46,12 +47,13 @@ function DemoProgress({ demo }: { demo: DemoState }) {
 }
 
 /** The demo builder block: shared by Start and Settings. */
-export function DemoBlock({ data, onChange, compact }: { data: StartData; onChange: (d: DemoState) => void; compact?: boolean }) {
+export function DemoBlock({ data, onChange, compact, onSettled }: { data: StartData; onChange: (d: DemoState) => void; compact?: boolean; onSettled?: () => void }) {
   const demo = data.demo;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<null | 'remove' | 'keep'>(null);
   const [removedLeftovers, setRemovedLeftovers] = useState<string[] | null>(null);
+  const own = data.mode === 'own';
 
   // Poll while the build or removal runs (Realtime 'demo' events speed this up).
   useEffect(() => {
@@ -63,6 +65,7 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
         if (!live) return;
         onChange(d);
         if (d.status === 'none' && demo.status === 'removing') setRemovedLeftovers(d.leftovers ?? []);
+        if (d.status !== 'building' && d.status !== 'removing') onSettled?.();
       } catch {
         /* keep polling */
       }
@@ -74,7 +77,7 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
       window.clearInterval(t);
       unsub();
     };
-  }, [demo.status, onChange]);
+  }, [demo.status, onChange, onSettled]);
 
   const build = async () => {
     setBusy(true);
@@ -92,8 +95,10 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
     setBusy(true);
     setErr(null);
     try {
-      onChange(await api.removeDemo());
-      setConfirming(false);
+      const d = confirming === 'keep' ? await api.keepProjects() : await api.removeDemo();
+      onChange(d);
+      setConfirming(null);
+      if (d.status !== 'building' && d.status !== 'removing') onSettled?.();
     } catch (e) {
       setErr(errorText(e));
     } finally {
@@ -121,7 +126,16 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
             </button>
           </span>
         </div>
-      ) : demo.status === 'none' || demo.status === 'error' ? (
+      ) : own && demo.status === 'error' ? (
+        <div className="mc-stack">
+          <Banner tone="danger" title="The setup stopped">{demo.error}</Banner>
+          <span>
+            <button type="button" className="mc-btn mc-btn--primary" onClick={() => void setupOwnAnd(onChange, setErr, setBusy)} disabled={busy || !data.canAdmin}>
+              Try the setup again
+            </button>
+          </span>
+        </div>
+      ) : own ? null : demo.status === 'none' || demo.status === 'error' ? (
         <div className="mc-stack">
           {!data.canAdmin ? (
             <Banner tone="warning" title="Ask a Jira admin to click this">
@@ -138,6 +152,16 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
         </div>
       ) : null}
 
+      {own && demo.status === 'ready' && demo.leftovers?.length ? (
+        <Banner tone="warning" title="Demo data removed, with leftovers">
+          {demo.error}
+          <ul className="mc-p" style={{ margin: 0, paddingLeft: 18 }}>
+            {demo.leftovers.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </Banner>
+      ) : null}
       {removedLeftovers ? (
         removedLeftovers.length ? (
           <Banner tone="warning" title="Demo removed, with leftovers">
@@ -155,8 +179,8 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
       {showSteps && demo.steps.length ? (
         <div className="mc-box">
           <div className="mc-row mc-row--between" style={{ marginBottom: 8 }}>
-            <h3 className="mc-h4">What the demo builds</h3>
-            {demo.status === 'building' ? <Lozenge tone="info">Building</Lozenge> : null}
+            <h3 className="mc-h4">{own ? 'What the setup creates' : 'What the demo builds'}</h3>
+            {demo.status === 'building' ? <Lozenge tone="info">{own ? 'Setting up' : 'Building'}</Lozenge> : null}
             {demo.status === 'removing' ? <Lozenge tone="neutral">Removing</Lozenge> : null}
           </div>
           <DemoProgress demo={demo} />
@@ -177,27 +201,33 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
         </div>
       ) : null}
 
-      {demo.status === 'ready' ? (
+      {demo.status === 'ready' && !own ? (
         <div className="mc-stack">
           {!confirming ? (
-            <span>
-              <button type="button" className="mc-btn mc-btn--subtle" onClick={() => setConfirming(true)} disabled={!data.canAdmin}>
+            <div className="mc-row">
+              <button type="button" className="mc-btn" onClick={() => setConfirming('keep')} disabled={!data.canAdmin}>
+                Keep the projects, remove the demo data
+              </button>
+              <button type="button" className="mc-btn mc-btn--subtle" onClick={() => setConfirming('remove')} disabled={!data.canAdmin}>
                 <Trash /> Remove demo
               </button>
-            </span>
+            </div>
           ) : (
             <div className="mc-box mc-stack" role="group" aria-labelledby="mc-remove-q">
               <p id="mc-remove-q" className="mc-p mc-strong">
-                Remove everything the demo created?
+                {confirming === 'keep' ? 'Remove the demo data and keep the projects?' : 'Remove everything the demo created?'}
               </p>
               <p className="mc-p mc-subtle">
-                Projects, requests, print jobs, master data and the demo settings go. Anything you edited by hand is kept and listed.
+                {confirming === 'keep'
+                  ? 'The demo print jobs, supplier change requests, bakery products, recipes, labels and its Assets schema go. The Supplier changes and Label print projects, the request type and the Send to print guard stay, ready for your own data. Anything you imported stays.'
+                  : 'Projects, requests, print jobs, the demo bakery data and the demo settings go. Anything you imported, and anything you edited by hand, is kept and listed.'}
               </p>
+              <p className="mc-p mc-subtle">This cannot be undone. The audit record of answers is kept either way.</p>
               <div className="mc-row">
                 <button type="button" className="mc-btn mc-btn--danger" onClick={remove} disabled={busy}>
-                  Remove demo
+                  {confirming === 'keep' ? 'Remove the demo data' : 'Remove demo'}
                 </button>
-                <button type="button" className="mc-btn mc-btn--subtle" onClick={() => setConfirming(false)}>
+                <button type="button" className="mc-btn mc-btn--subtle" onClick={() => setConfirming(null)}>
                   Cancel
                 </button>
               </div>
@@ -207,6 +237,18 @@ export function DemoBlock({ data, onChange, compact }: { data: StartData; onChan
       ) : null}
     </div>
   );
+}
+
+async function setupOwnAnd(onChange: (d: DemoState) => void, setErr: (e: string | null) => void, setBusy: (b: boolean) => void) {
+  setBusy(true);
+  setErr(null);
+  try {
+    onChange(await api.setupOwn());
+  } catch (e) {
+    setErr(errorText(e));
+  } finally {
+    setBusy(false);
+  }
 }
 
 interface Sent {
@@ -322,9 +364,11 @@ function SupplierChanges({ data, nav }: { data: StartData; nav?: Nav }) {
         <p className="mc-p mc-subtle">
           Each note becomes a real request in the Supplier changes service project. May Contain reads it, checks every allergen against the labels, and holds
           only the print jobs that need an answer.
+          {data.mode === 'own' ? ' Suppliers can also write in themselves through the project’s portal or email channel.' : ''}
         </p>
       </div>
       {err ? <Banner tone="danger" role="alert" title="Not sent">{err}</Banner> : null}
+      {data.samples.length ? (
       <div className="mc-samples" role="group" aria-label="Sample supplier notes">
         {data.samples.map((s: SampleNote) => (
           <button key={s.id} type="button" className="mc-sample" aria-pressed={s.id === selected} onClick={() => setSelected(s.id)}>
@@ -334,6 +378,7 @@ function SupplierChanges({ data, nav }: { data: StartData; nav?: Nav }) {
           </button>
         ))}
       </div>
+      ) : null}
       {sample ? (
         <div className="mc-stack">
           <pre className="mc-note-preview" aria-label={`Note text: ${sample.title}`} tabIndex={0}>
@@ -368,7 +413,7 @@ function SupplierChanges({ data, nav }: { data: StartData; nav?: Nav }) {
       >
         <div className="mc-field">
           <label className="mc-label" htmlFor="mc-own-note">
-            Or write your own note
+            {data.samples.length ? 'Or write your own note' : 'Paste a supplier note'}
           </label>
           <textarea
             id="mc-own-note"
@@ -390,6 +435,178 @@ function SupplierChanges({ data, nav }: { data: StartData; nav?: Nav }) {
   );
 }
 
+/** The getting-started checklist for a site set up with its own data. */
+function GettingStarted({ data, go }: { data: StartData; go: (route: string, url: string) => void }) {
+  const c: SetupCounts = data.counts;
+  const importUrl = (kind: string) => data.appUrls.holds.replace(/\/holds$/, `/import?kind=${kind}`);
+  const imp = (kind: string) => () => go(`/import?kind=${kind}`, importUrl(kind));
+  const items: { id: string; title: string; done: boolean; status: string; help: string; action?: { label: string; run: () => void } }[] = [
+    {
+      id: 'projects',
+      title: 'Jira projects',
+      done: !!data.projects,
+      status: data.projects ? `Supplier changes (${data.projects.sup}) and Label print (${data.projects.lp})` : 'Not set up',
+      help: 'Supplier notes arrive as requests in Supplier changes. Print jobs in Label print are what May Contain holds.',
+    },
+    {
+      id: 'ingredients',
+      title: 'Ingredients and supplier statements',
+      done: c.ingredients > 0,
+      status: c.ingredients ? `${c.ingredients} on file` : 'None yet',
+      help: 'One row per supplier item, with the ingredient statement as printed on the spec sheet.',
+      action: { label: 'Import ingredients', run: imp('ingredients') },
+    },
+    {
+      id: 'products',
+      title: 'Products',
+      done: c.products > 0,
+      status: c.products ? `${c.products} on file` : 'None yet',
+      help: 'One row per finished product: barcode (GTIN), name and product line.',
+      action: { label: 'Import products', run: imp('products') },
+    },
+    {
+      id: 'recipes',
+      title: 'Recipes',
+      done: c.products > 0 && c.recipes >= c.products,
+      status: c.products ? `${c.recipes} of ${c.products} products have a recipe` : 'Import products first',
+      help: 'Which supplier items go into each product, in label order.',
+      action: { label: 'Import recipes', run: imp('recipes') },
+    },
+    {
+      id: 'labels',
+      title: 'Current labels',
+      done: c.products > 0 && c.labels >= c.products,
+      status: c.products ? `${c.labels} of ${c.products} products have a current label` : 'Import products first',
+      help: 'The printed ingredient list and Contains line on the shelf today. A change is compared with these.',
+      action: { label: 'Import labels', run: imp('labels') },
+    },
+    {
+      id: 'printjobs',
+      title: 'Print jobs',
+      done: c.printJobs > 0,
+      status: c.printJobs ? `${c.printJobs} waiting to print` : 'None yet',
+      help: 'Upcoming print runs. Only a print job can be held; a product without one is checked and reported, never held.',
+      action: { label: 'Import print jobs', run: imp('printjobs') },
+    },
+  ];
+  const left = items.filter((x) => !x.done).length;
+  return (
+    <section className="mc-stack mc-stack--lg" aria-labelledby="mc-gs-h" data-testid="getting-started">
+      <div className="mc-stack">
+        <h2 id="mc-gs-h" className="mc-h2">
+          Getting started
+        </h2>
+        <p className="mc-p mc-subtle">
+          {left ? `${items.length - left} of ${items.length} done. Import in this order: each file refers to the one before it.` : 'Your data is in. Run the label check, then send a supplier note to see it work.'}{' '}
+          Each import has a template, a sample and a list of its columns; nothing is written while a row has a problem.
+        </p>
+      </div>
+      <ol className="mc-checklist">
+        {items.map((x) => (
+          <li key={x.id} className="mc-box mc-checklist__item" data-done={x.done || undefined}>
+            <span className={x.done ? 'mc-check-ok' : 'mc-muted'} aria-hidden="true">
+              {x.done ? <CheckCircle size={20} /> : <Circle size={20} />}
+            </span>
+            <span className="mc-stack" style={{ gap: 2 }}>
+              <span className="mc-strong">
+                {x.title}
+                <span className="mc-sr-only">: {x.done ? 'done' : 'to do'}</span>
+              </span>
+              <span className="mc-small">{x.status}</span>
+              <span className="mc-small mc-subtle">{x.help}</span>
+            </span>
+            {x.action ? (
+              <button type="button" className={`mc-btn mc-btn--small${!x.done && items.find((y) => !y.done)?.id === x.id ? ' mc-btn--primary' : ''}`} onClick={x.action.run}>
+                {x.action.label}
+              </button>
+            ) : data.projects ? (
+              <span className="mc-row">
+                <JiraLink href={data.projects.supUrl} className="mc-btn mc-btn--small">
+                  Supplier changes
+                </JiraLink>
+                <JiraLink href={data.projects.lpUrl} className="mc-btn mc-btn--small">
+                  Label print
+                </JiraLink>
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <div className="mc-samples">
+        <div className="mc-box mc-stack">
+          <h3 className="mc-h4">Settings</h3>
+          <p className="mc-p mc-subtle">Choose your market, and a backup owner for each product line: they are asked when a label has no owner, and when the owner does not answer in time.</p>
+          <span>
+            <button type="button" className="mc-btn mc-btn--small" onClick={() => void openUrl(data.appUrls.settings)}>
+              Open Settings <ArrowRight />
+            </button>
+          </span>
+        </div>
+        <div className="mc-box mc-stack">
+          <h3 className="mc-h4">Label check</h3>
+          <p className="mc-p mc-subtle">Compares every current label with today&apos;s recipe, so you start from labels that match before the first supplier change.</p>
+          <span>
+            <button type="button" className="mc-btn mc-btn--small" onClick={() => go('/labels', data.appUrls.holds.replace(/\/holds$/, '/labels'))}>
+              Run the label check <ArrowRight />
+            </button>
+          </span>
+        </div>
+        <div className="mc-box mc-stack">
+          <h3 className="mc-h4">Let suppliers write in</h3>
+          <p className="mc-p mc-subtle">
+            In the Supplier changes project, add the Supplier change request type to a portal group (Project settings → Request types), or turn on its email
+            channel. Notes from email can take a few minutes to arrive.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The two ways in on a fresh site. */
+function Choose({ data, onChange }: { data: StartData; onChange: (d: DemoState) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <div className="mc-stack mc-stack--lg">
+      {!data.canAdmin ? (
+        <Banner tone="warning" title="Ask a Jira admin to set this up">
+          Both choices create Jira projects, so they need Jira admin rights. Once set up, anyone can answer the questions May Contain asks them.
+        </Banner>
+      ) : null}
+      {err ? <Banner tone="danger" title="That did not work" role="alert">{err}</Banner> : null}
+      <div className="mc-samples mc-samples--two">
+        <section className="mc-box mc-stack" aria-labelledby="mc-own-h" data-testid="choose-own">
+          <h2 id="mc-own-h" className="mc-h3">
+            Use your own data
+          </h2>
+          <p className="mc-p">
+            Creates two Jira projects and nothing else: <b>Supplier changes</b>, where supplier notes arrive as requests, and <b>Label print</b>, where print
+            jobs wait and Send to print is blocked while a question is open. Then you import your ingredients, products, recipes, labels and print jobs from
+            CSV files.
+          </p>
+          <span>
+            <button type="button" className="mc-btn mc-btn--primary mc-btn--large" onClick={() => void setupOwnAnd(onChange, setErr, setBusy)} disabled={busy || !data.canAdmin}>
+              Set up with my own data
+            </button>
+          </span>
+          <span className="mc-small mc-muted">About 20 seconds. Needs Jira Service Management (its Free plan is enough).</span>
+        </section>
+        <section className="mc-box mc-stack" aria-labelledby="mc-demo-h2">
+          <h2 id="mc-demo-h2" className="mc-h3">
+            Try the demo first
+          </h2>
+          <p className="mc-p">
+            Builds Hartwell Bakehouse, a fictional bakery with suppliers, recipes, labels and this week&apos;s print jobs, so you can watch a hold happen in
+            two minutes. Later, remove it all, or keep its two projects and remove only the bakery data.
+          </p>
+          <DemoBlock data={data} onChange={onChange} />
+        </section>
+      </div>
+    </div>
+  );
+}
+
 export function StartView({ nav }: { nav?: Nav }) {
   const r = useResource(() => api.getStart());
   if (r.error && !r.data) return <ErrorState error={r.error} onRetry={r.reload} />;
@@ -398,18 +615,24 @@ export function StartView({ nav }: { nav?: Nav }) {
   const ready = data.demo.status === 'ready';
   const go = (route: string, url: string) => (nav ? nav(route) : void openUrl(url));
   const setDemo = (d: DemoState) => r.setData((prev) => (prev ? { ...prev, demo: d } : prev));
+  const settled = () => void r.reload();
+  const fresh = data.mode === 'none' && (data.demo.status === 'none' || data.demo.status === 'error');
+  const own = data.mode === 'own';
 
   return (
     <div className="mc-stack mc-stack--xl">
       <div className="mc-hero">
         <div className="mc-stack mc-stack--lg">
-          <p className="mc-eyebrow">Hartwell Bakehouse · a fictional bakery</p>
+          <p className="mc-eyebrow">{own ? 'Your bakery' : fresh ? 'Get started' : 'Hartwell Bakehouse · a fictional bakery'}</p>
           <h1 className="mc-hero__title">Catch the label before it prints.</h1>
           <p className="mc-lead">
-            One click builds a small bakery on this site: a supplier-change service desk, its suppliers, ingredients, recipes and labels, and a Label print
-            project with this week&apos;s print jobs. One click removes it all.
+            {own
+              ? 'When a supplier note adds an allergen your label does not declare, May Contain holds that product’s print jobs and asks one named person. Bring in your data below, then send a note.'
+              : fresh
+                ? 'When a supplier note adds an allergen your label does not declare, May Contain holds that product’s print jobs in Jira and asks one named person. Start with your own data, or try it on a demo bakery first.'
+                : 'One click builds a small bakery on this site: a supplier-change service desk, its suppliers, ingredients, recipes and labels, and a Label print project with this week’s print jobs. One click removes it all.'}
           </p>
-          <DemoBlock data={data} onChange={setDemo} />
+          {fresh || (own && ready && !data.demo.leftovers?.length) ? null : <DemoBlock data={data} onChange={setDemo} onSettled={settled} />}
         </div>
         <aside className="mc-card mc-stack" aria-labelledby="mc-how-h">
           <h2 id="mc-how-h" className="mc-h3">
@@ -429,7 +652,18 @@ export function StartView({ nav }: { nav?: Nav }) {
         </aside>
       </div>
 
-      {ready ? (
+      {fresh ? <Choose data={data} onChange={(d) => (setDemo(d), d.status === 'building' ? void r.reload() : undefined)} /> : null}
+
+      {own && ready ? (
+        <>
+          <hr className="mc-divider" />
+          <GettingStarted data={data} go={go} />
+          <hr className="mc-divider" />
+          <SupplierChanges data={data} nav={nav} />
+        </>
+      ) : null}
+
+      {!own && ready ? (
         <>
           <hr className="mc-divider" />
           <SupplierChanges data={data} nav={nav} />

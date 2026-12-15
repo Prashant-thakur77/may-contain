@@ -8,9 +8,9 @@ import { migrate, newId } from '../db/sql';
 import { jira } from '../jira/client';
 import { holdDetail, listHolds, answerHistory, changePanel, enforced, OPEN_STATES } from '../views';
 import { answerHold, completeLabelUpdate, reopenHold, sendSupplierChange, fixField, confirmExtraction, retryChange, UserError } from '../answers';
-import { loadDemoState, saveDemoState, loadManifest, loadFilmState, saveFilmState } from '../demo/manifest';
-import { removeDemo, STEPS } from '../demo/build';
-import { appIds } from '../demo/jiraSetup';
+import { loadDemoState, saveDemoState, loadManifest, saveManifest, emptyManifest, loadFilmState, saveFilmState } from '../demo/manifest';
+import { removeDemo, STEPS, OWN_STEPS } from '../demo/build';
+import { appIds, supKey, lpKey } from '../demo/jiraSetup';
 import { siteUrl, cloudId } from '../pipeline/process';
 import { getSettings, saveSettings } from '../settings';
 import { person, isJiraAdmin, issueStatus } from '../jira/holds';
@@ -69,14 +69,20 @@ async function appUrls() {
 define('getStart', async (_p, ctx) => {
   await migrate();
   const m = await loadManifest();
+  const site = await siteUrl();
+  const demo = await currentDemoState();
+  const mode = m?.mode === 'own' ? 'own' : m && (m.sqlSeeded || demo.status !== 'none') ? 'demo' : 'none';
   return {
-    demo: await currentDemoState(),
+    demo,
+    mode,
     canAdmin: await isJiraAdmin(ctx.accountId),
     user: await person(ctx.accountId),
-    samples: SAMPLE_NOTES.map((s) => ({ id: s.id, title: s.title, from: s.from, text: s.text, expect: s.expect })),
+    samples: mode === 'own' ? [] : SAMPLE_NOTES.map((s) => ({ id: s.id, title: s.title, from: s.from, text: s.text, expect: s.expect })),
     masterData: m?.masterData ?? 'sql',
-    siteUrl: await siteUrl(),
+    siteUrl: site,
     appUrls: await appUrls(),
+    counts: await repo.setupCounts(),
+    projects: m?.sup && m?.lp ? { sup: supKey(m), lp: lpKey(m), supUrl: `${site}/jira/servicedesk/projects/${supKey(m)}/queues`, lpUrl: `${site}/jira/core/projects/${lpKey(m)}/board` } : undefined,
   };
 });
 
@@ -88,14 +94,34 @@ async function currentDemoState() {
 
 define('buildDemo', async (_p, ctx) => {
   if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Building the demo creates projects and a workflow. Ask a Jira admin to click this.');
+  if ((await loadManifest())?.mode === 'own') throw new UserError('own_data', 'This site is set up for your own data, so the demo bakery is not added to it. Try the demo on another site.');
   const state = { status: 'building' as const, steps: STEPS.map((s) => ({ ...s, state: 'todo' as const })), links: [] };
   await saveDemoState(state);
   await new Queue({ key: 'mc-demo' }).push({ body: { action: 'build', accountId: ctx.accountId } });
   return state;
 });
+define('setupOwn', async (_p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Setting up creates two projects and a workflow. Ask a Jira admin to click this.');
+  const m = await loadManifest();
+  if (m && m.mode !== 'own' && (m.sqlSeeded || m.sup)) throw new UserError('demo_present', 'The demo is on this site. Click "Keep the projects, remove the demo data" instead.');
+  const state = { status: 'building' as const, steps: OWN_STEPS.map((s) => ({ ...s, state: 'todo' as const })), links: [] };
+  await saveManifest({ ...(m ?? emptyManifest()), mode: 'own', ownerAccountId: ctx.accountId });
+  await saveDemoState(state);
+  await new Queue({ key: 'mc-demo' }).push({ body: { action: 'own', accountId: ctx.accountId } });
+  return state;
+});
+define('keepProjects', async (_p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Removing the demo data deletes work items. Ask a Jira admin to click this.');
+  const m = await loadManifest();
+  if (!m?.sup || !m.lp) throw new UserError('no_demo', 'There are no demo projects to keep.');
+  await saveDemoState({ status: 'removing', steps: [], links: [] });
+  await new Queue({ key: 'mc-demo' }).push({ body: { action: 'keep', accountId: ctx.accountId } });
+  return { status: 'removing', steps: [], links: [] };
+});
 define('getDemoState', async () => currentDemoState());
 define('removeDemo', async (_p, ctx) => {
   if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Removing the demo deletes projects. Ask a Jira admin to click this.');
+  if ((await loadManifest())?.mode === 'own') throw new UserError('own_data', 'This site holds your own data, so May Contain will not delete its projects. Delete them in Jira if you no longer need them.');
   await saveDemoState({ status: 'removing', steps: [], links: [] });
   await new Queue({ key: 'mc-demo' }).push({ body: { action: 'remove', accountId: ctx.accountId } });
   return { status: 'removing', steps: [], links: [] };
@@ -263,7 +289,15 @@ define('getSettings', async () => {
   const ids = [...new Set([s.defaultBackup, ...Object.values(s.backupOwners)].filter(Boolean))];
   const names: Record<string, string> = {};
   for (const id of ids) names[id] = (await person(id)).displayName;
-  return { ...s, names };
+  const lines = [...new Set((await repo.allProducts()).map((p) => p.line).filter(Boolean))].sort();
+  return { ...s, names, lines };
+});
+// Settings: find a person by name, so nobody has to paste an account id.
+define('findPeople', async (p) => {
+  const q = String(p?.query ?? '').trim();
+  if (q.length < 2) return [];
+  const found = await jira<any[]>('GET', `/rest/api/3/user/search?query=${encodeURIComponent(q.slice(0, 80))}&maxResults=8`);
+  return (found ?? []).filter((u) => u.accountType === 'atlassian' && u.active !== false).map((u) => ({ accountId: String(u.accountId), displayName: String(u.displayName ?? u.accountId) }));
 });
 define('saveSettings', async (p: Settings, ctx) => {
   if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Only a Jira admin can change May Contain settings.');

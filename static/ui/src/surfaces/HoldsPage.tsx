@@ -210,7 +210,7 @@ export function HoldsPage() {
                   </button>
                 </p>
               ) : (
-                <p className="mc-p mc-subtle">No supplier changes yet. Send one from Start and watch it land here.</p>
+                <p className="mc-p mc-subtle">No supplier changes yet. When a supplier note adds an allergen a printed label does not declare, its print jobs are held and listed here. Send a note from Start to try it.</p>
               )}
               {showPasses ? (
                 <div id="mc-passes" style={{ width: '100%', maxWidth: 640, textAlign: 'left' }}>

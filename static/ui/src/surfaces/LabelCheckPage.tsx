@@ -427,7 +427,7 @@ export function LabelCheckPage({ nav }: { nav?: Nav }) {
             <Info size={40} />
           </span>
           <h2 className="mc-h2">No labels on file yet</h2>
-          <p className="mc-p mc-subtle">Build the Hartwell Bakehouse demo, or import your own products, recipes and labels from a CSV file.</p>
+          <p className="mc-p mc-subtle">Import your ingredients, products, recipes and current labels from CSV files, in that order, or build the demo from Start.</p>
           {nav ? (
             <div className="mc-row">
               <button type="button" className="mc-btn" onClick={() => nav('/')}>

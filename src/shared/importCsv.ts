@@ -17,7 +17,7 @@ export interface ImportTemplate {
   sample: string;
 }
 
-export const IMPORT_ORDER: ImportKind[] = ['ingredients', 'products', 'recipes', 'labels'];
+export const IMPORT_ORDER: ImportKind[] = ['ingredients', 'products', 'recipes', 'labels', 'printjobs'];
 
 export const TEMPLATES: Record<ImportKind, ImportTemplate> = {
   ingredients: {
@@ -79,7 +79,20 @@ export const TEMPLATES: Record<ImportKind, ImportTemplate> = {
       'gtin,version,printed_ingredients,contains_line,precautionary_line,pal_reason,pal_source,claims\r\n' +
       '2004011009991,1,"INGREDIENTS: OAT FLOUR, SEED MIX (SUNFLOWER SEEDS, PUMPKIN SEEDS, SESAME SEEDS), SKIM MILK POWDER.","CONTAINS: MILK.",,,,\r\n',
   },
+  printjobs: {
+    kind: 'printjobs',
+    title: 'Print jobs',
+    purpose: `One row per upcoming print run. Only print jobs can be held, so a product with none is checked but never held. Each row creates a Print job in the Label print project for the product's current label, or links one that is already there. At most 25 rows per file, because each row is a Jira work item.`,
+    columns: [
+      { name: 'gtin', required: true, help: 'The product. Its current label must be imported first.' },
+      { name: 'issue_key', required: false, help: 'A Print job already in the Label print project to link instead of creating one, e.g. LP-12.' },
+      { name: 'summary', required: false, help: 'Title for a new print job. Default: Print run: <product> (label v<version>).' },
+    ],
+    sample: 'gtin,issue_key,summary\r\n2004011009991,,Seeded Oat Bars: March run\r\n',
+  },
 };
+
+export const MAX_PRINT_JOB_ROWS = 25;
 
 /** RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF. */
 export function parseCsv(text: string): string[][] {
@@ -128,7 +141,8 @@ export type ImportOp =
   | { kind: 'ingredient'; id: string; supplierId: string; name: string; itemCode: string; labelText: string; statement: string; statementDate: string | null; reviewBy: string | null; create: boolean }
   | { kind: 'product'; id: string; name: string; gtin: string; line: string; recipeId: string; create: boolean }
   | { kind: 'recipe'; productId: string; recipeId: string; productName: string; ingredientIds: string[] }
-  | { kind: 'label'; id: string; productId: string; version: number; ingredientsText: string; containsLine: string; palLine: string; palReason: string; palSource: string; claims: string; retire: string | null; create: boolean };
+  | { kind: 'label'; id: string; productId: string; version: number; ingredientsText: string; containsLine: string; palLine: string; palReason: string; palSource: string; claims: string; retire: string | null; create: boolean }
+  | { kind: 'printjob'; row: number; productId: string; productName: string; gtin: string; labelId: string; labelVersion: number; issueKey: string | null; summary: string };
 
 export interface Validated {
   preview: ImportPreview;
@@ -141,6 +155,10 @@ export interface ImportContext {
   ingredients: { id: string; itemCode: string }[];
   products: { id: string; gtin: string; name: string; recipeId: string }[];
   labels: { id: string; productId: string; version: number }[];
+  /** Print jobs on file. */
+  printJobs?: { issueKey: string; productId: string }[];
+  /** The Label print project's key; null when May Contain has not set it up yet. Undefined: not checked. */
+  labelPrintKey?: string | null;
 }
 
 export function contextFrom(d: SiteData, recipeIds: Record<string, string> = {}): ImportContext {
@@ -178,7 +196,9 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
   for (const c of t.columns.filter((c) => c.required)) if (!header.includes(c.name)) errors.push({ row: 0, column: c.name, message: `Missing column "${c.name}".` });
   const unknown = header.filter((h) => h && !t.columns.some((c) => c.name === h));
   if (unknown.length) warnings.push(`Columns not in the template are ignored: ${unknown.join(', ')}.`);
-  if (body.length > MAX_IMPORT_ROWS) errors.push({ row: 0, message: `At most ${MAX_IMPORT_ROWS} rows per file; this one has ${body.length}.` });
+  const maxRows = kind === 'printjobs' ? MAX_PRINT_JOB_ROWS : MAX_IMPORT_ROWS;
+  if (body.length > maxRows) errors.push({ row: 0, message: `At most ${maxRows} rows per file; this one has ${body.length}. Split it into smaller files.` });
+  if (kind === 'printjobs' && ctx.labelPrintKey === null) errors.push({ row: 0, message: 'There is no Label print project yet. On the Start page, click "Set up with my own data" (or build the demo) first.' });
   if (errors.length) return { preview: preview(0, 0, 0), ops };
   if (!body.length) {
     errors.push({ row: 0, message: 'There are no data rows under the header.' });
@@ -263,6 +283,29 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
       updates++;
       ops.push({ kind: 'recipe', productId: p.id, recipeId: p.recipeId, productName: p.name, ingredientIds: list.sort((a, b) => a.pos - b.pos).map((x) => x.id) });
     }
+  } else if (kind === 'printjobs') {
+    const seenKeys = new Set<string>();
+    const linked = new Map((ctx.printJobs ?? []).map((j) => [j.issueKey.toUpperCase(), j.productId]));
+    body.forEach((r, i) => {
+      const n = i + 1;
+      const e = required(r);
+      const gtin = get(r, 'gtin');
+      const key = get(r, 'issue_key').toUpperCase();
+      const p = gtins.get(gtin);
+      if (gtin && !p) e.push(['gtin', `No product with GTIN ${gtin}. Import products first.`]);
+      const label = p ? ctx.labels.find((l) => l.productId === p.id) : undefined;
+      if (p && !label) e.push(['gtin', `${p.name} has no current label. Import its label first: a print job prints a label.`]);
+      if (key && !/^[A-Z][A-Z0-9_]*-\d+$/.test(key)) e.push(['issue_key', `"${get(r, 'issue_key')}" is not a work item key like LP-12.`]);
+      else if (key && ctx.labelPrintKey && !key.startsWith(`${ctx.labelPrintKey}-`)) e.push(['issue_key', `${key} is not in the Label print project (${ctx.labelPrintKey}). Only print jobs there can be held.`]);
+      if (key && seenKeys.has(key)) e.push(['issue_key', `${key} appears twice in this file.`]);
+      if (key) seenKeys.add(key);
+      if (get(r, 'summary').length > 250) e.push(['summary', 'At most 250 characters.']);
+      if (!rowErrors(n, e)) return;
+      valid++;
+      if (key && linked.has(key)) updates++;
+      else creates++;
+      ops.push({ kind: 'printjob', row: n, productId: p!.id, productName: p!.name, gtin, labelId: label!.id, labelVersion: label!.version, issueKey: key || null, summary: get(r, 'summary') });
+    });
   } else {
     const seen = new Set<string>();
     body.forEach((r, i) => {

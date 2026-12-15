@@ -4,6 +4,8 @@ import type { DemoState, FilmState } from '../shared/types';
 
 export interface DemoManifest {
   version: 1;
+  /** demo: the Hartwell Bakehouse demo (the default for older manifests); own: the projects only, for the site's own data. */
+  mode?: 'demo' | 'own';
   suffix: string; // appended to scheme/workflow names when an old copy exists
   ownerAccountId?: string;
   /** The project keys this build uses (see KEY_PAIRS). */

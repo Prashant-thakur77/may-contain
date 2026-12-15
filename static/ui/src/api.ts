@@ -12,6 +12,7 @@ import type {
   GlanceView,
   GtinLookup,
   HoldList,
+  PersonMatch,
   Result,
   ResultsView,
   SelfTest,
@@ -68,6 +69,9 @@ export const getStart = () => call<StartView>('getStart');
 export const buildDemo = () => call<DemoState>('buildDemo');
 export const getDemoState = () => call<DemoState>('getDemoState');
 export const removeDemo = () => call<DemoState>('removeDemo');
+export const setupOwn = () => call<DemoState>('setupOwn');
+export const keepProjects = () => call<DemoState>('keepProjects');
+export const findPeople = (query: string) => call<PersonMatch[]>('findPeople', { query });
 export const buildFilm = (includeOthers: boolean) => call<FilmState>('buildFilm', { includeOthers });
 export const getFilmState = () => call<FilmState>('getFilmState');
 export interface SentChange {
@@ -163,6 +167,9 @@ export const api = {
   buildDemo,
   getDemoState,
   removeDemo,
+  setupOwn,
+  keepProjects,
+  findPeople,
   buildFilm,
   getFilmState,
   sendSupplierChange,

@@ -67,7 +67,7 @@ export async function answerHold(accountId: string, input: { holdId: string; cho
     const key = m?.lp
       ? await createLabelUpdate({ projectId: m.lp.projectId, issueTypeId: m.lp.labelUpdateTypeId, printJobKey: h.issue_key, product: p?.name ?? h.product_id, containsLine: contains, ingredients: ev.recipeAfter ?? '', reason: `${ev.summary ?? 'supplier change'} (${ev.requestKey})`, assignee: accountId })
       : '';
-    if (m && key) {
+    if (m && key && m.mode !== 'own') {
       m.issues.push(key);
       await saveManifest(m);
     }
@@ -83,7 +83,8 @@ export async function answerHold(accountId: string, input: { holdId: string; cho
       await repo.insertAnswer({ hold_id: s.id, account: accountId, choice: how === 'override' ? 'override' : 'reject', reason });
       await repo.updateHold(s.id, { state: 'answered', answered: true });
     }
-    await publicReply(ev.requestKey, `Hartwell Bakehouse cannot accept this change (${ev.summary ?? 'ingredient change'}): ${reason}. Please keep supplying the current specification or contact our QA team.`);
+    const demo = (await loadManifest())?.mode !== 'own' && (await repo.product(h.product_id).then((p) => !!p && !p.id.includes('-imp-')));
+    await publicReply(ev.requestKey, `${demo ? 'Hartwell Bakehouse' : 'We'} cannot accept this change (${ev.summary ?? 'ingredient change'}): ${reason}. Please keep supplying the current specification or contact our QA team.`);
     await comment(h.issue_key, `${who.displayName} rejected the ingredient change from ${ev.requestKey}: ${reason}. The job prints on the current recipe.`);
     await maybeRelease(h.issue_key);
   } else if (input.choice === 'not_affected') {
@@ -151,7 +152,7 @@ export async function sendSupplierChange(accountId: string, input: { sampleId?: 
   if (text.length < 10) throw new UserError('empty', 'Paste the supplier note first.');
   if (text.length > 20000) throw new UserError('too_long', 'That note is over 20,000 characters; attach it as a file instead.');
   const m = await loadManifest();
-  if (!m?.sup?.requestTypeId) throw new UserError('no_demo', 'Build the demo first: it creates the Supplier changes project.');
+  if (!m?.sup?.requestTypeId) throw new UserError('no_project', 'There is no Supplier changes project yet. On the Start page, click "Set up with my own data" (or build the demo) first.');
   const subject = text.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() ?? `Supplier change${input.supplier ? ` from ${input.supplier}` : ''}`;
   const req = await jira('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: subject.slice(0, 250) } });
   const key = String(req.issueKey);

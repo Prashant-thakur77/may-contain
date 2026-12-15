@@ -27,7 +27,7 @@ import type {
 import { mockUrl, params, type Surface } from '../env';
 import { CITE, DECLARED_BY, ING_ALLERGENS, SAMPLE_SPECS, allergenLabel, impactFor, mentions, readFreeText, spanOf, type ChangeSpec } from './scenario';
 import { mockResults, mockRerun } from './results';
-import { registerHandlers, resetRegisters } from './registers';
+import { registerHandlers, resetRegisters, mockCounts, mockLines, seedOwnData, type MockWorld } from './registers';
 
 export const YOU: Person = { accountId: '557058:mock-you', displayName: 'Jordan Reyes' };
 const DANA: Person = { accountId: '557058:dana', displayName: 'Dana Whitfield' };
@@ -64,6 +64,8 @@ interface Change {
 interface State {
   v: 3;
   demoStatus: DemoState['status'];
+  /** own: set up for the site's own data (projects only); missing means the demo or nothing. */
+  mode?: 'own';
   buildStartedAt?: number;
   removeStartedAt?: number;
   jobs: Job[];
@@ -213,6 +215,14 @@ const productsCount = PRODUCTS.length;
 const jobsCount = PRODUCTS.filter((p) => p.printJob).length;
 const lines = [...new Set(PRODUCTS.map((p) => p.line))];
 
+const OWN_STEPS: { id: string; label: string; detail?: string; skipped?: boolean }[] = [
+  { id: 'jsm', label: 'Service project “Supplier changes”' },
+  { id: 'reqtype', label: 'Request type “Supplier change”' },
+  { id: 'lp', label: 'Print-job project “Label print” with its workflow' },
+  { id: 'validator', label: '“Send to print” guard' },
+  { id: 'owner', label: 'You as the default backup owner' },
+];
+
 const STEPS: { id: string; label: string; detail?: string; skipped?: boolean }[] = [
   { id: 'jsm', label: 'Service project “Supplier changes”' },
   { id: 'reqtype', label: 'Request type “Supplier change”' },
@@ -238,7 +248,8 @@ function filmState() {
 function demoState(): DemoState {
   const s = S();
   const now = Date.now();
-  const steps = STEPS.map((st, i) => {
+  const list = s.mode === 'own' ? OWN_STEPS : STEPS;
+  const steps = list.map((st, i) => {
     let stepState: DemoState['steps'][number]['state'] = 'todo';
     if (s.demoStatus === 'ready' || s.demoStatus === 'removing') stepState = st.skipped ? 'skipped' : 'done';
     else if (s.demoStatus === 'building' && s.buildStartedAt) {
@@ -251,7 +262,12 @@ function demoState(): DemoState {
     status: s.demoStatus,
     steps,
     links:
-      s.demoStatus === 'ready'
+      s.demoStatus === 'ready' && s.mode === 'own'
+        ? [
+            { label: 'Label print board', url: `${SITE}/jira/software/c/projects/LP/boards/1` },
+            { label: 'Supplier changes queue', url: `${SITE}/jira/servicedesk/projects/SC/queues` },
+          ]
+        : s.demoStatus === 'ready'
         ? [
             { label: 'Labels on hold', url: mockUrl('mc-app', { route: '/holds' }) },
             { label: 'Supplier changes queue', url: `${SITE}/jira/servicedesk/projects/SC/queues` },
@@ -266,9 +282,9 @@ function demoState(): DemoState {
 function advanceDemo() {
   const s = S();
   const now = Date.now();
-  if (s.demoStatus === 'building' && s.buildStartedAt && now - s.buildStartedAt >= STEPS.length * mockConfig.buildStepMs) {
+  if (s.demoStatus === 'building' && s.buildStartedAt && now - s.buildStartedAt >= (s.mode === 'own' ? OWN_STEPS : STEPS).length * mockConfig.buildStepMs) {
     s.demoStatus = 'ready';
-    s.jobs = makeJobs();
+    s.jobs = s.mode === 'own' ? [] : makeJobs();
     save();
     mockBus.emit('demo');
   }
@@ -501,6 +517,13 @@ function addAnswer(holdId: string, choice: AnswerRow['choice'], reason: string, 
 function applySeed(seed: string) {
   const s = state!;
   if (seed === 'none') return;
+  if (seed === 'own' || seed === 'own-data') {
+    s.mode = 'own';
+    s.demoStatus = 'ready';
+    s.settings.backupOwners = {};
+    if (seed === 'own-data') seedOwnData();
+    return;
+  }
   makeReady();
   if (seed === 'ready') return;
   if (seed === 'advisory') s.enforced = false;
@@ -824,13 +847,40 @@ function delay(ms: number) {
 
 type Handler = (p: Record<string, unknown>) => unknown;
 
+// The mock world the register resolvers read: the demo when it is built, the imported rows otherwise.
+const world: MockWorld = {
+    ready: () => S().demoStatus === 'ready' && S().mode !== 'own',
+    hasProjects: () => S().demoStatus === 'ready' || S().mode === 'own',
+    you: () => YOU,
+    jobs: () => S().jobs,
+    holds: () => S().holds,
+    answers: () => S().answers,
+    changes: () => S().changes,
+    changePanel: (key) => changePanel(key),
+    sendNote: (text, supplier) => {
+      const c = newChange(text, readFreeText(text, supplier));
+      save();
+      scheduleAdvance(mockConfig.processMs);
+      return { requestKey: c.key, changeId: c.id };
+    },
+    fail: (code, message) => {
+      throw new MockError(code, message);
+    },
+};
+
 const handlers: Record<string, Handler> = {
   getStart: (): StartView => ({
     demo: demoState(),
+    mode: S().mode === 'own' ? 'own' : S().demoStatus === 'none' ? 'none' : 'demo',
+    counts: mockCounts(world),
+    projects:
+      S().demoStatus === 'ready' || S().mode === 'own'
+        ? { sup: 'SC', lp: 'LP', supUrl: `${SITE}/jira/servicedesk/projects/SC/queues`, lpUrl: `${SITE}/jira/software/c/projects/LP/boards/1` }
+        : undefined,
     canAdmin: params().get('admin') !== '0',
     user: YOU,
-    samples: SAMPLE_NOTES.map(({ id, title, from, text, expect }) => ({ id, title, from, text, expect })),
-    masterData: 'assets',
+    samples: S().mode === 'own' ? [] : SAMPLE_NOTES.map(({ id, title, from, text, expect }) => ({ id, title, from, text, expect })),
+    masterData: S().mode === 'own' ? 'sql' : 'assets',
     siteUrl: SITE,
     appUrls: {
       holds: mockUrl('mc-app', { route: '/holds' }),
@@ -842,6 +892,7 @@ const handlers: Record<string, Handler> = {
   buildDemo: () => {
     const s = S();
     if (params().get('admin') === '0') throw new MockError('forbidden', 'Only a Jira admin can build the demo.');
+    if (s.mode === 'own') throw new MockError('own_data', 'This site is set up for your own data, so the demo bakery is not added to it. Try the demo on another site.');
     if (s.demoStatus === 'none' || s.demoStatus === 'error') {
       s.demoStatus = 'building';
       s.buildStartedAt = Date.now();
@@ -852,6 +903,27 @@ const handlers: Record<string, Handler> = {
     return demoState();
   },
   getDemoState: () => demoState(),
+  setupOwn: () => {
+    const s = S();
+    if (params().get('admin') === '0') throw new MockError('not_admin', 'Setting up creates two projects and a workflow. Ask a Jira admin to click this.');
+    if (s.mode !== 'own' && s.demoStatus !== 'none' && s.demoStatus !== 'error') throw new MockError('demo_present', 'The demo is on this site. Click “Keep the projects, remove the demo data” instead.');
+    s.mode = 'own';
+    s.demoStatus = 'building';
+    s.buildStartedAt = Date.now();
+    save();
+    for (let i = 1; i <= OWN_STEPS.length; i++) scheduleAdvance(i * mockConfig.buildStepMs);
+    for (let i = 1; i <= OWN_STEPS.length; i++) window.setTimeout(() => mockBus.emit('demo'), i * mockConfig.buildStepMs);
+    return demoState();
+  },
+  keepProjects: () => {
+    const s = S();
+    if (s.demoStatus !== 'ready' || s.mode === 'own') throw new MockError('no_demo', 'There are no demo projects to keep.');
+    const keep = { settings: s.settings, synonyms: s.synonyms };
+    state = { ...freshState(), ...keep, settings: { ...keep.settings, backupOwners: {} }, mode: 'own', demoStatus: 'ready' };
+    save();
+    mockBus.emit('demo');
+    return demoState();
+  },
   buildFilm: () => {
     filmStartedAt = Date.now();
     return filmState();
@@ -859,6 +931,7 @@ const handlers: Record<string, Handler> = {
   getFilmState: () => filmState(),
   removeDemo: () => {
     const s = S();
+    if (s.mode === 'own') throw new MockError('own_data', 'This site holds your own data, so May Contain will not delete its projects. Delete them in Jira if you no longer need them.');
     s.demoStatus = 'removing';
     s.removeStartedAt = Date.now();
     save();
@@ -867,7 +940,7 @@ const handlers: Record<string, Handler> = {
   },
   sendSupplierChange: (p) => {
     const s = S();
-    if (s.demoStatus !== 'ready') throw new MockError('no_demo', 'Build the demo first.');
+    if (s.demoStatus !== 'ready') throw new MockError('no_project', 'There is no Supplier changes project yet. On the Start page, click “Set up with my own data” (or build the demo) first.');
     const sampleId = p.sampleId as string | undefined;
     const sample = SAMPLE_NOTES.find((n) => n.id === sampleId);
     const text = sample?.text ?? String(p.text ?? '').trim();
@@ -948,7 +1021,12 @@ const handlers: Record<string, Handler> = {
       s.settings.declareRefinedOils,
     );
   },
-  getSettings: () => S().settings,
+  getSettings: () => ({ ...S().settings, lines: mockLines(world) }),
+  findPeople: (p) => {
+    const q = String(p.query ?? '').trim().toLowerCase();
+    if (q.length < 2) return [];
+    return PEOPLE.filter((x) => x.displayName.toLowerCase().includes(q)).slice(0, 8);
+  },
   saveSettings: (p) => {
     const s = S();
     const next = p as unknown as Settings;
@@ -989,27 +1067,7 @@ const handlers: Record<string, Handler> = {
   },
 };
 
-Object.assign(
-  handlers,
-  registerHandlers({
-    ready: () => S().demoStatus === 'ready',
-    you: () => YOU,
-    jobs: () => S().jobs,
-    holds: () => S().holds,
-    answers: () => S().answers,
-    changes: () => S().changes,
-    changePanel: (key) => changePanel(key),
-    sendNote: (text, supplier) => {
-      const c = newChange(text, readFreeText(text, supplier));
-      save();
-      scheduleAdvance(mockConfig.processMs);
-      return { requestKey: c.key, changeId: c.id };
-    },
-    fail: (code, message) => {
-      throw new MockError(code, message);
-    },
-  }),
-);
+Object.assign(handlers, registerHandlers(world));
 
 export async function mockInvoke(name: string, payload: Record<string, unknown> = {}): Promise<Result<unknown>> {
   if (mockConfig.latency) await delay(mockConfig.latency);

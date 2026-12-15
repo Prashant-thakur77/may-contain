@@ -1,7 +1,7 @@
 // Admin settings: market, refined-oil policy, escalation, backup owners, trusted domains,
 // custom synonyms (audited), self-test, and the demo builder.
 import { useEffect, useState } from 'react';
-import type { FilmState, Market, SelfTest, Settings, StartView as StartData } from '@shared/types';
+import type { FilmState, Market, PersonMatch, SelfTest, Settings, StartView as StartData } from '@shared/types';
 import * as api from '../api';
 import { allergenName, formatWhen } from '../lib/format';
 import { Banner, ErrorState, Spinner, errorText, useResource } from '../components/ui';
@@ -16,20 +16,85 @@ const MARKETS: { id: Market; label: string }[] = [
   { id: 'ANZ', label: 'Australia and New Zealand (PEAL)' },
 ];
 const ALLERGENS = ['milk', 'egg', 'fish', 'crustacean', 'mollusc', 'tree_nut', 'peanut', 'wheat', 'gluten', 'soy', 'sesame', 'celery', 'mustard', 'lupin', 'sulphite'];
-const LINES = ['Cookies', 'Crackers', 'Bars'];
 
-function PersonInput({ id, label, value, names, onChange }: { id: string; label: string; value: string; names?: Record<string, string>; onChange: (v: string) => void }) {
-  const name = names?.[value];
+/** Choose a person by name. The account id is what is saved; nobody has to type one. */
+function PersonInput({ id, label, value, names, onChange }: { id: string; label: string; value: string; names: Record<string, string>; onChange: (v: string, name?: string) => void }) {
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState<PersonMatch[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const name = value ? names[value] ?? 'Someone not found on this site' : '';
+  const search = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      setFound(await api.findPeople(q));
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <div className="mc-field">
-      <label className="mc-label" htmlFor={id}>
-        {label}
-      </label>
-      <input id={id} className="mc-input mc-input--mono" value={value} onChange={(e) => onChange(e.target.value.trim())} aria-describedby={`${id}-who`} placeholder="Atlassian account id" />
-      <span id={`${id}-who`} className="mc-help">
-        {value ? (name ? name : 'Unknown account id') : 'Not set: the default backup is used'}
-      </span>
-    </div>
+    <fieldset className="mc-box mc-stack" style={{ margin: 0 }}>
+      <legend className="mc-label">{label}</legend>
+      <p className="mc-p" id={`${id}-who`}>
+        {value ? <span className="mc-strong">{name}</span> : <span className="mc-muted">Not set: the default backup is asked</span>}
+      </p>
+      <div className="mc-row">
+        <label className="mc-sr-only" htmlFor={id}>
+          Search by name: {label}
+        </label>
+        <input
+          id={id}
+          className="mc-input"
+          style={{ maxWidth: 220 }}
+          value={q}
+          placeholder="Search by name"
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (q.trim().length >= 2) void search();
+            }
+          }}
+        />
+        <button type="button" className="mc-btn mc-btn--small" disabled={busy || q.trim().length < 2} onClick={() => void search()}>
+          Find
+        </button>
+        {value ? (
+          <button type="button" className="mc-btn mc-btn--small mc-btn--subtle" onClick={() => onChange('')}>
+            Clear
+          </button>
+        ) : null}
+      </div>
+      {err ? <span className="mc-small mc-warning-text" role="alert">{err}</span> : null}
+      {found ? (
+        found.length ? (
+          <ul className="mc-people" aria-label={`People matching ${q}`}>
+            {found.map((p) => (
+              <li key={p.accountId}>
+                <button
+                  type="button"
+                  className="mc-btn mc-btn--small"
+                  onClick={() => {
+                    onChange(p.accountId, p.displayName);
+                    setFound(null);
+                    setQ('');
+                  }}
+                >
+                  Choose {p.displayName}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="mc-small mc-muted" role="status">
+            Nobody on this site matches &ldquo;{q}&rdquo;.
+          </span>
+        )
+      ) : null}
+    </fieldset>
   );
 }
 
@@ -99,7 +164,11 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [domains, setDomains] = useState(initial.trustedSupplierDomains.join('\n'));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
-  const lines = [...new Set([...LINES, ...Object.keys(s.backupOwners)])];
+  const [names, setNames] = useState<Record<string, string>>(initial.names ?? {});
+  const lines = [...new Set([...(initial.lines ?? []), ...Object.keys(s.backupOwners)])];
+  const pick = (v: string, name?: string) => {
+    if (v && name) setNames((n) => ({ ...n, [v]: name }));
+  };
 
   return (
     <form
@@ -116,7 +185,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
               .map((d) => d.trim().toLowerCase())
               .filter(Boolean),
           });
-          setS(saved);
+          setS({ ...saved, lines: initial.lines });
           setMsg({ tone: 'success', text: 'Settings saved.' });
         } catch (e2) {
           setMsg({ tone: 'danger', text: errorText(e2) });
@@ -173,23 +242,41 @@ function SettingsForm({ initial }: { initial: Settings }) {
             step={5}
             value={s.escalationMinutes}
             onChange={(e) => setS({ ...s, escalationMinutes: Number(e.target.value) })}
+            aria-describedby="mc-esc-help"
           />
+          <span id="mc-esc-help" className="mc-help">
+            {s.escalationMinutes >= 60 ? `${Math.round((s.escalationMinutes / 60) * 10) / 10} hours. ` : ''}After this, the backup is asked as well.
+          </span>
         </div>
         <div className="mc-form-grid">
+          <PersonInput
+            id="mc-backup-default"
+            label="Default backup"
+            value={s.defaultBackup}
+            names={names}
+            onChange={(v, n) => {
+              pick(v, n);
+              setS({ ...s, defaultBackup: v });
+            }}
+          />
           {lines.map((line) => (
             <PersonInput
               key={line}
-              id={`mc-backup-${line}`}
+              id={`mc-backup-${line.replace(/[^A-Za-z0-9_-]/g, '-')}`}
               label={`Backup owner: ${line}`}
               value={s.backupOwners[line] ?? ''}
-              names={s.names}
-              onChange={(v) => setS({ ...s, backupOwners: { ...s.backupOwners, [line]: v } })}
+              names={names}
+              onChange={(v, n) => {
+                pick(v, n);
+                setS({ ...s, backupOwners: { ...s.backupOwners, [line]: v } });
+              }}
             />
           ))}
-          <PersonInput id="mc-backup-default" label="Default backup" value={s.defaultBackup} names={s.names} onChange={(v) => setS({ ...s, defaultBackup: v })} />
         </div>
+        {!lines.length ? <p className="mc-p mc-small mc-muted">A backup owner for each product line can be chosen here once products are imported.</p> : null}
         <p className="mc-p mc-small mc-muted">
-          The owner is the label version&apos;s owner, then its last approver, then a recent contributor found through Teamwork Graph, then these backups.
+          Who is asked: the label version&apos;s owner, then its last approver, then a recent contributor found through Teamwork Graph, then the line&apos;s backup,
+          then the default backup. Choose a default backup so every question has someone to ask. Save settings to keep your choices.
         </p>
       </section>
 
@@ -396,7 +483,7 @@ export function SettingsPage() {
     <div className="mc-settings" data-testid="settings-page">
       <div className="mc-stack">
         <h1 className="mc-h1">May Contain settings</h1>
-        <p className="mc-p mc-subtle">Rules, owners and the demo. Changes apply to the next supplier change; open questions keep the rules they were asked under.</p>
+        <p className="mc-p mc-subtle">Rules, owners and setup. Changes apply to the next supplier change; open questions keep the rules they were asked under.</p>
       </div>
       {settings.error && !settings.data ? <ErrorState error={settings.error} onRetry={settings.reload} /> : null}
       {settings.data ? <SettingsForm initial={settings.data} /> : <Spinner />}
@@ -407,12 +494,21 @@ export function SettingsPage() {
       <hr className="mc-divider" style={{ margin: 0 }} />
       <section className="mc-stack mc-stack--lg" aria-labelledby="mc-demo-h">
         <h2 id="mc-demo-h" className="mc-h3">
-          Hartwell Bakehouse demo
+          {start.data?.mode === 'own' ? 'Setup' : 'Hartwell Bakehouse demo'}
         </h2>
-        {start.data ? (
+        {start.data?.mode === 'own' ? (
+          <p className="mc-p mc-subtle">
+            This site is set up for your own data
+            {start.data.projects ? ` in the Supplier changes (${start.data.projects.sup}) and Label print (${start.data.projects.lp}) projects` : ''}. To start over,
+            uninstall May Contain and delete those projects in Jira.
+          </p>
+        ) : start.data?.mode === 'none' ? (
+          <p className="mc-p mc-subtle">Nothing is set up yet. Open May Contain from the Apps menu and choose your own data or the demo on its Start page.</p>
+        ) : start.data ? (
           <DemoBlock
             data={start.data}
             compact
+            onSettled={() => void start.reload()}
             onChange={(d) => start.setData((prev: StartData | undefined) => (prev ? { ...prev, demo: d } : prev))}
           />
         ) : start.error ? (
@@ -420,7 +516,7 @@ export function SettingsPage() {
         ) : (
           <Spinner />
         )}
-        {start.data?.demo.status === 'ready' ? <FilmBlock /> : null}
+        {start.data?.mode === 'demo' && start.data.demo.status === 'ready' ? <FilmBlock /> : null}
       </section>
     </div>
   );

@@ -309,14 +309,14 @@ export function StatementsPage({ nav }: { nav?: Nav }) {
             <Info size={40} />
           </span>
           <h2 className="mc-h2">No ingredients yet</h2>
-          <p className="mc-p mc-subtle">Each ingredient&apos;s statement date and review-by date show here. Build the demo, or import your ingredients with their statement dates from a CSV.</p>
+          <p className="mc-p mc-subtle">Each ingredient&apos;s statement date and review-by date show here. Import your ingredients with the statement_date and review_by columns filled in, or build the demo from Start.</p>
           {nav ? (
             <div className="mc-row">
               <button type="button" className="mc-btn" onClick={() => nav('/')}>
                 Go to Start
               </button>
-              <button type="button" className="mc-btn" onClick={() => nav('/import')}>
-                Import a CSV
+              <button type="button" className="mc-btn" onClick={() => nav('/import?kind=ingredients')}>
+                Import ingredients
               </button>
             </div>
           ) : null}

@@ -423,9 +423,52 @@ export async function auditBetween(from: string, to: string) {
 
 export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix'];
 
-/** Remove demo master data and its derived rows. The audit trail (answer, change_event, audit) is kept. */
-export async function clearDemoTables() {
-  for (const t of DEMO_TABLES) await exec(`DELETE FROM ${t}`);
+// Rows a user imported carry "-imp-" in their ids (src/shared/importCsv.ts); demo and film rows never do.
+const DEMO = (col: string) => `(${col} IS NULL OR ${col} NOT LIKE '%-imp-%')`;
+
+/** The statements that remove demo rows and leave imported data alone. Exported for tests. */
+export function demoRowStatements(scope: 'all' | 'keepProjects', requests: string[] = []): { sql: string; params: string[] }[] {
+  const out: { sql: string; params: string[] }[] = [
+    { sql: `DELETE FROM recipe_line WHERE ${DEMO('recipe_id')}`, params: [] },
+    { sql: `DELETE FROM label_register WHERE ${DEMO('product_id')}`, params: [] },
+    { sql: `DELETE FROM statement_review WHERE ${DEMO('ingredient_id')}`, params: [] },
+  ];
+  if (scope === 'all') {
+    // The projects are deleted, so every print job, request, hold, packet check and label fix in them goes too.
+    for (const t of ['print_job', 'supplier_change', 'hold', 'packet_check', 'label_fix']) out.push({ sql: `DELETE FROM ${t}`, params: [] });
+  } else {
+    out.push({ sql: `DELETE FROM print_job WHERE ${DEMO('product_id')}`, params: [] });
+    out.push({ sql: `DELETE FROM hold WHERE ${DEMO('product_id')}`, params: [] });
+    out.push({ sql: `DELETE FROM label_fix WHERE ${DEMO('product_id')}`, params: [] });
+    out.push({ sql: `DELETE FROM packet_check WHERE ${DEMO('label_version_id')}`, params: [] });
+    for (let i = 0; i < requests.length; i += 100) {
+      const part = requests.slice(i, i + 100);
+      out.push({ sql: `DELETE FROM supplier_change WHERE request_key IN (${part.map(() => '?').join(', ')})`, params: part });
+    }
+  }
+  for (const t of ['label_version', 'product', 'recipe', 'ingredient', 'supplier']) out.push({ sql: `DELETE FROM ${t} WHERE ${DEMO('id')}`, params: [] });
+  return out;
+}
+
+/**
+ * Remove demo master data and its derived rows; data the user imported stays. The audit trail (answer,
+ * change_event, audit) is kept. "all" is the full Remove demo (the projects go); "keepProjects" keeps the
+ * Jira projects, so only the demo's own print jobs and requests are removed.
+ */
+export async function clearDemoRows(scope: 'all' | 'keepProjects', requests: string[] = []) {
+  for (const st of demoRowStatements(scope, requests)) await exec(st.sql, st.params);
+}
+
+/** How far a site is with its own data: shown as the getting-started checklist. */
+export async function setupCounts() {
+  const n = async (sqlText: string) => Number((await query<{ n: number }>(sqlText))[0]?.n ?? 0);
+  return {
+    ingredients: await n('SELECT COUNT(*) AS n FROM ingredient'),
+    products: await n('SELECT COUNT(*) AS n FROM product'),
+    recipes: await n('SELECT COUNT(DISTINCT p.id) AS n FROM product p JOIN recipe_line r ON r.recipe_id = p.recipe_id'),
+    labels: await n("SELECT COUNT(*) AS n FROM label_version WHERE status = 'current'"),
+    printJobs: await n("SELECT COUNT(*) AS n FROM print_job WHERE status IN ('Draft', 'Ready', 'On hold')"),
+  };
 }
 
 export function safeJson<T = any>(s: string | null | undefined, fallback: T = null as T): T {

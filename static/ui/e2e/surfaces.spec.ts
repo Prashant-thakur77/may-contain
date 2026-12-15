@@ -7,6 +7,9 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
   { name: 'start-no-admin', url: '?mock=mc-app&seed=none&admin=0', ready: 'text=Ask a Jira admin to click this' },
   { name: 'start-ready', url: '?mock=mc-app&seed=ready', ready: 'text=Send a supplier change' },
   { name: 'admin-get-started', url: '?mock=mc-start&seed=none', ready: 'text=Build the Hartwell Bakehouse demo' },
+  { name: 'start-own', url: '?mock=mc-app&seed=own', ready: '[data-testid=getting-started]' },
+  { name: 'start-own-data', url: '?mock=mc-app&seed=own-data', ready: '[data-testid=getting-started]' },
+  { name: 'import-printjobs', url: '?mock=mc-app&route=/import?kind=printjobs&seed=own-data', ready: '[data-testid=import-template]' },
   { name: 'holds-busy', url: '?mock=mc-app&route=/holds&seed=busy', ready: '[data-testid=hold-row]' },
   { name: 'holds-advisory', url: '?mock=mc-app&route=/holds&seed=advisory', ready: 'text=Holds are advisory on this project' },
   {

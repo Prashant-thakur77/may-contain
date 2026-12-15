@@ -299,7 +299,7 @@ export interface AuditView {
 
 // ---------- CSV import ----------
 
-export type ImportKind = 'ingredients' | 'products' | 'recipes' | 'labels';
+export type ImportKind = 'ingredients' | 'products' | 'recipes' | 'labels' | 'printjobs';
 
 export interface ImportRowError {
   row: number; // 1-based data row (the header is row 0)

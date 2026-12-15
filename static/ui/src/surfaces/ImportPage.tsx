@@ -10,8 +10,8 @@ import { downloadText } from '../lib/download';
 
 type Nav = (path: string) => void;
 
-export function ImportPage({ nav }: { nav?: Nav }) {
-  const [kind, setKind] = useState<ImportKind>('ingredients');
+export function ImportPage({ nav, initialKind }: { nav?: Nav; initialKind?: string }) {
+  const [kind, setKind] = useState<ImportKind>(IMPORT_ORDER.includes(initialKind as ImportKind) ? (initialKind as ImportKind) : 'ingredients');
   const [csv, setCsv] = useState('');
   const [fileName, setFileName] = useState('');
   const [preview, setPreview] = useState<ImportPreview | null>(null);
@@ -74,7 +74,12 @@ export function ImportPage({ nav }: { nav?: Nav }) {
     <div className="mc-stack mc-stack--xl" data-testid="import-page">
       <div className="mc-stack">
         <h1 className="mc-h1">Import your data</h1>
-        <p className="mc-lead">Bring your own ingredients, products, recipes and current labels from CSV files. Every row is checked first; nothing is written while any row has a problem.</p>
+        <p className="mc-lead">Bring your own ingredients, products, recipes, current labels and print jobs from CSV files. Every row is checked first; nothing is written while any row has a problem.</p>
+        <p className="mc-p mc-subtle">
+          Import in the order of the buttons below: recipes name items and products that must already be here, labels belong to products, and print jobs print
+          a label. To correct something, fix the file and import it again: rows are matched by item code or GTIN and updated, not added twice. Save files as
+          CSV (UTF-8) from your spreadsheet.
+        </p>
       </div>
       <div className="mc-sr-only" role="status" aria-live="polite" data-testid="import-live">
         {announce}
@@ -115,6 +120,9 @@ export function ImportPage({ nav }: { nav?: Nav }) {
           </table>
         </div>
         <div className="mc-row">
+          <button type="button" className="mc-btn mc-btn--small" onClick={() => setAnnounce(downloadText(`may-contain-${kind}-template.csv`, `${t.columns.map((c) => c.name).join(',')}\r\n`) ? 'Template downloaded.' : 'The download was blocked; copy the column names from the table instead.')}>
+            <Download /> Download the template
+          </button>
           <button type="button" className="mc-btn mc-btn--small" onClick={() => setAnnounce(downloadText(`may-contain-${kind}-sample.csv`, t.sample) ? 'Sample downloaded.' : 'The download was blocked; use "Use the sample" instead.')}>
             <Download /> Download the sample
           </button>
@@ -180,6 +188,11 @@ export function ImportPage({ nav }: { nav?: Nav }) {
           <p className="mc-p">
             {preview.rows} row{preview.rows === 1 ? '' : 's'}: <strong>{preview.valid}</strong> ready ({preview.creates} new, {preview.updates} updated), <strong>{preview.errors.length}</strong> problem{preview.errors.length === 1 ? '' : 's'}.
           </p>
+          {csv.trim() === t.sample.trim() ? (
+            <Banner tone="warning" title="This is the sample file">
+              Importing it adds the sample&apos;s made-up rows to this site as real data. To try the page, check the sample and stop here; then load your own file.
+            </Banner>
+          ) : null}
           {preview.warnings.map((w) => (
             <Banner key={w} tone="warning">
               {w}

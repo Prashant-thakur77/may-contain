@@ -250,6 +250,11 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 @keyframes mc-spin { to { transform: rotate(360deg); } }
 .mc-ready { display: flex; align-items: center; gap: ${s.sp100}; font: ${s.fHs}; color: ${s.success}; }
 .mc-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: ${s.sp150}; }
+.mc-samples--two { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.mc-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: ${s.sp100}; }
+.mc-checklist__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: ${s.sp150}; align-items: start; }
+@media (max-width: 560px) { .mc-checklist__item { grid-template-columns: auto minmax(0, 1fr); } .mc-checklist__item > :last-child { grid-column: 2; justify-self: start; } }
+.mc-people { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: ${s.sp075}; }
 .mc-sample { text-align: left; display: flex; flex-direction: column; gap: ${s.sp075}; padding: ${s.sp150}; border-radius: ${s.r2};
   border: 1px solid ${s.border}; background: ${s.raised}; color: ${s.text}; font: ${s.fBody}; cursor: pointer; }
 .mc-sample:hover { background: ${s.subtleHover}; }

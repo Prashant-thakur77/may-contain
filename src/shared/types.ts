@@ -185,14 +185,28 @@ export interface SampleNote {
   expect: string;
 }
 
+/** What is on file for the getting-started checklist. */
+export interface SetupCounts {
+  ingredients: number;
+  products: number;
+  recipes: number;
+  labels: number;
+  printJobs: number;
+}
+
 export interface StartView {
   demo: DemoState;
+  /** none: nothing set up; demo: the Hartwell Bakehouse demo; own: the Jira projects only, for the site's own data. */
+  mode: 'none' | 'demo' | 'own';
   canAdmin: boolean;
   user: Person;
   samples: SampleNote[];
   masterData: 'assets' | 'sql';
   siteUrl: string;
   appUrls: { holds: string; scan: string; results: string; settings: string };
+  counts: SetupCounts;
+  /** The Jira projects May Contain uses, once they exist. */
+  projects?: { sup: string; lp: string; supUrl: string; lpUrl: string };
 }
 
 export interface GlanceView {
@@ -222,6 +236,14 @@ export interface Settings {
   trustedSupplierDomains: string[];
   // Display names for the account ids above, when the backend knows them (read-only).
   names?: Record<string, string>;
+  // The product lines on file, so each can have a backup owner (read-only).
+  lines?: string[];
+}
+
+/** A person found by name, for choosing owners in Settings. */
+export interface PersonMatch {
+  accountId: string;
+  displayName: string;
 }
 
 export interface Synonym {

@@ -11,7 +11,7 @@ import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
 import { addFieldsToProjectScreens, removeFieldsFromScreens } from '../jira/fields';
 import * as assets from '../assets/client';
 import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, clearFilmState, type DemoManifest } from './manifest';
-import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, chooseKeys, supKey, lpKey } from './jiraSetup';
+import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, chooseKeys, supKey, lpKey, OWN_MARK } from './jiraSetup';
 import { getSettings, saveSettings } from '../settings';
 import { publish, DEMO_CHANNEL } from '../realtime';
 import { siteUrl } from '../pipeline/process';
@@ -31,10 +31,19 @@ export const STEPS: { id: string; label: string }[] = [
   { id: 'sync', label: 'Fast copy for impact checks' },
 ];
 
+// "Set up with my own data": the Jira side only. No suppliers, recipes, labels or print jobs are written.
+export const OWN_STEPS: { id: string; label: string }[] = [
+  { id: 'service', label: 'Service project "Supplier changes"' },
+  { id: 'requesttype', label: 'Request type "Supplier change"' },
+  { id: 'project', label: 'Print-job project "Label print" with its workflow' },
+  { id: 'validator', label: '"Send to print" guard' },
+  { id: 'owners', label: 'You as the default backup owner' },
+];
+
 class Progress {
   state: DemoState;
-  constructor(status: DemoState['status']) {
-    this.state = { status, steps: STEPS.map((s) => ({ ...s, state: 'todo' as DemoStepState })), links: [] };
+  constructor(status: DemoState['status'], steps = STEPS) {
+    this.state = { status, steps: steps.map((s) => ({ ...s, state: 'todo' as DemoStepState })), links: [] };
   }
   async set(id: string, state: DemoStepState, detail?: string) {
     const step = this.state.steps.find((s) => s.id === id);
@@ -52,31 +61,100 @@ const rulesJson = (text: string) => {
   return { allergens: JSON.stringify(a.allergens), unknowns: JSON.stringify(a.unknowns.map((u) => u.term)) };
 };
 
+/** Links to the two projects, shown when the build or setup is ready. */
+async function projectLinks(m: DemoManifest) {
+  const site = await siteUrl();
+  return [
+    { label: 'Label print board', url: `${site}/jira/core/projects/${lpKey(m)}/board` },
+    { label: 'Supplier changes queue', url: `${site}/jira/servicedesk/projects/${supKey(m)}/queues` },
+    ...(m.assets ? [{ label: 'Assets schema', url: `${site}/jira/assets/object-schema/${m.assets.schemaId}` }] : []),
+  ];
+}
+
+/** The Jira projects and the guard, shared by the demo build and the own-data setup. */
+async function jiraSide(p: Progress, m: DemoManifest, ownerAccountId: string, save: () => Promise<void>, at: (id: string) => void) {
+  at('service');
+  await p.set('service', 'doing');
+  await chooseKeys(m);
+  await save();
+  await ensureServiceProject(m, ownerAccountId);
+  await save();
+  await p.set('service', 'done', m.sup?.created ? `Created ${supKey(m)}` : `Reusing ${supKey(m)}`);
+  at('requesttype');
+  await p.set('requesttype', 'doing');
+  try {
+    await ensureRequestType(m);
+    await save();
+    await p.set('requesttype', 'done', 'Add it to a portal group to show it to suppliers (Project settings → Request types).');
+  } catch {
+    await p.set('requesttype', 'skipped', 'Not created (needs a service desk admin); in-app sends still work.');
+  }
+}
+
+async function printSide(p: Progress, m: DemoManifest, ownerAccountId: string, save: () => Promise<void>, at: (id: string) => void) {
+  at('project');
+  await p.set('project', 'doing');
+  await ensureLabelPrintProject(m, ownerAccountId);
+  await save();
+  if (m.lp?.projectId && !m.screenFields?.length) {
+    m.screenFields = await addFieldsToProjectScreens(m.lp.projectId).catch((e) => {
+      console.warn('app fields not added to screens', String(e).slice(0, 200));
+      return [];
+    });
+    await save();
+  }
+  await p.set('project', 'done', m.lp?.created ? `Created ${lpKey(m)}` : `Reusing ${lpKey(m)}`);
+  at('validator');
+  await p.set('validator', 'doing');
+  const enforced = m.workflows ? await validatorAttached(m.workflows.print) : false;
+  await p.set('validator', enforced ? 'done' : 'skipped', enforced ? 'Send to print is blocked while a question is open' : 'Holds are advisory on this project');
+}
+
+/** "Set up with my own data": the two projects and the guard, no sample data. */
+export async function setupOwn(ownerAccountId: string): Promise<void> {
+  const p = new Progress('building', OWN_STEPS);
+  await saveDemoState(p.state);
+  const m: DemoManifest = (await loadManifest()) ?? emptyManifest();
+  m.mode = 'own';
+  m.ownerAccountId = ownerAccountId;
+  const save = () => saveManifest(m);
+  let current = 'service';
+  const at = (id: string) => (current = id);
+  try {
+    await migrate();
+    await save();
+    await jiraSide(p, m, ownerAccountId, save, at);
+    await printSide(p, m, ownerAccountId, save, at);
+    at('owners');
+    await p.set('owners', 'doing');
+    const s = await getSettings();
+    if (!s.defaultBackup) await saveSettings({ ...s, defaultBackup: ownerAccountId });
+    await p.set('owners', 'done', s.defaultBackup && s.defaultBackup !== ownerAccountId ? 'A default backup was already set; kept it' : 'Change it in Settings');
+    p.state.status = 'ready';
+    p.state.links = await projectLinks(m);
+    await saveDemoState(p.state);
+    await publish(DEMO_CHANNEL, 'demo', ['ready']);
+  } catch (e: any) {
+    console.error('own setup failed', e);
+    await save();
+    p.state.status = 'error';
+    p.state.error = friendly(e);
+    await p.set(current, 'error', friendly(e));
+  }
+}
+
 export async function buildDemo(ownerAccountId: string): Promise<void> {
   const p = new Progress('building');
   await saveDemoState(p.state);
   const m: DemoManifest = (await loadManifest()) ?? emptyManifest();
+  m.mode = 'demo';
   m.ownerAccountId = ownerAccountId;
   const save = () => saveManifest(m);
   let current = 'service';
   try {
     await migrate();
     // 1 + 2 Jira Service Management
-    await p.set('service', 'doing');
-    await chooseKeys(m);
-    await save();
-    await ensureServiceProject(m, ownerAccountId);
-    await save();
-    await p.set('service', 'done', m.sup?.created ? `Created ${supKey(m)}` : `Reusing ${supKey(m)}`);
-    current = 'requesttype';
-    await p.set('requesttype', 'doing');
-    try {
-      await ensureRequestType(m);
-      await save();
-      await p.set('requesttype', 'done', 'Add it to a portal group to show it to suppliers (Project settings → Request types).');
-    } catch (e: any) {
-      await p.set('requesttype', 'skipped', 'Not created (needs a service desk admin); in-app sends still work.');
-    }
+    await jiraSide(p, m, ownerAccountId, save, (id) => (current = id));
 
     // 3 Master data: Assets when available, else SQL only
     current = 'schema';
@@ -124,22 +202,7 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await p.set('labels', 'done', 'A few are out of step with the recipe, for the label check to find');
 
     // 4 Label print project, workflow and validator
-    current = 'project';
-    await p.set('project', 'doing');
-    await ensureLabelPrintProject(m, ownerAccountId);
-    await save();
-    if (m.lp?.projectId && !m.screenFields?.length) {
-      m.screenFields = await addFieldsToProjectScreens(m.lp.projectId).catch((e) => {
-        console.warn('app fields not added to screens', String(e).slice(0, 200));
-        return [];
-      });
-      await save();
-    }
-    await p.set('project', 'done', m.lp?.created ? `Created ${lpKey(m)}` : `Reusing ${lpKey(m)}`);
-    current = 'validator';
-    await p.set('validator', 'doing');
-    const enforced = m.workflows ? await validatorAttached(m.workflows.print) : false;
-    await p.set('validator', enforced ? 'done' : 'skipped', enforced ? 'Send to print is blocked while a question is open' : 'Holds are advisory on this project');
+    await printSide(p, m, ownerAccountId, save, (id) => (current = id));
 
     // 5 Print jobs
     current = 'jobs';
@@ -165,13 +228,8 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await save();
     await p.set('sync', 'done', `${(await repo.allProducts()).length} products ready for impact checks`);
 
-    const site = await siteUrl();
     p.state.status = 'ready';
-    p.state.links = [
-      { label: 'Label print board', url: `${site}/jira/core/projects/${lpKey(m)}/board` },
-      { label: 'Supplier changes queue', url: `${site}/jira/servicedesk/projects/${supKey(m)}/queues` },
-      ...(m.assets ? [{ label: 'Assets schema', url: `${site}/jira/assets/object-schema/${m.assets.schemaId}` }] : []),
-    ];
+    p.state.links = await projectLinks(m);
     await saveDemoState(p.state);
     await publish(DEMO_CHANNEL, 'demo', ['ready']);
   } catch (e: any) {
@@ -206,7 +264,8 @@ export const rulesJsonFor = (text: string) => rulesJson(text);
 
 function friendly(e: any): string {
   const msg = String(e?.message ?? e);
-  if (/40[13]/.test(msg)) return `Jira refused a setup call (${msg.slice(0, 160)}). Ask a Jira admin to click Build demo.`;
+  if (/service.?desk|projectTypeKey|project type/i.test(msg) && /40\d/.test(msg)) return 'Jira could not create the Supplier changes service project. May Contain needs Jira Service Management on this site (its Free plan is enough): add it in Atlassian Administration → Apps, then try again.';
+  if (/40[13]/.test(msg)) return `Jira refused a setup call (${msg.slice(0, 160)}). Ask a Jira admin to click this.`;
   return msg.slice(0, 300);
 }
 
@@ -275,7 +334,7 @@ export async function removeDemo(): Promise<DemoState> {
   const state: DemoState = { status: 'removing', steps: [], links: [], leftovers: [] };
   await saveDemoState(state);
   if (!m) {
-    await repo.clearDemoTables().catch(() => undefined);
+    await repo.clearDemoRows('all').catch(() => undefined);
     const done: DemoState = { status: 'none', steps: [], links: [] };
     await saveDemoState(done);
     return done;
@@ -322,7 +381,7 @@ export async function removeDemo(): Promise<DemoState> {
   // Deleting the schema removes its object types and objects with it
   if (m.assets?.created) await attempt('Assets schema', () => jiraStatus('DELETE', `/jsm/assets/workspace/${m.assets!.workspaceId}/v1/objectschema/${m.assets!.schemaId}`));
   // App data: master data and holds. The audit trail (answers, change events) is kept by design.
-  await attempt('App data', async () => repo.clearDemoTables());
+  await attempt('App data', async () => repo.clearDemoRows('all'));
   const s = await getSettings();
   if (m.ownerAccountId) {
     const backups = Object.fromEntries(Object.entries(s.backupOwners).filter(([, v]) => v !== m.ownerAccountId));
@@ -341,6 +400,53 @@ export async function removeDemo(): Promise<DemoState> {
   const done: DemoState = { status: 'none', steps: [], links: [], leftovers: left };
   await saveDemoState(done);
   await publish(DEMO_CHANNEL, 'demo', ['removed']);
+  return done;
+}
+
+/**
+ * "Keep the projects, remove the demo data": deletes the demo's print jobs, requests, Assets schema and rows,
+ * keeps the two projects, the request type, the workflow and the guard, and switches the site to its own data.
+ */
+export async function keepProjects(): Promise<DemoState> {
+  const m = await loadManifest();
+  if (!m || m.mode === 'own') return loadDemoState();
+  await saveDemoState({ status: 'removing', steps: [], links: [] });
+  const left: string[] = [];
+  const attempt = async (label: string, fn: () => Promise<{ status: number; body?: any }>) => {
+    try {
+      const r = await fn();
+      if (r.status >= 300 && r.status !== 404) left.push(`${label} (${r.status})`);
+    } catch (e: any) {
+      left.push(`${label} (${String(e?.message ?? e).slice(0, 120)})`);
+    }
+  };
+  for (const k of m.issues) await attempt(`Issue ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}?deleteSubtasks=true`));
+  for (const k of m.requests) await attempt(`Request ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}`));
+  if (m.assets?.created) await attempt('Assets schema', () => jiraStatus('DELETE', `/jsm/assets/workspace/${m.assets!.workspaceId}/v1/objectschema/${m.assets!.schemaId}`));
+  try {
+    await repo.clearDemoRows('keepProjects', m.requests);
+  } catch (e: any) {
+    left.push(`App data (${String(e?.message ?? e).slice(0, 120)})`);
+  }
+  // The project descriptions no longer name the demo bakery
+  for (const [key, text] of [[supKey(m), `Supplier change notices, checked by May Contain ${OWN_MARK}.`], [lpKey(m), `Label print jobs, held by May Contain while an allergen question is open ${OWN_MARK}.`]] as const) {
+    await attempt(`Project ${key} description`, () => jiraStatus('PUT', `/rest/api/3/project/${key}`, { description: text }));
+  }
+  // Backup owners for the demo's product lines go with them; the default backup stays.
+  const lines = new Set((await repo.allProducts().catch(() => [])).map((x) => x.line));
+  const st = await getSettings();
+  await saveSettings({ ...st, backupOwners: Object.fromEntries(Object.entries(st.backupOwners).filter(([line]) => lines.has(line))) });
+  await clearFilmState().catch(() => undefined);
+  m.mode = 'own';
+  m.issues = [];
+  m.requests = [];
+  m.assets = undefined;
+  m.masterData = 'sql';
+  m.sqlSeeded = false;
+  await saveManifest(m);
+  const done: DemoState = { status: 'ready', steps: [], links: await projectLinks(m), leftovers: left, ...(left.length ? { error: 'Some demo items could not be removed. Delete them in Jira, or try again.' } : {}) };
+  await saveDemoState(done);
+  await publish(DEMO_CHANNEL, 'demo', ['kept']);
   return done;
 }
 

@@ -13,7 +13,7 @@ describe('parseCsv', () => {
 
 describe('validateImport', () => {
   it('accepts every sample against the demo data in order', () => {
-    expect(IMPORT_ORDER).toEqual(['ingredients', 'products', 'recipes', 'labels']);
+    expect(IMPORT_ORDER).toEqual(['ingredients', 'products', 'recipes', 'labels', 'printjobs']);
     const ing = validateImport('ingredients', TEMPLATES.ingredients.sample, ctx());
     expect(ing.preview.errors).toEqual([]);
     expect(ing.preview).toMatchObject({ rows: 3, valid: 3, creates: 3, updates: 0 });
@@ -60,4 +60,44 @@ describe('validateImport', () => {
     const big = 'gtin,name,line\r\n' + Array.from({ length: 2001 }, (_, i) => `${10000000 + i},P${i},Bars`).join('\r\n');
     expect(validateImport('products', big, ctx()).preview.errors[0]!.message).toMatch(/At most 2000 rows/);
   });
+
+  it('every template has a sample whose header lists exactly its columns', () => {
+    for (const k of IMPORT_ORDER) expect(parseCsv(TEMPLATES[k].sample)[0]).toEqual(TEMPLATES[k].columns.map((c) => c.name));
+  });
 });
+
+describe('print jobs', () => {
+  const withProject = () => ({ ...ctx(), printJobs: [{ issueKey: 'LP-1', productId: 'prd-harvest' }], labelPrintKey: 'LP' });
+
+  it('creates a job for a product with a current label, and links an existing one', () => {
+    const v = validateImport('printjobs', 'gtin,issue_key,summary\r\n2004011000118,,March run\r\n2004011000224,lp-7,\r\n2004011000118,LP-1,\r\n', withProject());
+    expect(v.preview.errors).toEqual([]);
+    expect(v.preview).toMatchObject({ valid: 3, creates: 2, updates: 1 });
+    const ops = v.ops.filter((o) => o.kind === 'printjob') as any[];
+    expect(ops.map((o) => o.issueKey)).toEqual([null, 'LP-7', 'LP-1']);
+    expect(ops[0]).toMatchObject({ productId: 'prd-harvest', summary: 'March run', labelVersion: 3 });
+  });
+
+  it('refuses unknown products, keys from other projects, bad keys and repeats', () => {
+    const v = validateImport('printjobs', 'gtin,issue_key\r\n99999999,\r\n2004011000118,SUP-3\r\n2004011000118,not a key\r\n2004011000224,LP-9\r\n2004011000224,LP-9\r\n', withProject());
+    const msgs = v.preview.errors.map((e) => `${e.row}:${e.column}:${e.message}`);
+    expect(msgs).toEqual([
+      '1:gtin:No product with GTIN 99999999. Import products first.',
+      '2:issue_key:SUP-3 is not in the Label print project (LP). Only print jobs there can be held.',
+      '3:issue_key:"not a key" is not a work item key like LP-12.',
+      '5:issue_key:LP-9 appears twice in this file.',
+    ]);
+  });
+
+  it('needs the Label print project and a current label', () => {
+    expect(validateImport('printjobs', TEMPLATES.printjobs.sample, { ...ctx(), labelPrintKey: null }).preview.errors[0]!.message).toMatch(/no Label print project yet/);
+    const noLabel = { ...withProject(), labels: [] };
+    expect(validateImport('printjobs', 'gtin\r\n2004011000118\r\n', noLabel).preview.errors[0]!.message).toMatch(/has no current label/);
+  });
+
+  it('allows at most 25 rows, because each is a Jira work item', () => {
+    const big = 'gtin\r\n' + Array.from({ length: 26 }, () => '2004011000118').join('\r\n');
+    expect(validateImport('printjobs', big, withProject()).preview.errors[0]!.message).toMatch(/At most 25 rows/);
+  });
+});
+

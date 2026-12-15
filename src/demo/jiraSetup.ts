@@ -10,6 +10,9 @@ import type { DemoManifest } from './manifest';
 // The trigger filter in manifest.yml lists the same keys.
 export const KEY_PAIRS = [['SUP', 'LP'], ['HBSUP', 'HBLP'], ['MCSUP', 'MCLP'], ['MCSUP2', 'MCLP2']] as const;
 export const DEMO_MARK = '(May Contain demo)';
+// Projects set up for a site's own data carry this mark instead, so a later setup can find them again.
+export const OWN_MARK = '(set up by May Contain)';
+const own = (m: Pick<DemoManifest, 'mode'>) => m.mode === 'own';
 export const supKey = (m?: Pick<DemoManifest, 'keys'> | null) => m?.keys?.sup ?? KEY_PAIRS[0][0];
 export const lpKey = (m?: Pick<DemoManifest, 'keys'> | null) => m?.keys?.lp ?? KEY_PAIRS[0][1];
 
@@ -23,7 +26,8 @@ async function keyUsable(key: string): Promise<boolean> {
   }
   // Anything else (a project Jira is still deleting answers 403) means: leave this key alone.
   if (r.status !== 200) return false;
-  return String(r.body?.description ?? '').includes(DEMO_MARK);
+  const d = String(r.body?.description ?? '');
+  return d.includes(DEMO_MARK) || d.includes(OWN_MARK);
 }
 
 /** Pick the demo's project keys once, before anything is created. */
@@ -68,7 +72,7 @@ export async function ensureServiceProject(m: DemoManifest, leadAccountId: strin
       const created = await jira('POST', '/rest/api/3/project', {
         key: SUP_KEY,
         name: 'Supplier changes',
-        description: `Supplier change notices for Hartwell Bakehouse ${DEMO_MARK}.`,
+        description: own(m) ? `Supplier change notices, checked by May Contain ${OWN_MARK}.` : `Supplier change notices for Hartwell Bakehouse ${DEMO_MARK}.`,
         projectTypeKey: 'service_desk',
         projectTemplateKey: 'com.atlassian.servicedesk:simplified-external-service-desk',
         leadAccountId,
@@ -96,7 +100,7 @@ export async function ensureRequestType(m: DemoManifest): Promise<void> {
     `/rest/servicedeskapi/servicedesk/${sd}/requesttype`,
     {
       name: 'Supplier change',
-      description: 'Tell Hartwell Bakehouse about a change to an ingredient you supply.',
+      description: own(m) ? 'Tell us about a change to an ingredient you supply.' : 'Tell Hartwell Bakehouse about a change to an ingredient you supply.',
       helpText: 'Paste the supplier notice: item code, what changes, and from when.',
       issueTypeId: String(support?.issueTypeId ?? '10011'),
     },
@@ -268,7 +272,7 @@ export async function ensureLabelPrintProject(m: DemoManifest, leadAccountId: st
   const created = await jira('POST', '/rest/api/3/project', {
     key: LP_KEY,
     name: 'Label print',
-    description: `Hartwell Bakehouse label print jobs ${DEMO_MARK}.`,
+    description: own(m) ? `Label print jobs, held by May Contain while an allergen question is open ${OWN_MARK}.` : `Hartwell Bakehouse label print jobs ${DEMO_MARK}.`,
     projectTypeKey: 'business',
     leadAccountId,
     assigneeType: 'UNASSIGNED',
