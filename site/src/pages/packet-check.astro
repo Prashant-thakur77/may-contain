@@ -135,7 +135,8 @@ CONTAINS: WHEAT, MILK, SOY.`;
   .pc-out :global(mark) { background: var(--mark); color: inherit; }
 </style>
 <script>
-  import { splitLabel, analyze, parseContainsLine, isPrecautionaryOnly, ALLERGENS, type Market, type AllergenId } from '@may-contain/rules';
+  import { splitLabel, analyze, parseContainsLine, isPrecautionaryOnly, ALLERGENS, MARKETS, type Market, type AllergenId } from '@may-contain/rules';
+  import { cite } from '../lib/mark';
   const root = document.querySelector<HTMLElement>('[data-pc]');
   if (root) {
     const ta = root.querySelector<HTMLTextAreaElement>('[data-pc-text]')!;
@@ -155,7 +156,7 @@ CONTAINS: WHEAT, MILK, SOY.`;
       let html = '';
       if (missing.length) {
         html += `<p class="v red">${missing.map((x) => esc(nm(x, market))).join(', ')} — not declared</p><ul>`;
-        for (const x of missing) { const h = a.hits.find((k) => k.allergen === x)!; html += `<li><mark>${esc(h.matched_text)}</mark> matched rule <code>${esc(h.rule_id)}</code> · <a href="${h.citation.url}" rel="noopener">${esc(h.citation.label)}</a></li>`; }
+        for (const x of missing) { const h = a.hits.find((k) => k.allergen === x)!; html += `<li><mark>${esc(h.matched_text)}</mark> matched ${cite(h.rule_id, h.citation, market, (MARKETS as any)[market].law).replace('Rule ', 'rule ')}</li>`; }
         html += `</ul>`;
       } else if (a.unknowns.length) {
         html += `<p class="v grey">Ask the supplier</p>`;

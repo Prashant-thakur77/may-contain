@@ -42,8 +42,8 @@ import { ALLERGENS, MARKETS, MARKET_IDS, ALLERGEN_IDS } from '@may-contain/rules
   .law-list b { display: inline-block; min-width: 230px; }
 </style>
 <script>
-  import { analyze, MARKET_IDS, ALLERGENS } from '@may-contain/rules';
-  import { esc } from '../../lib/mark';
+  import { analyze, MARKET_IDS, ALLERGENS, MARKETS } from '@may-contain/rules';
+  import { esc, cite } from '../../lib/mark';
   const q = document.getElementById('r-q') as HTMLInputElement;
   const out = document.querySelector<HTMLElement>('.lookup [data-out]')!;
   const run = () => {
@@ -52,7 +52,7 @@ import { ALLERGENS, MARKETS, MARKET_IDS, ALLERGEN_IDS } from '@may-contain/rules
     out.innerHTML = MARKET_IDS.map((m) => {
       const a = analyze(t, { market: m });
       const h = a.hits[0], u = a.unknowns[0], n = a.notes[0];
-      const what = h ? `<span class="chip red">${esc((ALLERGENS as any)[h.allergen].names[m] ?? h.allergen)}</span> rule <code>${esc(h.rule_id)}</code> · <a href="${h.citation.url}" rel="noopener">${esc(h.citation.label)}</a>`
+      const what = h ? `<span class="chip red">${esc((ALLERGENS as any)[h.allergen].names[m] ?? h.allergen)}</span> ${cite(h.rule_id, h.citation, m, (MARKETS as any)[m].law)}`
         : u ? `<span class="chip amber">Ask</span> needs sub-ingredients · rule <code>${esc(u.rule_id)}</code>`
         : n ? `<span class="chip info">Exempt</span> ${esc(n.reason)}` : '<span class="quiet">No allergen</span>';
       return `<div class="finding"><b>${m}</b> &nbsp; ${what}</div>`;

@@ -32,8 +32,8 @@ import ToolShell from '../../components/ToolShell.astro';
   </ToolShell>
 </Base>
 <script>
-  import { checkLabel, type Market } from '@may-contain/rules';
-  import { esc, markSpans } from '../../lib/mark';
+  import { checkLabel, MARKETS, type Market } from '@may-contain/rules';
+  import { esc, markSpans, cite } from '../../lib/mark';
   const EX: Record<string, Record<string, string>> = {
     peanut: { recipe: 'Enriched wheat flour (wheat flour, niacin, reduced iron, thiamine mononitrate, riboflavin, folic acid), cane sugar, butter (cream, salt), rolled oats, roasted peanuts (peanuts, peanut oil, salt), dark brown sugar, soy lecithin, baking soda, sea salt, vanilla extract', contains: 'Contains: wheat, milk, soy.', pal: '', claims: '' },
     pal: { recipe: 'Rolled oats, honey, enriched wheat flour, butter (cream, salt), roasted peanuts (peanuts, salt), brown sugar, salt', contains: 'Contains: wheat, milk.', pal: 'May contain peanuts.', claims: '' },
@@ -55,7 +55,7 @@ import ToolShell from '../../components/ToolShell.astro';
     for (const x of r.findings) {
       html += `<div class="finding"><span class="chip ${x.severity} sev">${SEV[x.severity]}</span><b>${esc(x.message)}</b>`;
       if (x.hits?.length) html += `<p>Matched: ${[...new Set(x.hits.map((h) => h.matched_text.toLowerCase()))].slice(0, 4).map((t) => `<mark>${esc(t)}</mark>`).join(', ')}</p>`;
-      html += `<p class="cite">Rule <code>${esc(x.ruleId)}</code> · <a href="${x.citation.url}" rel="noopener">${esc(x.citation.label)}</a></p></div>`;
+      html += `<p class="cite">${cite(x.ruleId, x.citation, f('market').value, (MARKETS as any)[f('market').value].law)}</p></div>`;
     }
     if (!r.findings.length) html += `<p>Every allergen the rules find in the recipe is on the Contains line, and nothing else on the label conflicts.</p>`;
     out.innerHTML = html;

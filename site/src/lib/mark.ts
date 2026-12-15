@@ -20,3 +20,13 @@ export function download(name: string, body: string, type = 'text/csv') {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/**
+ * A rule's source link. A rule keeps one source for all markets, often a list of other names for an
+ * allergen; when that source is not the chosen market's own law, the law is linked as well.
+ */
+export function cite(ruleId: string, c: { label: string; url: string }, market?: string, law?: { label: string; url: string }) {
+  let h = `Rule <code>${esc(ruleId)}</code> · <a href="${c.url}" rel="noopener">${esc(c.label)}</a>`;
+  if (market && law && law.url !== c.url) h += ` · Law for ${esc(market)}: <a href="${law.url}" rel="noopener">${esc(law.label)}</a>`;
+  return h;
+}

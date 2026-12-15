@@ -22,8 +22,8 @@ import ToolShell from '../../components/ToolShell.astro';
   </ToolShell>
 </Base>
 <script>
-  import { analyze, ALLERGENS, type Market } from '@may-contain/rules';
-  import { esc, markSpans } from '../../lib/mark';
+  import { analyze, ALLERGENS, MARKETS, type Market } from '@may-contain/rules';
+  import { esc, markSpans, cite } from '../../lib/mark';
   const ta = document.getElementById('ic-text') as HTMLTextAreaElement;
   const mk = document.getElementById('ic-market') as HTMLSelectElement;
   const oil = document.getElementById('ic-oil') as HTMLInputElement;
@@ -35,9 +35,9 @@ import ToolShell from '../../components/ToolShell.astro';
     const names = a.allergens.map((x) => ALLERGENS[x].names[market] ?? x);
     let h = `<p class="verdict ${a.allergens.length ? 'red' : a.unknowns.length ? 'amber' : 'green'}">${a.allergens.length ? 'Contains: ' + esc(names.join(', ')) : a.unknowns.length ? 'Ask the supplier' : 'No allergens found'}</p>`;
     h += `<p class="hl">${markSpans(t, a.hits.map((x) => x.span), a.unknowns.map((u) => u.span))}</p>`;
-    for (const x of a.hits) h += `<div class="finding"><span class="chip red sev">${esc(ALLERGENS[x.allergen].names[market] ?? x.allergen)}</span><b>“${esc(x.matched_text)}”</b>${x.reason ? `<p>${esc(x.reason)}</p>` : ''}<p class="cite">Rule <code>${esc(x.rule_id)}</code> · <a href="${x.citation.url}" rel="noopener">${esc(x.citation.label)}</a></p></div>`;
-    for (const u of a.unknowns) h += `<div class="finding"><span class="chip amber sev">Vague</span><b>“${esc(u.term)}”</b><p>Does not say what is in it: ask for the sub-ingredients.</p><p class="cite">Rule <code>${esc(u.rule_id)}</code> · <a href="${u.citation.url}" rel="noopener">${esc(u.citation.label)}</a></p></div>`;
-    for (const n of a.notes) h += `<div class="finding"><span class="chip info sev">Note</span><b>“${esc(n.matched_text)}”</b><p>${esc(n.reason)}</p><p class="cite">Rule <code>${esc(n.rule_id)}</code> · <a href="${n.citation.url}" rel="noopener">${esc(n.citation.label)}</a></p></div>`;
+    for (const x of a.hits) h += `<div class="finding"><span class="chip red sev">${esc(ALLERGENS[x.allergen].names[market] ?? x.allergen)}</span><b>“${esc(x.matched_text)}”</b>${x.reason ? `<p>${esc(x.reason)}</p>` : ''}<p class="cite">${cite(x.rule_id, x.citation, market, (MARKETS as any)[market].law)}</p></div>`;
+    for (const u of a.unknowns) h += `<div class="finding"><span class="chip amber sev">Vague</span><b>“${esc(u.term)}”</b><p>Does not say what is in it: ask for the sub-ingredients.</p><p class="cite">${cite(u.rule_id, u.citation)}</p></div>`;
+    for (const n of a.notes) h += `<div class="finding"><span class="chip info sev">Note</span><b>“${esc(n.matched_text)}”</b><p>${esc(n.reason)}</p><p class="cite">${cite(n.rule_id, n.citation)}</p></div>`;
     out.innerHTML = h;
   };
   [ta, mk, oil].forEach((e) => e.addEventListener('input', run));
