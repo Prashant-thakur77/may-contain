@@ -8,6 +8,8 @@ import { contextFrom, validateImport, type ImportOp } from '@shared/importCsv';
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
 import { params } from '../env';
+import { SAMPLE_RECALLS } from './recalls';
+import { SOURCE, WINDOW_DAYS, checkPasted, matchRecalls, recallAllergens, recallNote, recentAllergenRecalls } from '@shared/recallWatch';
 
 export interface MockWorld {
   ready(): boolean;
@@ -105,6 +107,20 @@ function siteData(w: MockWorld): SiteData {
 
 function note(kind: string, detail: string, w: MockWorld) {
   R().audit.push({ at: new Date().toISOString(), kind, by: w.you().displayName, detail });
+}
+
+function recallView(w: MockWorld) {
+  const data = siteData(w);
+  return {
+    source: SOURCE,
+    fetchedAt: new Date().toISOString(),
+    windowDays: WINDOW_DAYS,
+    recallsChecked: SAMPLE_RECALLS.length,
+    allergenRecalls: SAMPLE_RECALLS.filter((r) => recallAllergens(r, data.market).length > 0).length,
+    matches: matchRecalls(SAMPLE_RECALLS, data),
+    recent: recentAllergenRecalls(SAMPLE_RECALLS, data.market),
+    canRequest: canEdit(),
+  };
 }
 
 function statementsView(w: MockWorld) {
@@ -244,6 +260,24 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
       return whatIf(siteData(w), String(p.ingredientId), statement, (p.printedName as string) || undefined) ?? w.fail('not_found', 'That ingredient is not in May Contain.');
     },
     getStatements: () => statementsView(w),
+    getRecallWatch: () => recallView(w),
+    checkRecallNotice: (p) => {
+      const t = String(p.text ?? '').trim();
+      if (t.length < 15) w.fail('empty', 'Paste the recall notice: the product and why it was recalled.');
+      return checkPasted(t, siteData(w));
+    },
+    requestFromRecall: (p) => {
+      if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can ask a supplier to reconfirm.');
+      const pool = String(p.recallNumber) === 'pasted' ? checkPasted(String(p.text ?? ''), siteData(w)).matches : recallView(w).matches;
+      const m = pool.find((x) => x.ingredient.id === String(p.ingredientId) && x.recall.recallNumber === String(p.recallNumber));
+      if (!m) w.fail('not_found', 'That recall does not match this ingredient.');
+      const r = R();
+      r.seq += 1;
+      const key = `SUP-${300 + r.seq}`;
+      r.statements[m!.ingredient.id] = { ...r.statements[m!.ingredient.id], ingredientId: m!.ingredient.id, requestKey: key, requestedAt: new Date().toISOString() };
+      note('recall_watch_request', `${key}: ${recallNote(m!)}`, w);
+      return done({ requestKey: key, url: `${SITE}/browse/${key}` });
+    },
     saveStatementDates: (p) => {
       if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can change statement dates.');
       const id = String(p.ingredientId);

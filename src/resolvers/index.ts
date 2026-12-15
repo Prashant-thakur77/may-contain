@@ -25,6 +25,7 @@ import { allergenMatrix, questionnaire } from '../shared/registers';
 import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry, checkProof } from '../registers/labelCheck';
 import { getAudit } from '../registers/audit';
 import { previewImport, runImport } from '../registers/importer';
+import { getRecallWatch, checkRecallNotice, requestFromRecall } from '../registers/recallWatch';
 import { getStatements, saveStatementDates, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from '../registers/statements';
 
 const resolver = new Resolver();
@@ -311,6 +312,9 @@ define('checkProof', async (p) => checkProof(p));
 define('getAudit', async (p, ctx) => getAudit(ctx.accountId, p.from, p.to));
 define('getStatements', async (_p, ctx) => getStatements(ctx.accountId));
 define('saveStatementDates', async (p, ctx) => saveStatementDates(ctx.accountId, p));
+define('getRecallWatch', async (_p, ctx) => getRecallWatch(ctx.accountId));
+define('checkRecallNotice', async (p) => checkRecallNotice(p.text));
+define('requestFromRecall', async (p, ctx) => requestFromRecall(ctx.accountId, p));
 define('requestReconfirmation', async (p, ctx) => requestReconfirmation(ctx.accountId, String(p.ingredientId ?? '')));
 define('checkReconfirmationReply', async (p, ctx) => checkReconfirmationReply(ctx.accountId, String(p.ingredientId ?? ''), p.text));
 define('markReconfirmed', async (p, ctx) => markReconfirmed(ctx.accountId, String(p.ingredientId ?? ''), p.months));

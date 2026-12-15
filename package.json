@@ -15,7 +15,8 @@
     "predeploy": "npm run build:ui",
     "test:backend": "vitest run",
     "results": "node scripts/collect-results.mjs && node scripts/readme-numbers.mjs",
-    "deploy:release": "npm run build:ui && node scripts/deploy-release.mjs"
+    "deploy:release": "node scripts/recall-snapshot.mjs && npm run build:ui && node scripts/deploy-release.mjs",
+    "recalls": "node scripts/recall-snapshot.mjs"
   },
   "devDependencies": {
     "@forge/cli": "^16.1.0",

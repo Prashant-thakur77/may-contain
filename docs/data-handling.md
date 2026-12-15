@@ -149,7 +149,9 @@ worker run. `permissions.content.styles: ['unsafe-inline']` allows the one `<sty
 The manifest has no `permissions.external` section and no `remotes`. All Jira, Assets and Teamwork Graph
 calls go through `@forge/api` to Atlassian; the model call goes through Forge LLM. The UI loads only its own
 resources; the packet-check Playwright spec (`static/ui/tests/scan.spec.ts`) fails if any request leaves the
-page's origin. The eval scripts that fetch public data (for example `eval/eval5_fetch_openfda.ts`) run on a
+page's origin. The recall watch reads FDA recalls from `src/generated/recalls.json`, which
+`scripts/recall-snapshot.mjs` fetches on a developer's machine before each release; the app never calls
+openFDA. The eval scripts that fetch public data (for example `eval/eval5_fetch_openfda.ts`) run on a
 developer's machine, not in the app.
 
 ## Runs on Atlassian

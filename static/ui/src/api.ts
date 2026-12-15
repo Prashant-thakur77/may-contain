@@ -20,6 +20,7 @@ import type {
   StartView,
   Synonym,
 } from '@shared/types';
+import type { PastedRecallView, RecallWatchView } from '@shared/recallWatch';
 import type {
   AuditView,
   ProofView,
@@ -148,6 +149,11 @@ export const requestReconfirmation = (ingredientId: string) => call<{ requestKey
 export const checkReconfirmationReply = (p: { ingredientId: string; text?: string }) => call<{ requestKey: string; changeId: string; source: string }>('checkReconfirmationReply', p);
 export const markReconfirmed = (p: { ingredientId: string; months?: number }) => call<StatementView>('markReconfirmed', p);
 
+// Recall watch
+export const getRecallWatch = () => call<RecallWatchView>('getRecallWatch');
+export const checkRecallNotice = (text: string) => call<PastedRecallView>('checkRecallNotice', { text });
+export const requestFromRecall = (p: { ingredientId: string; recallNumber: string; text?: string }) => call<{ requestKey: string; url: string }>('requestFromRecall', p);
+
 // Import
 export const previewImport = (kind: ImportKind, csv: string) => call<ImportPreview>('previewImport', { kind, csv });
 export const runImport = (kind: ImportKind, csv: string) => call<ImportResult>('runImport', { kind, csv });
@@ -195,6 +201,9 @@ export const api = {
   requestReconfirmation,
   checkReconfirmationReply,
   markReconfirmed,
+  getRecallWatch,
+  checkRecallNotice,
+  requestFromRecall,
   previewImport,
   runImport,
 };

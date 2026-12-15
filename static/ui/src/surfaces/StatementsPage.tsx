@@ -10,6 +10,7 @@ import { ExportBar } from '../components/ExportBar';
 import { LawFor } from '../components/LawFor';
 import { Info, Warning } from '../components/icons';
 import { stamp } from '../lib/download';
+import { RecallWatch } from './RecallWatch';
 
 type Nav = (path: string) => void;
 
@@ -466,6 +467,7 @@ export function StatementsPage({ nav }: { nav?: Nav }) {
               </tbody>
             </table>
           </div>
+          <RecallWatch onAsked={setAnnounce} />
           <div ref={whatIfRef}>
             <WhatIf rows={v.rows} picked={whatIfId} onPick={setWhatIfId} />
           </div>

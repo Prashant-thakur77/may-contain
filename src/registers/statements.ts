@@ -54,7 +54,7 @@ export async function saveStatementDates(accountId: string, p: { ingredientId?: 
 }
 
 /** Open a request in the Supplier changes project asking the supplier to confirm or send the current statement. */
-export async function requestReconfirmation(accountId: string, ingredientId: string) {
+export async function requestReconfirmation(accountId: string, ingredientId: string, why?: string) {
   await requireCoordinator(accountId, 'ask a supplier to reconfirm');
   const data = await loadSiteData();
   const ing = data.ingredients.find((i) => i.id === ingredientId);
@@ -63,6 +63,7 @@ export async function requestReconfirmation(accountId: string, ingredientId: str
   if (!m?.sup?.requestTypeId) throw new UserError('no_project', 'Reconfirmation requests go in the Supplier changes project. Build the demo (or create the project) first.');
   const st = data.statements.find((s) => s.ingredientId === ing.id);
   const text = reconfirmationText(ing, { statementDate: st?.statementDate ?? null });
+  if (why) text.body.splice(1, 0, why);
   const req = await jira('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: text.summary.slice(0, 250) } });
   const key = String(req.issueKey);
   // Recorded before anything else so the created-issue trigger does not read our own question as a supplier note.

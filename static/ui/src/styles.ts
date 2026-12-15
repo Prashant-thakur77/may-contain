@@ -125,6 +125,7 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 .mc-stack { display: flex; flex-direction: column; gap: ${s.sp100}; }
 .mc-stack--lg { gap: ${s.sp200}; }
 .mc-stack--xl { gap: ${s.sp300}; }
+.mc-stack--sm { gap: ${s.sp050}; }
 .mc-grow { flex: 1 1 auto; min-width: 0; }
 .mc-divider { border: 0; border-top: 1px solid ${s.border}; margin: ${s.sp200} 0; }
 

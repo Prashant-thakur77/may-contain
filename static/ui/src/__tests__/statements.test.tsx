@@ -35,6 +35,28 @@ describe('supplier statements', () => {
     await waitFor(() => expect(screen.getByTestId('statements-live').textContent).toMatch(/being checked like any supplier note/));
   });
 
+  it('shows the recall watch: what it checked, no match for the demo, and the recent recalls', async () => {
+    render(<StatementsPage />);
+    const rw = await screen.findByTestId('recall-watch');
+    await waitFor(() => expect(within(rw).getByTestId('recall-watch-status').textContent).toMatch(/Checked \d+ allergen recalls \(of 10/));
+    expect(within(rw).getByTestId('recall-watch-none')).toBeTruthy();
+    expect(within(rw).getAllByRole('listitem').length).toBeGreaterThan(3);
+    expect(rw.textContent).toContain('not a finding about them');
+  });
+
+  it('checks a pasted recall notice and asks the named supplier to reconfirm', async () => {
+    render(<StatementsPage />);
+    const rw = await screen.findByTestId('recall-watch');
+    await within(rw).findByTestId('recall-watch-status');
+    fireEvent.change(within(rw).getByLabelText('Check a recall notice'), { target: { value: 'Ostrander Seasonings recalls Caesar seasoning, 25 lb bags\nThe product may contain undeclared peanut.' } });
+    fireEvent.click(within(rw).getByTestId('recall-paste-run'));
+    const rows = await within(rw).findAllByTestId('recall-match');
+    expect(rows[0].textContent).toContain('Names your supplier');
+    expect(rows[0].textContent).toContain('Peanut');
+    fireEvent.click(within(rows[0]).getByRole('button', { name: /Ask Ostrander Seasonings to reconfirm/ }));
+    await waitFor(() => expect(screen.getByTestId('statements-live').textContent).toMatch(/SUP-3\d\d asks Ostrander Seasonings to reconfirm/));
+  });
+
   it('refuses a review-by date before the statement date', async () => {
     await expect(api.saveStatementDates({ ingredientId: 'ing-cheddar', statementDate: '2026-12-01', reviewBy: 'soon' })).rejects.toThrow(/YYYY-MM-DD/);
   });

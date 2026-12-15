@@ -139,6 +139,16 @@ registerDevOp('audit', async ({ accountId, from, to }) => {
 });
 
 import { getStatements, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from './registers/statements';
+registerDevOp('recalls', async ({ accountId, text }) => {
+  const { getRecallWatch, checkRecallNotice } = await import('./registers/recallWatch');
+  const v = await getRecallWatch(accountId);
+  const pasted = text ? await checkRecallNotice(text) : null;
+  return {
+    fetchedAt: v.fetchedAt, recallsChecked: v.recallsChecked, allergenRecalls: v.allergenRecalls, matches: v.matches.length, recent: v.recent.slice(0, 3).map((x) => `${x.recall.date} ${x.allergens.map((a) => a.id).join(',')}`),
+    pasted: pasted && { allergens: pasted.allergens.map((a) => a.id), matches: pasted.matches.map((m) => `${m.why} ${m.ingredient.itemCode} ${m.notOnStatement.map((a) => a.id).join(',')}`) },
+  };
+});
+
 registerDevOp('statements', async ({ accountId }) => {
   const v = await getStatements(accountId);
   return { counts: v.counts, rows: v.rows.slice(0, 8).map((r) => ({ item: r.itemCode, status: r.status, daysLeft: r.daysLeft, request: r.request?.key, change: r.request?.changeStatus })) };

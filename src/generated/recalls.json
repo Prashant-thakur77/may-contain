@@ -1,0 +1,1129 @@
+{
+ "source": "openFDA food enforcement reports",
+ "search": "reason_for_recall:undeclared AND report_date:[20260916 TO 20261215]",
+ "fetchedAt": "2026-12-15T07:27:58.651Z",
+ "windowDays": 90,
+ "licence": "US government work, public domain (https://open.fda.gov/license/)",
+ "recalls": [
+  {
+   "recallNumber": "H-0230-2027",
+   "eventId": "100351",
+   "date": "2026-11-13",
+   "firm": "BioQuad LLC",
+   "product": "OsteoDenx dietary supplement capsules; \"Bio-replenishment for healthy bone formation & improved joint mobility. Sold in 30 capsule and 60 capsule blister packs. 30 count UPC: 8 57294 00722 8 60 count UPC: 8 57294 00734 1 30 count UPC (Amazon): 8 57294 00725 9 60 count UPC (Amazon): 8 57294 00724 2",
+   "reason": "Dietary supplement contains undeclared Milk",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0237-2027",
+   "eventId": "100385",
+   "date": "2026-11-13",
+   "firm": "Ethel's Bakery, LLC",
+   "product": "Ethel's Baking Company Pecan Dandy Dessert Bars, 6oz., UPC 850054166005, 6 retail units per case, case labeled as Turtle Dandy",
+   "reason": "Undeclared soy lecithin",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0219-2027",
+   "eventId": "100334",
+   "date": "2026-11-09",
+   "firm": "La Fiesta Food Products, LLC",
+   "product": "Duritos Ruedas (Wheels); NET WT 8 oz (226.8g); UPC: 032327008902",
+   "reason": "Undeclared FD&C Yellow 6",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0240-2027",
+   "eventId": "100345",
+   "date": "2026-11-07",
+   "firm": "Shanghai Sanniu Food Co., Ltd",
+   "product": "Sanniu Evergreen Biscuits; Net Wt. 400g/bag (20 bags/carton) UPC: 3010792044 (carton) UPC: N/A (5kg bulk container)",
+   "reason": "Undeclared allergen ingredients (milk, shellfish)",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0241-2027",
+   "eventId": "100345",
+   "date": "2026-11-07",
+   "firm": "Shanghai Sanniu Food Co., Ltd",
+   "product": "Sanniu Salt and Pepper Soda Biscuits; Net Wt. 120g per bag (3 bags per carton) UPC: 6-926664705713",
+   "reason": "Undeclared allergen ingredients (milk, shellfish)",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0248-2027",
+   "eventId": "100317",
+   "date": "2026-11-06",
+   "firm": "Armanino Foods of Distinction, Inc.",
+   "product": "Roasted Garlic Pesto ---Plastic Lid (primary packaging)--- ARMANINO Brand INGREDIENTS: Roasted Garlic, Canola Oil, Parmesan Cheese (pasteurized part skim cows' milk, cheese culture, salt, enzymes), Garlic, Water, Parsley, Salt, Sugar, Spices, Xanthan Gum, Nisin. Allergen Alert: Contains Milk NET WT. 30 OZ Mfg by Armanino Foods of Distinction, Inc., Hayward, CA 94544 UPC: 041622018073 Basil Pesto w",
+   "reason": "Undeclared tree nuts (pine nuts).",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0222-2027",
+   "eventId": "100313",
+   "date": "2026-11-03",
+   "firm": "Eros Apothecary",
+   "product": "Candy Power for Man, organic honey, 60 pieces. Packaged in factory-sealed cardboard retail box containing 60 pieces. The 60-piece box contains 10 smaller boxes of 6 candies each. Net weight: 300 g. UPC/Barcode: 5285002251390",
+   "reason": "Undeclared tadalafil",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0213-2027",
+   "eventId": "100282",
+   "date": "2026-11-02",
+   "firm": "TCM Product, Inc.",
+   "product": "Healthy Land; Salmon Milt; Prostar; Human Energy; Controls Prostate Enlargement, Help Easy Urinate, Improve Bladder & Urine Health, Improve Stamina, No Fatigue; 120 capsules/ 750mg UPC: 210591508049",
+   "reason": "Undeclared allergen ingredient (Milk)",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0221-2027",
+   "eventId": "100266",
+   "date": "2026-10-30",
+   "firm": "Rocky Mountain Nutrition, LLC",
+   "product": "Pineapple Caffeine / 2606161",
+   "reason": "Undeclared milk allergen",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0220-2027",
+   "eventId": "100266",
+   "date": "2026-10-30",
+   "firm": "Rocky Mountain Nutrition, LLC",
+   "product": "Island Punch Caffeine / 2512293 Island Punch Caffeine / 2607291 and 2607302",
+   "reason": "Undeclared milk allergen",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0201-2027",
+   "eventId": "100225",
+   "date": "2026-10-22",
+   "firm": "J F C International Inc",
+   "product": "NAGAI SOYEAT GREEN branded soy paper wrap; 10- 2.5OZ containers in vacuumed sealed containers. UPC: 0 11152 64246 8",
+   "reason": "Undeclared Yellow#5",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0196-2027",
+   "eventId": "100193",
+   "date": "2026-10-21",
+   "firm": "WinCo Foods LLC",
+   "product": "WinCo Foods Hoagie Rolls, 6 rolls/bag. Product is packaged in clear plastic bag with red banner. Net Wt. 16oz (1LB) 454g. UPC 0 70552 00649 2. Distributed By: WinCo Foods, LLC, Boise, ID 83704.",
+   "reason": "Undeclared Sesame",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0187-2027",
+   "eventId": "100122",
+   "date": "2026-10-13",
+   "firm": "Pan Pepin, Inc.",
+   "product": "ParaBien Al Grano with UPC: 0 21425 01513 4",
+   "reason": "Contains undeclared sesame",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0181-2027",
+   "eventId": "100088",
+   "date": "2026-10-09",
+   "firm": "Oliva on Main",
+   "product": "Riad's Oliva to Go Hummus",
+   "reason": "contains undeclared sesame",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0179-2027",
+   "eventId": "100088",
+   "date": "2026-10-09",
+   "firm": "Oliva on Main",
+   "product": "Riad's Oliva to Go Baba Ghanouj",
+   "reason": "contains undeclared sesame",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0180-2027",
+   "eventId": "100088",
+   "date": "2026-10-09",
+   "firm": "Oliva on Main",
+   "product": "Riad's Oliva to Go Spicy Baba Ghanouj",
+   "reason": "contains undeclared sesame",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0095-2027",
+   "eventId": "100096",
+   "date": "2026-10-07",
+   "firm": "Refresco Beverages US Inc",
+   "product": "Pur Aqua Sparkling Frost Cherry Limeade 17 oz., UPC: 4099100167023",
+   "reason": "May contain undeclared aspartame.",
+   "classification": "Class III",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0021-2027",
+   "eventId": "100043",
+   "date": "2026-10-01",
+   "firm": "Saint Francis Apizza LLC",
+   "product": "Saint Francis Apizza Frozen Pepperoni Pizza, Net Weight: 17 oz. (482g), packaged individually in vacuum-sealed plastic, UPC: 6 66186 27762 1",
+   "reason": "Undeclared soy allergen: soybean oil and soy lecithin",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0022-2027",
+   "eventId": "100043",
+   "date": "2026-10-01",
+   "firm": "Saint Francis Apizza LLC",
+   "product": "Saint Francis Apizza Frozen Cheese Pizza, Net Weight: 17 oz. (482g), packaged individually in vacuum-sealed plastic, UPC: 6 66186 27759 1",
+   "reason": "Undeclared soy allergen: soybean oil and soy lecithin",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0024-2027",
+   "eventId": "100043",
+   "date": "2026-10-01",
+   "firm": "Saint Francis Apizza LLC",
+   "product": "Saint Francis Apizza Frozen Supreme Pizza, Net Weight: 17 oz. (482g), packaged individually in vacuum-sealed plastic, UPC: 6 66186 27760 7",
+   "reason": "Undeclared soy allergen: soybean oil and soy lecithin",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0023-2027",
+   "eventId": "100043",
+   "date": "2026-10-01",
+   "firm": "Saint Francis Apizza LLC",
+   "product": "Saint Francis Apizza Frozen Mushroom & Onion Pizza, Net Weight: 17 oz. (482g), packaged individually in vacuum-sealed plastic, UPC: 6 66186 27764 5",
+   "reason": "Undeclared soy allergen: soybean oil and soy lecithin",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0089-2027",
+   "eventId": "100002",
+   "date": "2026-09-28",
+   "firm": "Holsum De Puerto Rico, Inc.",
+   "product": "Holsum Spinach Flour Tortillas Large, 8 count (20 oz.) UPC: 810023430629",
+   "reason": "Undeclared colors (FD&C Blue No. 1 and FD&C Yellow No. 5)",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0009-2027",
+   "eventId": "99991",
+   "date": "2026-09-25",
+   "firm": "Pepsico Inc",
+   "product": "28 oz. Gatorade Lemon Lime, Gatorade Lemon Lime Zero, Gatorade Orange, and Gatorade Orange Zero.",
+   "reason": "Undeclared Yellow No. 6 and/or Yellow No. 5",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0092-2027",
+   "eventId": "99966",
+   "date": "2026-09-23",
+   "firm": "DEANO'S PASTA",
+   "product": "Deano's Pasta; Pear and Pecorino Triangoli Ravioli, 1lb.; Ingredients: Dough: Semolina (Wheat, Niacin, Thiamine, Mononitrate, Riboflavin, Folic Acid), Water, Fresh Eggs, Salt. Filling: Pears, Ricotta (Whey, Cream, Milk), Pecorino Cheese (Milk, Cultures, Salt, Enzymes), Breadcrumbs (Wheat Flour, Cane Sugar, Yeast, Salt), Brandy, Dark Brown Sugar, Salt, Black Pepper.; CONTAINS: WHEAT, MILK, EGG ingr",
+   "reason": "Undeclared Lobster",
+   "classification": "Class I",
+   "status": "Completed"
+  },
+  {
+   "recallNumber": "H-0169-2027",
+   "eventId": "99958",
+   "date": "2026-09-21",
+   "firm": "Walker Foods, Inc",
+   "product": "Marca El Pato Salsa para Enchiladas; 28 ounce Can: 0 72360 00208 6 Case: 0 72360 20612 5",
+   "reason": "Undeclared salt, garlic, and onions",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0205-2027",
+   "eventId": "99997",
+   "date": "2026-09-16",
+   "firm": "Mana Bakery",
+   "product": "Mana Bakery Peperecha, 8 oz., with UPC: 8-5000973405-1.",
+   "reason": "Contains undeclared color (FD&C Yellow 5)",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0015-2027",
+   "eventId": "99933",
+   "date": "2026-09-15",
+   "firm": "QUESO PALMITA GP LLC",
+   "product": "QUESO PALMITA. Generic Name: Pastel de Queso (Cheese Pie). Intended use: Human consumption. Condition: Frozen. Shelf life or expected life: 90 days. Type of packaging: Vacuum, resealable package. Net weight: 1.2 lbs. UPC: 094922980045.",
+   "reason": "Undeclared milk, cheese declared",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0090-2027",
+   "eventId": "99898",
+   "date": "2026-09-15",
+   "firm": "Saratoga Potato Chips LLC",
+   "product": "J. HIGGS Loaded Bacon & Cheddar Potato Chips, NET WT 7.75 OZ (219.7g) bag, UPC 051933316454. Sold as 13 (7.75oz) bags per case.",
+   "reason": "Undeclared soy.",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-1400-2026",
+   "eventId": "99929",
+   "date": "2026-09-15",
+   "firm": "TOJI CO.",
+   "product": "Cloud Cafe branded Collagen Milk; Strawberry Milk Zero; Caffeine Free; 10pc/box",
+   "reason": "Undeclared allergen ingredient (fish)",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0016-2027",
+   "eventId": "99872",
+   "date": "2026-09-14",
+   "firm": "A&P CREATIONS",
+   "product": "X10 Natural Enhancement Supplement, 0.5 fl oz/sachet (15 mL), 7 sachets/box, UPC: 7708075247094, Manufactured by FutuPro S.A.S., Colombian Industry; Distributed by Natur Fuel, 2725 Armstrong Avenue, Clermont, FL 34714.",
+   "reason": "Product contains undeclared Sildenafil and Tadalafil.",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0017-2027",
+   "eventId": "99872",
+   "date": "2026-09-14",
+   "firm": "A&P CREATIONS",
+   "product": "biQ-FEL, 16.9 fl oz (500 mL), 17 servings per bottle, Manufactured by ALMENAT SAS AV 39 OESTE No 10 OESTE-18 CALI VALLE INDUSTRIA COLOMBIANA; Distributed by: Biofel",
+   "reason": "Product contains undeclared Sildenafil and Tadalafil.",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-1401-2026",
+   "eventId": "99897",
+   "date": "2026-09-14",
+   "firm": "Pacific Health Sciences Llc",
+   "product": "Organiccs Absolutely Pure, Type-1 Hydrolyzed Collagen Peptides, All-Natural Aid for Strengthening Hair, Skin, Nails, Muscles & Joints, 180 Veggie Capsules. UPC: none",
+   "reason": "Undeclared shellfish (crab shell): source of ingredient Glucosamine sulfate",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-1395-2026",
+   "eventId": "99874",
+   "date": "2026-09-08",
+   "firm": "WFM Purchasing, LP",
+   "product": "Fromagerie Coop de Mean Cabricharme and Belgium Cabricharme Shelf life: 30 days, all dates through and including 10/7/2026 Packaging: Plastic wrapped by slice Net Wt.: Various, cut from whole wheel and priced by weight with Whole Foods Market scale label PLUs: 54670, 57953",
+   "reason": "Undeclared Egg Allergen",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0184-2027",
+   "eventId": "99914",
+   "date": "2026-09-08",
+   "firm": "GF Blends Inc",
+   "product": "Gluten Free Truly AIP Rustic Bread Mix, 14 oz",
+   "reason": "Products are recalled due to potential undeclared wheat gluten",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0185-2027",
+   "eventId": "99914",
+   "date": "2026-09-08",
+   "firm": "GF Blends Inc",
+   "product": "Gluten Free EAT G.A.N.G.S.T.E.R Pizza Crust and Flat Bread Mix, 5.8oz (165g) & 3.98 lbs.",
+   "reason": "Products are recalled due to potential undeclared wheat gluten",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0183-2027",
+   "eventId": "99914",
+   "date": "2026-09-08",
+   "firm": "GF Blends Inc",
+   "product": "Gluten Free Truly AIP All Purpose Baking Mix Flour 15.3 oz",
+   "reason": "Products are recalled due to potential undeclared wheat gluten",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0025-2027",
+   "eventId": "99823",
+   "date": "2026-09-04",
+   "firm": "J K Patisserie & Bakery LLC",
+   "product": "Lemon Blueberry Loaf packaged in a cardboard box; Ingredients: King midas flour, Veribest pastry flour, Granulated Sugar, Blueberries frozen IQF, Milk, Canola Oil, Eggs, Lemon Juice, Lemon Zest, Baking Powder, Lemon Extract, Salt; Contains: Wheat, Milk, Eggs",
+   "reason": "Product contains undeclared soybean oil and soy lecithin in the Ingredient Statement. Soy was not declared in the Contains statement.",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0164-2027",
+   "eventId": "100052",
+   "date": "2026-09-03",
+   "firm": "Trader Joe's Company",
+   "product": "Trader Joe's Crispy Rice Milk Chocolate Bar; Imported from Belgium, 3- 1.75 oz bars. Package contains 3 individually wrapped bars packaged together within one outer label. UPC: 00515092",
+   "reason": "Undeclared wheat. Product outer label incorrect; contains wrong allergen ingredients.",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0010-2027",
+   "eventId": "99869",
+   "date": "2026-09-03",
+   "firm": "KRAFT HEINZ FOODS COMPANY",
+   "product": "Heinz Real - Vraie Mayonnaise, 12.5ml single serving packet, 500 packets per case, case code 57000 06672",
+   "reason": "Product contains tarter sauce, resulting in undeclared ingredients including but not limited to mustard and soybean oil",
+   "classification": "Class II",
+   "status": "Completed"
+  },
+  {
+   "recallNumber": "H-1343-2026",
+   "eventId": "99755",
+   "date": "2026-08-25",
+   "firm": "Quality Dairy Farms Inc.",
+   "product": "Mercer's brand 6 ICE CREAM SANDWICHES TO GO; packaged in clear plastic; ice cream sandwiches may be rolled in peanuts which are visible through product packaging Ingredients: Cream, sugar, nonfat milk, whey, cocoa (alkalized), stabilizer (guar gum, carrageenan), chocolate wafer (wheat flour, sugar, high fructose corn syrup, shortening [partially hydrogenated soybean oil], caramel color, soy flour,",
+   "reason": "Undeclared peanuts",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0130-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Jovy Gummy Worms Neon; packaged in 1lb plastic units. UPC 712199083411",
+   "reason": "undeclared allergen ingredient (Red#40, Yellow#5, Yellow#6, Blue#1)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0158-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Milk Chocolate Covered Raisins; packaged in 1lb, 5lb, 20lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Milk, Soy)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0162-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Whole wheat flour; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0141-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Special Red Almond Mole Powder; packaged in 1lb, 5lb, 11lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sesame, Peanuts, Wheat, Soy, Almonds, Walnuts, Yellow#5, Yellow#6, Red#40, Blue#2)",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0120-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Fritura mixed dry fruit; packed in a clear plastic 1lb, 5lb, 25lb unit sizes. no UPC",
+   "reason": "undeclared allergen ingredient (Wheat, Yellow #5, Yellow #6)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0104-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Black Sesame Seeds; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Sesame)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0159-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "10X10 Wheat Snack; packaged in 2lb, 5lb, 33lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0155-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Textured Soy Protein; packaged in 1lb, 5lb, 33lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Soy)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0132-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "All-Purpose Flour; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0123-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Fritura Rueda Papa / Potato Wheel Snack; packed in a clear plastic 1lb, 5lb, 33lb unit sizes. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0119-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Soybeans; packed in a clear plastic 1lb, 5lb, 50lb unit sizes. No UPC",
+   "reason": "undeclared allergen ingredient (Soy)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0136-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Horchata Drink Mix; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Milk)",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0117-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Churro Mix; packed in a clear plastic 1lb, 5lb, 50lb unit sizes. no UPC",
+   "reason": "undeclared allergen ingredient (Egg, Wheat)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0129-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Jovy Gummy Bears Regular; packed in a clear plastic 1lb unit sizes. UPC: UPC 712199085156",
+   "reason": "undeclared allergen ingredient (Red#40, Yellow#5, Yellow#6, Blue#1)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0106-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Almonds in Shell; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Almond)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0160-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "4X6 Wheat Snack; packaged in 1lb, 5lb, 33lb clear plastic units. 4X8 Wheat Snack; packaged in 1lb, 5lb, 33lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0149-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Pears; packaged in 1lb, 5lb, 25lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0154-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Wheat Bran; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0112-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Butter Toffee Peanuts; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Peanuts, Milk)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0150-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Diced Pineapple; packaged in 1lb, 5lb, 44lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0121-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Fritura Lagrimita / Teardrop Wheat Snack; packed in a clear plastic 1lb, 5lb, 44lb unit sizes.",
+   "reason": "undeclared allergen ingredient (Wheat, Yellow #6, Soy)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0134-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Harina de Trigo; Whole Wheat Flour; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0133-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Almond Flour; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Almond)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0116-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Whole Pitted Dried Apricots; packed in a clear plastic 1lb, 5lb, 28lb unit sizes. no UPC",
+   "reason": "undeclared allergen ingredient (Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0146-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Bread Crumbs; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Milk, Wheat, Sesame, Soy)",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0137-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Kiwi Slices; packaged in 1lb, 5lb, 44lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites, Yellow#5, Blue#1)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0111-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Cod; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Fish)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0124-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Fruit Mix; packed in a clear plastic 1lb, 5lb, 25lb unit sizes.",
+   "reason": "undeclared allergen ingredient (Sulfites, Yellow#6)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0139-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Air-Dried Apple Rings; packaged in 1lb, 5lb, 22lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0105-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Hulled Sesame Seeds; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Sesame)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0118-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Peaches; packed in a clear plastic 1lb, 5lb, 22-25lb unit sizes. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0125-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Jovy Gummy Peach Rings; packed in a clear plastic 1lb unit sizes. UPC: 712199083404",
+   "reason": "undeclared allergen ingredient (Red#40, Yellow#5, Yellow#6)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0138-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Mango Slices; packaged in 1lb, 5lb, 44lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites, Yellow#6)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0152-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Shelled White Pine Nuts; packaged in 1lb, 5lb, 25-55lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Pine Nuts)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0151-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Pineapple Rings; packaged in 1lb, 5lb, 44lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0153-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Raw Shelled Pistachios; packaged in 1lb, 5lb, 25-30lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Pistachios)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0144-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Walnut halves; packaged in 1lb, 5lb, 22-25lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Walnuts)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0108-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Roasted Whole Almonds; packed in a clear plastic bag. 1lb, 5lb, 25lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Almond)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0157-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Tropical Trail Mix; packaged in 1lb, 5lb, 25lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Peanuts, Almonds, Sulfites, Yellow#6)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0103-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Natural Sesame Seeds; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "various undeclared allergen ingredients (Sesame)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0113-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Raw In-Shell Peanuts; packed in a clear plastic 1lb, 5lb, 50lb unit sizes. Raw Spanish Peanuts; sold by weight (bulk) Raw shelled Peanuts; packed in a clear plastic 1lb, 5lb, 25lb unit sizes Roasted Peanuts; packed in a clear plastic 1lb, 5lb, 25lb unit sizes packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Peanuts)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0115-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Ground Shrimp; packed in a clear plastic 1lb, 5lb, 25-50lb unit sizes. No UPC",
+   "reason": "undeclared allergen ingredient (shrimp)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0163-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Wheat Germ; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0128-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Jovy Gummy Bears Neon; packed in 1lb plastic units. UPC 712199083558",
+   "reason": "undeclared allergen ingredient (Red#40, Yellow#5, Yellow#6, Blue#1)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0145-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Pecans in Shell; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Pecans)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0109-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Sliced Almonds; packed in a clear plastic bag. 1lb, 5lb, 25lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Almond)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0131-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Jovy Gummy Worms (Regular); packaged in 1lb plastic units. UPC: 712199083398",
+   "reason": "undeclared allergen ingredient (Red#40, Yellow#5, Yellow#6, Blue#1)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0156-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Whole Wheat; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0148-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Papaya Spears; packaged in 1lb, 5lb, 44lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Yellow#6, Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0122-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Fritura Rueda / Wheat Wheel Snack; packed in a clear plastic 2lb, 5lb, 33lb unit sizes. no UPC",
+   "reason": "undeclared allergen ingredient (Wheat, Yellow#5, Yellow #6,)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0147-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Diced Papaya; packaged in 1lb, 5lb, 44lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Yellow#6, Sulfites)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0140-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Roasted & Salted Mixed Nuts; packaged in 1lb, 5lb, 25lb clear plastic units. Roasted & Unsalted Mixed Nuts; packaged in 1lb, 5lb, 25lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Cashew, Almond, Brazil Nut, Hazelnut, Pecan)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0143-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Walnuts in Shell; packaged in 1lb, 5lb, 50lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Walnuts)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0161-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Tube Shaped Wheat Snack; packaged in 1lb, 5lb, 33lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Wheat)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0110-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Hazelnuts in Shell; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Hazelnut)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0126-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Apple Rings; packed in 1lb, 5lb, and 2lb unit sizes. Product code: APLC-R01-22",
+   "reason": "undeclared sulfites",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0114-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Dried Whole Shrimp; packed in a clear plastic 1lb, 5lb, 30lb unit sizes. No UPC",
+   "reason": "undeclared allergen ingredient (shrimp)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0142-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Homestyle Poblano Mole; packaged in 1lb, 5lb, 22lb clear plastic units. No UPC",
+   "reason": "undeclared allergen ingredient (Sesame, Peanuts, Wheat, Soy, Sulfites)",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0127-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Jovy Watermelon Gummy Rings; packed in a clear plastic 1lb unit sizes. UPC 712199083510",
+   "reason": "undeclared allergen ingredient (Red#40)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0107-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Chocolate Covered Almonds; packed in a clear plastic bag. 1lb, 5lb, 50lb unit size. No UPC",
+   "reason": "undeclared allergen ingredient (Almond)",
+   "classification": "Class III",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0135-2027",
+   "eventId": "99727",
+   "date": "2026-08-24",
+   "firm": "El Ruisenor De Mexico, Inc.",
+   "product": "Honey Nut Granola",
+   "reason": "undeclared allergen ingredient (Almond, Cashew)",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-1397-2026",
+   "eventId": "99735",
+   "date": "2026-08-20",
+   "firm": "Admiral Beverage Corporation",
+   "product": "7up Tropical beverage, shelf stable, 12oz can in a 12pk wrap, labeled as 7 up Tropical Beverage containing cans that are labeled as 7Up Tropical Zero Sugar which contain full sugar soda. 12 fl oz, UPC: 0 78000 03798 2, Dr Pepper/Seven Up, Inc., 6425 Hall of Fame Lane, Frisco TX 75034.",
+   "reason": "Product may contain undeclared sugar.",
+   "classification": "Class II",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-0011-2027",
+   "eventId": "99686",
+   "date": "2026-08-17",
+   "firm": "The Better Bakehouse Snack Company",
+   "product": "Donutful Chocolate Dipped Vanilla Cake Donuts - 7.05oz/10ct.Case Configuration 5 count carton, 6 cartons per case. UPC 850041392103. Paperboard carton containing 5 individually wrapped packages of two donuts each. UPC: 850041392103. The Better Bakehouse Snack Co. 3651 Lindell Rd, Suite D700 Las Vegas, NV 89103",
+   "reason": "Undeclared Milk.",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-1334-2026",
+   "eventId": "99682",
+   "date": "2026-08-14",
+   "firm": "Ferrero USA",
+   "product": "Fannie May & XO Marshmallow Pixie S'mores Collection, 4.47oz",
+   "reason": "Undeclared milk and pecans",
+   "classification": "Class II",
+   "status": "Completed"
+  },
+  {
+   "recallNumber": "H-1335-2026",
+   "eventId": "99675",
+   "date": "2026-08-07",
+   "firm": "L-Nutra Inc",
+   "product": "Prolon Everyday Apulian Almond & Cocoa Spread, NET WT: 8.47 OZ. Product packaged in glass jar with white label and gold screw on closure. UPC: 50040360530",
+   "reason": "Undeclared allergen (tree nuts): hazelnut, cashew, and pistachio.",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-1330-2026",
+   "eventId": "99636",
+   "date": "2026-08-07",
+   "firm": "EXOTIQUE FOODS CANADA",
+   "product": "Momchipz Gluten Free Veggie Chips Broccoli Florets & Cauliflower, net wt. 3oz (85g). UPC 6 28634 44216 6. Ingredients: Broccoli, Cauliflower, Tapioca Flour, Coconut Oil, Salt, White Pepper. Proudly Made in Indonesia. Imported for Exotique Foods, Inc. Toronto, ON - Canada.",
+   "reason": "Undeclared Wheat.",
+   "classification": "Class I",
+   "status": "Terminated"
+  },
+  {
+   "recallNumber": "H-1384-2026",
+   "eventId": "99572",
+   "date": "2026-07-24",
+   "firm": "Elegant Foods, LLC",
+   "product": "Elegant Foods Golden Raisins, 5 pound. 537 Atlas Ave, Madison, WI 53714.",
+   "reason": "Undeclared sulfites",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-1383-2026",
+   "eventId": "99572",
+   "date": "2026-07-24",
+   "firm": "Elegant Foods, LLC",
+   "product": "Elegant Foods Coconut Flakes, 5 Pounds. 537 Atlas Ave, Madison, WI 53714.",
+   "reason": "Undeclared sulfites",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0001-2027",
+   "eventId": "99962",
+   "date": "2026-07-10",
+   "firm": "SLT Foods Inc.",
+   "product": "Khazana The Treasure Spice Magic Fennel Candy, 5 lbs., Poly Plastic Bag, 4 per case",
+   "reason": "Undeclared Yellow 5 & 6, Red 3, and Blue 1",
+   "classification": "Class II",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0194-2027",
+   "eventId": "98760",
+   "date": "2026-04-06",
+   "firm": "NALPAC LTD.",
+   "product": "DTF SEXUAL CHOCOLATES, UPC CODE: 757817783069, Supplier Part Number: DTF-BAR-20CT, Manufactured by or for Megladon, LLC. 2 bars per package, 22 packages per box; Serving size: 1/2 bar. Each package is a small mylar package sealed at the top. The front of the package features what appears as a chocolate bar with the letters, \"DTF\" that appear on the package and on the bar. The package is gold and p",
+   "reason": "Product contains undeclared sildenafil and tadalafil.",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0190-2027",
+   "eventId": "98489",
+   "date": "2026-02-25",
+   "firm": "Lockout Industries, LLC",
+   "product": "Boner Bears Chocolate Syrup, Serving size 15g, Dosage: Consume 1 Piece At Least 1 Hour Prior To Activity. Do Not Exceed 1 Piece In Any 48 Hour Period, MANUFACTURED IN: FLORIDA",
+   "reason": "FDA analysis revealed the presence of undeclared sildenafil.",
+   "classification": "Class I",
+   "status": "Ongoing"
+  },
+  {
+   "recallNumber": "H-0211-2027",
+   "eventId": "100180",
+   "date": "2025-01-30",
+   "firm": "Ever Fresh Fruit Company LLC",
+   "product": "Ever Fresh Fruit Co. Salted Caramel Popcorn Base, Item FCPB1861. Product is refrigerated, packaged in 5-gallon plastic pail, NET WT 50 LBS. No UPC. Ingredients: Water, Sugar, Brown Sugar, Natural and Artificial Flavor, Modified Food Starch, Salt, Citric Acid, Potassium Sorbate (preservative), Sodium Benzoate (preservative). Allergens: Milk. 35855 SE Kelso Road, Boring, Oregon 97009",
+   "reason": "undeclared sesame.",
+   "classification": "Class I",
+   "status": "Terminated"
+  }
+ ]
+}
