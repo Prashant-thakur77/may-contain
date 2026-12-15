@@ -98,6 +98,27 @@ if (abl) {
     abl_nobound_swap_other: swapInt(a.no_word_boundaries.swap.other_allergens_range),
   });
 }
+const e7 = j('eval/results/eval7_recall_study.json')?.summary;
+if (e7) {
+  const share = (n) => `${Math.round((n / e7.studied) * 100)}%`;
+  Object.assign(V, {
+    rs_records: int(e7.records),
+    rs_events: int(e7.studied),
+    rs_years: `${e7.first_year} to ${e7.last_year}`,
+    rs_stated: int(e7.cause_stated),
+    rs_stated_pct: `${e7.cause_stated_pct}%`,
+    rs_supplier: String(e7.by_cause.supplier),
+    rs_packaging: String(e7.by_cause.packaging_mixup),
+    rs_label: String(e7.by_cause.label_omission),
+    rs_recipe: String(e7.by_cause.recipe_change),
+    rs_cross: String(e7.by_cause.cross_contact),
+    rs_covered: int(e7.covered_of_stated),
+    rs_milk: int(e7.allergens.milk),
+    rs_milk_share: share(e7.allergens.milk),
+    rs_audit_n: String(e7.audit?.sample ?? 0),
+    rs_audit_agree: String(e7.audit?.agree ?? 0),
+  });
+}
 for (const [f, mod] of [['eval/results/eval3_llm_baseline.json', 'eval3'], ['eval/results/eval4_extraction.json', 'eval4']]) {
   const data = j(f);
   const m = join(root, 'scripts', 'results', `${mod}.mjs`);

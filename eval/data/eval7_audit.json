@@ -1,0 +1,505 @@
+{
+ "method": "100 events were labelled by a person reading only the reason text, without seeing what the rules said: 60 drawn at random from all studied events and 40 drawn at random from the events the rules gave a cause (seed 7), shuffled together. Label omission means the text says the label, ingredient statement, sub-ingredient listing or Contains line left the allergen out; packaging mix-up means the wrong label or package was used; supplier means a supplier or supplied ingredient carried it; a reason that only says the allergen was undeclared has no stated cause.",
+ "rows": [
+  {
+   "event_id": "93971",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "74032",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "87025",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "72159",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "77017",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "76519",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "96135",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "73320",
+   "drawn": "random",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "70428",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "78597",
+   "drawn": "random",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "98761",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "71888",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "63766",
+   "drawn": "rules_gave_cause",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "97156",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "89108",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "68726",
+   "drawn": "random",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "77946",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "85614",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "68051",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "80060",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "65804",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "66320",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "70222",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "98499",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "78690",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "95726",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "76030",
+   "drawn": "rules_gave_cause",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "66053",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "97392",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "85055",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "92295",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "67600",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "95403",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "74517",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "78408",
+   "drawn": "random",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "87615",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "68544",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "86013",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "67832",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "65581",
+   "drawn": "rules_gave_cause",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "67676",
+   "drawn": "random",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "84976",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "93518",
+   "drawn": "random",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "93488",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "69190",
+   "drawn": "random",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "94387",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "67274",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "84965",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "94151",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "72095",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "63409",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "99869",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "66718",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "88816",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "67127",
+   "drawn": "random",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "87247",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "67321",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "96513",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "93906",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "80531",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "62345",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "84024",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "80677",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "90413",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "70353",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "98126",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "80926",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "95030",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "67756",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "87574",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "70573",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "70871",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "67316",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "87728",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "74377",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "96568",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "82406",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "95062",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "92364",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "97829",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "72582",
+   "drawn": "random",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "73976",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "76361",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "90144",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "98046",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "78584",
+   "drawn": "rules_gave_cause",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "74653",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "95388",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "93815",
+   "drawn": "random",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "90829",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "88181",
+   "drawn": "rules_gave_cause",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "86050",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "69305",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "68020",
+   "drawn": "random",
+   "cause": "unstated"
+  },
+  {
+   "event_id": "66262",
+   "drawn": "random",
+   "cause": "label_omission"
+  },
+  {
+   "event_id": "72067",
+   "drawn": "rules_gave_cause",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "91116",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  },
+  {
+   "event_id": "70139",
+   "drawn": "random",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "86418",
+   "drawn": "random",
+   "cause": "supplier"
+  },
+  {
+   "event_id": "78862",
+   "drawn": "rules_gave_cause",
+   "cause": "packaging_mixup"
+  }
+ ]
+}
