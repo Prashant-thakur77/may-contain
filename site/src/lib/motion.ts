@@ -15,10 +15,11 @@ export const motion = {
   ScrollTrigger,
 };
 
-/** The job status in the slug bar. Only the press story sets it. */
-export function setJob(text: string, held: boolean) {
+/** The job line in the bottom bar. state: true or 'held' shows red, 'released' shows green. */
+export function setJob(text: string, state: boolean | 'held' | 'released' = false) {
   const job = document.querySelector<HTMLElement>('[data-job]');
   if (!job) return;
   job.textContent = text;
-  job.classList.toggle('held', held);
+  job.classList.toggle('held', state === true || state === 'held');
+  job.classList.toggle('released', state === 'released');
 }

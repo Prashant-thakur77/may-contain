@@ -32,7 +32,7 @@ const W = TOOL_COUNT_WORD[0].toUpperCase() + TOOL_COUNT_WORD.slice(1);
   .tool-list li { border-bottom: 1px solid var(--ink); }
   .tool-list a { display: grid; grid-template-columns: 56px 96px minmax(0, 1fr) 200px 40px; gap: 24px; align-items: center; padding: 22px 8px; text-decoration: none; transition: background var(--t-feedback); }
   .tool-list a:hover { background: var(--paper-raised); }
-  .tool-list .no { font-size: 15px; color: var(--hold-ink); }
+  .tool-list .no { font-size: 15px; color: var(--ink-quiet); }
   .tool-list .art :global(.halftone) { width: 96px; transition: transform var(--t-ui) var(--e-press); }
   .tool-list a:hover .art :global(.halftone) { transform: rotate(-8deg) scale(1.08); }
   .tool-list .h { display: block; font-family: var(--serif); font-size: clamp(28px, 3vw, 44px); line-height: 1; }

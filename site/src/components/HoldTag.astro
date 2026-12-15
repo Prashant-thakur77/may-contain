@@ -57,7 +57,7 @@
     const help = root.querySelector<HTMLElement>('.help')!;
     const tear = () => {
       if (tag.classList.contains('torn')) return;
-      const done = () => { tag.classList.add('torn'); result.hidden = false; help.hidden = true; result.querySelector<HTMLElement>('[data-reset]')?.focus(); };
+      const done = () => { tag.classList.add('torn'); result.hidden = false; help.hidden = true; setJob('LP-1 · ANSWERED · LABEL UPDATE OPENED', 'released'); result.querySelector<HTMLElement>('[data-reset]')?.focus(); };
       if (m && !m.reduce) {
         const ghost = stub.cloneNode(true) as HTMLElement;
         const r = stub.getBoundingClientRect();
@@ -81,7 +81,7 @@
     });
     stub.addEventListener('pointerup', () => { dragging = false; stub.style.transform = ''; });
     root.querySelector('[data-reset]')?.addEventListener('click', () => {
-      tag.classList.remove('torn'); result.hidden = true; help.hidden = false; stub.focus();
+      tag.classList.remove('torn'); result.hidden = true; help.hidden = false; setJob('LP-1 · HELD · ASK THE LABEL OWNER', 'held'); stub.focus();
       if (m && !m.reduce) m.gsap.from(stub, { y: -30, opacity: 0, duration: 0.4, ease: 'stamp' });
     });
   });

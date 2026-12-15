@@ -29,11 +29,11 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
       <span class="stamp ask" data-ask hidden>Ask supplier</span>
       <span class="idle dots" data-idle>Waiting · Thu 06:00</span>
     </div>
+    <div class="verdict" data-verdict aria-live="polite"></div>
     <p class="ing" data-ing><b>Ingredients:</b> {BASE.replace('{X}', start.x).replace('{V}', start.v)}</p>
     <p class="contains">Contains: wheat, milk, soy.</p>
     <p class="foot" data-foot>Printed label. Pick a supplier note to see what the rules decide.</p>
   </article>
-  <div class="verdict" data-verdict aria-live="polite"></div>
 </div>
 <style>
   .swap { display: grid; gap: 18px; }
@@ -51,9 +51,10 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
   .slot .stamp { position: relative; margin-right: 14px; }
   .slot:has(.stamp:not([hidden])) .idle { display: none; }
   .swap { grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 1100px) { .swap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 20px; align-items: start; } .swap .verdict { grid-column: 1 / -1; } }
+  @media (min-width: 1100px) { .swap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 20px; align-items: start; } }
   .stamp.ask { --c: var(--ask); transform: rotate(-4deg); }
-  .verdict { min-height: 3.2em; font-size: 15px; line-height: 1.45; }
+  .verdict { font-size: 15px; line-height: 1.45; margin: 10px 0 4px; }
+  .verdict:empty { display: none; }
   .verdict a { font-weight: 650; }
   :global(.swap .new-word) { background: var(--mark); font-weight: 800; }
   :global(.swap .gone) { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--ink-quiet); }
@@ -94,22 +95,28 @@ const start = { x: 'roasted soy nuts (soybeans, salt)', v: 'vanilla extract' };
         const changed = [s.x !== start.x ? s.x : null, s.v !== start.v ? s.v : null].filter(Boolean) as string[];
         for (const c of changed) html = html.replace(esc(c), `<span class="new-word">${esc(c)}</span>`);
         ing.innerHTML = `<b>Ingredients:</b> ${html}`;
-        if (!motion.reduce) motion.gsap.fromTo(ing.querySelectorAll('.new-word'), { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'press' });
+        if (!motion.reduce) motion.gsap.fromTo(ing.querySelectorAll('.new-word'), { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'press' });
         const newAllergens = d.added.map((e) => e.allergen).filter((x) => !declared.has(x));
         const newUnknowns = d.unknownAdded;
         if (newAllergens.length) {
           const hit = d.added.find((e) => e.allergen === newAllergens[0])!.hits[0];
           show('hold');
           foot.innerHTML = `<sup>1</sup> Rule <code>${esc(hit.rule_id)}</code> matched “${esc(hit.matched_text)}” · <a href="${hit.citation.url}" rel="noopener">${esc(hit.citation.label)}</a>`;
-          verdict.innerHTML = `<b>Held.</b> ${newAllergens.map(name).join(', ')} is new in this recipe and not on the printed label. The print job waits until its owner answers. <a href="#press">Watch the press stop</a>`;
+          const names = newAllergens.map(name);
+          const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+          const plural = names.length > 1 || /s$/.test(names[0]);
+          verdict.innerHTML = `<b>Held.</b> ${esc(list[0].toUpperCase() + list.slice(1))} ${plural ? 'are' : 'is'} new in this recipe and not on the printed label. The print job waits until its owner answers. <a href="#press">Watch the press stop</a>`;
+          setJob('LP-1 · HELD · ASK THE LABEL OWNER', 'held');
         } else if (newUnknowns.length) {
           show('ask');
           foot.textContent = `“${newUnknowns[0].term}” does not say what is in it (${newUnknowns[0].reason}).`;
           verdict.innerHTML = `<b>Held as a question.</b> A vague ingredient is never passed: May Contain asks the supplier for the sub-ingredients.`;
+          setJob('LP-1 · HELD · ASK THE SUPPLIER', 'held');
         } else {
           show('pass');
           foot.textContent = 'No allergen difference between the old and the new recipe.';
           verdict.innerHTML = `<b>Passed, with a reason.</b> The change adds no allergen, so the job prints as planned and the request says why.`;
+          setJob('LP-1 · PRINTING · THU 06:00', false);
         }
       }),
     );

@@ -11,7 +11,7 @@ import Motif from "../components/Motif.astro";
         <p class="lead">We checked every ingredient. There is no page at this address.</p>
         <div class="btn-row"><a class="btn primary" href="/">Back to the front page <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="/tools">Free tools</a></div>
       </div>
-      <div class="nf-art"><Motif name="tag" tint="var(--plate-m)" /><span class="stamp release">Nothing found</span></div>
+      <div class="nf-art"><Motif name="loupe" tint="var(--plate-c)" accent="transparent" cell={5} /><span class="stamp release">Nothing found</span></div>
     </div>
   </section>
 </Base>
@@ -20,6 +20,6 @@ import Motif from "../components/Motif.astro";
   .nf-copy h1 { font-size: clamp(52px, 8vw, 128px); margin: 12px 0 24px; }
   .nf-copy .lead { margin-bottom: 28px; }
   .nf-art { grid-column: 9 / span 4; position: relative; }
-  .nf-art .stamp { left: 10%; top: 55%; }
+  .nf-art .stamp { position: relative; display: inline-block; margin: 18px 0 0 8%; transform: rotate(-5deg); }
   @media (max-width: 860px) { .nf-copy, .nf-art { grid-column: 1 / -1; } .nf-art { max-width: 260px; margin-top: 32px; } }
 </style>

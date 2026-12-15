@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { INSTALL_HREF } from '../lib/site';
+import { INSTALL } from '../lib/site';
 const ENVELOPES = Array.from({ length: 11 }, (_, i) => i);
 ---
 <Base title="Why" description="A supplier change that reaches many inboxes and no owner. Why May Contain asks one person one question before the label prints." plate="var(--plate-c)" job="WHY · ONE OWNER">
@@ -72,7 +72,7 @@ const ENVELOPES = Array.from({ length: 11 }, (_, i) => i);
   <section class="section next" aria-label="Next">
     <div class="wrap btn-row">
       <a class="btn primary" href="/try-it">Try it on the demo bakery <span class="arrow" aria-hidden="true">→</span></a>
-      <a class="btn" href={INSTALL_HREF}>Install on Jira</a>
+      <a class="btn" href={INSTALL.href}>{INSTALL.label}</a>
     </div>
   </section>
 </Base>

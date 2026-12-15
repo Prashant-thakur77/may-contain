@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { N } from '../lib/numbers';
-import { INSTALL_HREF } from '../lib/site';
+import { INSTALL } from '../lib/site';
 
 const STAGES = [
   { h: 'The note comes in', p: 'A supplier change arrives as a Jira Service Management request: typed, pasted from an email, or a PDF. The app fingerprints the note so a resend is not processed twice.', tag: 'Intake' },
@@ -94,21 +94,21 @@ const STAGES = [
   <section class="section next" aria-label="Next">
     <div class="wrap btn-row">
       <a class="btn primary" href="/in-jira">See every screen in Jira <span class="arrow" aria-hidden="true">→</span></a>
-      <a class="btn" href={INSTALL_HREF}>Install on Jira</a>
+      <a class="btn" href={INSTALL.href}>{INSTALL.label}</a>
     </div>
   </section>
 </Base>
 
 <style>
   .rail { width: 40px; height: 260px; margin-top: 32px; }
-  .rail path { stroke: var(--hold); stroke-width: 4; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; }
+  .rail path { stroke: var(--ink); stroke-width: 4; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; }
   @media (max-width: 860px) { .rail { display: none; } }
   .r-copy { grid-column: 1 / span 6; }
   .r-copy .lead { margin: 20px 0 28px; }
   .r-list { grid-column: 8 / span 5; list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
   .r-list li { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .r-list .w { font-family: var(--serif); font-size: 28px; line-height: 1; }
-  .r-list .a { font: 900 18px/1 var(--sans); font-stretch: 62%; text-transform: uppercase; letter-spacing: .04em; color: var(--hold-ink); }
+  .r-list .a { font: 900 18px/1 var(--sans); font-stretch: 62%; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
   .r-list .no .a { color: var(--release); }
   .r-list .q .a { color: var(--ask); }
   @media (max-width: 860px) { .r-copy, .r-list { grid-column: 1 / -1; } .r-list { margin-top: 32px; } }

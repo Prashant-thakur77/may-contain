@@ -61,6 +61,9 @@ import ToolShell from '../../components/ToolShell.astro';
     out.innerHTML = html;
   };
   form.addEventListener('submit', run);
+  // results follow the fields as they change, so a cleared recipe never leaves an old verdict
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
   root.parentElement!.querySelectorAll<HTMLButtonElement>('[data-ex]').forEach((b) => b.addEventListener('click', () => {
     const e = EX[b.dataset.ex!]; f('recipe').value = e.recipe; f('contains').value = e.contains; f('pal').value = e.pal; f('claims').value = e.claims; run();
   }));

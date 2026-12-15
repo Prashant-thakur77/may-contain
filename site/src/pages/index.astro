@@ -5,7 +5,7 @@ import PressStops from '../components/PressStops.astro';
 import HoldTag from '../components/HoldTag.astro';
 import Motif from '../components/Motif.astro';
 import { N } from '../lib/numbers';
-import { INSTALL_HREF, TOOLS } from '../lib/site';
+import { INSTALL, TOOLS } from '../lib/site';
 
 const FEATURES = [
   { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1428 },
@@ -32,7 +32,7 @@ const FEATURES = [
         <p class="lead">May Contain reads supplier notes in Jira. When a change adds an allergen the printed label does not declare, it holds the print job and asks the label owner one question.</p>
         <div class="btn-row">
           <a class="btn primary" href="/try-it#path">Watch the 2-minute path <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn" href={INSTALL_HREF}>Install on Jira</a>
+          <a class="btn" href={INSTALL.href}>{INSTALL.label}</a>
         </div>
         <p class="small quiet fine">The model only copies out what changed. Whether an allergen is new is decided by a fixed, cited rule table you can read.</p>
       </div>
@@ -72,10 +72,20 @@ const FEATURES = [
       <div class="pt-art" aria-hidden="true">
         <div class="phone">
           <div class="screen">
-            <div class="pk packet">Harvest Crunch</div>
-            <div class="lines"><i></i><i></i><i></i><i></i></div>
-            <div class="cl packet">Contains: wheat, milk, soy. <span class="add">+ peanut</span></div>
-            <span class="scan"></span>
+            <div class="cam-bar"><span>Packet check</span><span class="dots">US</span></div>
+            <div class="finder">
+              <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+              <div class="panel-in">
+                <div class="pk packet">Harvest Crunch</div>
+                <div class="lines"><i></i><i></i><i></i><i></i></div>
+                <div class="cl packet">Contains: wheat, milk, soy. <span class="add">+ peanut</span></div>
+              </div>
+              <span class="scan"></span>
+            </div>
+            <div class="res">
+              <span class="miss packet">Not declared: peanut</span>
+              <span class="why">Matched “roasted peanuts” in today’s recipe · rule peanut.name.peanut</span>
+            </div>
           </div>
         </div>
       </div>
@@ -158,9 +168,10 @@ const FEATURES = [
         <h2 id="cta-title">Install it, build the demo bakery, <em>stop a press in two minutes.</em></h2>
         <p class="lead">One click builds Hartwell Bakehouse in your Jira: twelve products, eight suppliers, their print jobs and a supplier desk ready for notes.</p>
         <div class="btn-row">
-          <a class="btn primary" href={INSTALL_HREF}>Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn" href="/how-it-works">How it works</a>
+          <a class="btn primary" href={INSTALL.href}>{INSTALL.label} <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/try-it">How to try it</a>
         </div>
+        {!INSTALL.released && <p class="small quiet cta-note">The install link opens when the app is released. Until then, every screen is on the In Jira page, captured from the running app.</p>}
       </div>
       <div class="cta-art"><Motif name="stamp" tint="var(--plate-y)" cell={4.5} label="A rubber stamp and its print, reading HELD" /></div>
     </div>
@@ -199,14 +210,23 @@ const FEATURES = [
   .pt-art { grid-column: 1 / span 5; display: grid; place-items: center; }
   .pt-copy { grid-column: 7 / span 6; align-self: center; }
   .phone { width: min(280px, 70vw); aspect-ratio: 9 / 17; border: 3px solid var(--ink); border-radius: 34px; padding: 14px; background: var(--ink); }
-  .screen { position: relative; height: 100%; border-radius: 22px; background: var(--paper-raised); padding: 26px 16px; overflow: hidden; }
-  .screen .pk { font-size: 26px; line-height: 1; border-bottom: 6px solid var(--ink); padding-bottom: 4px; }
+  .screen { position: relative; height: 100%; border-radius: 22px; background: var(--paper-raised); padding: 14px 12px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+  .cam-bar { display: flex; justify-content: space-between; font: 650 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-quiet); padding: 4px 4px 0; }
+  .finder { position: relative; flex: 1; display: grid; place-items: center; background: var(--paper-inset); border-radius: 10px; overflow: hidden; padding: 18px 14px; }
+  .finder .c { position: absolute; width: 18px; height: 18px; border: 3px solid var(--plate-c-ink); }
+  .finder .tl { left: 8px; top: 8px; border-right: 0; border-bottom: 0; } .finder .tr { right: 8px; top: 8px; border-left: 0; border-bottom: 0; }
+  .finder .bl { left: 8px; bottom: 8px; border-right: 0; border-top: 0; } .finder .br { right: 8px; bottom: 8px; border-left: 0; border-top: 0; }
+  .panel-in { width: 100%; background: var(--paper-raised); padding: 12px 10px; transform: rotate(-2.5deg); box-shadow: 4px 5px 0 rgba(0,0,0,.08); }
+  .res { display: grid; gap: 6px; }
+  .res .miss { background: var(--hold); color: #fff; font-size: 17px; padding: 6px 10px; }
+  .res .why { font-size: 11.5px; line-height: 1.35; color: var(--ink-quiet); }
+  .screen .pk { font-size: 22px; line-height: 1; border-bottom: 6px solid var(--ink); padding-bottom: 4px; }
   .screen .lines { display: grid; gap: 7px; margin: 14px 0; } .screen .lines i { height: 7px; background: var(--paper-inset); } .screen .lines i:nth-child(odd) { width: 80%; }
-  .screen .cl { font-size: 19px; line-height: 1.15; border-top: 3px solid var(--ink); padding-top: 6px; }
+  .screen .cl { font-size: 15px; line-height: 1.15; border-top: 3px solid var(--ink); padding-top: 6px; }
   .screen .add { display: inline-block; color: var(--hold-ink); border: 2px solid var(--hold); padding: 0 5px; margin-top: 4px; transform: rotate(-3deg); }
   .screen .scan { position: absolute; left: 0; right: 0; top: 30%; height: 2px; background: var(--plate-c); box-shadow: 0 0 12px var(--plate-c); }
   @media (prefers-reduced-motion: no-preference) { .screen .scan { animation: scan 3.2s var(--e-press) infinite alternate; } }
-  @keyframes scan { from { transform: translateY(-60px); } to { transform: translateY(200px); } }
+  @keyframes scan { from { transform: translateY(-40px); } to { transform: translateY(170px); } }
   @media (max-width: 860px) { .pt-art, .pt-copy { grid-column: 1 / -1; } .pt-copy { margin-top: 32px; } }
 
   .features h2 { max-width: 20ch; margin-bottom: clamp(32px, 4vw, 56px); }
@@ -249,6 +269,7 @@ const FEATURES = [
   .cta-copy { grid-column: 1 / span 7; align-self: center; }
   .cta-copy .lead { margin: 20px 0 28px; }
   .cta-art { grid-column: 9 / span 4; }
+  .cta-note { margin-top: 16px; max-width: 46ch; }
   @media (max-width: 860px) { .cta-copy, .cta-art { grid-column: 1 / -1; } .cta-art { max-width: 280px; margin-top: 32px; } }
 </style>
 

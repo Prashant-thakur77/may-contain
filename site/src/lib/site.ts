@@ -17,7 +17,12 @@ export const pageNo = (href: string) => {
   return i < 0 ? null : i + 1;
 };
 
-export const INSTALL_HREF = '/try-it#install';
+// Before release there is no install link, so the main button shows the app instead of promising an install.
+const INSTALL_URL = import.meta.env.PUBLIC_INSTALL_URL as string | undefined;
+export const INSTALL = INSTALL_URL
+  ? { href: INSTALL_URL, label: 'Install on Jira', short: 'Install', released: true }
+  : { href: '/in-jira', label: 'See it in Jira', short: 'In Jira', released: false };
+export const INSTALL_HREF = INSTALL.href;
 
 // The free tools, in order. Every list of tools on the site reads from here.
 export interface ToolInfo { href: string; h: string; p: string; who: string; motif: string; tint: string }

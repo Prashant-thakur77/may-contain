@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { INSTALL_HREF } from '../lib/site';
+import { INSTALL } from '../lib/site';
 
 interface Shot { src: string; w: number; h: number; alt: string }
 const S = (src: string, w: number, h: number, alt: string): Shot => ({ src: `/screens/${src}.webp`, w, h, alt });
@@ -64,7 +64,7 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
 
   <section class="section next" aria-label="Next">
     <div class="wrap btn-row">
-      <a class="btn primary" href={INSTALL_HREF}>Install on Jira <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn primary" href={INSTALL.released ? INSTALL.href : '/try-it'}>{INSTALL.released ? INSTALL.label : 'How to try it'} <span class="arrow" aria-hidden="true">→</span></a>
       <a class="btn" href="/packet-check">Next: packet check</a>
     </div>
   </section>
