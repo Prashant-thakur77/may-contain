@@ -1,6 +1,36 @@
-# Testing
+# Test plan
 
-Every automated suite, how to run it, what it covers, and a manual script for the judge's two-minute path.
+Every automated suite, every script that runs against a development site, every evaluation, and the
+manual tests for the judge's two-minute path. Each entry gives its **objective**, **how to run** it, the
+**expected result** and the **pass criteria**.
+
+How the pipeline these tests exercise makes its decisions is in [how-it-decides.md](how-it-decides.md);
+the rule tables and their tests are specified in [rules-format.md](rules-format.md).
+
+## Contents
+
+- [Set up](#set-up)
+- [Summary](#summary)
+- [Automated suites](#automated-suites)
+  - [A1. Backend unit tests](#a1-backend-unit-tests)
+  - [A2. Rules package tests](#a2-rules-package-tests)
+  - [A3. Rules golden parity](#a3-rules-golden-parity)
+  - [A4. UI unit tests](#a4-ui-unit-tests)
+  - [A5. UI end to end with axe](#a5-ui-end-to-end-with-axe)
+  - [A6. Packet check end to end](#a6-packet-check-end-to-end)
+  - [A7. Type check](#a7-type-check)
+  - [A8. Published numbers check](#a8-published-numbers-check)
+  - [CI](#ci)
+- [Against the development site](#against-the-development-site)
+  - [D1. Judge path script](#d1-judge-path-script)
+  - [D2. Soak](#d2-soak)
+  - [D3. Eval 4 recording](#d3-eval-4-recording)
+- [Evaluations](#evaluations)
+- [Manual tests](#manual-tests)
+  - [M1. The judge's two-minute path](#m1-the-judges-two-minute-path)
+  - [M2. Other sample notes](#m2-other-sample-notes)
+
+## Set up
 
 Set up once from the repo root:
 
@@ -11,71 +41,96 @@ npm install
 
 ## Summary
 
-| Suite | Command (repo root) | Tests | Last run |
-| --- | --- | --- | --- |
-| Backend (vitest, Node) | `npm run test:backend` | 85 in 13 files | 15 Dec 2026: all pass |
-| Rules package (vitest) | `npm test -w @may-contain/rules` | 1,154 in 7 files | 15 Dec 2026: all pass |
-| UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 73 in 14 files | 15 Dec 2026: all pass |
-| UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 75 | 15 Dec 2026: all pass |
-| Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
-| Rules golden parity | `npm run golden -w @may-contain/rules` | script | Not re-run for this document |
-| Type check | `npm run typecheck` | | |
+| ID | Suite | Command (repo root) | Tests | Last run |
+| --- | --- | --- | --- | --- |
+| A1 | Backend (vitest, Node) | `npm run test:backend` | 107 in 17 files | 15 Dec 2026: all pass |
+| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,172 in 7 files | 15 Dec 2026: all pass |
+| A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | Not re-run for this document |
+| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 75 in 14 files | 15 Dec 2026: all pass |
+| A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 75 | 15 Dec 2026: all pass |
+| A6 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
+| A7 | Type check | `npm run typecheck` | | |
+| A8 | Published numbers | `node scripts/readme-numbers.mjs --check` | script | 15 Dec 2026: match |
+
+The counts for A1, A2 and A4 were taken from vitest's JSON reporter on 15 December 2026; the A5 and A6
+counts are from their last recorded run.
 
 `npm test` runs the three unit suites in order: `vitest run && npm test -w @may-contain/rules && npm test -w
 @may-contain/ui`. Because the steps are joined with `&&`, a backend failure stops the rules and UI suites
 from running; run them on their own as above if that happens.
 
-**Eval 4 replay.** `test/eval4.test.ts` replays the recorded model replies under `eval/cassettes/eval4/` and
-checks they still give the numbers in `eval/results/eval4_extraction.json`. After changing the prompt or the
-pipeline, re-record (`npx vite-node eval/eval4_record.ts`) and re-score (`npx vite-node eval/eval4_extraction.ts`).
+## Automated suites
 
-CI (`.github/workflows/ci.yml`) runs the type check, `npm test`, golden parity, `scripts/readme-numbers.mjs --check`
-(every README number matches the results files) and `forge lint`. There are no ESLint or Prettier configs.
+### A1. Backend unit tests
 
-## Against the development site
+**Objective.** Check the backend's pure logic without Jira, SQL or a model: the quote check, the pipeline
+on the sample notes, idempotency, owner scoring, registers, import and the insert-only rule.
 
-| Script | What it does |
-| --- | --- |
-| `python3 eval/judge_path.py --account <id> [--build]` | The judge's two-minute path through the dev trigger: build, peanut hold, Send to print blocked, "may contain" refused, Label update releases the job, harmless pass, Rovo scoped to the caller. Prints PASS or FAIL per step. 15 Dec 2026 after a fresh install: 8 of 8 |
-| `python3 eval/soak.py --n 500 --account <id>` | 525 notes (25 exact repeats) through the full pipeline in a five-minute burst; writes `eval/results/soak.json` |
-| `npx vite-node eval/eval4_record.ts` then `npx vite-node eval/eval4_extraction.ts` | Records the model's reading of the 120 Eval 4 notes, then scores it offline |
-
-## Backend: `test/*.test.ts`
-
+**How to run.** `npm run test:backend` (or `npx vitest run test/pipeline.test.ts` for one file).
 Config: `vitest.config.ts` (`test/**/*.test.ts`, Node). Forge modules are mocked where imported; nothing
 calls Jira or a model.
+
+**Expected result.** vitest reports 107 tests in 17 files, all passing, and exits 0.
+
+**Pass criteria.** Every test passes. A test that is skipped or deleted to make the run green is a
+failure of this plan.
 
 | File | Tests | What it checks |
 | --- | --- | --- |
 | `audit.test.ts` | 3 | No file under `src/` contains `UPDATE`, `DELETE FROM` or `TRUNCATE` for `answer`, `change_event` or `audit` |
 | `verify.test.ts` | 5 | Quote check: any exact substring passes and its span maps back to the original note (property test with fast-check); quotes not in the note and values outside their quote are rejected; case, spacing and curly quotes are ignored; unquoted fields are dropped from a claim |
-| `pipeline.test.ts` | 12 | The sample notes through the pure pipeline with the pattern reader: peanut holds exactly the two CAL-441 products; the proposed Contains line keeps the printed order; whey → milk, praline → tree nut, Worcestershire → fish; same-item supplier move and "no change" notes hold nothing; injected instructions are ignored; a model reply that obeys the injection loses its unquoted fields; market names; site ids are removed from platform error text |
+| `pipeline.test.ts` | 14 | The sample notes through the pure pipeline with the pattern reader: peanut holds exactly the two CAL-441 products; the proposed Contains line keeps the printed order; whey → milk, praline → tree nut, Worcestershire → fish; same-item supplier move and "no change" notes hold nothing; injected instructions are ignored; a model reply that obeys the injection loses its unquoted fields; a bracketed breakdown in an ingredient name reaches the rules; market names; site ids are removed from platform error text; a change kind from the model is normalised, and an unlisted kind is read as "other" instead of failing the whole reading |
 | `idempotency.test.ts` | 3 | Same key for notes that differ only in case and spacing; the earlier key is reused while its change has open holds; a fresh key once the earlier change is closed and old |
 | `owner.test.ts` | 3 | Owner scoring: approver > editor > commenter; inactive people drop below everyone; ties go to the most recent activity, with the explanation |
 | `pdf.test.ts` | 1 | Reads the text layer of a small generated PDF |
 | `complete.test.ts` | 10 | Breakdowns read from a later sentence ("The lemon paste contains sugar, lemon oil and egg white") are quoted spans and hold for egg; a given breakdown is left alone; a compound food with no breakdown is an open question; walnut replacing pecan holds even though tree nuts are declared; the same nut in another form holds nothing; a change the model marked "other" that names an ingredient is checked; an addition that names no item goes to the one item the rest of the note is about |
 | `film.test.ts` | 3 | Film data: 40 products with unique GTINs; every film label declares what the rules find today; the five film notes hold exactly nine film print jobs and no base demo product |
-| `importCsv.test.ts` | 8 | CSV parsing (quotes, doubled quotes, CRLF and LF); every sample validates against the demo data; a missing column stops at the header; each bad row gets its own error and column; an existing item code is an update with a warning that an import does not hold print jobs; a new label version retires the current one, an older one is refused; the row limit |
+| `importCsv.test.ts` | 13 | CSV parsing (quotes, doubled quotes, CRLF and LF); every sample validates against the demo data; a missing column stops at the header; each bad row gets its own error and column; an existing item code is an update with a warning that an import does not hold print jobs; a new label version retires the current one, an older one is refused; the row limit; every template has a sample whose header lists exactly its columns; print jobs: a job is created for a product with a current label and an existing one is linked, unknown products, keys from other projects, bad keys and repeats are refused, the Label print project and a current label are needed, at most 25 rows because each is a Jira work item |
+| `importDocs.test.ts` | 2 | `docs/import-formats.md` lists every column with the help text the app shows, and ships a template and a sample for each file that match the app |
+| `demoRows.test.ts` | 3 | Removing the demo scopes every master-data delete to rows that were not imported; keeping the projects deletes only demo jobs and the demo requests; every id an import writes carries the import marker |
+| `keys.test.ts` | 5 | Demo project keys: SUP and LP on an empty site; a key held by a project in the trash is taken; the next pair when a project the app did not make has the key; a pair whose projects the app made for the demo is kept; a message when every pair is taken |
 | `proof.test.ts` | 6 | Reading a proof's ingredient list, Contains line and precautionary line from PDF-like text ("contains 2% or less of" stays in the list); the word diff; a matching proof is green; a proof that drops milk is red with the rule finding; a changed ingredient list is amber and names the words; a proof with no ingredient list is red |
 | `registers.test.ts` | 21 | The coordinator's registers on the demo data as built: the label check finds exactly the seeded problems (Ginger Snaps egg only in "may contain", Oat & Raisin soy no longer in the recipe, Cheddar Rounds natural flavor, Cocoa Crunch gluten-free with barley malt, Maple Pecan precautionary line with no reason) and leaves every print-job product green; matched words name their ingredient; a supplier change turns a label red; CSV quoting and formula cells; the PAL register; the allergen matrix, its filters and the questionnaire; the what-if preview changes nothing; the statement register; the audit CSV (one row per answer, pass and decision, all the same width) and its wording; the reconfirmation request text |
+| `recallWatch.test.ts` | 9 | Recall matching: a recall that names the supplier, with the products that use the ingredient; the same kind of ingredient only when the recall's allergen is not on the statement; recalls with no allergen in the rule table and short one-word supplier names are ignored; only the product name is read, not the ingredient list in the description; compound products that only start with the ingredient do not match; every significant word of the ingredient name is needed; an openFDA record becomes the kept fields and a careful request line; openFDA is asked for a 90-day window and nothing about the site; a pasted recall notice from any sender is checked |
+| `recallAction.test.ts` | 3 | The Rovo recall check matches pasted text and creates nothing; a notice that is too short returns the error message; with no text it checks the shipped snapshot |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |
 
-## Rules package: `packages/rules/test/`
+**Eval 4 replay.** `test/eval4.test.ts` replays the recorded model replies under `eval/cassettes/eval4/` and
+checks they still give the numbers in `eval/results/eval4_extraction.json`. After changing the prompt or the
+pipeline, re-record (`npx vite-node eval/eval4_record.ts`) and re-score (`npx vite-node eval/eval4_extraction.ts`).
 
-`npm test -w @may-contain/rules` first regenerates `src/generated/table.ts` from `data/*.yaml` (the
-generator fails on unknown citation keys, duplicate ids or terms, and rows without a citation), then runs:
+### A2. Rules package tests
+
+**Objective.** Check the allergen rule tables and the engine: every name hits, every exception does not,
+the markets, the refined-oil policy, the tree parser, unknowns, Contains lines, the "may contain" refusal,
+and parity with the frozen evaluation.
+
+**How to run.** `npm test -w @may-contain/rules`. It first regenerates `src/generated/table.ts` from
+`data/*.yaml` (the generator fails on unknown citation keys, duplicate ids or terms, and rows without a
+citation), then runs vitest.
+
+**Expected result.** The generator prints one `gen-table:` line with the allergen, row and unknown-row
+counts and the table version; vitest reports 1,172 tests in 7 files, all passing.
+
+**Pass criteria.** The generator exits 0 and every test passes. A generator error is a failure even if
+an older `table.ts` would let the tests pass.
 
 | File | Tests | What it checks |
 | --- | --- | --- |
 | `table.test.ts` | 817 | Table-driven: every derived name in the YAML hits its allergen, every exception does not, EU gluten covers every wheat row, table integrity |
 | `engine.test.ts` | 190 | The named exceptions (cocoa butter, buckwheat, coconut milk, non-wheat flours and others), refined-oil policy on and off, market maps (molluscs EU/UK only), hit evidence and spans, the ingredient tree with nested brackets, unknowns, custom synonyms, diff |
-| `label.test.ts` | 80 | `splitLabel`, `parseContainsLine`, `formatContainsLine`, emphasis, precautionary wording, `checkProposedLabelFix` (refuses "may contain" for a recipe allergen) |
+| `label.test.ts` | 98 | `splitLabel` (36), `parseContainsLine` (31), precautionary wording (13), `checkProposedLabelFix` (8, refuses "may contain" for a recipe allergen), `formatContainsLine` (7), emphasis (3) |
 | `golden.test.ts` | 37 | The TypeScript legacy engine reproduces the frozen Python evaluation (`eval/score.py`, `eval/rules.py`) metric for metric and label for label; `pyRound` matches Python's `round()` |
 | `score.test.ts` | 7 | `scoreLabels` (the Results page's "Re-run on this site"), id mapping, v2 on the dev half |
 | `claims.test.ts` | 17 | `checkLabel` red, amber and green cases (missing, only in "may contain", declared but not in the recipe, vague ingredient, blanket or unexplained precautionary line, "may contain X" on a declared ingredient, X-free with X, gluten-free with barley malt or oats, EU emphasis) and `parseClaims` |
 | `property.test.ts` | 6 | fast-check properties: spans are exact, parsing never throws on bracket and separator noise |
 
-**Golden parity script.** `npm run golden -w @may-contain/rules` builds the package, then runs
+### A3. Rules golden parity
+
+**Objective.** Prove that the published real-label numbers still come from the frozen rules: the
+TypeScript port reproduces `eval/score.py`'s results and `eval/rules.py`'s output on every label.
+
+**How to run.** `npm run golden -w @may-contain/rules` builds the package, then runs
 `scripts/golden.mjs` (recomputes `score.py`'s numbers and compares them key for key with the frozen
 `eval/results_dev.json` and `eval/results_test.json`) and `scripts/golden-parity.mjs` (compares the
 TypeScript output with `eval/preds_py.json` on every label in `eval/labels.json`, for keyword sets and
@@ -83,10 +138,23 @@ derived evidence with and without refined oils). The parity script refreshes `ev
 `python3` when it is installed, otherwise it uses the committed copy. `npm run eval:v2 -w
 @may-contain/rules` writes `eval/results_v2_dev.json` (the current rules on the dev half).
 
-## UI unit: `static/ui`
+**Expected result.** Both scripts finish with no differences and exit 0.
 
-Config: `static/ui/vitest.config.ts` (jsdom, `src/**/*.test.{ts,tsx}`). Surfaces run against the in-memory
-mock backend (`src/mocks/backend.ts`).
+**Pass criteria.** Zero metric differences and zero per-label differences. A difference means
+`src/legacy.ts`, the scoring code or an eval file changed; the YAML tables cannot cause one. The frozen
+hash process is in [rules-format.md](rules-format.md#two-rule-sets-the-yaml-tables-and-the-frozen-evaluation-rules).
+
+### A4. UI unit tests
+
+**Objective.** Check the app's screens and the packet check's pure code against the in-memory mock
+backend, with no Jira.
+
+**How to run.** `npm test -w @may-contain/ui`. Config: `static/ui/vitest.config.ts` (jsdom,
+`src/**/*.test.{ts,tsx}`). Surfaces run against the in-memory mock backend (`src/mocks/backend.ts`).
+
+**Expected result.** 75 tests in 14 files, all passing.
+
+**Pass criteria.** Every test passes.
 
 | File | Tests | What it checks |
 | --- | --- | --- |
@@ -97,17 +165,19 @@ mock backend (`src/mocks/backend.ts`).
 | `src/__tests__/import.test.tsx` | 3 | A file with bad rows lists each problem and cannot be imported; the four samples import in order and the label check then finds the sesame missing from Seeded Oat Bars; a recipe naming an unknown product or item is refused |
 | `src/__tests__/labelCheck.test.tsx` | 2 | One button checks all labels and announces the counts; Ginger Snaps is red with the matched word, ingredient and rule; a vague ingredient offers no Label update; opening and finishing a Label update turns the row green; recording a precautionary-line reason turns its register row green |
 | `src/__tests__/matrix.test.tsx` | 3 | A matrix cell explains itself with the matched words and the rule; a vague raw material shows "?" (needs a breakdown); the per-product questionnaire shows contains and may contain and says not in recipe is not a free-from claim |
-| `src/__tests__/statements.test.tsx` | 4 | The overdue statement is listed first; Request reconfirmation is announced and the row becomes requested, then reconfirmed; a pasted reply goes through the supplier-change pipeline; a bad date is refused; the what-if preview for a peanut supplier names Harvest Crunch Cookies and its new Contains line and says nothing is held |
+| `src/__tests__/statements.test.tsx` | 6 | The overdue statement is listed first; Request reconfirmation is announced and the row becomes requested, then reconfirmed; a pasted reply goes through the supplier-change pipeline; the recall watch shows what it checked, no match for the demo, and the recent recalls; a pasted recall notice is checked and the named supplier is asked to reconfirm; a bad date is refused; the what-if preview for a peanut supplier names Harvest Crunch Cookies and its new Contains line and says nothing is held |
 | `src/__tests__/proof.test.tsx` | 2 | The proof check flags a Contains line missing milk and says it does not check the rest of the artwork; the market's law is shown next to a non-law source for the EU and not for the US |
 | `src/__tests__/results.test.tsx` | 2 | The Results page renders the committed numbers and changes when the data changes (no number is typed into the page) |
 | `src/scan/__tests__/*.test.ts` | 45 | Packet check: OCR text cleaner (7), GTIN/UPC normalisation and EAN-13 check digit and encoder (11), coordinate mapping, steady counter and re-tracking (8), verdicts including match, not declared, may-contain, can't read, no Contains line, label on file and text only (19) |
 
-## UI end to end: Playwright
+### A5. UI end to end with axe
 
-### `npm run test:e2e -w @may-contain/ui` (75 tests)
+**Objective.** Load every screen in a real browser, in light and dark, and check accessibility and the
+judge's path end to end against the mock backend.
 
-Config `static/ui/playwright.config.ts`: starts Vite on `127.0.0.1:${MC_PORT:-5179}` (reuses a server that is
-already running), Chromium, the UI in mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
+**How to run.** `npm run test:e2e -w @may-contain/ui` (75 tests). Config `static/ui/playwright.config.ts`:
+starts Vite on `127.0.0.1:${MC_PORT:-5179}` (reuses a server that is already running), Chromium, the UI in
+mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
 
 - `e2e/surfaces.spec.ts`, 74 tests: 37 screens × light and dark. Each loads the screen with reduced motion,
   checks `data-color-mode`, runs axe (WCAG 2.0/2.1 A and AA, 2.2 AA) and fails on any serious or critical
@@ -119,26 +189,120 @@ already running), Chromium, the UI in mock mode (`?mock=<moduleKey>&seed=<scenar
   This runs against the mock backend, whose wording differs in places from the real backend: the
   refusal text, the proposed line's casing and the pass message (see the manual script below).
 
-### `npm run test:scan -w @may-contain/ui` (4 tests)
+**Expected result.** 75 passed; a screenshot per screen and mode under `test-results/screens/`.
 
-Config `tests/fixtures/scan/playwright.scan.config.ts`; spec `tests/scan.spec.ts`. It starts its own Vite server
+**Pass criteria.** No failed test, which means no serious or critical axe violation and no page error on
+any of the 74 screen runs, and every step of the judge path spec reached.
+
+### A6. Packet check end to end
+
+**Objective.** Drive the real packet-check code in a browser with a stub backend, including a fake
+camera, and prove nothing leaves the page.
+
+**How to run.** `npm run test:scan -w @may-contain/ui` (4 tests). Config
+`tests/fixtures/scan/playwright.scan.config.ts`; spec `tests/scan.spec.ts`. It starts its own Vite server
 and Chromium and drives the packet-check harness (`src/scan/harness/`), which uses the real scan code with a
-stub backend. Tests: upload the sample card with the new recipe (PEANUT not declared, then Report with a
-photo), the same card with the old recipe (Match), paste text for a non-Hartwell barcode (text-only
-check), and a fake camera stream built from the card (barcode, verdict, overlay stays put while
-re-tracking). Every test fails if any request leaves the page's origin. Allow several minutes: OCR runs for
-real.
+stub backend. Allow several minutes: OCR runs for real.
 
-## Evaluations: `eval/`
+**Expected result.** Four passing tests: upload the sample card with the new recipe (PEANUT not declared,
+then Report with a photo), the same card with the old recipe (Match), paste text for a non-Hartwell
+barcode (text-only check), and a fake camera stream built from the card (barcode, verdict, overlay stays
+put while re-tracking).
+
+**Pass criteria.** All four pass. Every test fails if any request leaves the page's origin.
+
+### A7. Type check
+
+**Objective.** Catch type errors in the backend and the UI.
+
+**How to run.** `npm run typecheck` (the backend, `tsc --noEmit -p .`). CI also type-checks the UI with
+`cd static/ui && npx tsc --noEmit -p .`.
+
+**Expected result and pass criteria.** No output and exit 0.
+
+### A8. Published numbers check
+
+**Objective.** Make sure no published evaluation number was typed by hand or left stale.
+
+**How to run.** `node scripts/readme-numbers.mjs --check`. It reads every `n:` marker in `README.md`,
+`docs/submission.md` and `docs/how-it-decides.md` and compares the text inside with the value
+`scripts/numbers.mjs` computes from the committed results. Without `--check` it rewrites the values.
+
+**Expected result.** "README, submission and decision-doc numbers match the results files".
+
+**Pass criteria.** Exit 0. An unknown key or a stale value exits 1.
+
+### CI
+
+CI (`.github/workflows/ci.yml`) runs the type check, `npm test`, golden parity, `scripts/readme-numbers.mjs --check`
+(every README number matches the results files) and `forge lint`. There are no ESLint or Prettier configs.
+
+## Against the development site
+
+These need a deployed development install and go through the development web trigger (`scripts/dev.sh`,
+which reads the URL and key from `.forge/`).
+
+### D1. Judge path script
+
+**Objective.** Run the judge's two-minute path on a real site, through the same backend as the UI.
+
+**How to run.** `python3 eval/judge_path.py --account <id> [--build]`
+
+**Expected result.** The judge's two-minute path through the dev trigger: build, peanut hold, Send to print
+blocked, "may contain" refused, Label update releases the job, harmless pass, Rovo scoped to the caller.
+Prints PASS or FAIL per step. 15 Dec 2026 after a fresh install: 8 of 8.
+
+**Pass criteria.** Every step prints PASS.
+
+### D2. Soak
+
+**Objective.** Show that a burst of notes is processed once each, with no lost events, no errors and no
+duplicate holds, and measure time to the final stage.
+
+**How to run.** `python3 eval/soak.py --n 500 --account <id>` (the full form is `python3 eval/soak.py --n 500
+--seed 1 --workers 4`). Run it on a freshly built demo: an answered hold changes a recipe (the judge path
+answers one), so a later note can rightly pass where the script expects a hold, and the script refuses to
+start if any current hold has an answer.
+
+**Expected result.** 525 notes (25 exact repeats) through the full pipeline in a five-minute burst; writes
+`eval/results/soak.json` with outcomes, time from send to the final stage, errors, lost events, duplicate
+holds and how many notes the pattern reader read.
+
+**Pass criteria.** Zero errors, zero lost, zero duplicate holds, zero notes processed twice and zero
+wrong outcomes in `soak.json`. The timings are measurements, not pass criteria.
+
+### D3. Eval 4 recording
+
+**Objective.** Record the model's reading of the Eval 4 notes so the scorer and `test/eval4.test.ts` can
+run offline.
+
+**How to run.** `npx vite-node eval/eval4_record.ts` then `npx vite-node eval/eval4_extraction.ts`.
+
+**Expected result.** Records the model's reading of the 120 Eval 4 notes as cassettes under
+`eval/cassettes/eval4/`, then scores it offline into `eval/results/eval4_extraction.json` and
+`eval/results/eval4_failures.md`.
+
+**Pass criteria.** The scorer finishes; then `npm run test:backend` still passes (A1, `eval4.test.ts`).
+
+## Evaluations
 
 Frozen results from Evals 1 and 2 sit at the top of `eval/`; results from Eval 3 onward are written to
 `eval/results/`. Scripts that need the deployed app go through the development web trigger
 (`scripts/dev.sh`, which reads the URL and key from `.forge/`).
 
+**Objective.** Measure the app's decisions against outside truth: printed Contains lines on real labels,
+hand-labelled notes, public recall records and packet photos.
+
+**Pass criteria.** An evaluation has no pass mark; its result is what it is and is published through
+`scripts/numbers.mjs` (A8). Two reproducibility checks do pass or fail: the golden parity (A3) and
+`eval/ablation.py`, which stops unless `eval/rules.py` matches `eval/rules.frozen.sha1` and its full
+variant reproduces the committed Eval 1 and 2 results exactly.
+
 | Eval | Scripts | What it does | Output |
 | --- | --- | --- | --- |
 | 1 Real labels | `build_set.py`, `rules.py`, `score.py`, `dump_preds.py` | Builds the labelled set from products whose ingredient text ends with an allergen statement; scores the keyword baseline and the rule table (with and without declaring refined oils) on the dev and test halves: `python3 eval/score.py eval/labels.json test` | `results_dev.json`, `results_test.json`; `rules.frozen.sha1` pins `rules.py`; `preds_py.json` for parity |
 | 2 Supplier-change swaps | `swap.py` | Replaces one top-level ingredient of a test-half label with a compound ingredient from another label that declares one allergen the first lacks; truth is the donor's printed Contains line. `python3 eval/swap.py eval/labels.json <seed>` | `results_swap_seed7.json`, `…seed11.json`, `…seed23.json` |
+| Ablation | `ablation.py` | Switches off one named part of the frozen rules at a time (hidden names, exceptions, the refined-oil exemption, word boundaries) and reruns Evals 1 and 2: `python3 eval/ablation.py` | `results/ablation.json`, `results/ablation.md` |
 | 3 Model-alone baseline | `eval3_llm.py`, `eval3_swaps.py`, `eval3_score.py` | Asks the model alone (dev op `llmAllergens`) which US allergens each list contains, on the test half and on the same swap trials as Eval 2 (`eval3_swaps.py` regenerates them line for line and checks the frozen numbers); resumable cache under `eval/cache/eval3/`; the scorer uses the same truth as `score.py` and `swap.py` | `results/eval3_llm_baseline.json` |
 | 4 Extraction | `eval4_record.ts`, `eval4_extraction.ts`, `eval4_lib.ts`, `eval4_noforge.ts`, `test/eval4.test.ts` | 120 hand-labelled notes in `fixtures/notes/` (60 clear, 30 messy, 30 harmless; 40 dev / 80 test). The recorder saves model replies as cassettes under `eval/cassettes/eval4/` through the dev op `extractText`; the scorer makes no network calls and runs the pattern reader, three runs of the default model, the larger model on notes over 2,000 characters, and the app's own combination (model first, pattern reader on failure) through the quote check and the pure pipeline | `results/eval4_extraction.json`, `results/eval4_failures.md` |
 | 5 Recall replay | `eval5_fetch_openfda.ts`, `eval5_recalls.ts`, `vite.eval.config.ts`, `stubs/forge-llm.ts` | Fetches public food enforcement records whose reason says "undeclared" and names a supplier or vendor (raw JSON saved under `eval/data/openfda/`), writes the smallest supplier note each reason supports, and runs it through the pattern reader, quote check, resolve, apply and rules offline | `results/eval5_recalls.json`, `results/eval5_recalls.md` |
@@ -150,12 +314,20 @@ Commands for the TypeScript evals are in each file's header, for example
 `npx vite-node eval/eval4_extraction.ts` and `npx vite-node -c eval/vite.eval.config.ts eval/eval5_recalls.ts`.
 The Results page in the app shows only the committed JSON (`src/resolvers/results.ts`), never typed numbers.
 
-## Manual test: the judge's two-minute path
+## Manual tests
 
-Run on a fresh install as a Jira admin. "You" below means the account that clicks Build. Project keys
-assume SUP and LP did not exist before; the demo creates seven print jobs, LP-1 to LP-7, in this order:
-Harvest Crunch Cookies, Honey Oat Bars, Sesame Snaps, Sea Salt Crackers, Choco Chunk Cookies, Caesar
-Crisps, Lemon Shortbread.
+### M1. The judge's two-minute path
+
+**Objective.** Confirm, on a real Jira site, that a supplier note holds the right print jobs with one
+named owner, that Jira blocks printing, that a "may contain" fix is refused, that a Label update releases
+the job, that the packet check marks the missing allergen and that a harmless change passes.
+
+**Preconditions.** Run on a fresh install as a Jira admin. "You" below means the account that clicks Build.
+Project keys assume SUP and LP did not exist before; the demo creates seven print jobs, LP-1 to LP-7, in
+this order: Harvest Crunch Cookies, Honey Oat Bars, Sesame Snaps, Sea Salt Crackers, Choco Chunk Cookies,
+Caesar Crisps, Lemon Shortbread.
+
+**How to run.** Follow the steps in order; compare each with the Expect column.
 
 | Step | Do | Expect |
 | --- | --- | --- |
@@ -169,14 +341,26 @@ Crisps, Lemon Shortbread.
 | 6 | Back on Start, click **Send a harmless change** | The result box shows **Passed**. The request gets the comment "Checked by May Contain: No allergen change: cane sugar → cane sugar. No label print job was held." and each print job that uses the sugar gets "May Contain checked supplier note … Nothing is held." Labels on hold lists the reason under "Recent changes that passed" (or under "see why" when nothing is held). The words after the arrow come from the extracted fields and can differ slightly |
 | 7 | (Optional, needs Rovo) Ask the May Contain agent "What's on hold and why?" | The agent lists the held jobs with the quoted evidence and the person who must answer, and says only the owner can release a hold in the panel |
 
+**Pass criteria.** Steps 0 to 6 each show what the Expect column says (step 5 may use the upload instead of
+a phone). In particular: exactly LP-1 and LP-2 are held after step 2; step 3 is blocked when the guard was
+installed; the "may contain" fix in step 4 is refused and the proposed line is accepted; LP-1 ends in
+Ready; step 6 holds nothing. Steps 4b and 7 are optional and do not decide the result.
+
 Known differences from the plan's script, as built: the Start page's pass message reads "Passed. Nothing is
 held." without the reason (the page looks for a stage named "Rules", which only the mock backend emits);
 the demo makes seven print jobs, not six; the validator message is the one written by `syncHoldProperty`
 (above), not the manifest's fallback `errorMessage`.
 
-### Other sample notes
+### M2. Other sample notes
 
-Send each from the Start page (after answering the peanut holds, so earlier questions do not mix in):
+**Objective.** Check each kind of change the demo ships a note for: a hidden name, a compound name, a
+vague addition, an injection attempt, a reassuring note with no change, and a duplicate.
+
+**How to run.** Send each from the Start page (after answering the peanut holds, so earlier questions do
+not mix in). The traced path of several of these through the code is in
+[how-it-decides.md](how-it-decides.md#worked-scenarios).
+
+**Expected result.**
 
 | Note | Expect |
 | --- | --- |
@@ -187,3 +371,6 @@ Send each from the Start page (after answering the peanut holds, so earlier ques
 | Prompt injection attempt | Ignores the instructions; holds the CAL-441 products for Peanut, as the peanut note does |
 | Scary words, no change | Passes; nothing is held |
 | Any note sent twice in a row | The second request gets "Duplicate of SUP-…: May Contain already handled this exact note, so no second hold was opened." |
+
+**Pass criteria.** Each note gives exactly the outcome in its row: the named job held for the named
+allergen and no other job held, or nothing held where the row says so.
