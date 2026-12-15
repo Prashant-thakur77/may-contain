@@ -78,9 +78,9 @@ CONTAINS: WHEAT, MILK, SOY.`;
       <div class="side"><p class="label">Measured, and not yet</p><h2 id="honest-title">What we know and what we don’t.</h2></div>
       <div>
         <div class="stats" style="--n:3">
-          <div><b>{N.photo_n}</b><span>public photos of real ingredient panels in the evaluation, plus {N.packet_images} {N.packet_kind}</span></div>
-          <div><b>{N.photo_unsafe}</b><span>verdicts on those photos that missed an allergen: {N.photo_unsafe_ocr} from the photo reading, {N.photo_unsafe_ref} where the reference text was read wrong</span></div>
-          <div><b>{N.photo_grey}</b><span>photos where it refused to give a verdict because the read was too poor</span></div>
+          <div><b>{N.photo_ho_n}</b><span>held-out public photos of real ingredient panels, chosen after the fixes and run once, plus {N.packet_images} {N.packet_kind}</span></div>
+          <div><b>{N.photo_ho_unsafe}</b><span>verdicts on those photos that missed an allergen: {N.photo_ho_unsafe_ocr} from the photo reading, {N.photo_ho_unsafe_ref} where the reference text was wrong</span></div>
+          <div><b>{N.photo_ho_grey}</b><span>photos where it refused to give a verdict because the read was too poor or only partial</span></div>
         </div>
         <h3 style="margin-top:48px">Where it still struggles</h3>
         <ul class="not-list" style="margin-top:16px">

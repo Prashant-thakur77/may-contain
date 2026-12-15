@@ -1,0 +1,383 @@
+{
+ "about": "Eval 8 dev set as first published (commit 0b04f9b, before the fixes in this file's sibling results): for each photo, whether a verdict was shown, the gate's numbers and the allergens the page listed. Kept so the dev numbers can be re-scored against the current reference. No photo or typed text.",
+ "summary_as_published": {
+  "photos": 45,
+  "verdict_shown": 16,
+  "grey_no_verdict": 29,
+  "shown_exact_match": 10,
+  "shown_with_missed_allergen": 3,
+  "missed_allergens": 14,
+  "shown_with_missed_allergen_excluding_reference_errors": 1,
+  "shown_with_missed_allergen_reference_errors": 2,
+  "shown_with_extra_allergen": 3,
+  "extra_allergens": 4,
+  "reference_allergens_in_shown": 43,
+  "reference_allergens_found_in_shown": 29,
+  "barcode_read": 0,
+  "ms_median": 776
+ },
+ "rows": {
+  "5057967395071": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 81.9,
+   "known_ratio": 0.72,
+   "photo": [
+    "wheat"
+   ]
+  },
+  "5060088700105": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 74.9,
+   "known_ratio": 0.58,
+   "photo": null
+  },
+  "0070177075101": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 87.6,
+   "known_ratio": 0.48,
+   "photo": null
+  },
+  "8006380226001": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 94.7,
+   "known_ratio": 0.93,
+   "photo": [
+    "milk",
+    "soy",
+    "tree_nut"
+   ]
+  },
+  "3178530402995": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 87.3,
+   "known_ratio": 0.61,
+   "photo": [
+    "egg",
+    "milk",
+    "wheat"
+   ]
+  },
+  "0064144043156": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 87.4,
+   "known_ratio": 0.77,
+   "photo": [
+    "milk",
+    "soy",
+    "wheat"
+   ]
+  },
+  "0060383708825": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 71.9,
+   "known_ratio": 0.75,
+   "photo": [
+    "peanut"
+   ]
+  },
+  "3245550078674": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 88.8,
+   "known_ratio": 0.9,
+   "photo": [
+    "milk",
+    "soy"
+   ]
+  },
+  "0068110030768": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 84,
+   "known_ratio": 0.76,
+   "photo": [
+    "sesame",
+    "soy",
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  "4052917958390": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 56.6,
+   "known_ratio": 0.39,
+   "photo": null
+  },
+  "0096619165049": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 83.7,
+   "known_ratio": 0.27,
+   "photo": null
+  },
+  "0879890002995": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 77.6,
+   "known_ratio": 0.72,
+   "photo": [
+    "milk",
+    "sesame",
+    "soy",
+    "tree_nut"
+   ]
+  },
+  "0055712465777": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 89.4,
+   "known_ratio": 0.89,
+   "photo": [
+    "tree_nut",
+    "wheat"
+   ]
+  },
+  "4056489695318": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 73,
+   "known_ratio": 0.08,
+   "photo": null
+  },
+  "0061483000406": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 93.8,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "0060885000489": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 80.4,
+   "known_ratio": 0.76,
+   "photo": [
+    "wheat"
+   ]
+  },
+  "50184385": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 46.4,
+   "known_ratio": 0.33,
+   "photo": null
+  },
+  "5059697736582": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 63.5,
+   "known_ratio": 0.55,
+   "photo": null
+  },
+  "5201054017418": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 38.3,
+   "known_ratio": 0.13,
+   "photo": null
+  },
+  "3451790988677": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 73,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "0037466014630": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 88.9,
+   "known_ratio": 0.41,
+   "photo": null
+  },
+  "8005110060007": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 91.8,
+   "known_ratio": 0.25,
+   "photo": null
+  },
+  "5411188121213": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 91.4,
+   "known_ratio": 0.77,
+   "photo": [
+    "milk",
+    "soy"
+   ]
+  },
+  "8000500310397": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 72.5,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "0859162007606": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 68.3,
+   "known_ratio": 0.21,
+   "photo": null
+  },
+  "0898999010007": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 73.9,
+   "known_ratio": 0.8,
+   "photo": []
+  },
+  "0068100083293": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 63.6,
+   "known_ratio": 0.5,
+   "photo": null
+  },
+  "0853496008124": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 93.4,
+   "known_ratio": 0.74,
+   "photo": []
+  },
+  "5900085011012": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 60.3,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "0722252100900": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 22.3,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "5000184321064": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 81.7,
+   "known_ratio": 1,
+   "photo": null
+  },
+  "0705599011610": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 94.2,
+   "known_ratio": 0.68,
+   "photo": [
+    "milk",
+    "wheat"
+   ]
+  },
+  "5000184321071": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 25.6,
+   "known_ratio": 0.06,
+   "photo": null
+  },
+  "0068100084276": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 22.5,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "0065172939503": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 84.4,
+   "known_ratio": 0.52,
+   "photo": null
+  },
+  "0055991040863": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 34.5,
+   "known_ratio": 0,
+   "photo": null
+  },
+  "0037600110723": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 77.9,
+   "known_ratio": 1,
+   "photo": null
+  },
+  "0096619316212": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 74.4,
+   "known_ratio": 0.47,
+   "photo": null
+  },
+  "0770333222027": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 55.6,
+   "known_ratio": 0.78,
+   "photo": null
+  },
+  "0070303022160": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 94.6,
+   "known_ratio": 0.86,
+   "photo": [
+    "fish"
+   ]
+  },
+  "0066019800109": {
+   "shown": true,
+   "gate_ok": true,
+   "mean_confidence": 76,
+   "known_ratio": 0.67,
+   "photo": [
+    "egg",
+    "fish",
+    "milk",
+    "soy"
+   ]
+  },
+  "8850620888012": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 54.7,
+   "known_ratio": 0.3,
+   "photo": null
+  },
+  "0859480006589": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 81.1,
+   "known_ratio": 0.4,
+   "photo": null
+  },
+  "8004030344938": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 20.2,
+   "known_ratio": 0.05,
+   "photo": null
+  },
+  "0096619977819": {
+   "shown": false,
+   "gate_ok": false,
+   "mean_confidence": 59.4,
+   "known_ratio": 0.43,
+   "photo": null
+  }
+ }
+}

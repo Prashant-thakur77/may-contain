@@ -1,12 +1,16 @@
 // Eval 8: the packet check on real packet photos (Open Food Facts), in headless Chromium.
-//   node eval/eval8_real_photos_fetch.mjs      # once: download the listed photos to eval/cache/off_photos/
-//   node eval/eval8_real_photos.mjs [--only <barcode,...>]
+//   node eval/eval8_real_photos_fetch.mjs [--set heldout]   # once: download the listed photos to eval/cache/off_photos/
+//   node eval/eval8_real_photos.mjs --set dev|heldout [--only <barcode,...>]
+// Two sets: "dev", the first 45 photos, used to find and fix the failures; "heldout", 45 more chosen by
+// the same rule with another seed after the fixes were done, and run once. The headline is the held-out set.
 // Each photo goes through the packet check's own upload path (canvasFromFile -> barcodeFromCanvas ->
 // ocrRegion(whole photo) -> readingFromOcr -> computeVerdict; see eval6_packets/runner/runner.ts). The
 // allergens the page would show (printed list plus CONTAINS line) are compared with the reference: the
 // rules engine on the ingredients text a contributor typed for the same product.
-// Writes eval/results/eval8_real_photos.json and .md. Manual notes on misses come from
-// eval/data/eval8_review.json (written after looking at each photo; they never change the counts).
+// Writes the set's part of eval/results/eval8_real_photos.json and the .md next to it. Manual notes on misses
+// come from eval/data/eval8_review.json (written after looking at each photo; they never change the counts).
+// The committed results hold barcodes, image URLs, allergen sets, verdict states and reason codes only:
+// the text read from each photo and the typed text stay in eval/cache/ (eval8_rows_<set>.json, eval8_text_<set>.md).
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -16,7 +20,11 @@ import { launchChromium } from '../static/ui/scripts/chromium.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
-const LIST = join(here, 'data', 'eval8_photos.json');
+const setArg = process.argv.indexOf('--set');
+const SET = setArg >= 0 ? process.argv[setArg + 1] : 'dev';
+if (!['dev', 'heldout'].includes(SET)) throw new Error('--set must be dev or heldout');
+const LIST = join(here, 'data', SET === 'dev' ? 'eval8_photos.json' : 'eval8_photos_heldout.json');
+const BEFORE = join(here, 'data', 'eval8_dev_before.json');
 const REVIEW = join(here, 'data', 'eval8_review.json');
 const CACHE = join(here, 'cache', 'off_photos');
 const OUT = join(here, 'results', 'eval8_real_photos.json');
@@ -105,78 +113,194 @@ function summarise(rows, reviewOf) {
 }
 
 const names = (xs) => (xs?.length ? xs.join(', ') : 'none');
-const clip = (s, n = 400) => (s.length > n ? s.slice(0, n) + ' …' : s);
+const clip = (s, n = 400) => (s && s.length > n ? s.slice(0, n) + ' …' : s ?? '');
 
-function markdown(r) {
-  const s = r.summary;
+/** A short code for the gate's reason (the reason sentences are the page's own wording). */
+function reasonCode(gate) {
+  if (gate.ok) return null;
+  const r = gate.reason ?? '';
+  if (/blurry/.test(r)) return 'blurry';
+  if (/look like ingredients/.test(r)) return 'unknown_words';
+  if (/part of the panel/i.test(r)) return 'partial_read';
+  if (/More than one ingredient list/.test(r)) return 'multiple_lists';
+  if (/No ingredient list/.test(r)) return 'no_list';
+  return 'other';
+}
+const REASON_LABEL = {
+  blurry: 'The text is blurry (mean word confidence under 70)',
+  unknown_words: 'Under 60% of the words look like ingredients',
+  partial_read: 'Only part of the panel was read (no CONTAINS line, and the list stops mid-way or OCR skipped lines)',
+  multiple_lists: 'More than one ingredient list in English in the picture',
+  no_list: 'No ingredient list found',
+  other: 'Other',
+};
+
+/** The first published dev run (eval8_dev_before.json), re-scored against the reference of this run. */
+function beforeRows(before, rows) {
+  return rows
+    .filter((r) => before.rows[r.code])
+    .map((r) => {
+      const b = before.rows[r.code];
+      const photo = b.shown ? (b.photo ?? []) : [];
+      const missed = b.shown ? r.reference.filter((a) => !photo.includes(a)) : [];
+      const extra = b.shown ? photo.filter((a) => !r.reference.includes(a)) : [];
+      return { code: r.code, shown: b.shown, reference: r.reference, photo, missed, extra, exact: b.shown && !missed.length && !extra.length, barcode: null, ms: 0 };
+    });
+}
+
+/** What is committed for each photo: no text read from the photo and no typed text. */
+function committedRow(r) {
+  return {
+    code: r.code,
+    countries: r.countries,
+    image_url: r.image_url,
+    image: r.image,
+    barcode: r.barcode,
+    ms: r.ms,
+    ocr_pass: r.ocr_pass ?? 1,
+    gate: { ok: r.gate.ok, meanConfidence: r.gate.meanConfidence, knownRatio: r.gate.knownRatio, wordCount: r.gate.wordCount, reason: reasonCode(r.gate) },
+    verdict: { kind: r.verdict.kind, found: r.verdict.found ?? null, declared: r.verdict.declared ?? null, missing: r.verdict.missing ?? null },
+    shown: r.shown,
+    page_title: r.page_title,
+    reference: r.reference,
+    photo: r.photo,
+    missed: r.missed,
+    extra: r.extra,
+    exact: r.exact,
+    cer_vs_typed: r.ocr.cer_vs_typed,
+    miss_reasons: r.miss_reasons.map((m) => ({ allergen: m.allergen, tag: m.tag, review: m.review?.verdict ?? null })),
+    extra_reasons: r.extra_reasons.map((m) => ({ allergen: m.allergen, tag: m.tag, review: m.review?.verdict ?? null })),
+  };
+}
+
+const SET_NAME = { dev: 'Dev set', heldout: 'Held-out set' };
+
+function resultsTable(cols) {
   const L = [];
-  L.push('# Eval 8: packet check on real packet photos', '');
-  L.push(`Photos: ${s.photos} selected ingredient photos of real packets from Open Food Facts, taken by contributors (selection rule in \`eval/data/eval8_photos.json\`, chosen ${r.selected_at}). Run ${r.run_at}. ${r.engine}.`, '');
-  L.push('Reference: the rules engine (US market) on the ingredients text a contributor typed for the same product (list plus Contains statement; "may contain" wording left out). Photo: the allergens the packet check would show for this photo (the printed list plus the CONTAINS line, text-only, because these products are not in the catalog).', '');
-  L.push('## Results', '');
-  L.push('| Measure | Count |', '| --- | --- |');
-  L.push(`| Photos tested | ${s.photos} |`);
-  L.push(`| Verdict shown (passed the confidence gate) | ${s.verdict_shown} |`);
-  L.push(`| No verdict: "Can't read clearly" (grey) | ${s.grey_no_verdict} |`);
-  L.push(`| Verdict shown, allergens exactly as in the typed text | ${s.shown_exact_match} of ${s.verdict_shown} |`);
-  L.push(`| **Unsafe**: verdict shown but an allergen in the typed text is missing | **${s.shown_with_missed_allergen}** of ${s.verdict_shown} (${s.missed_allergens} allergens) |`);
-  L.push(`| Unsafe, leaving out misses where the reference, not the photo reading, is wrong (checked by eye) | ${s.shown_with_missed_allergen_excluding_reference_errors} (${s.shown_with_missed_allergen_reference_errors} left out) |`);
-  L.push(`| Verdict shown with an extra allergen not in the typed text | ${s.shown_with_extra_allergen} (${s.extra_allergens} allergens) |`);
-  L.push(`| Allergens in the typed text found on the photo, across shown verdicts | ${s.reference_allergens_found_in_shown} of ${s.reference_allergens_in_shown} |`);
-  L.push(`| Barcode read from the ingredients photo (rarely in frame) | ${s.barcode_read} |`);
-  L.push(`| Median time per photo (desktop, headless) | ${(s.ms_median / 1000).toFixed(1)} s |`);
-  L.push('');
-  L.push('## Every miss (verdict shown, allergen missing)', '');
-  const misses = r.rows.filter((x) => x.shown && x.missed.length);
+  L.push(`| Measure | ${cols.map((c) => c.title).join(' | ')} |`, `| --- | ${cols.map(() => '---').join(' | ')} |`);
+  const row = (label, f) => L.push(`| ${label} | ${cols.map((c) => (c.s ? f(c.s) : '–')).join(' | ')} |`);
+  row('Photos tested', (s) => s.photos);
+  row('Verdict shown (passed the confidence gate)', (s) => s.verdict_shown);
+  row('No verdict (grey)', (s) => s.grey_no_verdict);
+  row('Verdict shown, allergens exactly as in the typed text', (s) => `${s.shown_exact_match} of ${s.verdict_shown}`);
+  const al = (n) => `${n} allergen${n === 1 ? '' : 's'}`;
+  row('**Unsafe**: verdict shown but an allergen in the typed text is missing', (s) => `**${s.shown_with_missed_allergen}** (${al(s.missed_allergens)})`);
+  row('Unsafe, leaving out misses where the reference, not the photo reading, is wrong (checked by eye)', (s) => `${s.shown_with_missed_allergen_excluding_reference_errors} (${s.shown_with_missed_allergen_reference_errors} left out)`);
+  row('Verdict shown with an extra allergen not in the typed text', (s) => `${s.shown_with_extra_allergen} (${al(s.extra_allergens)})`);
+  row('Allergens in the typed text found on the photo, across shown verdicts', (s) => `${s.reference_allergens_found_in_shown} of ${s.reference_allergens_in_shown}`);
+  row('Barcode read from the ingredients photo', (s) => (s.ms_median ? s.barcode_read : '–'));
+  row('Median time per photo (desktop, headless)', (s) => (s.ms_median ? `${(s.ms_median / 1000).toFixed(1)} s` : '–'));
+  return L;
+}
+
+function setSection(name, set, review) {
+  const L = [];
+  const rows = set.rows;
+  L.push(`## ${SET_NAME[name]}: every miss, extra and grey photo`, '');
+  L.push(`Selection: \`${set.list}\` (chosen ${set.selected_at}). Run ${set.run_at}.`, '');
+  L.push('### Every miss (verdict shown, allergen missing)', '');
+  const misses = rows.filter((x) => x.shown && x.missed.length);
   if (!misses.length) L.push('None.', '');
   for (const x of misses) {
     for (const m of x.miss_reasons) {
-      const rv = m.review;
-      L.push(`- **${x.code}** (page showed "${x.page_title}", allergens: ${names(x.photo)}): missed **${m.allergen}**. Automatic: ${m.tag} (${m.detail}).${rv ? ` Review: ${rv.verdict.replace(/_/g, ' ')}. ${rv.note}` : ''}`);
+      const rv = review.misses?.[`${x.code}:${m.allergen}`];
+      L.push(`- **${x.code}** (page showed "${x.page_title}", allergens: ${names(x.photo)}): missed **${m.allergen}**. Automatic: ${m.tag}.${rv ? ` Review: ${rv.verdict.replace(/_/g, ' ')}. ${rv.note}` : ''}`);
     }
   }
-  L.push('', '## Extra allergens (verdict shown, allergen not in the typed text)', '');
-  const extras = r.rows.filter((x) => x.shown && x.extra.length);
+  L.push('', '### Extra allergens (verdict shown, allergen not in the typed text)', '');
+  const extras = rows.filter((x) => x.shown && x.extra.length);
   if (!extras.length) L.push('None.', '');
-  for (const x of extras) for (const m of x.extra_reasons) L.push(`- **${x.code}**: extra **${m.allergen}**. ${m.tag} (${m.detail}).${m.review ? ` Review: ${m.review.verdict.replace(/_/g, ' ')}. ${m.review.note}` : ''}`);
-  L.push('', '## Grey (no verdict)', '');
-  const grey = r.rows.filter((x) => !x.shown);
+  for (const x of extras) {
+    for (const m of x.extra_reasons) {
+      const rv = review.extras?.[`${x.code}:${m.allergen}`];
+      L.push(`- **${x.code}**: extra **${m.allergen}**. Automatic: ${m.tag}.${rv ? ` Review: ${rv.verdict.replace(/_/g, ' ')}. ${rv.note}` : ''}`);
+    }
+  }
+  L.push('', '### Grey (no verdict)', '', "By the gate's reason:", '');
+  const grey = rows.filter((x) => !x.shown);
   const byReason = {};
-  for (const x of grey) (byReason[x.gate.reason?.replace(/\d+/g, 'N') ?? 'other'] ??= []).push(x.code);
-  L.push('By the gate\'s reason:', '');
-  for (const [k, ids] of Object.entries(byReason)) L.push(`- ${k}: ${ids.length} (${ids.join(', ')})`);
-  if (r.grey_review) {
-    L.push('', 'By what is in the photo (sorted by eye, eval/data/eval8_review.json):', '');
-    for (const [k, label] of Object.entries(r.grey_review.categories)) {
-      const ids = grey.filter((x) => r.grey_review.by_code[x.code]?.category === k);
+  for (const x of grey) (byReason[x.gate.reason ?? 'other'] ??= []).push(x.code);
+  for (const [k, ids] of Object.entries(byReason)) L.push(`- ${REASON_LABEL[k] ?? k}: ${ids.length} (${ids.join(', ')})`);
+  const notes = review.grey ?? {};
+  if (grey.some((x) => notes[x.code])) {
+    L.push('', `By what is in the photo (sorted by eye, eval/data/eval8_review.json):`, '');
+    for (const [k, label] of Object.entries(review.grey_categories ?? {})) {
+      const ids = grey.filter((x) => notes[x.code]?.category === k);
       if (!ids.length) continue;
       L.push(`- ${label}: ${ids.length}`);
-      for (const x of ids) L.push(`  - ${x.code}: ${r.grey_review.by_code[x.code].note}`);
+      for (const x of ids) L.push(`  - ${x.code}: ${notes[x.code].note}`);
     }
+    const unsorted = grey.filter((x) => !notes[x.code]);
+    if (unsorted.length) L.push(`- Not sorted by eye: ${unsorted.length} (${unsorted.map((x) => x.code).join(', ')})`);
   }
-  L.push('', '## Every photo', '');
-  L.push('| Barcode | Image px | Gate (conf / known) | Page title | Typed text allergens | Photo allergens | Missed | Extra | CER vs typed |');
-  L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
-  for (const x of r.rows) {
-    L.push(`| ${x.code} | ${x.image.width}x${x.image.height} | ${x.gate.ok ? 'pass' : 'refused'} (${x.gate.meanConfidence} / ${x.gate.knownRatio}) | ${x.shown ? x.page_title : 'grey: ' + x.page_title} | ${names(x.reference)} | ${x.shown ? names(x.photo) : '–'} | ${x.shown ? names(x.missed) : '–'} | ${x.shown ? names(x.extra) : '–'} | ${x.ocr.cer_vs_typed ?? '–'} |`);
+  L.push('', '### Every photo', '');
+  L.push('| Barcode | Image px | OCR pass | Gate (conf / known) | Page title | Typed text allergens | Photo allergens | Missed | Extra | CER vs typed |');
+  L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  for (const x of rows) {
+    L.push(`| ${x.code} | ${x.image.width}x${x.image.height} | ${x.ocr_pass} | ${x.gate.ok ? 'pass' : `refused: ${x.gate.reason}`} (${x.gate.meanConfidence} / ${x.gate.knownRatio}) | ${x.shown ? x.page_title : 'grey'} | ${names(x.reference)} | ${x.shown ? names(x.photo) : '–'} | ${x.shown ? names(x.missed) : '–'} | ${x.shown ? names(x.extra) : '–'} | ${x.cer_vs_typed ?? '–'} |`);
   }
-  L.push('', '## OCR text next to the typed text, for every miss', '');
-  for (const x of misses) {
-    L.push(`### ${x.code}`, '', `Typed: ${clip(x.typed, 600)}`, '', `Read from the photo (panel): ${clip(x.ocr.panel, 600)}`, '');
-  }
+  L.push('');
+  return L;
+}
+
+function markdown(r, review) {
+  const L = [];
+  const ho = r.sets.heldout;
+  const dev = r.sets.dev;
+  L.push('# Eval 8: packet check on real packet photos', '');
+  L.push(`Public photos of real ingredient panels from Open Food Facts, taken by contributors, each compared with the ingredient text typed for the same product. ${r.engine}.`, '');
+  L.push('Reference: the rules engine (US market) on the typed text (list plus Contains statement; "may contain" wording left out). Photo: the allergens the packet check would show for the photo (the printed list plus the CONTAINS line, text-only, because these products are not in the catalog).', '');
+  L.push(`Two sets. **Dev**: the first 45 photos. Every failure on them was looked at, and the fixes listed below were made on them, so their "after" numbers are tuned and flatter the app. **Held-out**: ${ho ? ho.summary.photos : 'about 45'} other photos chosen afterwards by the same rule with a different seed (no dev barcode; pool pages 1-12 so the fish stratum could be filled), run once with the finished pipeline. The held-out numbers are the ones to quote.`, '');
+  L.push('## Results', '');
+  L.push(
+    ...resultsTable([
+      { title: 'Held-out (headline)', s: ho?.summary },
+      { title: 'Dev, before (as first published)', s: dev?.before?.summary_as_published },
+      { title: 'Dev, before (re-scored with the fixed reference)', s: dev?.before?.summary_rescored },
+      { title: 'Dev, after', s: dev?.summary },
+    ]),
+  );
+  L.push('', '"Before, re-scored" keeps the photo results of the first run but scores them against the current reference: the rules fix below changed the reference allergens of 2 dev products, whose typed text has a "may contain" sentence the old rules read as ingredients.', '');
+  L.push('## Changes made on the dev set', '');
+  for (const c of r.changes) L.push(`- ${c}`);
+  L.push('');
+  for (const name of ['heldout', 'dev']) if (r.sets[name]) L.push(...setSection(name, r.sets[name], review));
   L.push('## Method and limits', '');
   for (const m of r.method) L.push(`- ${m}`);
   L.push('');
   return L.join('\n');
 }
 
+/** Cache-only companion with the text (never committed): OCR panel next to the typed text, per photo. */
+function textMarkdown(rows) {
+  const L = [`# Eval 8 ${SET}: text read from each photo (local cache, not committed)`, ''];
+  for (const x of rows) {
+    L.push(`## ${x.code} (${x.shown ? 'shown' : 'grey'}; gate ${x.gate.meanConfidence} / ${x.gate.knownRatio}${x.gate.reason ? `; ${x.gate.reason}` : ''})`, '');
+    L.push(`Typed: ${clip(x.typed, 900)}`, '', `Cleaned OCR: ${clip(x.ocr.cleaned, 1500)}`, '', `Panel: ${clip(x.ocr.panel, 900)}`, '');
+    L.push(`Ingredients: ${x.ocr.ingredients}`, '', `Contains: ${x.ocr.contains_line ?? '-'} | Precautionary: ${x.ocr.precautionary ?? '-'}`, '');
+  }
+  return L.join('\n');
+}
+
+const CHANGES = [
+  'Rules (every paste and label check, not only photos): a precautionary sentence followed by an advisory sentence ("Caution: ...", "Store in ...", "Made in Canada") is split off, and so is one introduced by a reason clause ("Due to processing on shared equipment, may contain ..."). An advisory sentence that names an allergen is never skipped.',
+  'Gate: no verdict when no CONTAINS line was read and the read looks partial: the text stops mid-list (on a comma, an open bracket, a colon or a joining word), or two lines of the list are more than 2.5 line heights apart (OCR skipped the lines between).',
+  'Gate: no verdict when a second ingredient list in English follows the first (a variety pack); a second list in another language is cut off instead.',
+  'Cleaning: a stray full stop next to a comma or colon is dropped ("WATER,." and "SOY.:"), a split "I NGREDIENTS" heading is joined, "AY CONTAIN" becomes "MAY CONTAIN", words joined in the facility sentence are split ("INA FACILITY", "ALSOUSES"), "OH" after an oil name becomes "OIL", and two known words run together are split ("COCOAPOWDER").',
+  'Panel cut: without a CONTAINS line, a full stop followed by more list words is read as a comma; a full stop inside brackets that close soon after ("S. THERMOPHILUS") does not end the list; "may contain" after a closing bracket with no full stop starts a new sentence; "Made in <country>" is no longer kept as a precautionary sentence.',
+  'Gate vocabulary: 968 words found in at least 3 of the 2,645 US ingredient lists in eval/labels.json, plus about 360 British spellings, herbs, spices, teas, produce, grains and additives.',
+  'OCR: when the first read fails the gate, a second read of a contrast-stretched grey copy at 1.5 times the size; it is used only if it passes the same gate.',
+];
+
 async function main() {
   const list = JSON.parse(await readFile(LIST, 'utf8'));
   const review = existsSync(REVIEW) ? JSON.parse(await readFile(REVIEW, 'utf8')) : { misses: {}, extras: {} };
   const reviewOf = (code, a) => review.misses?.[`${code}:${a}`] ?? null;
   const items = list.photos.filter((p) => !only || only.has(p.code));
+  // --rescore: rebuild the results from the cached rows of the last run (after adding review notes), no OCR
+  if (process.argv.includes('--rescore')) return write(list, review, reviewOf, JSON.parse(await readFile(join(here, 'cache', `eval8_rows_${SET}.json`), 'utf8')), null);
   const missing = items.filter((p) => !existsSync(join(CACHE, `${p.code}.jpg`)) || !existsSync(join(CACHE, `${p.code}.json`)));
-  if (missing.length) throw new Error(`${missing.length} photos not downloaded: run node eval/eval8_real_photos_fetch.mjs`);
+  if (missing.length) throw new Error(`${missing.length} photos not downloaded: run node eval/eval8_real_photos_fetch.mjs${SET === 'dev' ? '' : ' --set heldout'}`);
 
   const server = await createServer({
     root: runnerDir,
@@ -184,7 +308,9 @@ async function main() {
     publicDir: join(repo, 'static', 'ui', 'public'),
     resolve: { alias: { '@shared': join(repo, 'src', 'shared') } },
     server: { host: '127.0.0.1', port: 6100 + Math.floor(Math.random() * 300), strictPort: false, fs: { allow: [repo] }, hmr: false, watch: null },
-    optimizeDeps: { include: ['tesseract.js', 'zxing-wasm/reader', '@may-contain/rules'] },
+    // force: the rules package is a workspace link whose dist changes without a lockfile change, so a cached
+    // pre-bundle would run old rules
+    optimizeDeps: { include: ['tesseract.js', 'zxing-wasm/reader', '@may-contain/rules'], force: true },
     logLevel: 'error',
   });
   await server.listen();
@@ -209,40 +335,63 @@ async function main() {
       out.miss_reasons = row.missed.map((a) => ({ allergen: a, ...missReason(out, a), review: reviewOf(p.code, a) }));
       out.extra_reasons = row.extra.map((a) => ({ allergen: a, ...extraReason(out, a), review: review.extras?.[`${p.code}:${a}`] ?? null }));
       rows.push(out);
-      console.log(`${String(n).padStart(3)}/${items.length} ${p.code.padEnd(14)} ${row.shown ? 'shown' : 'GREY '} ref ${names(row.reference).padEnd(30)} photo ${row.shown ? names(row.photo) : '-'}${row.missed.length ? '  MISSED ' + row.missed.join(',') : ''}${row.extra.length ? '  extra ' + row.extra.join(',') : ''}`);
+      console.log(`${String(n).padStart(3)}/${items.length} ${p.code.padEnd(14)} ${row.shown ? 'shown' : 'GREY '} p${row.ocr_pass ?? 1} ref ${names(row.reference).padEnd(30)} photo ${row.shown ? names(row.photo) : '- ' + (row.gate.reason ?? '')}${row.missed.length ? '  MISSED ' + row.missed.join(',') : ''}${row.extra.length ? '  extra ' + row.extra.join(',') : ''}`);
     }
   } finally {
     await browser.close();
     await server.close();
   }
+  // the full rows, with the text read from each photo and the typed text, stay in the gitignored cache
+  await writeFile(join(here, 'cache', `eval8_rows_${SET}${only ? '_only' : ''}.json`), JSON.stringify(rows, null, 1) + '\n');
+  await writeFile(join(here, 'cache', `eval8_text_${SET}${only ? '_only' : ''}.md`), textMarkdown(rows));
   if (only) return;
-  const committed = rows.map((r) => (r.shown && (r.missed.length || r.extra.length) ? r : { ...r, typed: undefined, reference_split: undefined }));
+  await write(list, review, reviewOf, rows, ocrMode);
+}
+
+async function write(list, review, reviewOf, rows, ocrMode) {
+  for (const r of rows) {
+    for (const m of r.miss_reasons) m.review = reviewOf(r.code, m.allergen);
+    for (const m of r.extra_reasons) m.review = review.extras?.[`${r.code}:${m.allergen}`] ?? null;
+  }
+  const committed = rows.map(committedRow);
+  const prev = existsSync(OUT) ? JSON.parse(await readFile(OUT, 'utf8')) : {};
+  const runAt = ocrMode ? new Date().toISOString() : (prev.sets?.[SET]?.run_at ?? null);
+  const section = { list: relative(repo, LIST), selected_at: list.selected_at, run_at: runAt, summary: summarise(rows, reviewOf), rows: committed };
+  if (SET === 'dev' && existsSync(BEFORE)) {
+    const before = JSON.parse(await readFile(BEFORE, 'utf8'));
+    const rescored = summarise(beforeRows(before, rows), reviewOf);
+    delete rescored.barcode_read;
+    delete rescored.ms_median;
+    section.before = { source: relative(repo, BEFORE), summary_as_published: before.summary_as_published, summary_rescored: rescored };
+  }
+  const sets = { ...(prev.sets ?? {}), [SET]: section };
   const result = {
     eval: 'Eval 8: packet check on real packet photos',
     kind: 'real',
-    selected_at: list.selected_at,
-    run_at: new Date().toISOString(),
-    engine: `headless Chromium (Playwright), tesseract.js ${ocrMode ?? 'unknown'} mode with the app's settings, barcode as in the app`,
+    headline: sets.heldout ? 'heldout' : 'dev',
+    engine: `headless Chromium (Playwright), tesseract.js ${ocrMode ?? prev.engine?.match(/tesseract\.js (\S+) mode/)?.[1] ?? 'unknown'} mode with the app's settings, barcode as in the app`,
+    licence: 'Photos and typed texts are from Open Food Facts (photos CC BY-SA, database ODbL). Neither is stored here: this file holds barcodes, image URLs, allergen sets, verdict states and reason codes only.',
+    changes: CHANGES,
     method: [
-      'Photos: the full-size selected English ingredients image of each product on Open Food Facts (the crop a contributor chose from their own photo). Not stored in this repository; eval/eval8_real_photos_fetch.mjs downloads them from the URLs in eval/data/eval8_photos.json.',
-      'Photo path: the packet check upload path on the whole image (canvasFromFile, barcodeFromCanvas, ocrRegion, readingFromOcr with the confidence gate and panel cut, computeVerdict without a catalog match).',
-      'Verdict shown: the confidence gate passed, so the page lists the allergens it read. Grey: the gate refused ("Can\'t read clearly"), no allergen verdict.',
+      'Photos: the full-size selected English ingredients image of each product on Open Food Facts (the crop a contributor chose from their own photo). Not stored in this repository; eval/eval8_real_photos_fetch.mjs downloads them from the URLs in the selection files.',
+      'Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once.',
+      'Photo path: the packet check upload path on the whole image (canvasFromFile, barcodeFromCanvas, readPhoto: OCR, and a second OCR read of an enhanced copy when the first fails the gate, readingFromOcr with the confidence gate and panel cut, computeVerdict without a catalog match).',
+      'Verdict shown: the confidence gate passed, so the page lists the allergens it read. Grey: the gate refused, no allergen verdict.',
       'Photo allergens: the allergens the rules found in the printed list read from the photo, plus those on the CONTAINS line read from it.',
       'Reference allergens: the rules engine on the typed text after the same cleaning (list plus Contains statement; not "may contain" wording), US market.',
       'Unsafe: a verdict was shown and an allergen in the reference is not among the photo allergens. Extra: the reverse.',
-      'The typed text is written by volunteers and can be out of date or wrong, and the rules engine can misread it (the reference is the engine\'s reading, not a hand count). Each miss and extra was checked against the photo by eye (eval/data/eval8_review.json). Misses blamed on the reference are still counted as unsafe; a second count leaves them out.',
+      "The typed text is written by volunteers and can be out of date or wrong, and the rules engine can misread it (the reference is the engine's reading, not a hand count). Each miss and extra was checked against the photo by eye (eval/data/eval8_review.json). Misses blamed on the reference are still counted as unsafe; a second count leaves them out.",
       'Selected crops vary from a whole side of a box to one strip of text; many are low resolution. This is closer to a phone photo of a panel than the synthetic renders, but it is not the in-app camera flow (no guide box, no retake).',
       'Open Food Facts typed text and photos are not always of the same label version.',
-      'This eval counts every photo that passed the gate as a verdict shown, because the page then lists the allergens it read. Eval 6 counts a text-only result with nothing missing as grey (the page shows it in grey, e.g. "No CONTAINS line found"); by that rule the one photo-reading miss here would count as grey, not unsafe.',
+      'This eval counts every photo that passed the gate as a verdict shown, because the page then lists the allergens it read. Eval 6 counts a text-only result with nothing missing as grey (the page shows it in grey, e.g. "No CONTAINS line found").',
     ],
-    summary: summarise(rows, reviewOf),
-    grey_review: review.grey ? { categories: review.grey_categories, by_code: review.grey } : null,
-    rows: committed,
+    summary: (sets.heldout ?? sets.dev).summary,
+    sets,
   };
   await writeFile(OUT, JSON.stringify(result, null, 1) + '\n');
-  await writeFile(OUT.replace(/\.json$/, '.md'), markdown(result));
-  console.log(JSON.stringify(result.summary, null, 1));
-  console.log(`wrote ${relative(repo, OUT)} and the .md next to it`);
+  await writeFile(OUT.replace(/\.json$/, '.md'), markdown(result, review));
+  console.log(JSON.stringify(section.summary, null, 1));
+  console.log(`wrote the ${SET} part of ${relative(repo, OUT)} and the .md next to it`);
 }
 
 main().catch((e) => {

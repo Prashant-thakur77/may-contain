@@ -1,17 +1,17 @@
 {
- "about": "Eval 8 manual review: each miss and extra allergen checked by eye against the photo. verdict is one of ocr_or_panel_cut (the photo reading is wrong), typed_text_wrong (the contributor's text differs from the printed panel), reference_wrong (the text is right, but the rules engine's reading of it, used as the reference, is wrong). The grey notes sort the photos that got no verdict by what is in them. Reviews never change the main counts; they only feed the second count.",
+ "about": "Eval 8 manual review: each miss and extra allergen checked by eye against the photo. verdict is one of ocr_or_panel_cut (the photo reading is wrong), typed_text_wrong (the contributor's text differs from the printed panel), reference_wrong (the text is right, but the rules engine's reading of it, used as the reference, is wrong). The grey notes sort the photos that got no verdict by what is in them. Reviews never change the main counts; they only feed the second count. Notes describe the panels in our own words and quote no more than single words read by OCR.",
  "misses": {
   "0060885000489:sesame": {
    "verdict": "ocr_or_panel_cut",
-   "note": "The photo is soft and dim. OCR returned only the first lines of the panel (up to 'Roasted garlic', and it skipped the 'Sunflower seeds, Wheat gluten' line); 'Soy lecithin', 'Topping: Sesame seeds' and the printed 'Contains: Wheat, Soy, Sesame seeds.' were never read. The gate passed on the part it did read (confidence 80, 76% known words), so the page listed WHEAT only, under the title 'No CONTAINS line found'."
+   "note": "The photo is soft and dim. In the first run OCR read only the upper lines of the list and skipped one, so the sesame topping, the soy lecithin and the printed Contains statement were never read; the gate passed on the part it did read (confidence 80, 76% known words) and the page listed wheat only. Since the partial-read rule this photo gets no verdict."
   },
   "0060885000489:soy": {
    "verdict": "ocr_or_panel_cut",
-   "note": "Same photo: soy lecithin and the Contains line are in the unread lower half."
+   "note": "Same photo: the soy lecithin and the Contains statement are in the unread lower part."
   },
   "0853496008124:crustacean": {
    "verdict": "reference_wrong",
-   "note": "The panel and the typed text both say 'Allergy Advice: May Contain: Wheat, Milk, Peanuts, Tree Nuts, Soybeans, Sesame, Egg, Fish and Crustacean Shellfish', followed by 'Caution: Stems may be hard when chewing'. The rules engine does not split that precautionary sentence off the typed text (the 'Caution' sentence after it stops the split), so the reference lists all nine. The photo path cut the panel at the end of the may-contain sentence and read it correctly as precautionary: no allergen is an ingredient."
+   "note": "The panel and the typed text both end with an allergy advice sentence (may contain nine allergens) followed by a short caution sentence about the stems. The old rules did not split the precautionary sentence off the typed text because of the sentence after it, so the reference listed all nine; the photo path read them as precautionary, which is right: no allergen is an ingredient. Fixed in the rules; the reference is now empty."
   },
   "0853496008124:egg": {
    "verdict": "reference_wrong",
@@ -47,7 +47,7 @@
   },
   "0705599011610:egg": {
    "verdict": "reference_wrong",
-   "note": "The panel reads 'Contains milk and wheat. Due to processing on shared equipment, may contain trace amounts of egg, soy, and tree nuts.' The rules engine does not recognise 'Due to processing on shared equipment' as the start of a precautionary sentence, so on the typed text it counts egg, soy and tree nuts as ingredients. The photo path stopped the panel after the Contains sentence and showed milk and wheat, which matches the printed list."
+   "note": "The panel has a Contains statement (milk, wheat) and then a precautionary sentence introduced by a reason clause about shared equipment (egg, soy, tree nuts). The old rules did not recognise the reason clause, so on the typed text they counted egg, soy and tree nuts as ingredients. The photo showed milk and wheat, which matches the printed list. Fixed in the rules."
   },
   "0705599011610:soy": {
    "verdict": "reference_wrong",
@@ -56,16 +56,28 @@
   "0705599011610:tree_nut": {
    "verdict": "reference_wrong",
    "note": "May contain only; see egg."
+  },
+  "4000417702005:egg": {
+   "verdict": "reference_wrong",
+   "note": "Checked on the photo: the English panel ends with a may-contain sentence (peanuts, other nuts, cereals with gluten, other milk products, egg). The typed text has the same sentence but joined to the list with a comma instead of a full stop, and the rules do not split a may-contain sentence that follows a comma, so the reference counted peanut and egg as ingredients. The photo read the sentence as precautionary and showed milk, soy and tree nut, which match the printed list. Found on the held-out set; not fixed, so as not to tune on it."
+  },
+  "4000417702005:peanut": {
+   "verdict": "reference_wrong",
+   "note": "May contain only; see egg."
+  },
+  "0039978001733:sesame": {
+   "verdict": "typed_text_wrong",
+   "note": "Checked on the photo: the printed list has no sesame seeds (pumpkin and sunflower seeds only). The typed text lists sesame seeds, so it is from another version of the recipe. The photo was read right."
   }
  },
  "extras": {
   "0068110030768:sesame": {
    "verdict": "ocr_or_panel_cut",
-   "note": "Printed 'May contain: other Tree nuts, Sesame.' OCR read 'AY CONTAIN' (the M lost) and 'Contains' as 'A AINS', so neither statement was recognised and the may-contain words were read as part of the list. The typed text has the list only."
+   "note": "The printed may-contain sentence names other tree nuts and sesame. OCR lost the M of MAY and misread the Contains heading, so neither statement was recognised and the may-contain words were read as list items. The typed text has the list only. Fixed in cleaning (AY CONTAIN is read as MAY CONTAIN)."
   },
   "0879890002995:milk": {
    "verdict": "ocr_or_panel_cut",
-   "note": "Printed 'PRODUCED IN A FACILITY THAT ALSO USES MILK AND TREE NUTS.' OCR joined words ('INA', 'ALSOUSES') and added ':' after the Contains line's full stop, so the facility sentence was not recognised and its allergens were read as ingredients."
+   "note": "The printed facility sentence names milk and tree nuts. OCR joined words in it (INA, ALSOUSES) and added a colon after the Contains statement's full stop, so the sentence was not recognised and its allergens were read as ingredients. Fixed in cleaning."
   },
   "0879890002995:tree_nut": {
    "verdict": "ocr_or_panel_cut",
@@ -73,7 +85,15 @@
   },
   "0066019800109:soy": {
    "verdict": "ocr_or_panel_cut",
-   "note": "Printed 'soybean oil' was read as 'SOYBEAN OH;', so the refined-oil exemption no longer applied and soy was flagged."
+   "note": "The printed soybean oil was read with OIL as OH, so the refined-oil exemption no longer applied and soy was flagged. Fixed in cleaning."
+  },
+  "0037600110723:soy": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "The printed list has hydrogenated vegetable oil with its oils in brackets (cottonseed, soybean, rapeseed). OCR garbled the opening bracket and the first oil, so soybean was no longer read as one of the oils and was flagged as soy."
+  },
+  "0056600782471:wheat": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "The printed allergy information sentence says the product may contain wheat. OCR lost the start of its heading, so the may-contain sentence was not split off and wheat was read as an ingredient."
   }
  },
  "grey_categories": {
@@ -86,11 +106,11 @@
  "grey": {
   "5060088700105": {
    "category": "clear_lost_in_pipeline",
-   "note": "Clear panel headed \"My ingredients\" in a script font; 58% known words, just under the 60% gate."
+   "note": "Clear panel with a heading in a script font; 58% known words, just under the 60% gate. Gets a verdict since the vocabulary was widened."
   },
   "0070177075101": {
    "category": "clear_lost_in_pipeline",
-   "note": "Clear herbal tea panel; words like lemongrass, fennel and blackberry leaves are not in the gate vocabulary (48% known)."
+   "note": "Clear herbal tea panel; herb and leaf names were not in the gate vocabulary (48% known). Gets a verdict since the vocabulary was widened."
   },
   "4052917958390": {
    "category": "small_or_curved",
@@ -98,7 +118,7 @@
   },
   "0096619165049": {
    "category": "clear_lost_in_pipeline",
-   "note": "Sharp panel of organic spices; \"ORGANIC\" and most herb names are not in the gate vocabulary (27% known)."
+   "note": "Sharp panel of organic spices; ORGANIC and most herb names were not in the gate vocabulary (27% known). Gets a verdict since the vocabulary was widened."
   },
   "4056489695318": {
    "category": "not_english",
@@ -106,7 +126,7 @@
   },
   "0061483000406": {
    "category": "clear_lost_in_pipeline",
-   "note": "\"Ingredients: Coconut milk, Water, Guar gum.\" is small in the frame; OCR read a stray \".\" before \"I NGREDIENTS\" (split heading), so the panel cut found nothing."
+   "note": "A three-item list small in the frame; OCR read a stray mark before a heading split into two words, so the panel cut found nothing. Gets a verdict since the split heading is joined."
   },
   "50184385": {
    "category": "small_or_curved",
@@ -114,7 +134,7 @@
   },
   "5059697736582": {
    "category": "blur_or_cut",
-   "note": "Faded strip, most of the list cut off by the crop."
+   "note": "Faded strip, most of the list cut off by the crop. Gets a verdict from the second read (no allergen, as typed), though the crop cuts the list: see the known limit on crops."
   },
   "5201054017418": {
    "category": "small_or_curved",
@@ -130,7 +150,7 @@
   },
   "8005110060007": {
    "category": "blur_or_cut",
-   "note": "Strip cut off half way through the list."
+   "note": "Strip cut off half way through the list. Gets a verdict since the vocabulary was widened (no allergen, as typed), though the crop cuts the list: see the known limit on crops."
   },
   "8000500310397": {
    "category": "not_english",
@@ -154,11 +174,11 @@
   },
   "5000184321064": {
    "category": "clear_lost_in_pipeline",
-   "note": "Clear panel; OCR read \"WATER,.\" (a comma as a full stop), so the panel cut stopped after three words."
+   "note": "Clear panel; OCR read a comma followed by a full stop after the second item, so the panel cut stopped after three words. Gets a verdict since the stray full stop is dropped."
   },
   "5000184321071": {
    "category": "clear_lost_in_pipeline",
-   "note": "Large, sharp, condensed bold type on a ridged yellow label; OCR confidence 26."
+   "note": "Large, sharp, condensed bold type on a ridged yellow label; OCR confidence 26. Gets a verdict from the second, contrast-stretched read."
   },
   "0068100084276": {
    "category": "blur_or_cut",
@@ -166,7 +186,7 @@
   },
   "0065172939503": {
    "category": "multilingual",
-   "note": "Several products on one panel, English and French, small type."
+   "note": "Several products on one panel, English and French, small type. Refused: more than one English ingredient list."
   },
   "0055991040863": {
    "category": "small_or_curved",
@@ -174,7 +194,7 @@
   },
   "0037600110723": {
    "category": "clear_lost_in_pipeline",
-   "note": "Large clear type; OCR read the commas after \"PEANUTS\" and \"SUGAR\" as full stops, so the panel cut stopped at \"ROASTED PEANUTS.\""
+   "note": "Large clear type; OCR read the commas after the first two items as full stops, so the panel cut stopped after the first item. Gets a verdict since a full stop followed by more list words is read as a comma."
   },
   "0096619316212": {
    "category": "multilingual",
@@ -199,6 +219,10 @@
   "0096619977819": {
    "category": "small_or_curved",
    "note": "Strip from a curved can, partly cut off."
+  },
+  "0060885000489": {
+   "category": "blur_or_cut",
+   "note": "Soft, dim photo; OCR skipped lines of the list and read no Contains statement. Refused as a partial read (it was an unsafe verdict in the first run)."
   }
  }
 }

@@ -71,19 +71,27 @@ if (e6) {
     packet_grey: String(o.verdict_app_flow.grey_no_verdict),
   });
 }
-const e8 = j('eval/results/eval8_real_photos.json')?.summary;
-if (e8) {
-  Object.assign(V, {
-    photo_n: String(e8.photos),
-    photo_verdicts: String(e8.verdict_shown),
-    photo_grey: String(e8.grey_no_verdict),
-    photo_same: `${e8.shown_exact_match} of ${e8.verdict_shown}`,
-    photo_unsafe: String(e8.shown_with_missed_allergen),
-    photo_unsafe_ref: String(e8.shown_with_missed_allergen_reference_errors),
-    photo_unsafe_ocr: String(e8.shown_with_missed_allergen_excluding_reference_errors),
-    photo_extra: String(e8.shown_with_extra_allergen),
-  });
-}
+// Eval 8, real packet photos. photo_*: the dev set (the 45 photos the fixes were made on), current pipeline;
+// photo_dev_before_*: the dev set as first published, before the fixes; photo_ho_*: the held-out set, chosen
+// after the fixes and run once (the numbers to quote).
+const e8 = j('eval/results/eval8_real_photos.json');
+const photoKeys = (prefix, s) => ({
+  [`${prefix}_n`]: String(s.photos),
+  [`${prefix}_verdicts`]: String(s.verdict_shown),
+  [`${prefix}_grey`]: String(s.grey_no_verdict),
+  [`${prefix}_same`]: `${s.shown_exact_match} of ${s.verdict_shown}`,
+  [`${prefix}_unsafe`]: String(s.shown_with_missed_allergen),
+  [`${prefix}_unsafe_ref`]: String(s.shown_with_missed_allergen_reference_errors),
+  [`${prefix}_unsafe_ocr`]: String(s.shown_with_missed_allergen_excluding_reference_errors),
+  [`${prefix}_extra`]: String(s.shown_with_extra_allergen),
+  [`${prefix}_found`]: `${s.reference_allergens_found_in_shown} of ${s.reference_allergens_in_shown}`,
+});
+const e8dev = e8?.sets ? e8.sets.dev?.summary : e8?.summary;
+if (e8dev) Object.assign(V, photoKeys('photo', e8dev));
+const e8before = e8?.sets?.dev?.before?.summary_as_published;
+if (e8before) Object.assign(V, photoKeys('photo_dev_before', e8before));
+const e8ho = e8?.sets?.heldout?.summary;
+if (e8ho) Object.assign(V, photoKeys('photo_ho', e8ho));
 const soak = j('eval/results/soak.json');
 if (soak) {
   Object.assign(V, {
