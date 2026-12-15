@@ -354,9 +354,11 @@ async function projectGone(key: string, ms = 6 * 60_000): Promise<boolean> {
   return false;
 }
 
+type GeneratedKind = 'workflowscheme' | 'issuetypescheme' | 'issuetypescreenscheme' | 'workflow' | 'screenscheme' | 'screens';
+
 /** The schemes Jira generated for a project the app created: named "<KEY>: …" and used by that project only. */
 async function generatedSchemes(projectId: string, key: string) {
-  const out: { kind: 'workflowscheme' | 'issuetypescheme' | 'issuetypescreenscheme' | 'workflow'; id: string; name: string }[] = [];
+  const out: { kind: GeneratedKind; id: string; name: string }[] = [];
   const esc = key.replace(/[^A-Z0-9]/g, '');
   const looks = (name?: string) => !!name && (name.startsWith(`${key}:`) || new RegExp(`generated for (?:Project|Space) ${esc}$`).test(name));
   const wf = await jiraStatus('GET', `/rest/api/3/workflowscheme/project?projectId=${projectId}`);
@@ -367,7 +369,30 @@ async function generatedSchemes(projectId: string, key: string) {
   const it = await jiraStatus('GET', `/rest/api/3/issuetypescheme/project?projectId=${projectId}`);
   for (const v of it.body?.values ?? []) if (looks(v.issueTypeScheme?.name) && !v.issueTypeScheme?.isDefault) out.push({ kind: 'issuetypescheme', id: String(v.issueTypeScheme.id), name: v.issueTypeScheme.name });
   const sc = await jiraStatus('GET', `/rest/api/3/issuetypescreenscheme/project?projectId=${projectId}`);
-  for (const v of sc.body?.values ?? []) if (looks(v.issueTypeScreenScheme?.name)) out.push({ kind: 'issuetypescreenscheme', id: String(v.issueTypeScreenScheme.id), name: v.issueTypeScreenScheme.name });
+  const itss: string[] = [];
+  for (const v of sc.body?.values ?? []) if (looks(v.issueTypeScreenScheme?.name)) { out.push({ kind: 'issuetypescreenscheme', id: String(v.issueTypeScreenScheme.id), name: v.issueTypeScreenScheme.name }); itss.push(String(v.issueTypeScreenScheme.id)); }
+  // Its screen schemes and their screens: Jira generates these too, and deleting the project keeps them.
+  // They can only go after the issue type screen scheme that uses them, and screens after their screen schemes.
+  const schemeIds = new Set<string>();
+  for (const id of itss) {
+    const mp = await jiraStatus('GET', `/rest/api/3/issuetypescreenscheme/mapping?issueTypeScreenSchemeId=${id}&maxResults=100`);
+    for (const v of mp.body?.values ?? []) if (v.screenSchemeId) schemeIds.add(String(v.screenSchemeId));
+  }
+  const screenIds = new Set<string>();
+  if (schemeIds.size) {
+    const q = [...schemeIds].map((id) => `id=${id}`).join('&');
+    const ss = await jiraStatus('GET', `/rest/api/3/screenscheme?${q}&maxResults=100`);
+    for (const v of ss.body?.values ?? []) {
+      if (!looks(v.name)) continue;
+      out.push({ kind: 'screenscheme', id: String(v.id), name: v.name });
+      for (const sid of Object.values(v.screens ?? {})) screenIds.add(String(sid));
+    }
+  }
+  if (screenIds.size) {
+    const q = [...screenIds].map((id) => `id=${id}`).join('&');
+    const sr = await jiraStatus('GET', `/rest/api/3/screens?${q}&maxResults=100`);
+    for (const v of sr.body?.values ?? []) if (looks(v.name)) out.push({ kind: 'screens', id: String(v.id), name: v.name });
+  }
   return out;
 }
 
