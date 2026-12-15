@@ -16,15 +16,27 @@ Code: `static/ui/src/scan/`. Entry: `ScanPage` (default export of `src/scan/Scan
    of a 4-neighbour Laplacian. Three sharp, still frames in a row (variance ≥ 40, mean frame difference < 6 grey
    levels) trigger one capture.
 5. **OCR.** tesseract.js 7, LSTM only, PSM 6, whitelist A–Z, a–z, 0–9 and label punctuation. The crop is scaled to
-   about 1800 px wide first. Word boxes come back in frame pixels.
+   about 1800 px wide first. Word boxes come back in frame pixels. When that read fails the confidence gate
+   (step 7), a second read runs on a contrast-stretched grey copy at 1.5 times the size (at most 4000 px on the
+   long side); it is used only if it passes the same gate (`readPanelImage` in `src/scan/pipeline.ts`).
 6. **Clean.** Uppercase, join words hyphenated across a line break, fix 0→O, 1→I, 5→S (and 8→B, |→I) inside
-   words while leaving numbers, units and codes alone, tidy punctuation. Then the panel is cut out of the whole
-   reading (from `INGREDIENTS` to the end of the `CONTAINS` sentence plus any "may contain" sentence after it) and
-   `splitLabel` separates the list from the Contains line.
+   words while leaving numbers, units and codes alone, tidy punctuation, drop a stray full stop next to a comma
+   or colon ("WATER,."). Repair the words that steer the cut: a split heading ("I NGREDIENTS"), "AY CONTAIN" for
+   "MAY CONTAIN", words joined in the facility sentence ("INA FACILITY", "ALSOUSES"), "OH" for "OIL" after an oil
+   name, and two known words run together ("COCOAPOWDER"). Then the panel is cut out of the whole reading (from
+   `INGREDIENTS` to the end of the `CONTAINS` sentence plus any "may contain" or facility sentence after it, and
+   never past a second `INGREDIENTS` heading). Without a `CONTAINS` line the list ends at a full stop after which
+   the text no longer reads as list words, so a comma read as a full stop does not cut the list short. `splitLabel`
+   then separates the list from the Contains line and the precautionary wording.
 7. **Confidence gate.** Mean word confidence over the panel words must be at least 70 and at least 60% of the panel
    words must be known words (every word on the Hartwell labels, about 300 common ingredient and label words,
-   allergen names; words of six letters or more may be one edit away). Otherwise: "Can't read clearly. Try
-   flatter or brighter" plus the paste box. A weak read never produces a verdict, green or red.
+   the 968 words found in at least 3 of the 2,645 real US ingredient lists in `eval/labels.json`, about 360
+   British spellings, herbs, spices, teas and produce, allergen names; words of six letters or more may be one
+   edit away). With no `CONTAINS` line, a read that stops mid-list (on a comma, an open bracket, a colon or a
+   joining word) or has a gap of more than 2.5 line heights between two list lines (OCR skipped the lines in
+   between) gets "Only part of the panel was read". A second list in English (a variety pack) gets "More than one
+   ingredient list in the picture". Otherwise: "Can't read clearly. Try flatter or brighter" plus the paste box.
+   A weak or partial read never produces a verdict, green or red.
 8. **Verdict.** `analyze()` on the recipe as it will be vs `parseContainsLine()` on the Contains line read from the
    packet. **Match** (green), **Not declared: PEANUT** (red, one line per allergen), or grey ("Can't read clearly",
    "The CONTAINS line wasn't found"). If the packet declares something the recipe no longer has, a softer note says
@@ -79,7 +91,12 @@ Bakehouse) to PDF and PNG with Playwright's Chromium: the exact `printedIngredie
 
 - Unit (vitest, `src/scan/__tests__`): cleaner, GTIN/UPC normalisation and the EAN-13 check digit and encoder,
   confidence gate, verdicts (match, not declared, reverse note, may-contain, can't read, no Contains line, label on
-  file, text only), panel extraction, coordinate mapping both ways, steady counter, re-tracking. 45 tests.
+  file, text only), panel extraction, coordinate mapping both ways, steady counter, re-tracking, and the failure
+  shapes found on real photos (`realpanels.test.ts`: partial reads, skipped lines, punctuation slips, split
+  headings, joined words, lost letters, several lists, second-read preprocessing). 75 tests.
+- Real photos: Eval 8 (`eval/eval8_real_photos.mjs`, results in `eval/results/eval8_real_photos.md`) runs public
+  photos of real ingredient panels through this code, on a dev set used for the fixes above and a held-out set
+  chosen afterwards.
 - End to end (`tests/scan.spec.ts`, run with `npx playwright test -c tests/fixtures/scan/playwright.scan.config.ts`):
   upload the sample card (new recipe → PEANUT not declared, then Report with photo; old recipe → Match), paste text
   for a non-Hartwell barcode, and a fake camera (Chromium `--use-file-for-fake-video-capture` with a .y4m built from
@@ -105,6 +122,11 @@ OCR confidence on the card: 95 mean, 100% known words. Phone timings are not mea
 - **Contains line outside the guide box.** Reported as "The CONTAINS line wasn't found", never as a match.
 - **Unknown ingredient words.** A real packet full of unusual words can fall under 60% known words. Paste text skips
   the vocabulary check (a person typed it).
+- **A crop that cuts the list after a whole item.** If the photo ends exactly after an item ("…, TOMATO JUICE") and
+  there is no `CONTAINS` line, the read looks complete and the page lists what it read. Keep the whole panel in
+  the box.
+- **Time.** A read that fails the gate is read twice, so "Can't read clearly" takes about twice as long as a
+  verdict (desktop median about 3 s for a refusal against 0.8 s for a first-read verdict).
 - **Thresholds.** Sharpness (40) and stillness (6) were set on the fake camera and the sample card, not on phones.
 - **Re-tracking** follows small translations only (no rotation or zoom); the overlay fades when the match is poor.
 - **In the Forge iframe** the worker path, `getUserMedia` and the Cache API are untested until the first deploy.

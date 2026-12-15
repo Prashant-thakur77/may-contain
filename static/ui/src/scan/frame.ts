@@ -165,3 +165,61 @@ export function trackShift(
   }
   return best;
 }
+
+/**
+ * Prepare a crop for a second OCR read, in place: grey, contrast stretched so the darkest and lightest
+ * 1% of pixels become black and white (faded print, coloured labels), then optionally binarised with
+ * Otsu's threshold (dark text on light or light text on dark: the text side becomes black).
+ */
+export function enhanceForOcr(rgba: Uint8ClampedArray, binarize = false): void {
+  const n = rgba.length / 4;
+  const hist = new Uint32Array(256);
+  const lum = new Uint8Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const v = Math.round(0.299 * rgba[i * 4]! + 0.587 * rgba[i * 4 + 1]! + 0.114 * rgba[i * 4 + 2]!);
+    lum[i] = v;
+    hist[v]! += 1;
+  }
+  const cut = n * 0.01;
+  let lo = 0;
+  for (let acc = 0; lo < 255 && acc + hist[lo]! <= cut; lo += 1) acc += hist[lo]!;
+  let hi = 255;
+  for (let acc = 0; hi > 0 && acc + hist[hi]! <= cut; hi -= 1) acc += hist[hi]!;
+  const span = Math.max(1, hi - lo);
+  const map = new Uint8Array(256);
+  for (let v = 0; v < 256; v += 1) map[v] = Math.max(0, Math.min(255, Math.round(((v - lo) * 255) / span)));
+  let threshold = -1;
+  let invert = false;
+  if (binarize) {
+    const h2 = new Float64Array(256);
+    for (let v = 0; v < 256; v += 1) h2[map[v]!] += hist[v]!;
+    let sum = 0;
+    for (let v = 0; v < 256; v += 1) sum += v * h2[v]!;
+    let wB = 0;
+    let sumB = 0;
+    let best = -1;
+    for (let t = 0; t < 256; t += 1) {
+      wB += h2[t]!;
+      if (wB === 0) continue;
+      const wF = n - wB;
+      if (wF === 0) break;
+      sumB += t * h2[t]!;
+      const between = wB * wF * (sumB / wB - (sum - sumB) / wF) ** 2;
+      if (between > best) {
+        best = between;
+        threshold = t;
+      }
+    }
+    // text is the smaller side; if most pixels are dark, the print is light on dark
+    let dark = 0;
+    for (let v = 0; v <= threshold; v += 1) dark += h2[v]!;
+    invert = dark > n / 2;
+  }
+  for (let i = 0; i < n; i += 1) {
+    let v = map[lum[i]!]!;
+    if (threshold >= 0) v = (v > threshold) !== invert ? 255 : 0;
+    rgba[i * 4] = v;
+    rgba[i * 4 + 1] = v;
+    rgba[i * 4 + 2] = v;
+  }
+}

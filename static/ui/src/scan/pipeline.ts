@@ -1,6 +1,6 @@
 // Browser-side glue: canvases in, OCR words (in source pixels) and a reading out.
 import { readBarcode, type BarcodeHit } from './barcode';
-import { clampBox, type Box } from './frame';
+import { clampBox, enhanceForOcr, type Box } from './frame';
 import { recognize, type OcrProgress } from './ocr';
 import { readPanel, type OcrResult, type PacketReading, type Source } from './verdict';
 
@@ -52,17 +52,29 @@ export async function barcodeFromCanvas(c: HTMLCanvasElement): Promise<BarcodeHi
   return h2 && h2.box ? { ...h2, box: { x: h2.box.x * 2, y: h2.box.y * 2, w: h2.box.w * 2, h: h2.box.h * 2 } } : h2;
 }
 
+export interface OcrOptions {
+  /** Second-read preprocessing: contrast stretch (and Otsu binarisation), at `scale` times the usual size. */
+  enhance?: { binarize: boolean; scale: number };
+}
+
 /**
  * OCR a region of a source canvas. The crop is scaled so the text is large enough for tesseract,
  * and the word boxes come back in source-canvas pixels.
  */
-export async function ocrRegion(src: HTMLCanvasElement, region: Box | null, onProgress?: OcrProgress): Promise<OcrResult> {
+export async function ocrRegion(src: HTMLCanvasElement, region: Box | null, onProgress?: OcrProgress, opts: OcrOptions = {}): Promise<OcrResult> {
   const r = region ? clampBox(region, src.width, src.height) : { x: 0, y: 0, w: src.width, h: src.height };
-  const k = Math.max(0.5, Math.min(2.5, 1800 / Math.max(1, r.w)));
+  let k = Math.max(0.5, Math.min(2.5, 1800 / Math.max(1, r.w)));
+  // never past 4000 px on the long side, to keep the second read within the time budget
+  if (opts.enhance) k = Math.min(k * opts.enhance.scale, 4000 / Math.max(1, r.w, r.h));
   const c = makeCanvas(r.w * k, r.h * k);
   const g = ctx2d(c);
   g.imageSmoothingQuality = 'high';
   g.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  if (opts.enhance) {
+    const img = g.getImageData(0, 0, c.width, c.height);
+    enhanceForOcr(img.data, opts.enhance.binarize);
+    g.putImageData(img, 0, 0);
+  }
   const res = await recognize(c, onProgress);
   return {
     ...res,
@@ -74,4 +86,28 @@ export async function ocrRegion(src: HTMLCanvasElement, region: Box | null, onPr
 
 export function readingFromOcr(ocr: OcrResult, source: Source): PacketReading {
   return readPanel(ocr.text, source, ocr.words);
+}
+
+/** The second read's preprocessing (see ocrRegion). */
+export const SECOND_READ: NonNullable<OcrOptions['enhance']> = { binarize: false, scale: 1.5 };
+
+export interface PanelRead {
+  ocr: OcrResult;
+  reading: PacketReading;
+  /** 1: the first read passed the gate (or both failed); 2: the second, enhanced read passed. */
+  pass: 1 | 2;
+}
+
+/**
+ * Read a panel: OCR, and when that read fails the confidence gate, a second OCR of a contrast-stretched,
+ * enlarged copy. The second read is used only if it passes the same gate; otherwise the first read's
+ * refusal stands. A weak read still never gives a verdict.
+ */
+export async function readPanelImage(src: HTMLCanvasElement, region: Box | null, source: Source, onProgress?: OcrProgress): Promise<PanelRead> {
+  const first = await ocrRegion(src, region, onProgress);
+  const r1 = readingFromOcr(first, source);
+  if (r1.gate.ok) return { ocr: first, reading: r1, pass: 1 };
+  const second = await ocrRegion(src, region, onProgress && ((_st, p) => onProgress('Reading again with more contrast', p)), { enhance: SECOND_READ });
+  const r2 = readingFromOcr(second, source);
+  return r2.gate.ok ? { ocr: second, reading: r2, pass: 2 } : { ocr: first, reading: r1, pass: 1 };
 }

@@ -3,7 +3,7 @@ import { ALLERGENS, analyze, parseContainsLine, splitLabel, type AllergenId, typ
 import type { GtinLookup } from '@shared/types';
 import { cleanOcrText, wordsOf } from './clean';
 import type { Box } from './frame';
-import { isKnownWord, vocabulary } from './vocab';
+import { isKnownWord, splitJoinedWords, vocabulary } from './vocab';
 
 export type Source = 'camera' | 'photo' | 'paste' | 'label-on-file';
 
@@ -62,6 +62,35 @@ export function panelWordRange(words: readonly OcrWord[]): [number, number] {
   return [start, end];
 }
 
+export const MAX_LINE_GAP = 2.5;
+
+/**
+ * The largest vertical gap between consecutive OCR lines of the panel, in median line heights. A gap of
+ * several lines inside a list means OCR skipped the lines in between (a soft or dim photo).
+ */
+export function panelLineGap(words: readonly OcrWord[]): number {
+  const [s, e] = panelWordRange(words);
+  const vocab = vocabulary();
+  // only lines that read as list text: a stray mark or a junk line above the list is not a skipped line
+  const listLines = new Set(words.slice(s, e).filter((w) => wordsOf(cleanOcrText(w.text)).some((t) => t.length >= 3 && isKnownWord(t, vocab))).map((w) => w.line));
+  const lines = new Map<number, { top: number; bottom: number }>();
+  for (const w of words.slice(s, e)) {
+    if (!listLines.has(w.line)) continue;
+    const l = lines.get(w.line);
+    if (l) {
+      l.top = Math.min(l.top, w.box.y);
+      l.bottom = Math.max(l.bottom, w.box.y + w.box.h);
+    } else lines.set(w.line, { top: w.box.y, bottom: w.box.y + w.box.h });
+  }
+  const ls = [...lines.values()].sort((a, b) => a.top - b.top);
+  if (ls.length < 2) return 0;
+  const heights = ls.map((l) => l.bottom - l.top).sort((a, b) => a - b);
+  const median = heights[Math.floor(heights.length / 2)]!;
+  let gap = 0;
+  for (let i = 1; i < ls.length; i += 1) gap = Math.max(gap, (ls[i]!.top - ls[i - 1]!.bottom) / Math.max(1, median));
+  return gap;
+}
+
 /**
  * The confidence gate. OCR is only trusted when the panel's mean word confidence is at least 70 and
  * at least 60% of its words are known ingredient or label words.
@@ -84,21 +113,104 @@ export function confidenceGate(panelText: string, words: readonly OcrWord[] | nu
   return { ok: true, ...base };
 }
 
-const PANEL_TAIL = /^\s*(?:(?:ALLERG(?:Y|EN)S?\s+(?:ADVICE|INFORMATION|WARNING|STATEMENT)\s*:?\s*)?MAY\s+(?:ALSO\s+)?CONTAIN|(?:MADE|PRODUCED|PROCESSED|MANUFACTURED|PACKED|PACKAGED)\s+(?:IN|ON)\b|(?:THIS\s+PRODUCT\s+)?(?:IS\s+)?(?:MADE|PRODUCED)\s+IN)/;
+const PANEL_TAIL = /^\s*(?:(?:ALLERG(?:Y|EN)S?\s+(?:ADVICE|INFORMATION|WARNING|STATEMENT)\s*:?\s*)?MAY\s+(?:ALSO\s+)?CONTAIN|(?:THIS\s+PRODUCT\s+)?(?:(?:IS|WAS)\s+)?(?:MADE|PRODUCED|PROCESSED|MANUFACTURED|PACKED|PACKAGED)\s+(?:IN|ON)\s+(?:AN?\s+|OUR\s+|THE\s+(?:SAME\s+)?)?(?:FACILITY|FACTORY|PLANT|SITE|KITCHEN|BAKERY|SHARED|EQUIPMENT|LINES?|PREMISES)|(?:DUE\s+TO|BECAUSE\s+OF)\b[^.]{0,80}\bMAY\s+(?:ALSO\s+)?CONTAIN)/;
+// what starts a sentence that is not part of the list: statements, advice, the maker's address
+const NOT_LIST = /^\s*(?:CONTAINS?\b|ALLERG|MAY\s|STORE|KEEP|BEST\b|USE\s+BY|DISTRIBUTED|MANUFACTURED\s+(?:FOR|BY)|PACKED\s+(?:FOR|BY)|PRODUCED\s+(?:FOR|BY)|PRODUCT\s+OF|NUTRITION|SERVING|NET\b|WARNING|CAUTION)/;
+
+/**
+ * The read text stops in the middle of the list: it ends on a comma, an open bracket, a colon or a
+ * joining word ("AND", "OF"). Used when no CONTAINS line was read, to refuse a verdict on part of a panel.
+ */
+export function endsMidList(panel: string): boolean {
+  const t = panel.trim();
+  if (!t) return false;
+  return /[,;:(&/-]$/.test(t) || /\b(?:AND|OR|OF|WITH|IN|FROM|CONTAINS?|INCLUDING|LESS\s+THAN)$/.test(t);
+}
+
+/** True when the segment after a full stop reads as more list items (OCR read a comma as a full stop). */
+function listGoesOn(t: string, from: number): boolean {
+  const rest = t.slice(from);
+  if (NOT_LIST.test(rest) || PANEL_TAIL.test(rest)) return false;
+  const seg = /^[^,;.]*/.exec(rest.trimStart())?.[0] ?? '';
+  const words = wordsOf(seg);
+  if (!words.length) return false;
+  const vocab = vocabulary();
+  return words.filter((w) => isKnownWord(w, vocab)).length / words.length >= 0.75;
+}
+
+/**
+ * OCR loses the line break or full stop before a "may contain" sentence ("… VANILLA BEANS) MAY CONTAIN:
+ * PEANUTS"). Put the full stop back when the wording sits outside brackets and does not introduce a
+ * list of options ("MAY CONTAIN ONE OR MORE OF"), so the rules can split the sentence off.
+ */
+export function breakBeforeMayContain(t: string): string {
+  return t.replace(/([^.;:!\s])\s+(?=MAY\s+(?:ALSO\s+)?CONTAIN\b(?!\s*(?:ONE\b|ANY\b|EITHER\b|THE\s+FOLLOWING|LESS\b|\d)))/g, (m, ch: string, at: number) =>
+    insideBrackets(t, at + 1) ? m : `${ch === ',' ? '' : ch}. `,
+  );
+}
+
+const HEADING = /\bINGREDIENTS?\b/;
+
+/** Positions of "INGREDIENTS" headings that start another list: after the first, with list words between. */
+function laterHeadings(t: string): number[] {
+  const out: number[] = [];
+  const re = /\bINGREDIENTS?\b/g;
+  let prev = 0;
+  for (let m = re.exec(t); m; m = re.exec(t)) {
+    // "INGREDIENT PANEL INGREDIENTS:" is one heading, not two lists
+    if (m.index > 0 && wordsOf(t.slice(prev, m.index)).length >= 2) out.push(m.index);
+    prev = m.index + m[0].length;
+  }
+  return out;
+}
+
+/**
+ * True when the picture holds a second ingredient list in English after the panel: a variety pack or a
+ * shelf of products. A second list in another language (bilingual packs) does not count.
+ */
+export function secondEnglishList(cleaned: string): boolean {
+  const start = cleaned.search(HEADING);
+  if (start < 0) return false;
+  const all = cleaned.slice(start);
+  const vocab = vocabulary();
+  return laterHeadings(all).some((h) => {
+    const seg = all.slice(h).replace(/^INGREDIENTS?\s*:?/, '').split(/\.(?=\s|$)/)[0]!.slice(0, 200);
+    const words = wordsOf(seg);
+    return words.length >= 3 && words.filter((w) => isKnownWord(w, vocab)).length / words.length >= MIN_KNOWN_RATIO;
+  });
+}
+
+function insideBrackets(t: string, at: number): boolean {
+  let depth = 0;
+  for (let i = 0; i < at; i++) {
+    if (t[i] === '(') depth += 1;
+    else if (t[i] === ')') depth = Math.max(0, depth - 1);
+  }
+  return depth > 0;
+}
 
 /**
  * Cut a whole-packet reading down to the ingredient panel: from "INGREDIENTS" to the end of the
  * CONTAINS sentence, plus any "may contain" / facility sentences right after it. Product names,
- * storage advice, net weight and barcode digits around the panel are dropped.
+ * storage advice, net weight and barcode digits around the panel are dropped. Without a CONTAINS line
+ * the list ends at the first full stop after which the text no longer reads as list items.
  */
 export function extractPanel(cleaned: string): string {
-  const start = cleaned.search(/\bINGREDIENTS?\b/);
-  const t = start >= 0 ? cleaned.slice(start) : cleaned;
+  const start = cleaned.search(HEADING);
+  const all = start >= 0 ? cleaned.slice(start) : cleaned;
+  // a second heading starts another list (another language, or another product): the panel stops there
+  const next = laterHeadings(all)[0] ?? all.length;
+  const t = all.slice(0, next);
   const sentenceEnd = (from: number): number => {
     const re = /\.(?=\s|$)/g;
     re.lastIndex = from;
-    const m = re.exec(t);
-    return m ? m.index + 1 : t.length;
+    for (let m = re.exec(t); m; m = re.exec(t)) {
+      // "(S. THERMOPHILUS, L. BULGARICUS)": a full stop inside brackets that close before the next one
+      // is an abbreviation, not the end of the list
+      if (insideBrackets(t, m.index) && /^[^()]{0,60}\)/.test(t.slice(m.index + 1))) continue;
+      return m.index + 1;
+    }
+    return t.length;
   };
   let end = -1;
   const cg = /\bCONTAINS?\b\s*:?/g;
@@ -109,21 +221,34 @@ export function extractPanel(cleaned: string): string {
     end = e;
     break;
   }
-  if (end < 0) end = sentenceEnd(0); // no CONTAINS line: the list ends at its first full stop
+  if (end < 0) {
+    // no CONTAINS line: the list ends at a full stop that is not a comma misread as one
+    end = sentenceEnd(0);
+    while (end < t.length && listGoesOn(t, end)) end = sentenceEnd(end + 1);
+  }
   // keep precautionary and facility sentences that follow
   while (end < t.length && PANEL_TAIL.test(t.slice(end))) end = sentenceEnd(end + 1);
   return t.slice(0, end).trim();
 }
 
-/** Clean, split and gate a piece of panel text. Pasted text is typed by a person, so only the length check applies. */
+/**
+ * Clean, split and gate a piece of panel text. Pasted text is typed by a person, so only the length check
+ * applies. A camera or photo read with no CONTAINS line whose list stops mid-way gets no verdict: only part
+ * of the panel was read, and the allergens in the rest are unknown.
+ */
 export function readPanel(rawText: string, source: Source, words: readonly OcrWord[] | null): PacketReading {
-  const cleaned = cleanOcrText(rawText);
-  const split = splitLabel(extractPanel(cleaned));
+  const cleaned = breakBeforeMayContain(splitJoinedWords(cleanOcrText(rawText)));
+  const panel = extractPanel(cleaned);
+  const split = splitLabel(panel);
   const panelText = `${split.ingredients} ${split.containsLine ?? ''}`;
   let gate = confidenceGate(panelText, words);
   if (source === 'paste') {
     const n = wordsOf(panelText).length;
     gate = n >= 1 ? { ok: true, meanConfidence: 100, knownRatio: gate.knownRatio, wordCount: n } : { ...gate, ok: false, reason: 'Paste the ingredient list.' };
+  } else if (gate.ok && !split.containsLine && (endsMidList(panel) || (words && panelLineGap(words) > MAX_LINE_GAP))) {
+    gate = { ...gate, ok: false, reason: 'Only part of the panel was read.' };
+  } else if (gate.ok && secondEnglishList(cleaned)) {
+    gate = { ...gate, ok: false, reason: 'More than one ingredient list in the picture. Photograph one panel.' };
   }
   return { source, rawText, cleaned, ingredients: split.ingredients, containsLine: split.containsLine, precautionary: split.precautionary, gate };
 }

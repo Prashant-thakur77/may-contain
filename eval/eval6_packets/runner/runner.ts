@@ -1,13 +1,14 @@
 // Eval 6 browser side. Runs one photo through the packet check's own upload path
-// (canvasFromFile -> barcodeFromCanvas -> ocrRegion(whole photo) -> readingFromOcr -> computeVerdict),
+// (canvasFromFile -> barcodeFromCanvas -> readPanelImage(whole photo: OCR, and a second enhanced read when the
+// first fails the gate) -> computeVerdict),
 // runs the hand transcription through the same verdict code, and compares the two.
 // Loaded by run.mjs in headless Chromium; nothing here is used by the app.
 import { normalizeGtin } from '../../../static/ui/src/scan/gtin';
-import { barcodeFromCanvas, canvasFromFile, ocrRegion, readingFromOcr } from '../../../static/ui/src/scan/pipeline';
+import { barcodeFromCanvas, canvasFromFile, readPanelImage } from '../../../static/ui/src/scan/pipeline';
 import { warmOcr, ocrMode } from '../../../static/ui/src/scan/ocr';
 import { loadZxing } from '../../../static/ui/src/scan/barcode';
 import { cleanOcrText } from '../../../static/ui/src/scan/clean';
-import { computeVerdict, extractPanel, readPanel, type PacketReading, type Verdict } from '../../../static/ui/src/scan/verdict';
+import { computeVerdict, extractPanel, readPanel, type Verdict } from '../../../static/ui/src/scan/verdict';
 import { analyze, parseContainsLine, splitLabel } from '@may-contain/rules';
 import { INGREDIENTS, PRODUCTS, printedIngredients } from '@shared/catalog';
 import type { GtinLookup } from '@shared/types';
@@ -129,8 +130,7 @@ window.__evalOne = async ({ b64, mime, truth }) => {
   const tb = performance.now();
   const hit = await barcodeFromCanvas(canvas).catch(() => null);
   const barcodeMs = Math.round(performance.now() - tb);
-  const ocr = await ocrRegion(canvas, null);
-  const reading: PacketReading = readingFromOcr(ocr, 'photo');
+  const { ocr, reading, pass } = await readPanelImage(canvas, null, 'photo');
   const totalMs = Math.round(performance.now() - t0);
 
   // the hand transcription, through the same cleaning and verdict code (as pasted text)
@@ -177,6 +177,7 @@ window.__evalOne = async ({ b64, mime, truth }) => {
       photo_panel: photoPanel,
       contains_line_read: reading.containsLine,
       gate: reading.gate,
+      pass,
     },
     verdict_text_only: { photo: verdictSummary(vPhotoText), truth: verdictSummary(vTruthText), ...compare(vPhotoText, vTruthText) },
     verdict_app_flow: { photo: verdictSummary(vPhotoApp), truth: verdictSummary(vTruthApp), ...compare(vPhotoApp, vTruthApp) },
@@ -194,8 +195,7 @@ window.__evalAllergens = async ({ b64, mime, typed }) => {
   const t0 = performance.now();
   const canvas = await canvasFromFile(blob);
   const hit = await barcodeFromCanvas(canvas).catch(() => null);
-  const ocr = await ocrRegion(canvas, null);
-  const reading = readingFromOcr(ocr, 'photo');
+  const { ocr, reading, pass } = await readPanelImage(canvas, null, 'photo');
   const verdict = computeVerdict({ lookup: null, reading });
   const totalMs = Math.round(performance.now() - t0);
 
@@ -222,6 +222,7 @@ window.__evalAllergens = async ({ b64, mime, typed }) => {
     image: { width: canvas.width, height: canvas.height },
     barcode: hit?.gtin ?? null,
     ms: totalMs,
+    ocr_pass: pass,
     gate: reading.gate,
     verdict: verdictSummary(verdict),
     shown,
@@ -240,6 +241,7 @@ window.__evalAllergens = async ({ b64, mime, typed }) => {
       ingredients: reading.ingredients,
       contains_line: reading.containsLine,
       precautionary: reading.precautionary,
+      words: ocr.words.map((w) => [w.text, Math.round(w.confidence), Math.round(w.box.x), Math.round(w.box.y), Math.round(w.box.w), Math.round(w.box.h)]),
     },
   };
 };

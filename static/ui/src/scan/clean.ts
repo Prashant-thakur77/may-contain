@@ -16,12 +16,40 @@ export function fixWordSwaps(word: string): string {
   return word.replace(/[\d|]/g, (d) => SWAPS[d] ?? d);
 }
 
+// Oils whose name OCR often ends with "OH" or "OLL" instead of "OIL".
+const OIL_WORDS = 'SOYBEAN|SOYA|SOY|PALM|KERNEL|CANOLA|RAPESEED|SUNFLOWER|SAFFLOWER|OLIVE|VEGETABLE|COCONUT|CORN|COTTONSEED|PEANUT|SESAME|RICE BRAN|AVOCADO|FLAXSEED|LINSEED|GRAPESEED|WALNUT|ALMOND|HAZELNUT';
+const STATEMENT_VERBS = 'USES|PROCESSES|HANDLES|CONTAINS|PACKAGES|PACKS|PRODUCES|MANUFACTURES|MAKES';
+
+/**
+ * Repairs of common OCR slips in the words that steer the panel cut and the "may contain" split. Each one
+ * only fires in a context where the repaired reading is the only sensible one.
+ */
+export function repairStatements(t: string): string {
+  return (
+    t
+      // a heading split or misread: "I NGREDIENTS", "INGREDIENT S", "LNGREDIENTS"
+      .replace(/\b[IL] ?N ?G ?R ?E ?D ?I ?E ?N ?T(?: ?(S))?\b/g, (_, s: string | undefined) => `INGREDIENT${s ?? ''}`)
+      // the M of MAY lost or misread before CONTAIN: "AY CONTAIN", "NAY CONTAIN", "IVIAY CONTAIN"
+      .replace(/(^|[^A-Z])(?:AY|[HNW]AY|IVIAY|IYIAY|NIAY|RNAY)(?= (?:ALSO )?CONTAIN)/g, '$1MAY')
+      // words joined in the facility sentence: "INA FACILITY", "PRODUCEDIN", "THATALSO", "ALSOUSES", "MAYCONTAIN"
+      .replace(/\b(IN|ON)A(?= (?:FACILITY|FACTORY|PLANT|SITE|SHARED|KITCHEN|BAKERY)\b)/g, '$1 A')
+      .replace(/\b(PRODUCED|MADE|MANUFACTURED|PROCESSED|PACKED|PACKAGED)(IN|ON)\b/g, '$1 $2')
+      .replace(/\bTHAT(?=ALSO|USES\b|PROCESSES\b|HANDLES\b)/g, 'THAT ')
+      .replace(new RegExp(`\\bALSO(?=(?:${STATEMENT_VERBS}|CONTAIN)\\b)`, 'g'), 'ALSO ')
+      .replace(/\bMAY(?=(?:ALSO ?)?CONTAINS?\b)/g, 'MAY ')
+      // "OIL" read as "OH", "OLL" or "OII" after an oil name: "SOYBEAN OH;"
+      .replace(new RegExp(`\\b(${OIL_WORDS}) (?:OH|OLL|OII|OIT)\\b`, 'g'), '$1 OIL')
+  );
+}
+
 /**
  * Clean OCR output:
  * - uppercase, unify quotes/dashes, drop characters outside the label alphabet;
  * - join words hyphenated across a line break ("LECI-\nTHIN" → "LECITHIN");
  * - fix 0→O, 1→I, 5→S (and 8→B, |→I) inside words;
- * - collapse whitespace (line breaks become spaces) and tidy spaces around punctuation.
+ * - collapse whitespace (line breaks become spaces) and tidy spaces around punctuation;
+ * - drop a full stop that OCR added next to a comma or colon ("WATER,." → "WATER,", "SOY.:" → "SOY.");
+ * - repair the statement words (see repairStatements).
  */
 export function cleanOcrText(raw: string): string {
   let t = raw.toUpperCase();
@@ -36,8 +64,9 @@ export function cleanOcrText(raw: string): string {
   t = t.replace(/[ \t]*\n+[ \t]*/g, ' ');
   t = t.replace(/\s+/g, ' ');
   t = t.replace(/\s+([.,:;)])/g, '$1').replace(/\(\s+/g, '(');
+  t = t.replace(/([,;])\s*\.(?!\d)/g, '$1').replace(/\.\s*([,;])/g, '$1').replace(/\.\s*:/g, '.');
   t = t.replace(/([,;:])(?=[A-Z(])/g, '$1 ');
-  return t.trim();
+  return repairStatements(t.trim());
 }
 
 /** Words (letters only, at least two) in a cleaned text. */

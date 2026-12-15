@@ -167,7 +167,9 @@ async function main() {
     publicDir: join(repo, 'static', 'ui', 'public'),
     resolve: { alias: { '@shared': join(repo, 'src', 'shared') } },
     server: { host: '127.0.0.1', port: 5800 + Math.floor(Math.random() * 300), strictPort: false, fs: { allow: [repo] } },
-    optimizeDeps: { include: ['tesseract.js', 'zxing-wasm/reader', '@may-contain/rules'] },
+    // force: the rules package is a workspace link whose dist changes without a lockfile change, so a cached
+    // pre-bundle would run old rules
+    optimizeDeps: { include: ['tesseract.js', 'zxing-wasm/reader', '@may-contain/rules'], force: true },
     logLevel: 'error',
   });
   await server.listen();

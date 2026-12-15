@@ -9,7 +9,7 @@ import { laplacianVariance, SteadyCounter, toGray, trackShift, unionBoxes, unmap
 import { normalizeGtin } from './gtin';
 import { warmOcr } from './ocr';
 import { buildOverlay, Overlay } from './overlay';
-import { barcodeFromCanvas, canvasFromFile, ctx2d, imageDataOf, makeCanvas, ocrRegion, readingFromOcr } from './pipeline';
+import { barcodeFromCanvas, canvasFromFile, ctx2d, imageDataOf, makeCanvas, readPanelImage } from './pipeline';
 import { allergenName, computeVerdict, readPanel, type OcrResult, type PacketReading, type Source, type Verdict } from './verdict';
 import './scan.css';
 
@@ -234,14 +234,14 @@ export default function ScanPage(props: { gtin?: string; job?: string }) {
               ctx2d(cap).drawImage(frame, 0, 0);
               captureRef.current = cap;
               try {
-                const res = await ocrRegion(cap, g, (st, p) => setStatus(`${st} ${Math.round(p * 100)}%`));
+                const { ocr: res, reading: read } = await readPanelImage(cap, g, 'camera', (st, p) => setStatus(`${st} ${Math.round(p * 100)}%`));
                 if (stopped) return;
                 refStep = Math.max(1, Math.round(cap.width / 320));
                 const full = imageDataOf(cap);
                 refGray = toGray(full.data, full.width, full.height, refStep);
                 shift = { dx: 0, dy: 0 };
                 setOcr(res);
-                setReading(readingFromOcr(res, 'camera'));
+                setReading(read);
                 setStatus('');
               } catch (e) {
                 setOcrError((e as Error).message);
@@ -306,9 +306,9 @@ export default function ScanPage(props: { gtin?: string; job?: string }) {
             setGtin(hit.gtin);
           } else setNoBarcode(true);
         }
-        const res = await ocrRegion(canvas, null, (st, p) => setStatus(`${st} ${Math.round(p * 100)}%`));
+        const { ocr: res, reading: read } = await readPanelImage(canvas, null, 'photo', (st, p) => setStatus(`${st} ${Math.round(p * 100)}%`));
         setOcr(res);
-        setReading(readingFromOcr(res, 'photo'));
+        setReading(read);
         setStatus('');
       } catch (e) {
         setOcrError((e as Error).message);
