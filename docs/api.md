@@ -16,6 +16,10 @@ The UI picks a surface from `view.getContext()`:
 | `mc-change` | Issue panel on Supplier change requests | `context.extension.issue.key` |
 | `mc-glance` | Issue context (also shown in the Jira mobile app) | `context.extension.issue.key` |
 
+Who may call a resolver: "any user" means anyone who can open the app; "admin" means a Jira admin
+(`isJiraAdmin`, checked as the calling user); "coordinator" means a Jira admin or anyone who can browse the Label
+print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line that names no one means any user.
+
 ## Start / demo
 
 - `getStart()` → `StartView`: `{demo: DemoState, mode: 'none'|'demo'|'own', canAdmin: boolean, user: {accountId, displayName}, samples: SampleNote[], masterData: 'assets' | 'sql', siteUrl, appUrls: {holds, scan, results, settings}, counts: {ingredients, products, recipes, labels, printJobs}, projects?: {sup, lp, supUrl, lpUrl}}`. `samples` is empty on a site set up with its own data.
@@ -24,6 +28,8 @@ The UI picks a surface from `view.getContext()`:
 - `buildDemo()` → `DemoState` (starts the async build; progress arrives on Realtime channel `mc-demo` and through polling `getDemoState()`)
 - `getDemoState()` → `DemoState`: `{status: 'none'|'building'|'ready'|'removing'|'error', steps: {id, label, state: 'todo'|'doing'|'done'|'skipped'|'error', detail?}[], links: {label, url}[], error?}`
 - `removeDemo()` → `DemoState`. Deletes demo rows only; refused on a site set up with its own data.
+- `buildFilm({includeOthers?})` → `FilmState` (admin; refused until the demo is built). Queues the film data: more products and holds of different ages for screenshots, with no notifications.
+- `getFilmState()` → `FilmState`: `{status: 'none'|'building'|'ready'|'error', detail, products?, holds?, owners?, error?}`.
 - `sendSupplierChange({sampleId?: string, text?: string, supplier?: string})` → `{requestKey, requestUrl, changeId}`. The request is created and the job is enqueued immediately.
 
 ## Holds (global page)
@@ -57,17 +63,48 @@ The UI picks a surface from `view.getContext()`:
 
 - `lookupGtin({gtin})` → `{product, labelVersion, recipeText (the recipe as it will be, with open changes applied), declared: string[], openChanges: {allergen, requestKey}[]} | null`
 - `savePacketCheck({gtin, issueKey?, ocrText, result, photoKey?})` → `{id}`
-- `getUploadUrl()` is not needed: the photo goes through the bridge `objectStore.upload`.
+- `photoUploadUrls({allObjectMetadata: [{length, checksum, checksumType}]})` → a raw map of presigned URL → `{key, checksum}` (not the `{ok, data}` wrapper), called by the bridge's `objectStore.upload`. Any user. Accepts one photo of at most 8 MB, under the key `packet/{date}/ph-{uuid}.jpg`, kept 30 days.
 
 ## Results
 
 - `getResults()` → the committed eval JSON files (bundled with the function) plus `{rulesVersion, legacySha1}`
 - `rerunOnSite()` → `scoreLabels` output for the site's label versions
 
-## Settings (admin)
+## Settings, import and synonyms
 
 - `getSettings()` / `saveSettings(Settings)`: `{market, declareRefinedOils, escalationMinutes, backupOwners: {[line]: accountId}, defaultBackup, trustedSupplierDomains: string[]}`. `getSettings` also returns `names` (display names for those ids) and `lines` (the product lines on file).
 - `findPeople({query})` → `{accountId, displayName}[]`: up to 8 people on the site whose name matches, for choosing owners.
-- `previewImport({kind, csv})` → `ImportPreview`; `runImport({kind, csv})` → `ImportResult` (admin). `kind` is `ingredients`, `products`, `recipes`, `labels` or `printjobs`; formats in [import-formats.md](import-formats.md).
+- `previewImport({kind, csv})` → `ImportPreview` (coordinator; checks every row and writes nothing); `runImport({kind, csv})` → `ImportResult` (admin; writes nothing while any row has a problem). `kind` is `ingredients`, `products`, `recipes`, `labels` or `printjobs`; formats in [import-formats.md](import-formats.md).
 - `listSynonyms()` / `addSynonym({allergen, term})` / `removeSynonym({id})`. Every change is audited.
 - `runSelfTests()` → `{checks: {id, label, state: 'ok'|'warn'|'fail', detail}[]}` (SQL, Assets, Teamwork Graph, validator, LLM)
+- `checkText({text})` → the rules package's `Analysis` for the text in the site's market (allergens, hits with rule and source, unknowns, notes). Reads only.
+
+## Label check and precautionary register
+
+- `getLabelCheck()` → `LabelCheckView`: `{market, checkedAt, counts, rows, empty, canFix}`; each row has the product, its findings (severity, matched words, rule, source), the proposed Contains line, print jobs, open holds and any open label fix. Issue keys in projects the caller cannot browse are left out. Reads only.
+- `openLabelFix({productId})` → `{issueKey, url, existing}` (coordinator). Creates a Label update in the Label print project with the findings and the Contains line from today's recipe, links it to a print job, writes a `label_fix` row and an `audit` row. Returns the open one if it exists; refused when the row has nothing to fix.
+- `completeLabelFix({issueKey})` → `{ok: true}` (coordinator). Moves the Label update to Done, makes a new label version current with the proposed Contains line, points open print jobs at it, marks the `label_fix` row done and writes an `audit` row. The Done trigger does the same when the item is moved to Done in Jira.
+- `getPalRegister()` → `PalRegisterView`: `{rows, withoutPal}`, each product's precautionary line, claims, recorded reason and source. Reads only.
+- `savePalEntry({productId, reason?, source?, claims?})` → `PalRegisterView` (coordinator). Upserts the product's `label_register` row and writes an `audit` row.
+- `checkProof({productId, text?, pdfBase64?})` → `ProofView`: the proof's ingredient list, Contains line and precautionary line compared word by word with the approved label, and checked against today's recipe. A PDF must have a text layer and be under 3 MB; text over 50,000 characters is cut. Reads only.
+
+## Allergen matrix and questionnaire
+
+- `getMatrix({line?, supplier?})` → `MatrixView`: `{market, allergens, ingredients, products, filters}`, each cell with the words, ingredient, rule and source. Reads only.
+- `getQuestionnaire({productId})` → `QuestionnaireView`: one product's answer per allergen (Contains, May contain, Ask the supplier, Not in recipe) with evidence, rule and source. Reads only.
+
+## Supplier statements and recall watch
+
+- `getStatements()` → `StatementView`: `{today, counts, rows, dueWithinDays, canRequest}`, each ingredient's statement and review-by dates and any reconfirmation request (hidden when the caller cannot browse its project). Reads only.
+- `saveStatementDates({ingredientId, statementDate?, reviewBy?})` → `StatementView` (coordinator). Dates as `YYYY-MM-DD`; upserts `statement_review` and writes an `audit` row.
+- `requestReconfirmation({ingredientId})` → `{requestKey, url}` (coordinator). Creates a request in the Supplier changes project asking the supplier to confirm or send the current statement, records it in `statement_review` and writes an `audit` row.
+- `checkReconfirmationReply({ingredientId, text?})` → `{requestKey, url, changeId, duplicate, source: 'pasted'|'comment'}` (coordinator). Runs the pasted text, or the latest comment on the request not written by an app, through the supplier change pipeline on that request.
+- `markReconfirmed({ingredientId, months?})` → `StatementView` (coordinator). Dates the statement today with a review-by date `months` ahead (1 to 36, default 12) and writes an `audit` row.
+- `whatIf({ingredientId, statement, printedName?})` → `WhatIfView`: the allergens an alternate supplier's statement adds or removes, its unknowns, and each product whose Contains line would change. Creates nothing.
+- `getRecallWatch()` → `RecallWatchView`: the shipped FDA recall snapshot (source, fetch date, 90-day window, counts), the recalls that match the site's suppliers or ingredients, recent allergen recalls, and `canRequest`. Reads only.
+- `checkRecallNotice({text})` → `PastedRecallView`: a pasted recall notice (15 to 4,000 characters) read for allergens and matched to the site's suppliers and ingredients. Creates nothing.
+- `requestFromRecall({ingredientId, recallNumber, text?})` → `{requestKey, url}` (coordinator). A reconfirmation request that names the matching recall (`recallNumber: 'pasted'` with `text` for a pasted notice), plus an `audit` row.
+
+## Audit record
+
+- `getAudit({from, to})` → `AuditView`: `{from, to, generatedAt, changes, other, note}` for dates `YYYY-MM-DD`, at most 400 days (coordinator). Every supplier change in the range with its quoted fields, rules, holds, answers, Label updates and release times, plus other recorded decisions. Reads only.

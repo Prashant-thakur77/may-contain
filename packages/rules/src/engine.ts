@@ -14,8 +14,9 @@
 //      whole sub-ingredient under a matching parent.
 //   4. Soy and peanut inside a highly refined oil become a note instead of a hit where the market exempts
 //      them, unless the site turns "declare refined oils" on (oilContext() recognises three oil shapes).
-//   5. Vague terms with no breakdown ("spice blend", "natural flavour") become unknowns: the app asks the
-//      supplier instead of passing them.
+//   5. Vague terms with no breakdown ("spice blend", "natural flavour") become unknowns, not passes. In the
+//      app an unknown holds the print job and the hold asks its owner to get a breakdown from the supplier;
+//      the app sends nothing to the supplier by itself.
 // diff(before, after) compares two analyses; that difference is what a supplier change is judged on.
 import { TABLE } from './generated/table.js';
 import { B_END, B_START, escapeRegex, normaliseTerm } from './text.js';

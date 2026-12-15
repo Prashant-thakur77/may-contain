@@ -7,7 +7,10 @@ permissions it asks for. Checked against the code on 15 Dec 2026.
 
 | Store | What is in it | How long | Who can read it |
 | --- | --- | --- | --- |
-| Forge SQL: master data (`supplier`, `ingredient`, `recipe`, `recipe_line`, `product`, `label_version`, `print_job`) | Demo company data: supplier names, codes and QA emails (all `.example`), ingredient texts, recipes, products and GTINs, label texts, label owner account ids, print-job keys | Until **Remove demo** or uninstall | The app's functions only; people see it through the app's pages and Rovo actions |
+| Forge SQL: master data (`supplier`, `ingredient`, `recipe`, `recipe_line`, `product`, `label_version`, `print_job`) | Demo company data (supplier names, codes and QA emails, all `.example`) and data a Jira admin imported from CSV: supplier names, ingredient texts and statements, recipes, products and GTINs, product lines, label texts, label owner account ids, print-job keys. Imported rows carry `-imp-` in their ids | Demo rows: until **Remove demo** or uninstall. Imported rows: until uninstall (Remove demo and **Keep the projects, remove the demo data** leave them) | The app's functions only; people see it through the app's pages and Rovo actions |
+| Forge SQL: `label_register` | One row per product: the recorded reason and source for its precautionary ("may contain") line, its claims (for example free-from), the account id of who last changed it, and when | Demo rows: until Remove demo. Rows for imported products: until uninstall | Any user who can open the app (Label check page, precautionary register); written by a coordinator (`savePalEntry`), by the labels import, and by the demo build. Each change is also an `audit` row |
+| Forge SQL: `statement_review` | One row per ingredient: the supplier statement date and review-by date, the key of the last reconfirmation request, when it was requested and reconfirmed, the account id of who last changed it | Demo rows: until Remove demo. Rows for imported ingredients: until uninstall | Any user who can open the app (Supplier statements page; the request link is hidden from people who cannot browse its project); written by a coordinator, by the ingredients import, and by the demo build. Each change is also an `audit` row |
+| Forge SQL: `label_fix` | Label updates opened from the label check: product, label version, the Label update issue key, the proposed Contains line, the findings (messages, matched words, rule and source), state (`open` or `done`), who opened it, and when it was opened and done | Until Remove demo (all rows when the projects are deleted; rows for demo products when the projects are kept), otherwise until uninstall | Shown on the Label check page to people who can browse the Label update's project; opened and finished by a coordinator, or finished by the Done trigger. Opening and finishing are also `audit` rows |
 | Forge SQL: `supplier_change` | Request key, the full note text, the verified extraction, the result (diff, impact, pass reason, edits with the editor's display name), the sender's account id | Until Remove demo or uninstall | As above (change panel) |
 | Forge SQL: `hold` | Print job, product, allergen, evidence (supplier's quote, before/after ingredient text, rule hits), owner and backup account ids, state, timestamps | Until Remove demo or uninstall | As above |
 | Forge SQL: `packet_check` | GTIN, print job, OCR text (cut at 60,000 characters), verdict JSON, photo key if saved, account id | Until Remove demo or uninstall | As above |
@@ -20,10 +23,11 @@ permissions it asks for. Checked against the code on 15 Dec 2026.
 | Jira comments, notifications, issues | Hold, pass, answer, escalation and packet-check comments; Label update issues; a public reply to the supplier on Reject | Jira's own retention | Jira permissions; the Reject reply is public on the request |
 | Jira Assets schema "May Contain" | The demo master data as objects (only when the site has Assets) | Until Remove demo deletes the schema | Assets permissions |
 
-The code has no scheduled deletion of SQL rows. Rows stay until Remove demo (for the demo tables) or until
+The code has no scheduled deletion of SQL rows. Rows stay until Remove demo (for demo rows) or until
 the app is uninstalled, after which the platform's rules for app storage apply.
 
-Personal data held: Atlassian account ids (owners, backups, answerers, senders, packet checkers),
+Personal data held: Atlassian account ids (owners, backups, answerers, senders, packet checkers, and whoever
+last changed a register row or opened a Label update),
 display names copied into `result_json` when someone fixes or confirms a field, free-text answer reasons,
 and anything a supplier writes in a note (for example a sender's name or email in a signature). No
 customer, consumer or health data is collected.
@@ -35,7 +39,9 @@ customer, consumer or health data is collected.
 | Open the global page, Labels on hold, Results, packet check | Any user who can open the app; `listHolds` returns every open hold, read from SQL as the app, not filtered by Jira project permissions |
 | Read a panel (`getAnswerPanel`, `getChangePanel`, `getGlance`) | Any user who can invoke the resolver; the issue key comes from the payload when one is given, otherwise from the panel's context |
 | Answer, complete a label update, re-open | The hold's owner, its backup, or a Jira admin (stored as `override`) |
-| Build or remove the demo, save settings, change synonyms | Jira admins (`isJiraAdmin`, checked as the calling user) |
+| Build or remove the demo, set up the projects for your own data, keep the projects and remove the demo data, add film data, import data (`runImport`), save settings, change synonyms | Jira admins (`isJiraAdmin`, checked as the calling user) |
+| Check an import without writing it (`previewImport`), open or finish a label-check Label update, record a precautionary reason, change statement dates, request or record a reconfirmation, check a supplier's reply, request a reconfirmation from a recall, export the audit record | A coordinator: a Jira admin, or anyone who can browse the Label print project (`requireCoordinator`) |
+| Read the label check, precautionary register, allergen matrix, questionnaire, supplier statements, recall watch; run the proof check, what-if preview or a pasted recall check | Any user who can open the app; the label check and statements hide issue keys in projects the user cannot browse. These reads create nothing |
 | Read settings | Any user (returns backup owner ids and names) |
 | Fix a field, confirm an extraction, retry a change | Any user who can invoke the resolver; every fix and confirmation is audited |
 | Rovo agent and MCP tools | Anyone who can use the agent or the MCP tools; the four actions are read-only and read SQL as the app |
@@ -93,10 +99,17 @@ conversation.
 | The app's workflow scheme, issue type scheme, workflows, statuses and issue types | `synonym` |
 | The app fields on the project's screens | Settings, except the builder's account is removed from backup owners |
 | The Assets schema, if the app created it (its objects go with it) | `site:cloudId`, `site:url`, `demo:state` (set to "none" with a list of anything that could not be deleted) |
-| SQL: `supplier`, `ingredient`, `recipe`, `recipe_line`, `product`, `label_version`, `print_job`, `supplier_change`, `hold`, `packet_check` | Object Store photos, until their 30-day expiry |
+| SQL: every `print_job`, `supplier_change`, `hold`, `packet_check` and `label_fix` row (the projects they belong to are deleted); demo rows of `supplier`, `ingredient`, `recipe`, `recipe_line`, `product`, `label_version`, `label_register` and `statement_review` | Object Store photos, until their 30-day expiry |
+| | Imported rows (ids with `-imp-`) of the master data, `label_register` and `statement_review` |
 | KVS `demo:manifest` | |
 
 Removal does not touch anything the app did not create.
+
+**Keep the projects, remove the demo data** (`keepProjects`, Jira admins only) deletes the demo's own print jobs,
+requests, master data and Assets schema, and keeps the two projects for the site's own data. In SQL it deletes only
+demo rows: print jobs, holds, label fixes and packet checks for demo products, the demo's supplier changes, and the
+demo rows of the master data, `label_register` and `statement_review`. Imported rows stay. The insert-only tables
+are kept as above.
 
 ## Realtime payloads
 

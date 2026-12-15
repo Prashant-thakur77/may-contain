@@ -71,7 +71,8 @@ flowchart TD
 
 All Custom UI surfaces are one React build (`static/ui/build`). The UI picks a surface from
 `view.getContext().moduleKey` (`static/ui/src/env.ts`). Every resolver is defined in
-`src/resolvers/index.ts`; the contract is in `docs/api.md`.
+`src/resolvers/index.ts`; the contract for each one, with its inputs and who may call it, is in
+[api.md](api.md).
 
 ### Development-only web trigger
 
