@@ -141,3 +141,7 @@ node scripts/readme-numbers.mjs           # README numbers from eval/results
 ```
 
 Requires Node 24 and the Forge CLI (`npx forge`).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The licences of the packages and data the app and the website ship are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
