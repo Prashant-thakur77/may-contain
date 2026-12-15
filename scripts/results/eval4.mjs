@@ -75,5 +75,7 @@ export function readme(d) {
     e4_harmless_n: String(t('pattern').decision.harmless_notes),
     e4_repeat_decision: String(d.repeat_runs.test.notes_with_hold_decision_disagreement),
     e4_p50: `${num(t(runs[0]).latency_ms.p50 / 1000)} s`,
+    e4_fields: range(runs.map((k) => t(k).fields_produced)),
+    e4_quote_dropped: range(runs.map((k) => t(k).fields_failed_quote_check)),
   };
 }

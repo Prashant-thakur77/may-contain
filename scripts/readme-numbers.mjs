@@ -1,4 +1,4 @@
-// Fills every number in README.md and docs/submission.md from the committed results files.
+// Fills every number in README.md, docs/submission.md and docs/how-it-decides.md from the committed results files.
 // A number in the README sits between <!-- n:key --> and <!-- /n -->; this script rewrites the text
 // between the markers. Unknown keys fail the run, so a number can't be typed by hand and forgotten.
 // Run: node scripts/readme-numbers.mjs [--check]   (--check exits 1 if the README is out of date)
@@ -12,7 +12,7 @@ const V = await numbers();
 
 const missing = new Set();
 let stale = 0;
-for (const file of ['README.md', 'docs/submission.md']) {
+for (const file of ['README.md', 'docs/submission.md', 'docs/how-it-decides.md']) {
 const path = join(root, file);
 if (!existsSync(path)) continue;
 const before = readFileSync(path, 'utf8');
@@ -32,4 +32,4 @@ if (missing.size) {
   process.exit(1);
 }
 if (stale) process.exit(1);
-console.log(process.argv.includes('--check') ? 'README and submission numbers match the results files' : `Numbers written (${Object.keys(V).length} values available)`);
+console.log(process.argv.includes('--check') ? 'README, submission and decision-doc numbers match the results files' : `Numbers written (${Object.keys(V).length} values available)`);
