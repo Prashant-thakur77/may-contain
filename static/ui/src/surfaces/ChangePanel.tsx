@@ -317,6 +317,27 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
         </Banner>
       ) : null}
 
+      {p.unlabelled?.length ? (
+        <Banner tone="warning" title="Not checked: no current label on file" role="status">
+          <div className="mc-stack" data-testid="unlabelled">
+            {p.unlabelled.map((u) => (
+              <span key={u.product}>
+                {u.message}
+                {u.printJobs.length ? ` Print job${u.printJobs.length === 1 ? '' : 's'} not checked: ${u.printJobs.join(', ')}.` : ''}
+              </span>
+            ))}
+            <span>Then retry this change, so May Contain compares the label with the recipe.</span>
+            {p.changeId ? (
+              <span>
+                <button type="button" className="mc-btn" onClick={() => act(() => api.retryChange(p.changeId!))} disabled={busy}>
+                  <Refresh size={14} /> Retry
+                </button>
+              </span>
+            ) : null}
+          </div>
+        </Banner>
+      ) : null}
+
       {p.impact.length ? (
         <section className="mc-stack" aria-labelledby="mc-impact-h">
           <h2 id="mc-impact-h" className="mc-h4">

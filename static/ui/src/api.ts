@@ -94,6 +94,7 @@ export const answerHold = (p: {
   choice: AnswerChoice;
   reason?: string;
   containsLine?: string;
+  ingredients?: string;
   precautionary?: string;
 }) => call<AnswerResult>('answerHold', p);
 export const completeLabelUpdate = (holdId: string) => call<unknown>('completeLabelUpdate', { holdId });

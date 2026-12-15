@@ -1,6 +1,7 @@
 // Data access for Forge SQL. All statements use bound parameters.
 // `answer`, `change_event` and `audit` only ever receive INSERTs (see test/audit.test.ts).
 import { query, exec, newId, toSqlDate, fromSqlDate } from './sql';
+import { importedPrintJobs } from '../shared/importCsv';
 
 // ---------- master data ----------
 
@@ -284,16 +285,20 @@ export async function updateHold(id: string, fields: { state?: string; label_upd
   if (fields.reopened) await exec('UPDATE hold SET answered_at = NULL WHERE id = ?', [id]);
 }
 
-export async function insertAnswer(a: { hold_id: string; account: string; choice: string; reason: string; new_contains_line?: string | null }) {
+export async function insertAnswer(a: { hold_id: string; account: string; choice: string; reason: string; new_contains_line?: string | null; new_ingredients?: string | null }) {
   const id = newId('ans');
-  await exec('INSERT INTO answer (id, hold_id, account, choice, reason, new_contains_line, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, a.hold_id, a.account, a.choice, a.reason, a.new_contains_line ?? null, toSqlDate()]);
+  if (a.new_ingredients) {
+    await exec('INSERT INTO answer (id, hold_id, account, choice, reason, new_contains_line, new_ingredients, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [id, a.hold_id, a.account, a.choice, a.reason, a.new_contains_line ?? null, a.new_ingredients, toSqlDate()]);
+  } else {
+    await exec('INSERT INTO answer (id, hold_id, account, choice, reason, new_contains_line, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, a.hold_id, a.account, a.choice, a.reason, a.new_contains_line ?? null, toSqlDate()]);
+  }
   return id;
 }
 
 export async function answersForHolds(holdIds: string[]) {
   if (!holdIds.length) return [];
   const marks = holdIds.map(() => '?').join(', ');
-  return query<{ id: string; hold_id: string; account: string; choice: string; reason: string; new_contains_line: string | null; created_at: string }>(`SELECT * FROM answer WHERE hold_id IN (${marks}) ORDER BY created_at DESC`, holdIds);
+  return query<{ id: string; hold_id: string; account: string; choice: string; reason: string; new_contains_line: string | null; new_ingredients?: string | null; created_at: string }>(`SELECT * FROM answer WHERE hold_id IN (${marks}) ORDER BY created_at DESC`, holdIds);
 }
 
 export async function insertAudit(kind: string, account: string, payload: unknown) {
@@ -457,6 +462,16 @@ export function demoRowStatements(scope: 'all' | 'keepProjects', requests: strin
  */
 export async function clearDemoRows(scope: 'all' | 'keepProjects', requests: string[] = []) {
   for (const st of demoRowStatements(scope, requests)) await exec(st.sql, st.params);
+}
+
+/** Imported master rows and print jobs the demo did not create (Remove demo is refused while any exist). */
+export async function importedData(demoIssues: readonly string[]): Promise<{ rows: number; printJobs: string[] }> {
+  let rows = 0;
+  for (const t of ['supplier', 'ingredient', 'recipe', 'product', 'label_version']) {
+    rows += Number((await query<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t} WHERE id LIKE '%-imp-%'`))[0]?.n ?? 0);
+  }
+  const jobs = await query<{ issue_key: string; product_id: string | null; label_version_id: string | null }>('SELECT issue_key, product_id, label_version_id FROM print_job');
+  return { rows, printJobs: importedPrintJobs(jobs, demoIssues) };
 }
 
 /** How far a site is with its own data: shown as the getting-started checklist. */

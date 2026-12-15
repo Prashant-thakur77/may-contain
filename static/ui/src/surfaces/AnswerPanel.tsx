@@ -1,5 +1,5 @@
 // Answer panel on a Label print job: one question per open hold, three answers.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { AnswerChoice, AnswerPanel as Panel, AnswerResult, AnswerRow, HoldDetail } from '@shared/types';
 import * as api from '../api';
 import { subscribeHolds } from '../realtime';
@@ -8,6 +8,8 @@ import { EvidenceCard } from '../components/EvidenceCard';
 import { QrCode } from '../components/QrCode';
 import { AllergenChip, Banner, ErrorState, JiraLink, Lozenge, Spinner, errorText, useResource } from '../components/ui';
 import { CheckCircle, ErrorIcon, External, Phone, Refresh } from '../components/icons';
+import { parseEmphasis } from '@may-contain/rules';
+import { NoOwnerNote } from './HoldsPage';
 
 const CHOICES: { id: AnswerChoice; title: string; desc: string }[] = [
   { id: 'change_label', title: 'Change the label', desc: 'Declare it. Opens a Label update with the new line.' },
@@ -30,9 +32,25 @@ function statusTone(status: string): 'danger' | 'success' | 'neutral' {
   return 'neutral';
 }
 
+/** An emphasised list (**WORD**) shown with the marked words in bold. */
+export function EmphasisPreview({ text }: { text: string }) {
+  const { text: plain, spans } = parseEmphasis(text);
+  const parts: ReactNode[] = [];
+  let at = 0;
+  spans.forEach(([s, e], i) => {
+    if (s > at) parts.push(plain.slice(at, s));
+    parts.push(<strong key={i}>{plain.slice(s, e)}</strong>);
+    at = e;
+  });
+  parts.push(plain.slice(at));
+  return <span className="mc-mono mc-small">{parts}</span>;
+}
+
 function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) {
+  const emphasis = hold.fixForm === 'emphasis';
   const [choice, setChoice] = useState<AnswerChoice | null>(null);
   const [containsLine, setContainsLine] = useState(hold.proposedContainsLine);
+  const [ingredients, setIngredients] = useState(hold.proposedIngredients);
   const [precautionary, setPrecautionary] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,7 +73,8 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
         holdId: hold.id,
         choice,
         reason: reason.trim() || undefined,
-        containsLine: choice === 'change_label' ? containsLine : undefined,
+        containsLine: choice === 'change_label' && !emphasis ? containsLine : undefined,
+        ingredients: choice === 'change_label' && emphasis ? ingredients : undefined,
         precautionary: choice === 'change_label' && precautionary.trim() ? precautionary : undefined,
       });
       if (res.refused) {
@@ -92,13 +111,35 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
 
       {choice === 'change_label' ? (
         <div className="mc-stack">
-          <div className="mc-field">
-            <label className="mc-label" htmlFor={`${base}-line`}>
-              New Contains line
-            </label>
-            <input id={`${base}-line`} className="mc-input mc-input--mono" value={containsLine} onChange={(e) => setContainsLine(e.target.value)} />
-            <span className="mc-help">Proposed from the recipe after the change. Edit it if your label style differs.</span>
-          </div>
+          {emphasis ? (
+            <div className="mc-field">
+              <label className="mc-label" htmlFor={`${base}-line`}>
+                New ingredient list, allergens emphasised
+              </label>
+              <textarea
+                id={`${base}-line`}
+                className="mc-textarea mc-input--mono"
+                rows={4}
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+                aria-describedby={`${base}-line-help`}
+              />
+              <span id={`${base}-line-help`} className="mc-help">
+                {hold.fixNote ?? 'Emphasise each allergen inside the ingredient list.'} Each allergen word is marked **like this**; keep the marks on every allergen.
+              </span>
+              <span className="mc-help" data-testid="emphasis-preview">
+                Preview: <EmphasisPreview text={ingredients} />
+              </span>
+            </div>
+          ) : (
+            <div className="mc-field">
+              <label className="mc-label" htmlFor={`${base}-line`}>
+                New Contains line
+              </label>
+              <input id={`${base}-line`} className="mc-input mc-input--mono" value={containsLine} onChange={(e) => setContainsLine(e.target.value)} />
+              <span className="mc-help">Proposed from the recipe after the change. Edit it if your label style differs.</span>
+            </div>
+          )}
           <div className="mc-field">
             <label className="mc-label" htmlFor={`${base}-pal`}>
               Precautionary line (optional)
@@ -156,12 +197,13 @@ function AnswerForm({ hold, onDone }: { hold: HoldDetail; onDone: () => void }) 
               className="mc-btn"
               onClick={() => {
                 setContainsLine(hold.proposedContainsLine);
+                setIngredients(hold.proposedIngredients);
                 setPrecautionary('');
                 setRefused(null);
                 window.setTimeout(() => document.getElementById(`${base}-line`)?.focus(), 0);
               }}
             >
-              Use the proposed line: {hold.proposedContainsLine}
+              {emphasis ? 'Use the proposed list' : `Use the proposed line: ${hold.proposedContainsLine}`}
             </button>
           </span>
         </div>
@@ -256,10 +298,18 @@ function HoldQuestion({ hold, panel, onChange }: { hold: HoldDetail; panel: Pane
         <h2 id={headId} className="mc-question">
           {hold.question}
         </h2>
-        <p className="mc-p mc-subtle">
-          {hold.ownerReason}
-          {hold.escalated && hold.backup ? ` Escalated to backup ${hold.backup.displayName}.` : ''}
-        </p>
+        {hold.noOwner ? (
+          <Banner tone="warning" title="No owner found">
+            <NoOwnerNote settingsUrl={panel.settingsUrl} />
+            {hold.owner.accountId ? ` Sent meanwhile to ${hold.owner.displayName}, who set up May Contain.` : ''}
+            {hold.escalated && hold.backup ? ` Escalated to backup ${hold.backup.displayName}.` : ''}
+          </Banner>
+        ) : (
+          <p className="mc-p mc-subtle">
+            {hold.ownerReason}
+            {hold.escalated && hold.backup ? ` Escalated to backup ${hold.backup.displayName}.` : ''}
+          </p>
+        )}
       </div>
 
       <EvidenceCard
@@ -267,7 +317,7 @@ function HoldQuestion({ hold, panel, onChange }: { hold: HoldDetail; panel: Pane
         before={hold.beforeIngredients}
         after={hold.afterIngredients}
         printedContains={panel.label.containsLine}
-        proposedContains={hold.kind === 'unknown' ? undefined : last?.newContainsLine || hold.proposedContainsLine}
+        proposedContains={hold.kind === 'unknown' || hold.fixForm === 'emphasis' ? undefined : last?.newContainsLine || hold.proposedContainsLine}
         hits={hold.ruleHits}
         stamp={stamp}
         labelVersion={panel.job.labelVersion}
@@ -275,8 +325,8 @@ function HoldQuestion({ hold, panel, onChange }: { hold: HoldDetail; panel: Pane
 
       {isOpen && panel.canAnswer ? <AnswerForm hold={hold} onDone={onChange} /> : null}
       {isOpen && !panel.canAnswer ? (
-        <Banner tone="info" title={`Waiting for ${hold.owner.displayName}`}>
-          Only the named owner{hold.backup ? ' or the backup' : ''} can answer this question.
+        <Banner tone="info" title={hold.owner.accountId ? `Waiting for ${hold.owner.displayName}` : 'Waiting for a Jira admin'}>
+          {hold.owner.accountId ? `Only the named owner${hold.backup ? ' or the backup' : ''} can answer this question.` : 'No owner was found, so only a Jira admin can answer this question until a backup is set.'}
         </Banner>
       ) : null}
 
@@ -287,7 +337,20 @@ function HoldQuestion({ hold, panel, onChange }: { hold: HoldDetail; panel: Pane
             <JiraLink href={hold.labelUpdate.url} newTab>
               {hold.labelUpdate.issueKey} <External size={12} />
             </JiraLink>{' '}
-            is open{last?.newContainsLine ? <> with the new line <span className="mc-mono">{last.newContainsLine}</span></> : '.'}
+            is open
+            {last?.newIngredients ? (
+              <>
+                {' '}
+                with the new ingredient list <EmphasisPreview text={last.newIngredients} />
+              </>
+            ) : last?.newContainsLine ? (
+              <>
+                {' '}
+                with the new line <span className="mc-mono">{last.newContainsLine}</span>
+              </>
+            ) : (
+              '.'
+            )}
           </p>
           <p className="mc-p mc-subtle">{panel.job.issueKey} stays held until the label update is done and the new label version is attached.</p>
           {err ? <span className="mc-error-text">{err}</span> : null}
@@ -334,6 +397,7 @@ function History({ rows, holds }: { rows: AnswerRow[]; holds: HoldDetail[] }) {
               </span>
               {a.reason ? <span className="mc-subtle">{a.reason}</span> : null}
               {a.newContainsLine ? <span className="mc-mono mc-small">{a.newContainsLine}</span> : null}
+              {a.newIngredients ? <EmphasisPreview text={a.newIngredients} /> : null}
             </span>
           </li>
         );

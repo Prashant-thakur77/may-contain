@@ -130,6 +130,13 @@ export function mockLines(w: MockWorld) {
   return [...new Set(siteData(w).products.map((p) => p.line).filter(Boolean))].sort();
 }
 
+/** Imported rows and print jobs in the mock world (Remove demo is refused while any exist). */
+export function mockImported(): { rows: number; printJobs: number } {
+  const r = R();
+  const ids = [...Object.keys(r.suppliers), ...Object.keys(r.ingredients), ...Object.keys(r.products), ...Object.values(r.labels).map((l) => l.id)];
+  return { rows: ids.filter((id) => id.includes('-imp-')).length, printJobs: (r.printJobs ?? []).length };
+}
+
 /** The "own-data" seed: a small bakery's own files, imported through the same validator as the Import page. */
 export function seedOwnData() {
   const ctx = () => ({ ...contextFrom(siteData(OWN_WORLD)), printJobs: [], labelPrintKey: 'LP' });

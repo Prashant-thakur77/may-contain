@@ -105,7 +105,7 @@ export async function publicReply(requestKey: string, text: string): Promise<boo
   return false;
 }
 
-export async function createLabelUpdate(opts: { projectId: string; issueTypeId: string; printJobKey: string; product: string; containsLine: string; ingredients: string; reason: string; assignee?: string }): Promise<string> {
+export async function createLabelUpdate(opts: { projectId: string; issueTypeId: string; printJobKey: string; product: string; containsLine: string; ingredients: string; emphasis?: boolean; reason: string; assignee?: string }): Promise<string> {
   const created = await jira('POST', '/rest/api/3/issue', {
     fields: {
       project: { id: opts.projectId },
@@ -113,7 +113,7 @@ export async function createLabelUpdate(opts: { projectId: string; issueTypeId: 
       summary: `Label update: ${opts.product}`,
       description: adf(
         `Print job ${opts.printJobKey} stays on hold until this item is done and the new label version is attached.`,
-        `New Contains line: ${opts.containsLine}`,
+        opts.emphasis ? 'No separate Contains line: emphasise each allergen in the ingredient list (bold, for example). The words to emphasise are marked **like this** below.' : `New Contains line: ${opts.containsLine}`,
         `Ingredient list: ${opts.ingredients}`,
         `Why: ${opts.reason}`,
       ),

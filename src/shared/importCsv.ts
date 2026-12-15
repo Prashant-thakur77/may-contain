@@ -94,6 +94,28 @@ export const TEMPLATES: Record<ImportKind, ImportTemplate> = {
 
 export const MAX_PRINT_JOB_ROWS = 25;
 
+/** True for an id the import wrote: imported rows carry "-imp-" in their ids; demo and film rows never do. */
+export const isImportedId = (id: string | null | undefined): boolean => !!id && id.includes('-imp-');
+
+/**
+ * Print jobs that Remove demo would delete with the projects but that the demo did not create: imported jobs
+ * (for an imported product or label) and jobs whose issue is not one the demo recorded.
+ */
+export function importedPrintJobs(jobs: { issue_key: string; product_id: string | null; label_version_id: string | null }[], demoIssues: readonly string[]): string[] {
+  const demo = new Set(demoIssues);
+  return jobs.filter((j) => isImportedId(j.product_id) || isImportedId(j.label_version_id) || !demo.has(j.issue_key)).map((j) => j.issue_key);
+}
+
+/**
+ * Remove demo deletes the two projects and every print job in them. On a demo site that also holds imported
+ * data it is refused, with the way that keeps the data; null when nothing imported is there.
+ */
+export function removeDemoRefusal(found: { rows: number; printJobs: number }): string | null {
+  if (!found.rows && !found.printJobs) return null;
+  const what = [found.rows ? `${found.rows} imported row${found.rows === 1 ? '' : 's'}` : '', found.printJobs ? `${found.printJobs} print job${found.printJobs === 1 ? '' : 's'} the demo did not create` : ''].filter(Boolean).join(' and ');
+  return `This site has ${what}. Remove demo deletes both projects and every print job in them, so it is refused. Use "Keep the projects, remove the demo data" instead: it removes only the demo and keeps what you imported.`;
+}
+
 /** RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF. */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];

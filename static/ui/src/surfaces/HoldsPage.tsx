@@ -45,6 +45,23 @@ export function FilterBar({ filters, value, onChange }: { filters: HoldList['fil
   );
 }
 
+/** No rule found an owner: say so, and link to Settings where a backup owner is set. */
+export function NoOwnerNote({ settingsUrl }: { settingsUrl?: string }) {
+  return (
+    <span data-testid="no-owner">
+      No owner found: set a backup in{' '}
+      {settingsUrl ? (
+        <JiraLink href={settingsUrl} newTab>
+          Settings
+        </JiraLink>
+      ) : (
+        'Settings'
+      )}
+      . A Jira admin can answer meanwhile.
+    </span>
+  );
+}
+
 function OwnerText({ h }: { h: HoldRow }) {
   if (h.escalated && h.backup) {
     return (
@@ -54,10 +71,11 @@ function OwnerText({ h }: { h: HoldRow }) {
       </>
     );
   }
+  if (h.noOwner && !h.owner.accountId) return <Lozenge tone="warning">No owner</Lozenge>;
   return <>{h.owner.displayName}</>;
 }
 
-export function HoldCard({ h, isNew }: { h: HoldRow; isNew?: boolean }) {
+export function HoldCard({ h, isNew, settingsUrl }: { h: HoldRow; isNew?: boolean; settingsUrl?: string }) {
   const unknown = h.kind === 'unknown';
   return (
     <li className={`mc-hold${isNew ? ' mc-hold--new' : ''}`} data-kind={h.kind} data-state={h.state} data-testid="hold-row">
@@ -92,7 +110,14 @@ export function HoldCard({ h, isNew }: { h: HoldRow; isNew?: boolean }) {
             <dd>{h.supplier}</dd>
           </div>
         </dl>
-        <p className="mc-p mc-small mc-subtle">{h.ownerReason}</p>
+        {h.noOwner ? (
+          <Banner tone="warning">
+            <NoOwnerNote settingsUrl={settingsUrl} />
+            {h.owner.accountId ? ` Sent meanwhile to ${h.owner.displayName}, who set up May Contain.` : ''}
+          </Banner>
+        ) : (
+          <p className="mc-p mc-small mc-subtle">{h.ownerReason}</p>
+        )}
         <div className="mc-row">
           <JiraLink href={h.issueUrl} className="mc-btn mc-btn--small">
             Answer on {h.issueKey}
@@ -193,7 +218,7 @@ export function HoldsPage() {
           {data.holds.length ? (
             <ul className="mc-holds" aria-label="Held print jobs">
               {data.holds.map((h) => (
-                <HoldCard key={h.id} h={h} isNew={fresh.has(h.id)} />
+                <HoldCard key={h.id} h={h} isNew={fresh.has(h.id)} settingsUrl={data.settingsUrl} />
               ))}
             </ul>
           ) : (

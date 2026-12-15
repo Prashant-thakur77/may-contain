@@ -3,7 +3,7 @@ import { analyze, ALLERGENS } from '@may-contain/rules';
 import * as repo from '../db/repo';
 import { listHolds, holdDetail, OPEN_STATES } from '../views';
 import { siteUrl } from '../pipeline/process';
-import { getSettings } from '../settings';
+import { getSettings, ruleOptions } from '../settings';
 import { filterVisible, canBrowseIssue } from '../jira/access';
 import { whatIfPreview } from '../registers/statements';
 import { checkRecallNotice, getRecallWatch } from '../registers/recallWatch';
@@ -34,7 +34,7 @@ export async function explainAction(payload: any, accountId?: string) {
     issue: key,
     url: `${site}/browse/${key}`,
     held: true,
-    questions: details.map((d) => ({ allergen: d.allergenLabel, question: d.question, supplier_quote: d.evidence.quote, request: d.requestKey, rules: d.ruleHits.map((r) => ({ rule: r.ruleId, matched: r.matchedText, source: r.citation?.label, source_url: r.citation?.url })), must_answer: (d.backup ?? d.owner).displayName, why_this_person: d.ownerReason, proposed_contains_line: d.proposedContainsLine, state: d.state })),
+    questions: details.map((d) => ({ allergen: d.allergenLabel, question: d.question, supplier_quote: d.evidence.quote, request: d.requestKey, rules: d.ruleHits.map((r) => ({ rule: r.ruleId, matched: r.matchedText, source: r.citation?.label, source_url: r.citation?.url })), must_answer: d.noOwner && !d.backup ? 'No owner found: set a backup owner in May Contain Settings (a Jira admin can answer meanwhile)' : (d.backup ?? d.owner).displayName, why_this_person: d.ownerReason, proposed_contains_line: d.fixForm === 'emphasis' ? undefined : d.proposedContainsLine, proposed_ingredient_list: d.fixForm === 'emphasis' ? d.proposedIngredients : undefined, state: d.state })),
     how_to_answer: `Open ${site}/browse/${key} and use the May Contain panel. Rovo cannot release holds.`,
   };
 }
@@ -60,7 +60,7 @@ export async function usingAction(payload: any, accountId?: string) {
 export async function checkAction(payload: any) {
   const s = await getSettings();
   const market = MARKETS.includes(String(payload?.market ?? '').toUpperCase()) ? (String(payload.market).toUpperCase() as any) : s.market;
-  const a = analyze(String(payload?.text ?? ''), { market, declareRefinedOils: s.declareRefinedOils });
+  const a = analyze(String(payload?.text ?? ''), { ...(await ruleOptions()), market });
   return {
     market,
     allergens: a.allergens.map((id) => (ALLERGENS as any)[id]?.names?.[market] ?? id),

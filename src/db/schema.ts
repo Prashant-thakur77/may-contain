@@ -20,6 +20,8 @@ export const MIGRATIONS: [string, string][] = [
   ['v015_label_register', `CREATE TABLE IF NOT EXISTS label_register (product_id VARCHAR(64) PRIMARY KEY, pal_reason TEXT, pal_source VARCHAR(255), claims VARCHAR(512), updated_by VARCHAR(128), updated_at DATETIME)`],
   ['v016_statement_review', `CREATE TABLE IF NOT EXISTS statement_review (ingredient_id VARCHAR(64) PRIMARY KEY, statement_date VARCHAR(10), review_by VARCHAR(10), request_key VARCHAR(32), requested_at DATETIME NULL, reconfirmed_at DATETIME NULL, updated_by VARCHAR(128))`],
   ['v017_label_fix', `CREATE TABLE IF NOT EXISTS label_fix (id VARCHAR(64) PRIMARY KEY, product_id VARCHAR(64), label_version_id VARCHAR(64), issue_key VARCHAR(32), contains_line VARCHAR(512), findings_json MEDIUMTEXT, state VARCHAR(16), created_by VARCHAR(128), created_at DATETIME, done_at DATETIME NULL, INDEX idx_lf_product (product_id), INDEX idx_lf_issue (issue_key))`],
+  // EU and UK label fixes: the new ingredient list with each allergen emphasised (longer than a Contains line)
+  ['v018_answer_ingredients', `ALTER TABLE answer ADD COLUMN new_ingredients MEDIUMTEXT NULL`],
 ];
 
 // Tables the insert-only rule covers.

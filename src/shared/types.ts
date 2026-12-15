@@ -57,6 +57,8 @@ export interface HoldRow {
   ageMinutes: number;
   owner: Person;
   ownerReason: string;
+  /** No rule found an owner (no label owner, approver, contributor or backup): the panel asks for a backup in Settings. */
+  noOwner?: boolean;
   backup?: Person;
   escalated: boolean;
   evidence: Evidence;
@@ -77,6 +79,8 @@ export interface HoldList {
   passes: PassRow[];
   filters: { lines: string[]; suppliers: string[]; allergens: string[] };
   enforced: boolean;
+  /** Where a backup owner is set (Settings), for holds with no owner. */
+  settingsUrl?: string;
 }
 
 export interface AnswerRow {
@@ -86,6 +90,8 @@ export interface AnswerRow {
   choice: AnswerChoice | 'reopen' | 'override';
   reason: string;
   newContainsLine?: string;
+  /** EU and UK: the new ingredient list with each allergen emphasised as **WORD**. */
+  newIngredients?: string;
   createdAt: string;
 }
 
@@ -95,7 +101,12 @@ export interface HoldDetail extends HoldRow {
   beforeIngredients: string;
   afterIngredients: string;
   proposedContainsLine: string;
+  /** The ingredient list to print; in the EU and UK every allergen word is marked as **WORD**. */
   proposedIngredients: string;
+  /** How the fix is declared: a Contains line (US, CA, ANZ) or emphasis in the ingredient list (EU, UK). */
+  fixForm: 'contains_line' | 'emphasis';
+  /** The market's note on the declaration form, if any (shown next to the field). */
+  fixNote?: string;
   labelUpdate?: { issueKey: string; url: string; done: boolean };
 }
 
@@ -107,6 +118,8 @@ export interface AnswerPanel {
   scanUrl: string;
   canAnswer: boolean;
   enforced: boolean;
+  /** Where a backup owner is set (Settings), for holds with no owner. */
+  settingsUrl?: string;
 }
 
 export interface AnswerResult {
@@ -153,6 +166,8 @@ export interface ChangePanel {
   /** Why nothing was held, e.g. "No allergen change: cane sugar → cane sugar". */
   passReason?: string;
   unscheduled?: { product: string; allergens: string[] }[];
+  /** Products that use the changed ingredient but have no current label on file, so they were not checked. */
+  unlabelled?: { product: string; printJobs: string[]; message: string }[];
   /** The note's sender, when the settings list trusted supplier domains. */
   sender?: { address: string; verified: boolean };
 }

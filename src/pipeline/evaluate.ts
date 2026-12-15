@@ -1,7 +1,7 @@
 // Pure logic for stages 5 to 7: resolve the changed ingredient, apply the change to its label text,
 // and decide per product whether the printed label still declares every allergen.
 // No Forge imports: unit-tested in test/evaluate.test.ts.
-import { analyze, diff, parseContainsLine, formatContainsLine, ALLERGENS, type AnalyzeOptions, type AllergenId, type Hit, type Unknown } from '@may-contain/rules';
+import { analyze, diff, parseContainsLine, formatContainsLine, declaresByEmphasis, emphasizeAllergens, ALLERGENS, type AnalyzeOptions, type AllergenId, type Hit, type Unknown } from '@may-contain/rules';
 import type { ChangeClaim, Change } from '../llm/schema';
 import { norm } from './verify';
 
@@ -212,6 +212,13 @@ export interface ProductVerdict {
   recipeBefore: string;
   recipeAfter: string;
   proposedContainsLine: string;
+  /**
+   * The ingredient list to print. In the EU and UK, where the declaration is emphasis inside the list, every
+   * allergen word is marked as **WORD**; elsewhere it is the recipe as it will be.
+   */
+  proposedIngredients: string;
+  /** How this market declares: a Contains line, or emphasis in the ingredient list (EU, UK). */
+  fixForm: 'contains_line' | 'emphasis';
   declared: AllergenId[];
   /** Tree nut species this change adds that the printed Contains line does not name (US law names the nut). */
   newSpecies?: string[];
@@ -269,6 +276,8 @@ export function evaluateProduct(recipeLabels: string[], changedIndex: number, ap
     recipeBefore,
     recipeAfter,
     proposedContainsLine: proposed.line ?? proposed.note ?? '',
+    proposedIngredients: declaresByEmphasis(opts.market ?? 'US') ? emphasizeAllergens(recipeAfter, opts).text : recipeAfter,
+    fixForm: declaresByEmphasis(opts.market ?? 'US') ? 'emphasis' : 'contains_line',
     declared,
     newSpecies: newSpecies.length ? newSpecies : undefined,
   };

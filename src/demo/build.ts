@@ -5,6 +5,7 @@ import { SUPPLIERS, INGREDIENTS, PRODUCTS, printedIngredients, type DemoProduct 
 import { REGISTER_SEEDS, seededContains, seededIngredient, seededPal, seededPrinted, statementSeeds } from '../shared/demoSeeds';
 import type { DemoState, DemoStepState } from '../shared/types';
 import * as repo from '../db/repo';
+import { removeDemoRefusal } from '../shared/importCsv';
 import { migrate } from '../db/sql';
 import { jira, jiraStatus, enc } from '../jira/client';
 import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
@@ -331,6 +332,15 @@ async function buildAssets(m: DemoManifest): Promise<Record<string, string> | nu
 
 export async function removeDemo(): Promise<DemoState> {
   const m = await loadManifest();
+  // Checked again here (the resolver checks first): an import may have run since the button was clicked.
+  const found = await repo.importedData(m?.issues ?? []);
+  const refusal = removeDemoRefusal({ rows: found.rows, printJobs: found.printJobs.length });
+  if (refusal) {
+    const refused: DemoState = { status: m ? 'ready' : 'none', steps: [], links: m ? await projectLinks(m).catch(() => []) : [], leftovers: [], error: refusal };
+    await saveDemoState(refused);
+    await publish(DEMO_CHANNEL, 'demo', ['refused']);
+    return refused;
+  }
   const state: DemoState = { status: 'removing', steps: [], links: [], leftovers: [] };
   await saveDemoState(state);
   if (!m) {

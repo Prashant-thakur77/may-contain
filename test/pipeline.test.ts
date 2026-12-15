@@ -100,3 +100,23 @@ describe('change kind from the model', () => {
     expect(Change.parse({ kind: 'relocation' }).kind).toBe('other');
   });
 });
+
+import { evaluateProduct } from '../src/pipeline/evaluate';
+describe('the proposed fix per market', () => {
+  const applied = { before: 'ROASTED SOY NUTS (SOYBEANS, SALT)', after: 'ROASTED PEANUTS (PEANUTS, SALT)', summary: '', quote: '' };
+  const recipe = ['ENRICHED WHEAT FLOUR', 'BUTTER (CREAM, SALT)', applied.before];
+  const label = { ingredients_text: '', contains_line: 'CONTAINS: WHEAT, MILK, SOY.', version: 3 };
+
+  it.each(['EU', 'UK'] as const)('%s: the ingredient list with every allergen emphasised, no Contains line', (market) => {
+    const v = evaluateProduct(recipe, 2, applied, label, { market });
+    expect(v.fixForm).toBe('emphasis');
+    expect(v.proposedIngredients).toBe('INGREDIENTS: ENRICHED **WHEAT FLOUR**, **BUTTER** (**CREAM**, SALT), ROASTED **PEANUTS** (**PEANUTS**, SALT).');
+  });
+
+  it.each(['US', 'CA', 'ANZ'] as const)('%s: a Contains line, and the plain list', (market) => {
+    const v = evaluateProduct(recipe, 2, applied, label, { market });
+    expect(v.fixForm).toBe('contains_line');
+    expect(v.proposedContainsLine).toMatch(/peanut/i);
+    expect(v.proposedIngredients).not.toContain('**');
+  });
+});

@@ -1,15 +1,15 @@
 // Human answers to holds, label updates, and coordinator edits. Each answer is an INSERT into the
 // append-only `answer` table and is mirrored into a Jira comment the app owns.
-import { analyze, checkProposedLabelFix, parseContainsLine, MARKETS, type AllergenId } from '@may-contain/rules';
+import { analyze, checkProposedLabelFix, declaresByEmphasis, parseContainsLine, parseEmphasis, MARKETS, type AllergenId, type AnalyzeOptions, type Market } from '@may-contain/rules';
 import * as repo from './db/repo';
-import { newId } from './db/sql';
+import { newId, migrate } from './db/sql';
 import { syncHoldProperty, transitionTo, comment, publicReply, createLabelUpdate, isJiraAdmin, person, adf, isDone } from './jira/holds';
 import { jira } from './jira/client';
 import { loadManifest, saveManifest } from './demo/manifest';
 import { intake, changeQueue, siteUrl, type ChangeResult } from './pipeline/process';
-import { getSettings } from './settings';
+import { getSettings, ruleOptions } from './settings';
 import { publish, HOLDS_CHANNEL } from './realtime';
-import { holdDetail, OPEN_STATES } from './views';
+import { holdDetail, proposedFix, OPEN_STATES } from './views';
 import { allergenLabel } from './pipeline/evaluate';
 import { SAMPLE_NOTES } from './shared/catalog';
 import type { AnswerChoice, AnswerResult } from './shared/types';
@@ -36,47 +36,66 @@ async function maybeRelease(issueKey: string) {
   }
 }
 
-export async function answerHold(accountId: string, input: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; precautionary?: string }): Promise<AnswerResult> {
+/** The site's rules options (refined-oil policy and custom synonyms) for the hold's market. */
+async function optionsFor(market: Market): Promise<AnalyzeOptions & { market: Market }> {
+  return { ...(await ruleOptions()), market };
+}
+
+export async function answerHold(accountId: string, input: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; ingredients?: string; precautionary?: string }): Promise<AnswerResult> {
   const h = await repo.hold(input.holdId);
   if (!h) throw new UserError('not_found', 'That question no longer exists.');
   if (!OPEN_STATES.includes(h.state) || h.state === 'awaiting_label') throw new UserError('closed', 'This question already has an answer. Re-open it to answer again.');
   const how = await authorize(h, accountId);
   const ev = repo.safeJson<any>(h.evidence_json, {});
   const settings = await getSettings();
-  const market = (h.market || settings.market) as any;
+  const market = (h.market || settings.market) as Market;
   const who = await person(accountId);
   const reason = (input.reason ?? '').trim();
   // One label update or one rejection covers every open question this change raised on this job
   const siblings = (await repo.holdsForChange(h.change_id)).filter((x) => (x.issue_key === h.issue_key && ['open', 'escalated'].includes(x.state)) || x.id === h.id);
 
   if (input.choice === 'change_label') {
-    const recipeAllergens = analyze(ev.recipeAfter ?? '', { market, declareRefinedOils: settings.declareRefinedOils }).allergens as AllergenId[];
-    const contains = (input.containsLine ?? ev.proposedContainsLine ?? '').trim();
-    const check = checkProposedLabelFix({ recipeAllergens, proposedContains: contains || null, proposedPrecautionary: input.precautionary?.trim() || null }, market);
+    // Every decision below uses the site's own rules: market, refined-oil policy and custom synonyms.
+    const opts = await optionsFor(market);
+    const recipeAllergens = analyze(ev.recipeAfter ?? '', opts).allergens as AllergenId[];
+    const precautionary = input.precautionary?.trim() || null;
+    // EU and UK: no Contains line; the fix is the ingredient list with each allergen emphasised as **WORD**.
+    const byEmphasis = declaresByEmphasis(market);
+    const list = byEmphasis ? (input.ingredients ?? (await proposedFix(ev, market)).proposedIngredients ?? '').trim() : '';
+    const contains = byEmphasis ? (input.containsLine ?? '').trim() : (input.containsLine ?? ev.proposedContainsLine ?? '').trim();
+    if (byEmphasis && !list) throw new UserError('ingredients_required', 'Give the new ingredient list, with each allergen marked as **WORD**.');
+    const check = checkProposedLabelFix({ recipeAllergens, proposedContains: contains || null, proposedPrecautionary: precautionary, proposedIngredients: byEmphasis ? list : null }, market, opts);
     if (!check.ok) {
-      await repo.insertAudit('refused_fix', accountId, { holdId: h.id, contains, precautionary: input.precautionary, reason: check.reason });
+      await repo.insertAudit('refused_fix', accountId, { holdId: h.id, contains, ingredients: byEmphasis ? list : undefined, precautionary: input.precautionary, reason: check.reason });
       return { refused: { reason: check.reason, citation: check.citation }, hold: await holdDetail(h) };
     }
-    const declared = parseContainsLine(contains, market);
-    const missing = recipeAllergens.filter((a) => !declared.includes(a));
-    if (missing.length) {
-      return { refused: { reason: `The new Contains line must declare every allergen in the recipe. Missing: ${missing.map((a) => allergenLabel(a, market)).join(', ')}.`, citation: MARKETS[market as keyof typeof MARKETS].law }, hold: await holdDetail(h) };
+    if (!byEmphasis) {
+      const declared = parseContainsLine(contains, market);
+      const missing = recipeAllergens.filter((a) => !declared.includes(a));
+      if (missing.length) {
+        return { refused: { reason: `The new Contains line must declare every allergen in the recipe. Missing: ${missing.map((a) => allergenLabel(a, market)).join(', ')}.`, citation: MARKETS[market].law }, hold: await holdDetail(h) };
+      }
     }
     const m = await loadManifest();
     const p = await repo.product(h.product_id);
     const key = m?.lp
-      ? await createLabelUpdate({ projectId: m.lp.projectId, issueTypeId: m.lp.labelUpdateTypeId, printJobKey: h.issue_key, product: p?.name ?? h.product_id, containsLine: contains, ingredients: ev.recipeAfter ?? '', reason: `${ev.summary ?? 'supplier change'} (${ev.requestKey})`, assignee: accountId })
+      ? await createLabelUpdate({ projectId: m.lp.projectId, issueTypeId: m.lp.labelUpdateTypeId, printJobKey: h.issue_key, product: p?.name ?? h.product_id, containsLine: byEmphasis ? '' : contains, ingredients: byEmphasis ? list : (ev.recipeAfter ?? ''), emphasis: byEmphasis, reason: `${ev.summary ?? 'supplier change'} (${ev.requestKey})`, assignee: accountId })
       : '';
     if (m && key && m.mode !== 'own') {
       m.issues.push(key);
       await saveManifest(m);
     }
+    if (byEmphasis) await migrate(); // the new_ingredients column
     for (const s of siblings) {
-      await repo.insertAnswer({ hold_id: s.id, account: accountId, choice: how === 'override' ? 'override' : 'change_label', reason: reason || 'Change the label', new_contains_line: contains });
+      await repo.insertAnswer({ hold_id: s.id, account: accountId, choice: how === 'override' ? 'override' : 'change_label', reason: reason || 'Change the label', new_contains_line: byEmphasis ? null : contains, new_ingredients: byEmphasis ? list : null });
       await repo.updateHold(s.id, { state: 'awaiting_label', label_update_key: key || undefined });
     }
     await syncHoldProperty(h.issue_key);
-    await comment(h.issue_key, `${who.displayName} answered: change the label. New Contains line: ${contains}.`, key ? `Label update ${key} must be done before this job can print.` : '');
+    await comment(
+      h.issue_key,
+      byEmphasis ? `${who.displayName} answered: change the label. New ingredient list, allergens emphasised (marked **like this**): ${list}` : `${who.displayName} answered: change the label. New Contains line: ${contains}.`,
+      key ? `Label update ${key} must be done before this job can print.` : '',
+    );
   } else if (input.choice === 'reject') {
     if (!reason) throw new UserError('reason_required', 'Give a reason; it is sent to the supplier.');
     for (const s of siblings) {
@@ -106,20 +125,24 @@ export async function completeLabelUpdate(accountId: string, holdId: string, opt
   if (!h || h.state !== 'awaiting_label') throw new UserError('not_waiting', 'This question is not waiting for a label update.');
   if (!opts.fromTrigger) await authorize(h, accountId);
   if (h.label_update_key && !(await isDone(h.label_update_key))) await transitionTo(h.label_update_key, 'Done');
-  const ans = (await repo.answersForHolds([h.id])).find((a) => a.new_contains_line);
+  const ans = (await repo.answersForHolds([h.id])).find((a) => a.new_contains_line || a.new_ingredients);
   const ev = repo.safeJson<any>(h.evidence_json, {});
   const old = await repo.currentLabel(h.product_id);
-  if (old && ans?.new_contains_line) {
+  if (old && ans) {
     const id = `lbl-${h.product_id.slice(4)}-v${old.version + 1}`;
-    await repo.upsertLabel({ ...old, id, version: old.version + 1, ingredients_text: ev.recipeAfter ?? old.ingredients_text, contains_line: ans.new_contains_line.toUpperCase().replace(/^CONTAINS:?\s*/i, 'CONTAINS: ').replace(/\.?$/, '.'), status: 'current', issue_key: h.label_update_key });
+    // EU and UK: the stored list is plain text (the emphasis is on the artwork and in the answer); no Contains line.
+    const emphasised = ans.new_ingredients ?? '';
+    const containsLine = emphasised ? '' : (ans.new_contains_line ?? '').toUpperCase().replace(/^CONTAINS:?\s*/i, 'CONTAINS: ').replace(/\.?$/, '.');
+    await repo.upsertLabel({ ...old, id, version: old.version + 1, ingredients_text: emphasised ? parseEmphasis(emphasised).text : (ev.recipeAfter ?? old.ingredients_text), contains_line: containsLine, status: 'current', issue_key: h.label_update_key });
     await repo.setLabelStatus(old.id, 'retired');
     await repo.setPrintJob(h.issue_key, { label_version_id: id });
     // The recipe now uses the new ingredient text
     if (ev.ingredientId && ev.ingredientAfter) {
       const ing = await repo.ingredient(ev.ingredientId);
-      if (ing) await repo.upsertIngredient({ ...ing, label_text: ev.ingredientAfter, allergens_json: JSON.stringify(analyze(ev.ingredientAfter).allergens), unknowns_json: '[]' } as any);
+      const opts = await optionsFor((h.market || (await getSettings()).market) as Market);
+      if (ing) await repo.upsertIngredient({ ...ing, label_text: ev.ingredientAfter, allergens_json: JSON.stringify(analyze(ev.ingredientAfter, opts).allergens), unknowns_json: '[]' } as any);
     }
-    await comment(h.issue_key, `Label v${old.version + 1} is now current for this job (${h.label_update_key}). Contains line: ${ans.new_contains_line}.`);
+    await comment(h.issue_key, emphasised ? `Label v${old.version + 1} is now current for this job (${h.label_update_key}). Ingredient list, allergens emphasised: ${emphasised}` : `Label v${old.version + 1} is now current for this job (${h.label_update_key}). Contains line: ${ans.new_contains_line}.`);
   }
   for (const s of (await repo.holdsForIssue(h.issue_key)).filter((x) => x.label_update_key && x.label_update_key === h.label_update_key && x.state === 'awaiting_label')) {
     await repo.updateHold(s.id, { state: 'answered', answered: true });

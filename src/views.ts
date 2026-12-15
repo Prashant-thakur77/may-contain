@@ -5,7 +5,8 @@ import { fromSqlDate } from './db/sql';
 import { person } from './jira/holds';
 import { allergenLabel } from './pipeline/evaluate';
 import { siteUrl, type ChangeResult } from './pipeline/process';
-import { getSettings } from './settings';
+import { getSettings, ruleOptions } from './settings';
+import { declaresByEmphasis, emphasizeAllergens, formatContainsLine, type Market } from '@may-contain/rules';
 import { loadManifest } from './demo/manifest';
 import { validatorAttached } from './demo/jiraSetup';
 import type { HoldRow, HoldDetail, HoldList, PassRow, AnswerRow, ChangePanel, ClaimField, ImpactRow } from './shared/types';
@@ -39,6 +40,11 @@ export async function enforced(): Promise<boolean> {
   return value;
 }
 
+/** True when no rule found an owner for the hold: nobody, or only the fallback to the admin who set up the app. */
+export function noOwner(h: Pick<repo.HoldRowDb, 'owner_account'>, ev: { ownerHow?: string }): boolean {
+  return !h.owner_account || ev.ownerHow === 'none' || ev.ownerHow === 'setup_admin';
+}
+
 export async function holdRow(h: repo.HoldRowDb, site?: string): Promise<HoldRow> {
   const s = site ?? (await siteUrl());
   const ev = repo.safeJson<any>(h.evidence_json, {});
@@ -62,6 +68,7 @@ export async function holdRow(h: repo.HoldRowDb, site?: string): Promise<HoldRow
     ageMinutes: Math.max(0, Math.round((Date.now() - Date.parse(opened)) / 60000)),
     owner: await person(h.owner_account),
     ownerReason: h.owner_reason,
+    noOwner: noOwner(h, ev) || undefined,
     backup: h.backup_account ? await person(h.backup_account) : undefined,
     escalated: !!h.escalated_at,
     evidence: { quote: ev.quote ?? '', oldIngredient: ev.oldIngredient, newIngredient: ev.newIngredient, supplier: ev.supplier, requestKey: ev.requestKey ?? '', hits: ev.hits ?? [], market: h.market || settings.market },
@@ -87,10 +94,20 @@ export async function holdDetail(h: repo.HoldRowDb, site?: string): Promise<Hold
     ruleHits: ev.hits ?? [],
     beforeIngredients: ev.recipeBefore ?? '',
     afterIngredients: ev.recipeAfter ?? '',
-    proposedContainsLine: ev.proposedContainsLine ?? '',
-    proposedIngredients: ev.recipeAfter ?? '',
+    ...(await proposedFix(ev, (row.evidence.market ?? 'US') as Market)),
     labelUpdate,
   };
+}
+
+/**
+ * The fix the answer panel proposes. US, CA and ANZ: a Contains line. EU and UK: no Contains line, but the
+ * ingredient list with every allergen emphasised (holds opened before this existed carry only the note, so
+ * the list is rebuilt from the recipe with the site's synonyms).
+ */
+export async function proposedFix(ev: { proposedContainsLine?: string; proposedIngredients?: string; recipeAfter?: string }, market: Market): Promise<Pick<HoldDetail, 'proposedContainsLine' | 'proposedIngredients' | 'fixForm' | 'fixNote'>> {
+  if (!declaresByEmphasis(market)) return { proposedContainsLine: ev.proposedContainsLine ?? '', proposedIngredients: ev.recipeAfter ?? '', fixForm: 'contains_line' };
+  const list = ev.proposedIngredients?.includes('**') ? ev.proposedIngredients : emphasizeAllergens(ev.recipeAfter ?? '', { ...(await ruleOptions()), market }).text;
+  return { proposedContainsLine: '', proposedIngredients: list, fixForm: 'emphasis', fixNote: formatContainsLine([], market).note ?? undefined };
 }
 
 export async function listHolds(filters: { line?: string; supplier?: string; allergen?: string; includeAnswered?: boolean; product?: string } = {}): Promise<HoldList> {
@@ -119,7 +136,7 @@ export async function listHolds(filters: { line?: string; supplier?: string; all
 
 export async function answerHistory(holdIds: string[]): Promise<AnswerRow[]> {
   const rows = await repo.answersForHolds(holdIds);
-  return Promise.all(rows.map(async (a) => ({ id: a.id, holdId: a.hold_id, account: await person(a.account), choice: a.choice as AnswerRow['choice'], reason: a.reason, newContainsLine: a.new_contains_line ?? undefined, createdAt: fromSqlDate(a.created_at) })));
+  return Promise.all(rows.map(async (a) => ({ id: a.id, holdId: a.hold_id, account: await person(a.account), choice: a.choice as AnswerRow['choice'], reason: a.reason, newContainsLine: a.new_contains_line ?? undefined, newIngredients: a.new_ingredients ?? undefined, createdAt: fromSqlDate(a.created_at) })));
 }
 
 export async function changePanel(issueKey: string): Promise<ChangePanel> {
@@ -151,6 +168,7 @@ export async function changePanel(issueKey: string): Promise<ChangePanel> {
     llm: res?.extraction ? { model: res.extraction.model, ms: res.extraction.ms, fallback: res.extraction.fallback } : undefined,
     passReason: res?.passReason ?? undefined,
     unscheduled: res?.unscheduled?.length ? res.unscheduled : undefined,
+    unlabelled: res?.unlabelled?.length ? res.unlabelled : undefined,
     sender: res?.sender ?? undefined,
     confirmed: res?.confirmed,
   };

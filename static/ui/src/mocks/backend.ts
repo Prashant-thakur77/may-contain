@@ -1,10 +1,10 @@
 // In-memory mock of every resolver in docs/api.md, built from the Hartwell Bakehouse catalog.
 // Used by `vite dev`, Playwright and unit tests. State lives in sessionStorage so that moving
 // between mock surfaces in one tab (holds page -> answer panel) keeps the same world.
-// URL params: ?seed=none|ready|peanut|busy|unknown|passes|answered-change|answered-not|error|advisory  ?admin=0
+// URL params: ?seed=none|ready|peanut|busy|unknown|passes|answered-change|answered-not|error|advisory|eu-peanut|uk-peanut|no-owner|no-label|demo-imported  ?admin=0
 
 import { INGREDIENTS, PRODUCTS, SAMPLE_NOTES, SUPPLIERS, printedIngredients } from '@shared/catalog';
-import { checkProposedLabelFix, parseContainsLine, type AllergenId } from '@may-contain/rules';
+import { analyze, checkProposedLabelFix, declaresByEmphasis, emphasizeAllergens, formatContainsLine, parseContainsLine, parseEmphasis, type AllergenId } from '@may-contain/rules';
 import type {
   AnswerChoice,
   AnswerPanel,
@@ -27,7 +27,8 @@ import type {
 import { mockUrl, params, type Surface } from '../env';
 import { CITE, DECLARED_BY, ING_ALLERGENS, SAMPLE_SPECS, allergenLabel, impactFor, mentions, readFreeText, spanOf, type ChangeSpec } from './scenario';
 import { mockResults, mockRerun } from './results';
-import { registerHandlers, resetRegisters, mockCounts, mockLines, seedOwnData, type MockWorld } from './registers';
+import { registerHandlers, resetRegisters, mockCounts, mockLines, mockImported, seedOwnData, type MockWorld } from './registers';
+import { removeDemoRefusal } from '@shared/importCsv';
 
 export const YOU: Person = { accountId: '557058:mock-you', displayName: 'Jordan Reyes' };
 const DANA: Person = { accountId: '557058:dana', displayName: 'Dana Whitfield' };
@@ -59,6 +60,8 @@ interface Change {
   confirmed?: { by: string; at: string };
   error?: boolean;
   outcome?: { held: string[]; passed: string[]; already: string[] };
+  /** Products with no current label on file: not checked (seed no-label). */
+  unlabelled?: { product: string; printJobs: string[]; message: string }[];
 }
 
 interface State {
@@ -399,6 +402,8 @@ function processChange(c: Change) {
         });
       }
       const { owner, reason } = ownerFor(p.id, p.line, job.labelVersion);
+      const market = s.settings.market;
+      const emph = declaresByEmphasis(market);
       s.seq += 1;
       const sup = supplierName(spec.supplierId);
       const ingName = INGREDIENTS.find((i) => i.id === spec.ingredientId)?.name ?? spec.oldName;
@@ -437,8 +442,10 @@ function processChange(c: Change) {
         ruleHits: hits,
         beforeIngredients: imp.beforeIngredients,
         afterIngredients: after,
-        proposedContainsLine: imp.unknown ? job.contains : imp.proposedContainsLine,
-        proposedIngredients: after,
+        proposedContainsLine: emph ? '' : imp.unknown ? job.contains : imp.proposedContainsLine,
+        proposedIngredients: emph ? emphasizeAllergens(after, { market }).text : after,
+        fixForm: emph ? 'emphasis' : 'contains_line',
+        fixNote: emph ? (formatContainsLine([], market).note ?? undefined) : undefined,
       };
       s.holds.push(hold);
       opened.push(hold.id);
@@ -526,6 +533,11 @@ function applySeed(seed: string) {
   }
   makeReady();
   if (seed === 'ready') return;
+  if (seed === 'demo-imported') {
+    // The demo, plus the user's own files imported into its projects
+    seedOwnData();
+    return;
+  }
   if (seed === 'advisory') s.enforced = false;
   if (seed === 'passes') {
     seedChange('harmless', 95);
@@ -554,7 +566,27 @@ function applySeed(seed: string) {
     advance();
     return;
   }
+  if (seed === 'eu-peanut' || seed === 'uk-peanut') s.settings.market = seed === 'eu-peanut' ? 'EU' : 'UK';
+  if (seed === 'no-label') {
+    // The note matches an ingredient, but one product that uses it (Honey Oat Bars) has no current label on
+    // file: it is listed as not checked, and only the product with a label is held.
+    const product = PRODUCTS.find((x) => x.id === 'prd-honeyoat')!;
+    const job = s.jobs.find((j) => j.productId === product.id);
+    s.jobs = s.jobs.filter((j) => j.productId !== product.id);
+    seedChange('peanut', 4);
+    const c = s.changes[s.changes.length - 1];
+    c.unlabelled = [{ product: product.name, printJobs: job ? [job.key] : [], message: `${product.name} has no current label on file: import or set its label to check it.` }];
+    return;
+  }
   seedChange('peanut', 4);
+  if (seed === 'no-owner') {
+    // No label owner, approver, contributor or backup, and no admin who set up the app on file.
+    for (const h of s.holds) {
+      h.owner = { accountId: '', displayName: 'Nobody yet' };
+      h.ownerReason = 'No owner found: set a backup in Settings. Until then any Jira admin can answer it';
+      h.noOwner = true;
+    }
+  }
   if (seed === 'answered-change') {
     const h = s.holds.find((x) => x.issueKey === 'LP-1')!;
     h.state = 'awaiting_label';
@@ -589,6 +621,7 @@ function holdList(p: { line?: string; supplier?: string; allergen?: string; incl
       allergens: uniq(live.map((h) => h.allergen)),
     },
     enforced: s.enforced,
+    settingsUrl: mockUrl('mc-setup'),
   };
 }
 
@@ -609,6 +642,7 @@ function answerPanel(issueKey: string): AnswerPanel {
     scanUrl: mockUrl('mc-app', { route: `/scan?gtin=${product.gtin}&job=${issueKey}` }),
     canAnswer: true,
     enforced: s.enforced,
+    settingsUrl: mockUrl('mc-setup'),
   };
 }
 
@@ -688,7 +722,7 @@ function changePanel(issueKey: string): ChangePanel {
   } else if (!c.processed) {
     status = now - c.createdAt < 0.1 * (c.processAt - c.createdAt) ? 'queued' : 'running';
     stage = visible[visible.length - 1]?.stage;
-  } else if (spec.needsInput) {
+  } else if (spec.needsInput || (c.unlabelled?.length && !c.outcome?.held.length)) {
     status = 'needs_input';
   } else if (c.outcome?.held.length) {
     status = 'held';
@@ -733,6 +767,7 @@ function changePanel(issueKey: string): ChangePanel {
     events: visible.map(({ stage: st, summary, f }) => ({ stage: st, at: t(f), summary })).filter((e) => e.summary),
     llm: done ? { model: 'Forge LLM', ms: 1180 } : undefined,
     confirmed: c.confirmed,
+    unlabelled: done && c.unlabelled?.length ? c.unlabelled : undefined,
   };
 }
 
@@ -775,11 +810,29 @@ function findHold(id: string): HoldDetail {
   return h;
 }
 
-function answer(p: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; precautionary?: string }) {
+function answer(p: { holdId: string; choice: AnswerChoice; reason?: string; containsLine?: string; ingredients?: string; precautionary?: string }) {
   const s = S();
   const h = findHold(p.holdId);
   if (h.state === 'answered' || h.state === 'awaiting_label') throw new MockError('already_answered', 'This question already has an answer. Re-open it first.');
   const reason = (p.reason ?? '').trim();
+  if (p.choice === 'change_label' && h.fixForm === 'emphasis') {
+    // EU and UK: the fix is the ingredient list with each allergen emphasised (same rule as the backend).
+    const market = s.settings.market;
+    const list = (p.ingredients ?? h.proposedIngredients).trim();
+    const pal = (p.precautionary ?? '').trim();
+    const recipeAllergens = analyze(h.afterIngredients, { market }).allergens;
+    const check = checkProposedLabelFix({ recipeAllergens, proposedContains: null, proposedPrecautionary: pal || null, proposedIngredients: list }, market);
+    if (!check.ok) return { refused: { reason: check.reason, citation: check.citation }, hold: h };
+    s.seq += 1;
+    h.state = 'awaiting_label';
+    h.labelUpdate = { issueKey: `LP-${100 + s.seq}`, url: `${SITE}/browse/LP-${100 + s.seq}`, done: false };
+    h.proposedIngredients = list;
+    addAnswer(h.id, 'change_label', reason || 'Emphasise the new allergen in the ingredient list.', YOU, { newIngredients: list });
+    jobReleaseCheck(h.issueKey);
+    save();
+    mockBus.emit('hold-answered', [h.id]);
+    return { hold: h };
+  }
   if (p.choice === 'change_label') {
     const line = (p.containsLine ?? '').trim();
     const pal = (p.precautionary ?? '').trim();
@@ -819,8 +872,13 @@ function completeLabel(holdId: string) {
   const job = s.jobs.find((j) => j.key === h.issueKey)!;
   const last = [...s.answers].reverse().find((a) => a.holdId === h.id && a.choice === 'change_label');
   job.labelVersion += 1;
-  job.contains = last?.newContainsLine || h.proposedContainsLine;
-  job.ingredients = h.proposedIngredients;
+  if (h.fixForm === 'emphasis') {
+    job.contains = '';
+    job.ingredients = parseEmphasis(last?.newIngredients || h.proposedIngredients).text;
+  } else {
+    job.contains = last?.newContainsLine || h.proposedContainsLine;
+    job.ingredients = h.proposedIngredients;
+  }
   jobReleaseCheck(h.issueKey);
   save();
   mockBus.emit('hold-answered', [h.id]);
@@ -932,6 +990,8 @@ const handlers: Record<string, Handler> = {
   removeDemo: () => {
     const s = S();
     if (s.mode === 'own') throw new MockError('own_data', 'This site holds your own data, so May Contain will not delete its projects. Delete them in Jira if you no longer need them.');
+    const refusal = removeDemoRefusal(mockImported());
+    if (refusal) throw new MockError('imported_data', refusal);
     s.demoStatus = 'removing';
     s.removeStartedAt = Date.now();
     save();

@@ -14,11 +14,17 @@ import { ruleOptions, getSettings } from '../settings';
 import { syncHoldProperty, transitionTo, comment, notify, assign, person, adfToText } from '../jira/holds';
 import { jira, enc } from '../jira/client';
 import { pickOwner } from '../graph/teamwork';
+import { loadManifest } from '../demo/manifest';
 import { pdfText, pdfBytes, PDF_MAX_BYTES, PDF_MAX_PAGES } from './pdf';
 import { publish, HOLDS_CHANNEL } from '../realtime';
 import type { Evidence, RuleHit } from '../shared/types';
 
 export const changeQueue = () => new Queue({ key: 'mc-change' });
+
+/** What the change panel and the request say about a product that could not be checked. */
+export function noLabelMessage(product: string): string {
+  return `${product} has no current label on file: import or set its label to check it.`;
+}
 
 async function sha256(s: string): Promise<string> {
   const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -122,6 +128,8 @@ export interface ChangeResult {
   passReason?: string;
   /** New allergens or unknown parts on products with no open print job: nothing to hold, but someone should know. */
   unscheduled?: { product: string; allergens: string[] }[];
+  /** Products that use the changed ingredient but have no current label on file: not checked, so not a pass. */
+  unlabelled?: { product: string; printJobs: string[]; message: string }[];
   sender?: { address: string; verified: boolean };
   edits?: { path: string; value: string; by: string; at: string }[];
   confirmed?: { by: string; at: string };
@@ -209,6 +217,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
     await stage('resolve', { summary: resolved.map((r) => (r.ingredient ? `${r.ingredient.item_code} ${r.ingredient.name} (${r.how})` : 'no ingredient matched')).join('; ') || 'nothing to resolve' });
 
     // 6 + 7 Diff and impact
+    const manifest = await loadManifest().catch(() => null);
     const opts = await ruleOptions();
     const market = opts.market ?? 'US';
     const settings = await getSettings();
@@ -236,7 +245,16 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
       const products = await repo.productsUsing(r.ingredient.id);
       for (const p of products) {
         const label = await repo.currentLabel(p.id);
-        if (!label) continue;
+        if (!label) {
+          // Nothing to compare with: say so, and do not count it as a pass.
+          if (!(result.unlabelled ??= []).some((x) => x.product === p.name)) {
+            const jobs = (await repo.openPrintJobs(p.id)).map((j) => j.issue_key);
+            const message = noLabelMessage(p.name);
+            result.unlabelled.push({ product: p.name, printJobs: jobs, message });
+            await repo.addEvent(changeId, key, 'no_label', { summary: message, productId: p.id, printJobs: jobs });
+          }
+          continue;
+        }
         const recipe = await repo.recipeIngredients(p.recipe_id);
         const idx = recipe.findIndex((i) => i.id === r.ingredient!.id);
         if (idx < 0) continue;
@@ -279,6 +297,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
             impersonate: ch.created_by,
             lineBackup: settings.backupOwners[p.line],
             defaultBackup: settings.defaultBackup,
+            setupAdmin: manifest?.ownerAccountId,
           });
           for (const h of holdAllergens) {
             const evidence: Evidence & Record<string, unknown> = {
@@ -295,12 +314,14 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
               recipeBefore: v.recipeBefore,
               recipeAfter: v.recipeAfter,
               proposedContainsLine: v.proposedContainsLine,
+              proposedIngredients: v.proposedIngredients,
               declared: v.declared,
               newSpecies: h.allergen === 'tree_nut' ? v.newSpecies : undefined,
               labelVersionId: label.id,
               ingredientId: r.ingredient.id,
               supplierEmail: r.ingredient.supplier_code,
               candidates: owner.candidates?.slice(0, 5),
+              ownerHow: owner.how,
             };
             const id = newId('hold');
             const created = await repo.insertHold({ id, change_id: changeId, issue_key: job.issue_key, product_id: p.id, allergen: h.allergen === '?' ? `?${norm(h.term ?? '').slice(0, 28)}` : h.allergen, kind: h.kind, market, evidence_json: JSON.stringify(evidence), owner_account: owner.accountId, owner_reason: owner.reason, state: 'open' });
@@ -311,7 +332,12 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
           if (owner.accountId) await assign(job.issue_key, owner.accountId);
           const who = await person(owner.accountId);
           const what = holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))).join(', ');
-          await comment(job.issue_key, `May Contain put this print job on hold: ${what}.`, `Supplier note ${key}: "${applied.quote}"`, `Asking ${who.displayName}: ${owner.reason}. Answer in the May Contain panel on this job.`);
+          await comment(
+            job.issue_key,
+            `May Contain put this print job on hold: ${what}.`,
+            `Supplier note ${key}: "${applied.quote}"`,
+            owner.accountId ? `Asking ${who.displayName}: ${owner.reason}. Answer in the May Contain panel on this job.` : `${owner.reason}. Answer in the May Contain panel on this job.`,
+          );
           if (!isFilmProduct(p.id)) await notify(job.issue_key, [owner.accountId], `Allergen question on ${p.name} (${job.issue_key})`, `A supplier change adds ${what} to ${p.name}, and the printed label does not declare it.\nSupplier note ${key}: "${applied.quote}"\nYou were chosen because: ${owner.reason}.\nAnswer in the May Contain panel on ${job.issue_key}.`);
           impactRow.printJobs.push({ issueKey: job.issue_key, status: 'On hold', outcome: 'held' });
         }
@@ -321,6 +347,16 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
 
     // Outcome
     const held = holdsOpened.length > 0 || result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'held'));
+    if (result.unlabelled?.length) {
+      await comment(key, `May Contain could not check every product: ${result.unlabelled.map((u) => u.message).join(' ')}`);
+      if (!held) {
+        // Not a clean pass: a product that uses this ingredient was never compared with a label.
+        await repo.updateChange(changeId, { status: 'needs_input', stage: 'impact', result_json: JSON.stringify(result) });
+        await repo.addEvent(changeId, key, 'needs_input', { summary: `Not checked: ${result.unlabelled.map((u) => u.message).join(' ')} Then retry this change.` });
+        await publish(HOLDS_CHANNEL, 'change', [changeId]);
+        return;
+      }
+    }
     if (!anyResolved && !checked.claim.changes.some((c) => c.kind === 'no_change')) {
       await repo.updateChange(changeId, { status: 'needs_input', stage: 'resolve', result_json: JSON.stringify(result) });
       await repo.addEvent(changeId, key, 'needs_input', { summary: 'No known ingredient matched. Fix the item code or ingredient in the change panel.' });

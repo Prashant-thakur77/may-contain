@@ -4,6 +4,7 @@ import { objectStore } from '@forge/object-store';
 import { Queue } from '@forge/events';
 import { analyze, scoreLabels, splitLabel, parseContainsLine, RULES_VERSION, LEGACY_RULES_SHA1 } from '@may-contain/rules';
 import * as repo from '../db/repo';
+import { removeDemoRefusal } from '../shared/importCsv';
 import { migrate, newId } from '../db/sql';
 import { jira } from '../jira/client';
 import { holdDetail, listHolds, answerHistory, changePanel, enforced, OPEN_STATES } from '../views';
@@ -12,7 +13,7 @@ import { loadDemoState, saveDemoState, loadManifest, saveManifest, emptyManifest
 import { removeDemo, STEPS, OWN_STEPS } from '../demo/build';
 import { appIds, supKey, lpKey } from '../demo/jiraSetup';
 import { siteUrl, cloudId } from '../pipeline/process';
-import { getSettings, saveSettings } from '../settings';
+import { getSettings, saveSettings, ruleOptions } from '../settings';
 import { person, isJiraAdmin, issueStatus } from '../jira/holds';
 import { tokenFor, HOLDS_CHANNEL, DEMO_CHANNEL } from '../realtime';
 import { issueKeyOrThrow, requireBrowse, requireEditOrAdmin, filterVisible } from '../jira/access';
@@ -121,7 +122,12 @@ define('keepProjects', async (_p, ctx) => {
 define('getDemoState', async () => currentDemoState());
 define('removeDemo', async (_p, ctx) => {
   if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Removing the demo deletes projects. Ask a Jira admin to click this.');
-  if ((await loadManifest())?.mode === 'own') throw new UserError('own_data', 'This site holds your own data, so May Contain will not delete its projects. Delete them in Jira if you no longer need them.');
+  const m = await loadManifest();
+  if (m?.mode === 'own') throw new UserError('own_data', 'This site holds your own data, so May Contain will not delete its projects. Delete them in Jira if you no longer need them.');
+  // Deleting the projects would take imported print jobs with them: refuse, and point to the way that keeps them.
+  const found = await repo.importedData(m?.issues ?? []);
+  const refusal = removeDemoRefusal({ rows: found.rows, printJobs: found.printJobs.length });
+  if (refusal) throw new UserError('imported_data', refusal);
   await saveDemoState({ status: 'removing', steps: [], links: [] });
   await new Queue({ key: 'mc-demo' }).push({ body: { action: 'remove', accountId: ctx.accountId } });
   return { status: 'removing', steps: [], links: [] };
@@ -141,7 +147,7 @@ define('sendSupplierChange', async (p, ctx) => sendSupplierChange(ctx.accountId,
 
 define('listHolds', async (p, ctx) => {
   const res = await listHolds(p);
-  return { ...res, holds: await filterVisible(ctx.accountId, res.holds, (h) => h.issueKey), passes: await filterVisible(ctx.accountId, res.passes, (x) => x.requestKey) };
+  return { ...res, settingsUrl: (await appUrls()).settings, holds: await filterVisible(ctx.accountId, res.holds, (h) => h.issueKey), passes: await filterVisible(ctx.accountId, res.passes, (x) => x.requestKey) };
 });
 define('getRealtimeToken', async (p) => {
   const channel = p?.channel === DEMO_CHANNEL ? DEMO_CHANNEL : HOLDS_CHANNEL;
@@ -172,6 +178,7 @@ define('getAnswerPanel', async (p, ctx) => {
     scanUrl: `${urls.scan}?gtin=${prod?.gtin ?? ''}&job=${issueKey}`,
     canAnswer,
     enforced: await enforced(),
+    settingsUrl: urls.settings,
   };
 });
 define('answerHold', async (p, ctx) => answerHold(ctx.accountId, p));
@@ -324,7 +331,7 @@ define('removeSynonym', async (p, ctx) => {
   return { ok: true };
 });
 define('runSelfTests', async (_p, ctx) => selfTests(ctx.accountId));
-define('checkText', async (p) => analyze(String(p.text ?? ''), { market: (await getSettings()).market }));
+define('checkText', async (p) => analyze(String(p.text ?? ''), await ruleOptions()));
 
 // ---------- label check and PAL register ----------
 

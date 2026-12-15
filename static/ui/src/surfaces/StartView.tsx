@@ -203,6 +203,11 @@ export function DemoBlock({ data, onChange, compact, onSettled }: { data: StartD
 
       {demo.status === 'ready' && !own ? (
         <div className="mc-stack">
+          {demo.error ? (
+            <Banner tone="warning" title="Remove demo was refused" role="status">
+              {demo.error}
+            </Banner>
+          ) : null}
           {!confirming ? (
             <div className="mc-row">
               <button type="button" className="mc-btn" onClick={() => setConfirming('keep')} disabled={!data.canAdmin}>
@@ -220,7 +225,7 @@ export function DemoBlock({ data, onChange, compact, onSettled }: { data: StartD
               <p className="mc-p mc-subtle">
                 {confirming === 'keep'
                   ? 'The demo print jobs, supplier change requests, bakery products, recipes, labels and its Assets schema go. The Supplier changes and Label print projects, the request type and the Send to print guard stay, ready for your own data. Anything you imported stays.'
-                  : 'Projects, requests, print jobs, the demo bakery data and the demo settings go. Anything you imported, and anything you edited by hand, is kept and listed.'}
+                  : 'Both projects go, with every request and print job in them, and the demo bakery data and settings. If you imported anything, this is refused: use "Keep the projects, remove the demo data", which keeps what you imported.'}
               </p>
               <p className="mc-p mc-subtle">This cannot be undone. The audit record of answers is kept either way.</p>
               <div className="mc-row">

@@ -1,7 +1,8 @@
 // "Who actually knows this label?" Owner picking for a held print job.
 //
 // owner = label owner → last approver (changelog) → top recent contributor (Teamwork Graph + history,
-//         scored as below) → product line backup → site backup.
+//         scored as below) → product line backup → site backup → the Jira admin who set up May Contain
+//         (flagged "No owner found") → nobody (the hold still stands; any Jira admin can answer it).
 // score = 3·approved a previous version + 2·edited the label/print item in 90d + 1·commented in 90d
 //       + 1·on the same team as the line's backup − 5·no activity in 30d.
 //
@@ -12,6 +13,9 @@ import api from '@forge/api';
 import { jira, enc } from '../jira/client';
 
 const DAY = 86400000;
+
+/** Shown on the hold, the answer panel and Labels on hold when no rule found an owner. */
+export const NO_OWNER = 'No owner found: set a backup in Settings';
 
 export interface Candidate {
   accountId: string;
@@ -29,7 +33,7 @@ export interface Candidate {
 export interface OwnerPick {
   accountId: string;
   reason: string;
-  how: 'label_owner' | 'approver' | 'graph' | 'history' | 'line_backup' | 'default_backup' | 'none';
+  how: 'label_owner' | 'approver' | 'graph' | 'history' | 'line_backup' | 'default_backup' | 'setup_admin' | 'none';
   candidates?: Candidate[];
 }
 
@@ -159,6 +163,8 @@ export async function pickOwner(opts: {
   impersonate?: string | null;
   lineBackup?: string | null;
   defaultBackup?: string | null;
+  /** The Jira admin who set up May Contain on this site (demo or own data): the last resort before nobody. */
+  setupAdmin?: string | null;
 }): Promise<OwnerPick> {
   if (opts.labelOwner && (await isHuman(opts.labelOwner))) {
     return { accountId: opts.labelOwner, reason: `Owner of the ${opts.product} label (v${opts.labelVersion})`, how: 'label_owner' };
@@ -183,5 +189,8 @@ export async function pickOwner(opts: {
   }
   if (opts.lineBackup) return { accountId: opts.lineBackup, reason: `Backup owner for the ${opts.line} line`, how: 'line_backup', candidates };
   if (opts.defaultBackup) return { accountId: opts.defaultBackup, reason: 'Site backup owner (no label owner or recent contributor found)', how: 'default_backup', candidates };
-  return { accountId: '', reason: 'No owner found: set a backup owner in May Contain settings', how: 'none', candidates };
+  if (opts.setupAdmin && (await isHuman(opts.setupAdmin))) {
+    return { accountId: opts.setupAdmin, reason: `${NO_OWNER}. Sent meanwhile to the Jira admin who set up May Contain`, how: 'setup_admin', candidates };
+  }
+  return { accountId: '', reason: `${NO_OWNER}. Until then any Jira admin can answer it`, how: 'none', candidates };
 }
