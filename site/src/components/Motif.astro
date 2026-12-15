@@ -3,8 +3,8 @@
 // out of register, and an ink line plate on top. Drawn on a 200 x 200 grid; sharp at any size.
 import { platePath } from '../lib/halftone';
 import { MOTIFS } from '../lib/motifs';
-interface Props { name: string; tint?: string; size?: number; cell?: number; label?: string; class?: string }
-const { name, tint = 'var(--plate-m)', cell = 8, label, class: cls } = Astro.props;
+interface Props { name: string; tint?: string; ink?: string; accent?: string; blend?: string; size?: number; cell?: number; label?: string; class?: string }
+const { name, tint = 'var(--plate-m)', ink = 'var(--ink)', accent = 'var(--hold)', blend = 'multiply', cell = 8, label, class: cls } = Astro.props;
 const m = MOTIFS[name] ?? MOTIFS.tag;
 const id = `mf-${name}-${Math.random().toString(36).slice(2, 7)}`;
 // light from the top left: dense in the far corner, open near the light
@@ -15,17 +15,17 @@ const tintDots = platePath(shade, 200, cell, { colour: '', angle: 75 });
   <defs><clipPath id={id}><path d={m.fill} /></clipPath></defs>
   <g class="mf-body">
   <g class="plate plate-0" style={`color:${tint}`}>
-    <path d={tintDots} fill="currentColor" clip-path={`url(#${id})`} style="mix-blend-mode: multiply" />
+    <path d={tintDots} fill="currentColor" clip-path={`url(#${id})`} style={`mix-blend-mode:${blend}`} />
   </g>
-  <g class="plate plate-1 line" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square">
+  <g class="plate plate-1 line" fill="none" stroke={ink} stroke-width="5" stroke-linejoin="miter" stroke-linecap="square">
     <path d={m.line} />
-    {m.solid && <path d={m.solid} fill="var(--ink)" stroke="none" />}
+    {m.solid && <path d={m.solid} fill={ink} stroke="none" />}
   </g>
   </g>
   {(m.accent || m.text) && (
     <g class="plate plate-2 accent">
-      {m.accent && <path d={m.accent} fill="none" stroke="var(--hold)" stroke-width="5" stroke-linejoin="miter" />}
-      {m.text && <text x={m.text.x} y={m.text.y} font-size={m.text.size} text-anchor="middle" fill="var(--hold)">{m.text.s}</text>}
+      {m.accent && <path d={m.accent} fill="none" stroke={accent} stroke-width="5" stroke-linejoin="miter" />}
+      {m.text && <text x={m.text.x} y={m.text.y} font-size={m.text.size} text-anchor="middle" fill={accent}>{m.text.s}</text>}
     </g>
   )}
 </svg>

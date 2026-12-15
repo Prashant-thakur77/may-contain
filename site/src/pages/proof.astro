@@ -11,7 +11,7 @@ const max = Math.max(1, ...ids.map((k) => Math.max(kw[k] ?? 0, mc[k] ?? 0)));
 const label = (k: string) => k.replace(/_/g, ' ');
 ---
 <Base title="Proof" description="Every evaluation of May Contain, with the method and the results against it. Every number is written by the evaluation scripts." plate="var(--plate-k)" job={`PROOF · RULES ${N.rules_sha1}`}>
-  <PageHead word="Proof." sub="Every number, the method, and the misses." small="Written by the evaluation scripts, not by hand" label="Proof"
+  <PageHead motif="scale" word="Proof." sub="Every number, the method, and the misses." small="Written by the evaluation scripts, not by hand" label="Proof"
     lead={`The rules were tuned on one half of a public label set, frozen (sha1 ${N.rules_sha1}) and run once on the other half. Every figure on this page is computed at build time from the committed results files, the same files the README and the in-app Results page read.`} />
 
   <nav class="wrap toc" aria-label="On this page">

@@ -18,6 +18,13 @@ const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}H${x + w
 // matrix: a 4 x 4 grid with a header row and the cells that hold an allergen
 const cell = (c: number, r: number) => rect(28 + c * 36, 28 + r * 36, 36, 36);
 
+// a crimped seal across a bag, from x0 to x1 at height y
+const crimp = (x0: number, x1: number, y: number, d: number) => {
+  let p = `M${x0} ${y}`;
+  for (let x = x0, up = true; x < x1; up = !up) { x = Math.min(x1, x + 6); p += `L${x} ${up ? y + d : y}`; }
+  return p;
+};
+
 export const MOTIFS: Record<string, MotifDef> = {
   // the label tag: a label checked against the recipe
   tag: {
@@ -70,6 +77,13 @@ export const MOTIFS: Record<string, MotifDef> = {
     fill: 'M100 58C80 46 52 44 26 52V158C52 150 80 152 100 164ZM100 58C120 46 148 44 174 52V158C148 150 120 152 100 164Z',
     line: 'M100 58C80 46 52 44 26 52V158C52 150 80 152 100 164ZM100 58C120 46 148 44 174 52V158C148 150 120 152 100 164ZM40 78C58 72 74 72 88 78M40 96C58 90 74 90 88 96M40 114C58 108 74 108 88 114M112 78C126 72 142 72 160 78M112 96C126 90 142 90 160 96M112 114C126 108 142 108 160 114',
     accent: 'M138 154V188L146 180L154 188V152Z',
+  },
+  // a packet in the camera guide
+  packet: {
+    fill: 'M50 40H150L158 172H42Z',
+    line: `M50 40H150L158 172H42Z${crimp(50, 150, 40, -10)}${crimp(42, 158, 172, 10)}${rect(68, 76, 64, 56)}M76 92H124M76 106H124M76 120H110`,
+    solid: rect(68, 144, 64, 8),
+    accent: 'M56 80V66H70M130 66H144V80M144 146V160H130M70 160H56V146',
   },
   // the hold stamp and its print
   stamp: {
