@@ -78,6 +78,8 @@ export interface PassRow {
 export interface HoldList {
   holds: HoldRow[];
   passes: PassRow[];
+  /** Supplier changes a person has to finish. */
+  waiting: WaitingRow[];
   filters: { lines: string[]; suppliers: string[]; allergens: string[] };
   enforced: boolean;
   /** Where a backup owner is set (Settings), for holds with no owner. */
@@ -104,6 +106,8 @@ export interface HoldDetail extends HoldRow {
   proposedContainsLine: string;
   /** The ingredient list to print; in the EU and UK every allergen word is marked as **WORD**. */
   proposedIngredients: string;
+  /** Other open questions on this job that the same label has to answer. */
+  alsoDeclares?: string[];
   /** How the fix is declared: a Contains line (US, CA, ANZ) or emphasis in the ingredient list (EU, UK). */
   fixForm: 'contains_line' | 'emphasis';
   /** The market's note on the declaration form, if any (shown next to the field). */
@@ -147,7 +151,17 @@ export interface ImpactRow {
   line: string;
   labelVersion: number;
   containsLine: string;
-  printJobs: { issueKey: string; url: string; status: string; outcome: 'held' | 'passed' | 'already_declared' }[];
+  printJobs: { issueKey: string; url: string; status: string; outcome: 'held' | 'passed' | 'already_declared' | 'answered' | 'failed' }[];
+}
+
+/** A supplier change that waits for a person: not fully read or checked, or stopped by an error. */
+export interface WaitingRow {
+  changeId: string;
+  requestKey: string;
+  requestUrl: string;
+  at: string;
+  status: 'needs_input' | 'error';
+  reason: string;
 }
 
 export interface ChangePanel {
@@ -168,6 +182,9 @@ export interface ChangePanel {
   events: { stage: string; at: string; summary: string }[];
   llm?: { model: string; ms: number; fallback?: boolean };
   confirmed?: { by: string; at: string };
+  /** What the check could not cover. A person finishes these; until then the change is not a pass. */
+  gaps?: { code: string; text: string }[];
+  handChecked?: { by: string; at: string; reason: string };
   /** Why nothing was held, e.g. "No allergen change: cane sugar → cane sugar". */
   passReason?: string;
   unscheduled?: { product: string; allergens: string[]; atPrinter?: string[] }[];

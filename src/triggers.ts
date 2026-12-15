@@ -6,8 +6,14 @@ import { completeLabelUpdate } from './answers';
 import { loadManifest } from './demo/manifest';
 import { supKey, lpKey } from './demo/jiraSetup';
 import { onIssueDeleted } from './printJobs';
-import { UNPRINTED } from './pipeline/hold';
+import { storedStatus, unprinted } from './shared/jobStatus';
 import { completeLabelFix } from './registers/labelCheck';
+
+/** Done means the label was made: a status in Jira's Done category that does not say it was given up. */
+export function finished(status: { name?: string; statusCategory?: { key?: string } } | null | undefined, movedTo: string): boolean {
+  if (/abandon|cancel|reject|declin|won.?t|duplicate|withdrawn/i.test(movedTo)) return false;
+  return /^done$/i.test(movedTo.trim()) || (status?.name === movedTo && status.statusCategory?.key === 'done');
+}
 
 export async function handleIssueEvent(event: any, context: any) {
   const cid = String(context?.installContext ?? '').split('/').pop();
@@ -42,17 +48,18 @@ export async function handleIssueEvent(event: any, context: any) {
     const moved = (event.changelog?.items ?? []).find((i: any) => i.field === 'status');
     if (moved?.toString && project === lpKey(await loadManifest())) {
       const job = await repo.printJob(key).catch(() => null);
-      const to = String(moved.toString);
+      const now = issue.fields?.status;
+      const to = storedStatus(now?.name === moved.toString ? now : { name: String(moved.toString) });
       if (job && job.status !== to) {
         await repo.setPrintJob(key, { status: to });
         // Back from the printer to print again: changes that came meanwhile still count.
-        if (UNPRINTED.includes(to) && !UNPRINTED.includes(job.status)) await changeQueue().push({ body: { printJobKey: key } });
+        if (unprinted(to) && !unprinted(job.status)) await changeQueue().push({ body: { printJobKey: key } });
       }
     }
-    const toDone = (event.changelog?.items ?? []).some((i: any) => i.field === 'status' && /done/i.test(i.toString ?? ''));
-    if (!toDone) return;
+    if (!moved?.toString || !finished(issue.fields?.status, String(moved.toString))) return;
     for (const h of await repo.holdsByLabelUpdate(key)) {
-      if (h.state === 'awaiting_label') await completeLabelUpdate(h.owner_account, h.id, { fromTrigger: true });
+      // Finishing one finishes every question on the same Label update
+      if ((await repo.hold(h.id))?.state === 'awaiting_label') await completeLabelUpdate(h.owner_account, h.id, { fromTrigger: true });
     }
     // A Label update opened from the label check
     const fix = await repo.labelFixByIssue(key).catch(() => null);

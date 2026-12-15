@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('@forge/llm', () => ({ chat: async () => { throw new Error('no model in tests'); } }));
 import { SAMPLE_NOTES } from '../src/shared/catalog';
 import { patternExtract } from '../src/llm/extract';
+import { readingGaps, resolveChanges } from '../src/pipeline/evaluate';
 import { allergenLabel } from '../src/pipeline/evaluate';
 import { runPure } from './harness';
 
@@ -118,5 +119,24 @@ describe('the proposed fix per market', () => {
     expect(v.fixForm).toBe('contains_line');
     expect(v.proposedContainsLine).toMatch(/peanut/i);
     expect(v.proposedIngredients).not.toContain('**');
+  });
+});
+
+describe('an item code that two suppliers use', () => {
+  const at = (id: string, supplier_name: string) => ({ id, name: `${supplier_name} nuts`, item_code: 'RN-1', label_text: 'ROASTED SOY NUTS', supplier_name });
+  const claim = (supplier: string | null): any => ({ supplier: supplier ? { value: supplier, quote: supplier } : null, changes: [{ kind: 'substitute', item_code: { value: 'RN-1', quote: 'RN-1' }, new_ingredient: { value: 'roasted peanuts', quote: 'roasted peanuts' } }], unclear: [] });
+  const both = [at('a', 'Calder'), at('b', 'Dale Dairy')];
+  it("takes the named supplier's item", () => {
+    expect(resolveChanges(claim('Dale Dairy Ltd'), both)[0]).toMatchObject({ how: 'code', ingredient: { id: 'b' } });
+  });
+  it('does not guess when the supplier is not named', () => {
+    const r = resolveChanges(claim(null), both);
+    expect(r[0]!.ingredient).toBeNull();
+    expect(readingGaps(r, []).map((g) => g.code)).toEqual(['no_item']);
+  });
+  it("asks a person when the code is on another known supplier's item", () => {
+    const known = [at('a', 'Calder'), { ...at('c', 'Dale Dairy'), item_code: 'MP-1' }];
+    expect(resolveChanges(claim('Dale Dairy'), known)[0]).toMatchObject({ how: 'fuzzy', ingredient: { id: 'a' } });
+    expect(resolveChanges(claim('A new mill'), known)[0]).toMatchObject({ how: 'code', ingredient: { id: 'a' } });
   });
 });

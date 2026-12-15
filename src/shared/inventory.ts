@@ -1,9 +1,9 @@
 // What is loaded, and whether one item can be taken out. Used by the Import page, its resolver and the mock.
 // An item is never removed while something still depends on it: an ingredient in a recipe, or a product with
 // an open question, an open label fix or a print job that has not gone to print.
+import { unprinted } from './jobStatus';
 import type { InventoryItem, InventoryKind, SiteData } from './registerTypes';
 
-const UNPRINTED = ['Draft', 'Ready', 'On hold'];
 const imported = (id: string) => id.includes('-imp-');
 const list = (xs: string[], max = 3) => (xs.length > max ? `${xs.slice(0, max).join(', ')} and ${xs.length - max} more` : xs.join(', '));
 const DEMO_ROW = 'Part of the demo. Remove the demo on the Start page to take it out.';
@@ -24,7 +24,7 @@ export function inventory(d: SiteData): InventoryItem[] {
   for (const p of d.products) {
     const holds = [...new Set(d.openHolds.filter((h) => h.productId === p.id).map((h) => h.issueKey))];
     const fixes = d.labelFixes.filter((f) => f.productId === p.id && f.state === 'open').map((f) => f.issueKey);
-    const jobs = d.printJobs.filter((j) => j.productId === p.id && UNPRINTED.includes(j.status)).map((j) => j.issueKey);
+    const jobs = d.printJobs.filter((j) => j.productId === p.id && unprinted(j.status)).map((j) => j.issueKey);
     const label = d.labels.find((l) => l.productId === p.id);
     const why = holds.length
       ? `An allergen question is open on ${list(holds)}. Answer it first.`

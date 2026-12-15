@@ -38,8 +38,10 @@ export async function ruleOptions(): Promise<AnalyzeOptions> {
   let custom: { allergen: AllergenId; term: string }[] = [];
   try {
     custom = (await synonyms()).map((r) => ({ allergen: r.allergen as AllergenId, term: r.term }));
-  } catch {
-    custom = [];
+  } catch (e: any) {
+    // Only a site with no tables yet has no synonyms. Any other failure stops the check: reading a label
+    // without the site's own allergen words could pass it.
+    if (!/doesn't exist|does not exist|unknown table/i.test(`${e?.message ?? e} ${e?.cause?.message ?? ''} ${e?.debug?.sqlMessage ?? ''}`)) throw e;
   }
   return { market: s.market, declareRefinedOils: s.declareRefinedOils, customSynonyms: custom };
 }

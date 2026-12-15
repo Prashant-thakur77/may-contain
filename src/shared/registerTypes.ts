@@ -308,6 +308,8 @@ export interface AuditView {
   changes: AuditChangeRow[];
   other: AuditOtherRow[];
   note: string;
+  /** Set when the period holds more than one export carries: what is missing. */
+  incomplete?: string;
 }
 
 // ---------- CSV import ----------

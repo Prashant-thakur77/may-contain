@@ -16,6 +16,8 @@ import { requireCoordinator } from './labelCheck';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 400;
+const MAX_CHANGES = 500;
+const MAX_ROWS = 1000;
 
 export function auditRange(from: unknown, to: unknown): { from: string; to: string; lo: string; hi: string } {
   const f = String(from ?? '');
@@ -47,7 +49,9 @@ export async function getAudit(accountId: string | undefined, fromIn: unknown, t
   };
 
   const changes: AuditChangeRow[] = [];
-  for (const c of await repo.changesBetween(lo, hi)) {
+  const found = await repo.changesBetween(lo, hi, MAX_CHANGES + 1);
+  const rows = await repo.auditBetween(lo, hi, MAX_ROWS + 1);
+  for (const c of found.slice(0, MAX_CHANGES)) {
     if (!c.request_key || !(await canSee(c.request_key))) continue;
     const res = repo.safeJson<ChangeResult | null>(c.result_json, null);
     const fields = (res?.fields ?? []).map((f) => ({ label: fieldLabel(f.path), value: f.value, quote: f.quote }));
@@ -91,7 +95,7 @@ export async function getAudit(accountId: string | undefined, fromIn: unknown, t
   }
 
   const other: AuditOtherRow[] = [];
-  for (const a of await repo.auditBetween(lo, hi)) {
+  for (const a of rows.slice(0, MAX_ROWS)) {
     const payload = repo.safeJson<any>(a.payload_json, {});
     const keys = [payload?.issueKey, payload?.requestKey].filter((k): k is string => typeof k === 'string' && /^[A-Z][A-Z0-9]+-\d+$/.test(k));
     let visible = true;
@@ -99,5 +103,7 @@ export async function getAudit(accountId: string | undefined, fromIn: unknown, t
     if (!visible) continue;
     other.push({ at: fromSqlDate(a.created_at), kind: a.kind, by: await who(a.account), detail: auditDetail(a.kind, payload) });
   }
-  return { from, to, generatedAt: new Date().toISOString(), changes, other, note: AUDIT_NOTE };
+  // A record that stops short must say so
+  const cut = [found.length > MAX_CHANGES ? `supplier changes after ${fromSqlDate(found[MAX_CHANGES - 1]!.created_at).slice(0, 10)}` : '', rows.length > MAX_ROWS ? `other decisions after ${fromSqlDate(rows[MAX_ROWS - 1]!.created_at).slice(0, 10)}` : ''].filter(Boolean);
+  return { from, to, generatedAt: new Date().toISOString(), changes, other, note: AUDIT_NOTE, ...(cut.length ? { incomplete: `This period holds more than one export can carry. Not included: ${cut.join(' and ')}. Export a shorter period for the rest.` } : {}) };
 }

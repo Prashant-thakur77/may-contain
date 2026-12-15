@@ -75,11 +75,12 @@ export async function requestReconfirmation(accountId: string, ingredientId: str
   return { requestKey: key, url: `${await siteUrl()}/browse/${key}` };
 }
 
-/** The latest comment on the request that was not written by an app. */
-async function latestReply(key: string): Promise<string> {
+/** The latest comment a supplier could have written: never an app, an internal note or the person asking. */
+async function latestReply(key: string, me: string): Promise<string> {
   const r = await jira<any>('GET', `/rest/api/3/issue/${encodeURIComponent(key)}/comment?orderBy=-created&maxResults=50`);
   const comments = [...(r?.comments ?? [])].sort((a, b) => String(b.created).localeCompare(String(a.created)));
-  const human = comments.find((c) => c.author?.accountType !== 'app');
+  // Portal customers have their own account type. A colleague's internal note is not the supplier's answer.
+  const human = comments.find((c) => c.author?.accountType === 'customer') ?? comments.find((c) => c.author?.accountType !== 'app' && c.jsdPublic === true && c.author?.accountId !== me);
   return human ? adfToText(human.body).trim() : '';
 }
 
@@ -94,7 +95,7 @@ export async function checkReconfirmationReply(accountId: string, ingredientId: 
   const ing = await repo.ingredient(ingredientId);
   if (!ing) throw new UserError('not_found', 'That ingredient is not in May Contain.');
   const typed = String(pasted ?? '').trim();
-  const reply = typed || (await latestReply(st.request_key));
+  const reply = typed || (await latestReply(st.request_key, accountId));
   if (reply.length < 10) throw new UserError('no_reply', `No reply on ${st.request_key} yet. Paste the supplier's answer here, or check again when they reply.`);
   if (reply.length > 20000) throw new UserError('too_long', 'That reply is over 20,000 characters.');
   const sup = (await repo.allSuppliers()).find((s: any) => s.id === ing.supplier_id);

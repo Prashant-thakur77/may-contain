@@ -1,13 +1,13 @@
 // CSV import of master data (ingredients, products, recipes, current labels). Every row is validated first
 // (src/shared/importCsv.ts); nothing is written while any row has an error. Writes go to the same Forge SQL
 // tables the demo build fills. Assets is not written.
-import { analyze } from '@may-contain/rules';
+import { analyze, type AnalyzeOptions } from '@may-contain/rules';
 import * as repo from '../db/repo';
 import { loadSiteData } from './data';
 import { contextFrom, validateImport, type ImportOp } from '../shared/importCsv';
 import type { ImportKind, ImportPreview, ImportResult } from '../shared/registerTypes';
 import { isJiraAdmin } from '../jira/holds';
-import { getSettings } from '../settings';
+import { getSettings, ruleOptions } from '../settings';
 import { UserError } from '../answers';
 import { requireCoordinator } from './labelCheck';
 import { loadManifest } from '../demo/manifest';
@@ -16,6 +16,7 @@ import { jira, jiraStatus, enc } from '../jira/client';
 import { adf, transitionTo } from '../jira/holds';
 import { catchUpPrintJob } from '../pipeline/hold';
 import { removable, inventory } from '../shared/inventory';
+import { storedStatus } from '../shared/jobStatus';
 import type { InventoryView } from '../shared/registerTypes';
 
 const KINDS: ImportKind[] = ['ingredients', 'products', 'recipes', 'labels', 'printjobs'];
@@ -66,7 +67,7 @@ async function applyPrintJob(op: Extract<ImportOp, { kind: 'printjob' }>) {
   if (key) {
     const issue = await jira('GET', `/rest/api/3/issue/${enc(key)}?fields=status`);
     id = String(issue.id);
-    status = String(issue.fields?.status?.name ?? 'Draft');
+    status = storedStatus(issue.fields?.status);
   } else {
     const created = await jira('POST', '/rest/api/3/issue', {
       fields: {
@@ -91,8 +92,8 @@ export async function previewImport(accountId: string, kindIn: unknown, csvIn: u
   return (await validate(kind, csv)).preview;
 }
 
-const rulesJson = (text: string) => {
-  const a = analyze(text);
+const rulesJson = (text: string, opts: AnalyzeOptions) => {
+  const a = analyze(text, opts);
   return { allergens: JSON.stringify(a.allergens), unknowns: JSON.stringify(a.unknowns.map((u) => u.term)) };
 };
 
@@ -103,7 +104,7 @@ async function apply(op: ImportOp, accountId: string, market: string) {
     await repo.upsertSupplier({ id: op.id, name: op.name, code: op.code, qa_email: '' });
   } else if (op.kind === 'ingredient') {
     const prior = (await repo.ingredient(op.id)) as (repo.IngredientRow & { assets_id?: string | null }) | null;
-    const r = rulesJson(op.labelText);
+    const r = rulesJson(op.labelText, await ruleOptions());
     await repo.upsertIngredient({ id: op.id, supplier_id: op.supplierId, name: op.name, item_code: op.itemCode, label_text: op.labelText, statement: op.statement, allergens_json: r.allergens, unknowns_json: r.unknowns, assets_id: prior?.assets_id ?? null });
     if (op.statementDate || op.reviewBy) await repo.upsertStatementDates({ ingredient_id: op.id, statement_date: op.statementDate, review_by: op.reviewBy, updated_by: accountId });
   } else if (op.kind === 'product') {

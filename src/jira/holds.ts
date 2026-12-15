@@ -1,21 +1,23 @@
 // Jira side effects of a hold: issue property (read by the validator), status, comments,
 // notifications, the Label update work item and the reply to the supplier.
 import { kvs } from '@forge/kvs';
-import { isDevelopment } from '../env';
+import { isDevelopment, perSite } from '../env';
 import { jira, jiraStatus, enc } from './client';
-import { openHolds, holdsForIssue, safeJson, printJob, labelById } from '../db/repo';
+import { openHolds, holdsForIssue, safeJson, printJob, labelById, type HoldRowDb } from '../db/repo';
 import { setAppField } from './fields';
 import { allergenLabel } from '../pipeline/evaluate';
 
-const userCache = new Map<string, { accountId: string; displayName: string; avatarUrl?: string }>();
+type Person = { accountId: string; displayName: string; avatarUrl?: string };
+const userCache = perSite<Map<string, Person>>();
 
 export async function person(accountId: string | null | undefined) {
   if (!accountId) return { accountId: '', displayName: 'Nobody yet' };
-  if (userCache.has(accountId)) return userCache.get(accountId)!;
+  const known = userCache.get() ?? new Map<string, Person>();
+  if (known.has(accountId)) return known.get(accountId)!;
   try {
     const u = await jira('GET', `/rest/api/3/user?accountId=${enc(accountId)}`);
     const p = { accountId, displayName: u.displayName as string, avatarUrl: u.avatarUrls?.['48x48'] as string | undefined };
-    userCache.set(accountId, p);
+    userCache.set(known.set(accountId, p));
     return p;
   } catch {
     return { accountId, displayName: 'Unknown user' };
@@ -44,7 +46,21 @@ const OPEN_STATES = ['open', 'awaiting_label', 'escalated'];
  * Always called BEFORE notifications, so the gate is never stale.
  */
 export async function syncHoldProperty(issueKey: string): Promise<{ open: number }> {
-  const holds = (await holdsForIssue(issueKey)).filter((h) => OPEN_STATES.includes(h.state));
+  const read = async () => (await holdsForIssue(issueKey)).filter((h) => OPEN_STATES.includes(h.state));
+  const sign = (hs: { id: string; state: string }[]) => hs.map((h) => `${h.id}:${h.state}`).sort().join();
+  let holds = await read();
+  let res = await writeHoldProperty(issueKey, holds);
+  // Two writers at once (an answer while another note opens a question): the last write must match the table.
+  for (let i = 0; i < 3; i++) {
+    const now = await read();
+    if (sign(now) === sign(holds)) break;
+    holds = now;
+    res = await writeHoldProperty(issueKey, holds);
+  }
+  return res;
+}
+
+async function writeHoldProperty(issueKey: string, holds: HoldRowDb[]): Promise<{ open: number }> {
   const allergens = [...new Set(holds.map((h) => h.allergen))];
   let message = '';
   if (holds.length) {
@@ -85,12 +101,15 @@ export async function comment(issueKey: string, ...paragraphs: string[]) {
   await jira('POST', `/rest/api/3/issue/${enc(issueKey)}/comment`, { body: adf(...paragraphs) });
 }
 
+/** Supplier words go into this mail, so they are text, never markup. */
+export const escapeHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 export async function notify(issueKey: string, accountIds: string[], subject: string, text: string) {
   const users = accountIds.filter(Boolean).map((accountId) => ({ accountId }));
   if (!users.length) return;
   // Set only by the development soak test, so 500 synthetic holds don't email a real person.
   if (isDevelopment() && (await kvs.get('dev:quiet').catch(() => null))) return;
-  await jiraStatus('POST', `/rest/api/3/issue/${enc(issueKey)}/notify`, { subject, textBody: text, htmlBody: text.replace(/\n/g, '<br>'), to: { users } });
+  await jiraStatus('POST', `/rest/api/3/issue/${enc(issueKey)}/notify`, { subject, textBody: text, htmlBody: escapeHtml(text).replace(/\n/g, '<br>'), to: { users } });
 }
 
 export async function assign(issueKey: string, accountId: string) {

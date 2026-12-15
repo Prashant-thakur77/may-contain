@@ -45,6 +45,8 @@ vi.mock('../src/db/repo', async () => {
       st.holds.push(h);
       return true;
     },
+    holdFor: async (c: string, k: string, a: string) => st.holds.find((x) => x.change_id === c && x.issue_key === k && x.allergen === a) ?? null,
+    setHoldEvidence: async (id: string, e: string) => void (st.holds.find((h) => h.id === id).evidence_json = e),
     holdsForIssue: async (k: string) => st.holds.filter((h) => h.issue_key === k),
     holdsByLabelUpdate: async (k: string) => st.holds.filter((h) => h.label_update_key === k && openHold(h)),
     updateHold: async (id: string, f: any) => void Object.assign(st.holds.find((h) => h.id === id), { state: f.state }),
@@ -55,7 +57,7 @@ vi.mock('../src/db/sql', () => ({ newId: (p: string) => `${p}-${st.holds.length 
 vi.mock('../src/settings', () => ({ getSettings: async () => ({ market: 'US', backupOwners: {}, defaultBackup: '' }), ruleOptions: async () => ({ market: 'US', declareRefinedOils: false, customSynonyms: [] }) }));
 vi.mock('../src/demo/manifest', () => ({ loadManifest: async () => ({ lp: { projectId: '10', printJobTypeId: '77', labelUpdateTypeId: '78' }, issues: [] }), saveManifest: async () => undefined }));
 vi.mock('../src/jira/holds', () => ({
-  syncHoldProperty: async (k: string) => (st.synced.push(k), { open: 0 }),
+  syncHoldProperty: async (k: string) => (st.synced.push(k), { open: st.holds.filter((h) => h.issue_key === k && ['open', 'awaiting_label', 'escalated'].includes(h.state)).length }),
   transitionTo: async (k: string, s: string) => (st.moved.push(`${k}>${s}`), true),
   comment: async (key: string, ...lines: string[]) => void st.comments.push({ key, text: lines.join(' ') }),
   notify: async (k: string) => void st.notified.push(k),

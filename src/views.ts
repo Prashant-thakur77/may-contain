@@ -5,11 +5,13 @@ import { fromSqlDate } from './db/sql';
 import { person } from './jira/holds';
 import { allergenLabel } from './pipeline/evaluate';
 import { siteUrl, type ChangeResult } from './pipeline/process';
+import { isOpen, jobRecipe } from './pipeline/jobRecipe';
+import { perSite } from './env';
 import { getSettings, ruleOptions } from './settings';
-import { declaresByEmphasis, emphasizeAllergens, formatContainsLine, type Market } from '@may-contain/rules';
+import { declaresByEmphasis, emphasizeAllergens, formatContainsLine, speciesLabel, type Market } from '@may-contain/rules';
 import { loadManifest } from './demo/manifest';
 import { validatorAttached } from './demo/jiraSetup';
-import type { HoldRow, HoldDetail, HoldList, PassRow, AnswerRow, ChangePanel, ClaimField, ImpactRow } from './shared/types';
+import type { HoldRow, HoldDetail, HoldList, PassRow, WaitingRow, AnswerRow, ChangePanel, ClaimField, ImpactRow } from './shared/types';
 
 export const OPEN_STATES = ['open', 'awaiting_label', 'escalated'];
 
@@ -31,12 +33,13 @@ export function fieldLabel(path: string): string {
   return FIELD_LABELS[name] ?? name;
 }
 
-let enforcedCache: { at: number; value: boolean } | null = null;
+const enforcedCache = perSite<{ at: number; value: boolean }>();
 export async function enforced(): Promise<boolean> {
-  if (enforcedCache && Date.now() - enforcedCache.at < 60000) return enforcedCache.value;
+  const hit = enforcedCache.get();
+  if (hit && Date.now() - hit.at < 60000) return hit.value;
   const m = await loadManifest();
   const value = m?.workflows ? await validatorAttached(m.workflows.print).catch(() => false) : false;
-  enforcedCache = { at: Date.now(), value };
+  enforcedCache.set({ at: Date.now(), value });
   return value;
 }
 
@@ -85,7 +88,12 @@ export async function holdDetail(h: repo.HoldRowDb, site?: string): Promise<Hold
   const question =
     row.kind === 'unknown'
       ? `Ask ${supplierName} for the sub-ingredients of "${ev.term}". Until then this print job stays on hold.`
-      : `${ev.summary ? `The supplier change (${ev.summary}) ` : 'A supplier change '}adds ${row.allergenLabel.toLowerCase()}${ev.newSpecies?.length ? ` (${ev.newSpecies.map((x: string) => x.replace(/_/g, ' ')).join(', ')})` : ''} to ${row.product}, and the printed label does not declare it. What should happen to this label?`;
+      : `${ev.summary ? `The supplier change (${ev.summary}) ` : 'A supplier change '}adds ${row.allergenLabel.toLowerCase()}${ev.newSpecies?.length ? ` (${ev.newSpecies.map(speciesLabel).join(', ')})` : ''} to ${row.product}, and the printed label does not declare it. What should happen to this label?`;
+  const market = (row.evidence.market ?? 'US') as Market;
+  // One label has to answer every open question on the job, so the proposal is made from all of them.
+  const others = isOpen(h) ? (await repo.holdsForIssue(h.issue_key)).filter((x) => isOpen(x) && x.id !== h.id && x.kind === 'allergen' && x.allergen !== h.allergen) : [];
+  const recipe = isOpen(h) && others.length ? await jobRecipe(h.product_id, [h, ...others], { ...(await ruleOptions()), market }) : null;
+  const fix = recipe ? { ...ev, recipeAfter: recipe.text, proposedContainsLine: recipe.containsLine, proposedIngredients: recipe.ingredients } : ev;
   let labelUpdate: HoldDetail['labelUpdate'];
   if (h.label_update_key) labelUpdate = { issueKey: h.label_update_key, url: `${s}/browse/${h.label_update_key}`, done: h.state === 'answered' };
   return {
@@ -94,7 +102,8 @@ export async function holdDetail(h: repo.HoldRowDb, site?: string): Promise<Hold
     ruleHits: ev.hits ?? [],
     beforeIngredients: ev.recipeBefore ?? '',
     afterIngredients: ev.recipeAfter ?? '',
-    ...(await proposedFix(ev, (row.evidence.market ?? 'US') as Market)),
+    ...(await proposedFix(fix, market)),
+    ...(others.length ? { alsoDeclares: [...new Set(others.map((x) => allergenLabel(x.allergen, market)))] } : {}),
     labelUpdate,
   };
 }
@@ -125,6 +134,10 @@ export async function listHolds(filters: { line?: string; supplier?: string; all
   return {
     holds,
     passes: passes.slice(0, 7),
+    waiting: (await repo.waitingChanges()).map((c): WaitingRow => {
+      const res = repo.safeJson<ChangeResult | null>(c.result_json, null);
+      return { changeId: c.id, requestKey: c.request_key, requestUrl: `${site}/browse/${c.request_key}`, at: fromSqlDate(c.updated_at), status: c.status as WaitingRow['status'], reason: c.status === 'error' ? 'The check stopped with an error. Retry it.' : (res?.gaps?.map((g) => g.text).join(' ') || 'Needs a person to finish it.') };
+    }),
     filters: {
       lines: [...new Set(all.map((r) => r.line).filter(Boolean))].sort(),
       suppliers: [...new Set(all.map((r) => r.supplier).filter(Boolean))].sort(),
@@ -171,5 +184,7 @@ export async function changePanel(issueKey: string): Promise<ChangePanel> {
     unlabelled: res?.unlabelled?.length ? res.unlabelled : undefined,
     sender: res?.sender ?? undefined,
     confirmed: res?.confirmed,
+    gaps: ch.status === 'needs_input' && res?.gaps?.length ? res.gaps : undefined,
+    handChecked: res?.handChecked,
   };
 }

@@ -294,6 +294,7 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
       if (get(r, 'position') && (!Number.isInteger(pos) || pos < 1)) e.push(['position', 'Use a whole number from 1.']);
       if (code && !codes.has(code)) e.push(['item_code', `No ingredient with item code ${code}. Import ingredients first.`]);
       const list = lines.get(gtin) ?? [];
+      if (code && codes.has(code) && list.some((x) => x.id === codes.get(code))) e.push(['item_code', `${code} is on the recipe of ${gtin} twice. Put it on one row.`]);
       if (Number.isInteger(pos) && list.some((x) => x.pos === pos)) e.push(['position', `Position ${pos} is used twice for ${gtin}.`]);
       if (!rowErrors(n, e)) return;
       valid++;

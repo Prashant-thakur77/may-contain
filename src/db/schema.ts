@@ -25,6 +25,10 @@ export const MIGRATIONS: [string, string][] = [
   // What a supplier change puts on a product that its printed label does not declare. It outlives the print jobs
   // that were open that day, so a job added or re-opened later is asked the same question (src/pipeline/hold.ts).
   ['v019_pending_question', `CREATE TABLE IF NOT EXISTS pending_question (id VARCHAR(64) PRIMARY KEY, change_id VARCHAR(64), request_key VARCHAR(32), product_id VARCHAR(64), allergen VARCHAR(32), kind VARCHAR(16), market VARCHAR(8), evidence_json MEDIUMTEXT, created_at DATETIME, settled_at DATETIME NULL, UNIQUE KEY uq_pending (change_id, product_id, allergen), INDEX idx_pending_product (product_id))`],
+  // A supplier specification can be longer than TEXT holds (64 KB)
+  ['v020_note_mediumtext', `ALTER TABLE supplier_change MODIFY note_text MEDIUMTEXT`],
+  // Attachments and pages that could not be read: the change cannot pass while any are left
+  ['v021_change_unread', `ALTER TABLE supplier_change ADD COLUMN unread_json TEXT NULL`],
 ];
 
 // Tables the insert-only rule covers.

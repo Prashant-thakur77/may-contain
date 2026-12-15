@@ -1,11 +1,12 @@
 // Function entry points named in manifest.yml.
 import { Queue } from '@forge/events';
 import { migrate as runMigrations } from './db/sql';
-import { processChange as runChange, cloudId, intake, noteFromIssue } from './pipeline/process';
+import { processChange as runChange, cloudId, intake } from './pipeline/process';
+import { noteFromIssue, type NoteText } from './pipeline/noteText';
 import * as repo from './db/repo';
 import { buildDemo as runBuild, removeDemo, setupOwn, keepProjects } from './demo/build';
 import { buildFilm } from './demo/film';
-import { escalateHolds, syncFromAssets } from './jobs';
+import { escalateHolds, flagStuckChanges, checkGate, syncFromAssets } from './jobs';
 import { handleIssueEvent } from './triggers';
 import { adoptPrintJob } from './printJobs';
 import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction } from './rovo/actions';
@@ -40,12 +41,15 @@ export async function processChange(event: any, context: any) {
     // From the issue trigger: read the request, then the same intake as the in-app send.
     const key = String(event.body.intakeKey);
     if (await repo.changeByRequest(key)) return;
-    const note = await noteFromIssue(key);
-    if (note.length < 10) return;
+    // A request that cannot be read is still recorded: it then waits for a person instead of vanishing.
+    const note: NoteText = await noteFromIssue(key).catch((e) => {
+      console.error('request not read', key, e);
+      return { text: '', unread: ['the request itself could not be opened (retry it)'] };
+    });
     await intake(key, note, event.body.by ?? null);
     return; // intake enqueues the change itself (or reports a duplicate)
   }
-  if (changeId) await runChange(changeId, { cloudId: cid(context), attempt: Number(event.body.attempt ?? 0) });
+  if (changeId) await runChange(changeId, { cloudId: cid(context), attempt: Number(event.body.attempt ?? 0), reread: event.body.reread === true });
 }
 
 export async function buildDemo(event: any, context: any) {
@@ -61,6 +65,8 @@ export async function buildDemo(event: any, context: any) {
 export async function escalate() {
   await runMigrations();
   await escalateHolds();
+  await flagStuckChanges();
+  await checkGate();
 }
 
 export async function syncAssets() {
@@ -68,8 +74,9 @@ export async function syncAssets() {
 }
 
 // Rovo passes the person in the context argument; the actions read only what that person can see in Jira.
+// Never from the payload: the model fills that in.
 const principal = (p: any, c: any): string | undefined => {
-  const id = c?.principal?.accountId ?? c?.accountId ?? p?.context?.accountId ?? undefined;
+  const id = c?.principal?.accountId ?? c?.accountId ?? undefined;
   if (!id) console.warn('Rovo action called without a user; context keys:', Object.keys(c ?? {}), Object.keys(p?.context ?? {}));
   return id;
 };

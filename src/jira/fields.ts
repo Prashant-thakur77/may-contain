@@ -2,20 +2,22 @@
 // Their keys include the environment name, so they are found by module key. A missing field never
 // blocks a hold: the issue property and the workflow validator are what enforce it.
 import { jira, jiraStatus } from './client';
+import { perSite } from '../env';
 
 const MODULES = { hold: 'mc-field-hold', labelVersion: 'mc-field-label-version' } as const;
 type Which = keyof typeof MODULES;
-let cache: Partial<Record<Which, string>> | null = null;
+const cache = perSite<Partial<Record<Which, string>>>();
 
 export async function appFieldIds(): Promise<Partial<Record<Which, string>>> {
-  if (cache && cache.hold && cache.labelVersion) return cache;
+  const hit = cache.get();
+  if (hit?.hold && hit.labelVersion) return hit;
   const fields: any[] = await jira('GET', '/rest/api/3/field');
   const out: Partial<Record<Which, string>> = {};
   for (const [k, mod] of Object.entries(MODULES) as [Which, string][]) {
     const f = fields.find((x) => String(x.schema?.custom ?? '').endsWith(`/static/${mod}`) || String(x.key ?? '').endsWith(`__${mod}`));
     if (f) out[k] = f.id;
   }
-  cache = out;
+  cache.set(out);
   return out;
 }
 

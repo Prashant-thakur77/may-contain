@@ -8,14 +8,16 @@ import { extract, redactIds } from '../llm/extract';
 import { ChangeClaim } from '../llm/schema';
 import { verifyClaim, norm } from './verify';
 import { completeClaim } from './complete';
-import { resolveChanges, applyChange, evaluateProduct, allergenLabel, type Resolved } from './evaluate';
+import { resolveChanges, applyChange, evaluateProduct, allergenLabel, readingGaps, speciesList, type Gap, type Resolved } from './evaluate';
 import { ruleOptions, getSettings } from '../settings';
-import { comment, notify, person, adfToText } from '../jira/holds';
-import { holdJob, questionNames, type Question } from './hold';
-import { jira, enc } from '../jira/client';
+import { comment, notify } from '../jira/holds';
+import { placeHold, announceHold, questionNames, unknownKeyFor, type PlacedHold, type Question } from './hold';
+import { noteFromIssue, limitNote, PASTED, type NoteText } from './noteText';
+import { jira } from '../jira/client';
+import { perSite } from '../env';
 import { loadManifest } from '../demo/manifest';
-import { pdfText, pdfBytes, PDF_MAX_BYTES, PDF_MAX_PAGES } from './pdf';
 import { publish, HOLDS_CHANNEL } from '../realtime';
+import type { AllergenId } from '@may-contain/rules';
 import type { Evidence, RuleHit } from '../shared/types';
 
 export const changeQueue = () => new Queue({ key: 'mc-change' });
@@ -40,6 +42,11 @@ export async function idemKeyFor(note: string): Promise<string> {
     if (!prior) return key;
     const holds = await repo.holdsForChange(prior.id);
     const stillOpen = holds.some((h) => ['open', 'awaiting_label', 'escalated'].includes(h.state));
+    // Stopped or never finished: the same words sent again start a new check
+    if (['error', 'needs_input'].includes(prior.status) && !stillOpen) {
+      n++;
+      continue;
+    }
     const recent = Date.now() - Date.parse(String(prior.created_at).replace(' ', 'T') + 'Z') < 10 * 60000;
     if (stillOpen || recent) return key; // duplicate of a live change
     n++;
@@ -47,12 +54,14 @@ export async function idemKeyFor(note: string): Promise<string> {
 }
 
 /** Stage 1 (both doors): record the change and enqueue it. Returns the existing change for duplicates. */
-export async function intake(requestKey: string, note: string, createdBy: string | null): Promise<{ changeId: string; duplicate: boolean }> {
-  const idem = await idemKeyFor(note);
+export async function intake(requestKey: string, noteIn: string | NoteText, createdBy: string | null): Promise<{ changeId: string; duplicate: boolean }> {
+  const { text: note, unread } = typeof noteIn === 'string' ? limitNote({ text: noteIn, unread: [] }) : noteIn;
+  // Two requests with nothing readable, or with different unread files, are not the same note
+  const idem = await idemKeyFor(note.length < 10 || unread.length ? `${requestKey}\n${note}` : note);
   const existing = await repo.changeByIdem(idem);
   if (existing) return { changeId: existing.id, duplicate: true };
   const id = newId('chg');
-  const inserted = await repo.insertChange({ id, request_key: requestKey, idem_key: idem, note_text: note, created_by: createdBy });
+  const inserted = await repo.insertChange({ id, request_key: requestKey, idem_key: idem, note_text: note, created_by: createdBy, unread });
   if (!inserted) {
     const again = await repo.changeByIdem(idem);
     return { changeId: again!.id, duplicate: true };
@@ -62,42 +71,16 @@ export async function intake(requestKey: string, note: string, createdBy: string
   return { changeId: id, duplicate: false };
 }
 
-/** Read the note text from a request: description plus text attachments. */
-export async function noteFromIssue(issueKey: string): Promise<string> {
-  const issue = await jira('GET', `/rest/api/3/issue/${enc(issueKey)}?fields=summary,description,attachment`);
-  const parts = [issue.fields?.summary ?? '', adfToText(issue.fields?.description)];
-  for (const a of issue.fields?.attachment ?? []) {
-    if (/^text\//.test(a.mimeType) && a.size < 200000) {
-      try {
-        parts.push(await jira('GET', `/rest/api/3/attachment/content/${a.id}`));
-      } catch {
-        parts.push(`[Couldn't read the attachment ${a.filename}]`);
-      }
-    } else if (a.mimeType === 'application/pdf' || /\.pdf$/i.test(a.filename ?? '')) {
-      if (a.size > PDF_MAX_BYTES) {
-        parts.push(`[PDF ${a.filename} is over 5 MB and was not read. Paste its text in the change panel.]`);
-        continue;
-      }
-      try {
-        const pdf = await pdfText(await pdfBytes(a.id));
-        if (pdf.text) parts.push(`--- ${a.filename} ---\n${pdf.text}${pdf.truncated ? `\n[Only the first ${PDF_MAX_PAGES} of ${pdf.pages} pages were read.]` : ''}`);
-        else parts.push(`[PDF ${a.filename} has no text layer (a scan?). Paste its text in the change panel.]`);
-      } catch {
-        parts.push(`[Couldn't read the PDF ${a.filename}. Paste its text in the change panel.]`);
-      }
-    }
-  }
-  return parts.filter(Boolean).join('\n').trim();
-}
-
-let cloudIdCache = '';
+const cloudIdCache = perSite<string>();
 export async function cloudId(fromContext?: string): Promise<string> {
   if (fromContext) {
-    cloudIdCache = fromContext;
-    await kvs.set('site:cloudId', fromContext);
+    if (cloudIdCache.get() !== fromContext) await kvs.set('site:cloudId', fromContext);
+    cloudIdCache.set(fromContext);
+    return fromContext;
   }
-  if (!cloudIdCache) cloudIdCache = ((await kvs.get('site:cloudId')) as string) ?? '';
-  return cloudIdCache;
+  const known = cloudIdCache.get() ?? ((await kvs.get('site:cloudId')) as string) ?? '';
+  if (known) cloudIdCache.set(known);
+  return known;
 }
 
 export async function siteUrl(): Promise<string> {
@@ -122,13 +105,17 @@ export interface ChangeResult {
     line: string;
     labelVersion: number;
     containsLine: string;
-    printJobs: { issueKey: string; status: string; outcome: 'held' | 'passed' | 'already_declared' }[];
+    printJobs: { issueKey: string; status: string; outcome: 'held' | 'passed' | 'already_declared' | 'answered' | 'failed' }[];
   }[];
   passReason?: string;
   /** New allergens or unknown parts on products with no open print job: nothing to hold, but someone should know. */
   unscheduled?: { product: string; allergens: string[]; atPrinter?: string[] }[];
   /** Products that use the changed ingredient but have no current label on file: not checked, so not a pass. */
   unlabelled?: { product: string; printJobs: string[]; message: string }[];
+  /** What the check could not cover. While any are left the change waits for a person. */
+  gaps?: Gap[];
+  /** A person finished the check by hand and said why. */
+  handChecked?: { by: string; at: string; reason: string };
   sender?: { address: string; verified: boolean };
   edits?: { path: string; value: string; by: string; at: string }[];
   confirmed?: { by: string; at: string };
@@ -151,32 +138,60 @@ export async function checkSender(note: string): Promise<{ address: string; veri
   return { address: from[1], verified: trustedSupplierDomains.some((d) => domain === d || domain.endsWith(`.${d}`)) };
 }
 
-/** Stages 2–8 for one change. Safe to re-run: holds are keyed by change + job + allergen. */
+const EMPTY_RESULT: ChangeResult = { extraction: { model: '', ms: 0, fallback: false }, fields: [], dropped: [], unclear: [], resolved: [], diff: { added: [], removed: [], unknown: [] }, impact: [] };
+const unreadGap = (u: string): Gap => ({ code: 'unread', text: `Not read: ${u}. Paste its text below.` });
+
+/** The check is not complete: say what is missing on the request, and wait. Never a pass. */
+async function waitForPerson(changeId: string, key: string, stage: string, result: ChangeResult, before = ''): Promise<void> {
+  const list = (result.gaps ?? []).map((g) => g.text);
+  const again = JSON.stringify(list) === JSON.stringify((repo.safeJson<ChangeResult | null>((await repo.change(changeId))?.result_json, null)?.gaps ?? []).map((g) => g.text));
+  await repo.updateChange(changeId, { status: 'needs_input', stage, result_json: JSON.stringify(result) });
+  await repo.addEvent(changeId, key, 'needs_input', { summary: `${before}Not fully checked: ${list.join(' ')}` });
+  if (!again) await comment(key, `${before}May Contain has not fully checked this request:`, ...list.map((t) => `• ${t}`), 'A coordinator will finish it in the Supplier change panel.');
+  await publish(HOLDS_CHANNEL, 'change', [changeId]);
+}
+
 /** Model errors worth waiting for: the per-minute token limit is shared across the site, so a burst of notes hits it. */
 export const MODEL_RETRIES = 3;
 export function retryableModelError(error: string | undefined): boolean {
   return !!error && /too many requests|rate.?limit|429|quota|token limit|overloaded|503|502|500|timed? ?out/i.test(error);
 }
 
-export async function processChange(changeId: string, ctx: { cloudId?: string; attempt?: number } = {}): Promise<void> {
+/** Stages 2–8 for one change. Safe to re-run: holds are keyed by change + job + allergen. */
+export async function processChange(changeId: string, ctx: { cloudId?: string; attempt?: number; reread?: boolean } = {}): Promise<void> {
   const ch = await repo.change(changeId);
   if (!ch) return;
   const key = ch.request_key;
+  const before = ch.status;
+  let prior = repo.safeJson<ChangeResult | null>(ch.result_json, null);
   const stage = async (s: string, payload: unknown) => {
     await repo.updateChange(changeId, { stage: s, status: 'running' });
     await repo.addEvent(changeId, key, s, payload);
   };
   try {
     // 2 Text
-    let note = ch.note_text;
-    if (!note && key) note = await noteFromIssue(key);
-    await repo.updateChange(changeId, { note_text: note });
-    await stage('text', { summary: `${note.length} characters of note text` });
+    let note = ch.note_text ?? '';
+    let unread = repo.safeJson<string[]>(ch.unread_json ?? null, []) ?? [];
+    if (key && (!note || ctx.reread)) {
+      // Asked to try again: the request may have been edited, or its attachment replaced
+      const [, added] = note.split(PASTED);
+      const fresh = await noteFromIssue(key);
+      const text = added ? `${fresh.text}${PASTED}${added}` : fresh.text;
+      if (norm(text) !== norm(note) && prior?.edits?.length) prior = { ...prior, edits: undefined, confirmed: undefined };
+      note = text;
+      if (!added) unread = fresh.unread; // pasted text stands in for the files it was pasted for
+      await repo.updateChange(changeId, { note_text: note, unread_json: unread.length ? JSON.stringify(unread) : null });
+    }
+    await stage('text', { summary: `${note.length} characters of note text${unread.length ? `; not read: ${unread.join('; ')}` : ''}` });
+    if (note.trim().length < 10) {
+      const gaps: Gap[] = [{ code: 'no_text', text: 'There is no text to read in this request.' }, ...unread.map(unreadGap)];
+      await waitForPerson(changeId, key, 'text', { ...EMPTY_RESULT, gaps });
+      return;
+    }
     const sender = await checkSender(note);
     if (sender && !sender.verified) await repo.addEvent(changeId, key, 'sender', { summary: `Unverified sender: ${sender.address} is not on the trusted supplier domains list` });
 
     // 3 Extract (the only model step) — skipped when a person already fixed the fields
-    const prior = repo.safeJson<ChangeResult | null>(ch.result_json, null);
     let claim: ChangeClaim;
     let extraction: ChangeResult['extraction'];
     if (ch.claim_json && prior?.edits?.length) {
@@ -233,14 +248,14 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
       confirmed: prior?.confirmed,
     };
     const supplierName = checked.claim.supplier?.value ?? '';
-    const holdsOpened: string[] = [];
+    const placed: PlacedHold[] = [];
+    const failed: string[] = []; // jobs whose hold could not be written
+    const atPrinterNow: (() => Promise<void>)[] = [];
     const passed: string[] = [];
     const pending: { product_id: string; allergen: string }[] = [];
-    let anyResolved = false;
 
     for (const r of resolved) {
       if (!r.ingredient) continue;
-      anyResolved = true;
       const applied = applyChange(r.ingredient, r.change);
       const products = await repo.productsUsing(r.ingredient.id);
       for (const p of products) {
@@ -288,12 +303,13 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
             proposedContainsLine: v.proposedContainsLine,
             proposedIngredients: v.proposedIngredients,
             declared: v.declared,
-            newSpecies: h.allergen === 'tree_nut' ? v.newSpecies : undefined,
+            newSpecies: v.newSpecies?.[h.allergen as AllergenId],
             labelVersionId: label.id,
             ingredientId: r.ingredient!.id,
+            change: r.change, // so a label fix can put every open change into one recipe
             supplierEmail: r.ingredient!.supplier_code,
           };
-          return { changeId, requestKey: key, allergen: h.allergen === '?' ? `?${norm(h.term ?? '').slice(0, 28)}` : h.allergen, kind: h.kind, market, evidence };
+          return { changeId, requestKey: key, allergen: h.allergen === '?' ? unknownKeyFor(h.term ?? '') : h.allergen, kind: h.kind, market, evidence };
         });
         // The questions go on the product before the jobs are read: a job added at this moment either is in
         // the list below or finds them there (src/pipeline/hold.ts).
@@ -306,16 +322,18 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
         if (questions.length) {
           const atPrinter = await repo.jobsAtPrinter(p.id);
           if (!jobs.length || atPrinter.length) {
-            const names = [...new Set(holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : allergenLabel(h.allergen, market))))];
+            const names = [...new Set(holdAllergens.map((h) => (h.kind === 'unknown' ? `unknown part "${h.term}"` : `${allergenLabel(h.allergen, market)}${speciesList(v.newSpecies?.[h.allergen as AllergenId])}`)))];
             const row = (result.unscheduled ??= []).find((x) => x.product === p.name);
             if (row) row.allergens = [...new Set([...row.allergens, ...names])];
             else result.unscheduled.push({ product: p.name, allergens: names, ...(atPrinter.length ? { atPrinter: atPrinter.map((j) => j.issue_key) } : {}) });
           }
           for (const job of atPrinter) {
             // Jira can no longer stop this one: say so on the job and tell whoever can ring the printer.
-            const what = questionNames(questions);
-            await comment(job.issue_key, `Already sent to print: May Contain cannot hold this job. Supplier note ${key} adds ${what} to ${p.name}, and label v${label.version} does not declare it. Stop the print run and check before these labels are used.`, `Supplier note ${key}: "${applied.quote}"`);
-            await notify(job.issue_key, [label.owner_account || settings.backupOwners[p.line] || settings.defaultBackup || manifest?.ownerAccountId || ''], `Stop the print run: ${p.name} (${job.issue_key})`, `${job.issue_key} was already sent to print. A supplier change adds ${what} to ${p.name}, and label v${label.version} does not declare it.\nSupplier note ${key}: "${applied.quote}"`);
+            atPrinterNow.push(async () => {
+              const what = questionNames(questions);
+              await comment(job.issue_key, `Already sent to print: May Contain cannot hold this job. Supplier note ${key} adds ${what} to ${p.name}, and label v${label.version} does not declare it. Stop the print run and check before these labels are used.`, `Supplier note ${key}: "${applied.quote}"`);
+              await notify(job.issue_key, [label.owner_account || settings.backupOwners[p.line] || settings.defaultBackup || manifest?.ownerAccountId || ''], `Stop the print run: ${p.name} (${job.issue_key})`, `${job.issue_key} was already sent to print. A supplier change adds ${what} to ${p.name}, and label v${label.version} does not declare it.\nSupplier note ${key}: "${applied.quote}"`);
+            });
           }
         }
         for (const job of jobs) {
@@ -324,54 +342,80 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
             passed.push(job.issue_key);
             continue;
           }
-          // 8 Act
-          holdsOpened.push(...(await holdJob(job, p, label, questions, { cloudId: await cloudId(ctx.cloudId), impersonate: ch.created_by })));
-          impactRow.printJobs.push({ issueKey: job.issue_key, status: 'On hold', outcome: 'held' });
+          // 8 Act, first half: stop every job before telling anyone. One job that fails must not cost the others.
+          try {
+            const h = await placeHold(job, p, label, questions, { cloudId: await cloudId(ctx.cloudId), impersonate: ch.created_by });
+            placed.push(h);
+            impactRow.printJobs.push({ issueKey: job.issue_key, status: h.open ? 'On hold' : job.status, outcome: h.open ? 'held' : 'answered' });
+          } catch (e) {
+            console.error('hold failed', job.issue_key, e);
+            if (!failed.includes(job.issue_key)) failed.push(job.issue_key);
+            impactRow.printJobs.push({ issueKey: job.issue_key, status: job.status, outcome: 'failed' });
+          }
         }
         result.impact.push(impactRow);
       }
     }
 
-    await repo.dropStalePending(changeId, pending); // a corrected read may no longer raise some of them
+    if (!failed.length) await repo.dropStalePending(changeId, pending); // a corrected read may no longer raise some of them
+
+    // Second half: status, owner, comments and notifications. The jobs are already blocked, so a failure here is
+    // recorded and does not undo anything.
+    const tell = async (what: string, fn: () => Promise<void>) => {
+      try {
+        await fn();
+      } catch (e: any) {
+        console.error('could not tell', what, e);
+        await repo.addEvent(changeId, key, 'notify_error', { summary: `${what} is blocked, but the status, comment or notification failed: ${redactIds(String(e?.message ?? e)).slice(0, 200)}` });
+      }
+    };
+    for (const h of placed) await tell(h.job.issue_key, () => announceHold(h));
+    for (const fn of atPrinterNow) await tell('A job already at the printer', fn);
 
     // Outcome
-    const held = holdsOpened.length > 0 || result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'held'));
-    if (result.unlabelled?.length) {
-      await comment(key, `May Contain could not check every product: ${result.unlabelled.map((u) => u.message).join(' ')}`);
-      if (!held) {
-        // Not a clean pass: a product that uses this ingredient was never compared with a label.
-        await repo.updateChange(changeId, { status: 'needs_input', stage: 'impact', result_json: JSON.stringify(result) });
-        await repo.addEvent(changeId, key, 'needs_input', { summary: `Not checked: ${result.unlabelled.map((u) => u.message).join(' ')} Then retry this change.` });
-        await publish(HOLDS_CHANNEL, 'change', [changeId]);
-        return;
-      }
+    const holdsOpened = placed.flatMap((h) => h.opened);
+    const held = result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'held'));
+    if (holdsOpened.length) await publish(HOLDS_CHANNEL, 'hold-opened', holdsOpened);
+    if (failed.length) {
+      await repo.updateChange(changeId, { result_json: JSON.stringify(result) });
+      throw new Error(`Could not hold ${failed.join(', ')}. ${placed.length ? 'The other jobs are held. ' : ''}Stop ${failed.length > 1 ? 'these jobs' : 'this job'} by hand, then retry this change`);
     }
-    if (!anyResolved && !checked.claim.changes.some((c) => c.kind === 'no_change')) {
-      await repo.updateChange(changeId, { status: 'needs_input', stage: 'resolve', result_json: JSON.stringify(result) });
-      await repo.addEvent(changeId, key, 'needs_input', { summary: 'No known ingredient matched. Fix the item code or ingredient in the change panel.' });
-      await comment(key, 'May Contain could not match this note to a known ingredient. A coordinator will confirm the item in the Supplier change panel.');
-      await publish(HOLDS_CHANNEL, 'change', [changeId]);
+    const gaps: Gap[] = [
+      ...readingGaps(resolved, checked.dropped, { simpleReader: extraction.fallback, confirmed: !!(result.confirmed || result.edits?.length) }),
+      ...unread.map(unreadGap),
+      ...(result.unlabelled ?? []).map((u): Gap => ({ code: 'no_label', text: u.message })),
+    ];
+    if (!checked.claim.changes.length) gaps.unshift({ code: 'nothing_new', text: 'No ingredient change was found in this note. If there is one, add its words below.' });
+    if (gaps.length) {
+      result.gaps = gaps;
+      await waitForPerson(changeId, key, 'impact', result, held ? `${placed.filter((h) => h.open).length} print job(s) are on hold. ` : '');
       return;
     }
     if (!held) {
       const r0 = resolved.find((r) => r.ingredient);
+      const answered = result.impact.some((i) => i.printJobs.some((j) => j.outcome === 'answered'));
       const summary = r0 ? applyChange(r0.ingredient!, r0.change).summary : 'no ingredient changes';
       const addedDeclared = result.diff.added.map((a) => allergenLabel(a.allergen, market));
       result.passReason = result.unscheduled?.length
         ? `No print job is waiting for the affected products, so nothing is held yet. New on the label: ${result.unscheduled.map((u) => `${u.allergens.join(', ')} on ${u.product}${u.atPrinter?.length ? ` (${u.atPrinter.join(', ')} already sent to print: stop it by hand)` : ''}`).join('; ')} (${summary}). Update these labels; a print job added before that is held`
-        : addedDeclared.length
+        : answered
+          ? `Every question from this note already has an answer (${summary})`
+          : addedDeclared.length
           ? `Already declared: ${addedDeclared.join(', ')} (${summary})`
           : `No allergen change: ${summary}`;
       for (const k of [...new Set(passed)]) await comment(k, `May Contain checked supplier note ${key}: ${result.passReason}. Nothing is held.`);
       await comment(key, `Checked by May Contain: ${result.passReason}. No label print job was held.`);
     }
     await repo.updateChange(changeId, { status: held ? 'held' : 'passed', stage: 'act', result_json: JSON.stringify(result) });
-    await repo.addEvent(changeId, key, 'act', { summary: held ? `${holdsOpened.length} question(s) opened` : result.passReason, holds: holdsOpened });
-    await publish(HOLDS_CHANNEL, held ? 'hold-opened' : 'pass', held ? holdsOpened : [changeId]);
+    await repo.addEvent(changeId, key, 'act', { summary: held ? (holdsOpened.length ? `${holdsOpened.length} question(s) opened` : 'Its questions are already open') : result.passReason, holds: holdsOpened });
+    if (!holdsOpened.length) await publish(HOLDS_CHANNEL, held ? 'change' : 'pass', [changeId]);
   } catch (e: any) {
     console.error('processChange failed', changeId, e);
+    const why = redactIds(String(e?.message ?? e)).slice(0, 500);
     await repo.updateChange(changeId, { status: 'error' });
-    await repo.addEvent(changeId, key, 'error', { summary: redactIds(String(e?.message ?? e)).slice(0, 500) });
+    await repo.addEvent(changeId, key, 'error', { summary: why });
+    // Once per request, not once per retry
+    if (before !== 'error') await comment(key, `May Contain could not finish checking this request: ${why}. Retry it in the Supplier change panel.`).catch(() => undefined);
     await publish(HOLDS_CHANNEL, 'change', [changeId]);
     throw e;
   }

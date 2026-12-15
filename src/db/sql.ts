@@ -1,5 +1,6 @@
 import { sql, migrationRunner } from '@forge/sql';
 import { MIGRATIONS } from './schema';
+import { perSite } from '../env';
 
 type Param = string | number | boolean | null | Date;
 
@@ -33,16 +34,16 @@ export async function exec(statement: string, params: Param[] = []): Promise<num
   return rows?.affectedRows ?? 0;
 }
 
-let migrated = false;
+const migrated = perSite<boolean>();
 
 /** Apply pending migrations. Safe to call many times. */
 export async function migrate(): Promise<string[]> {
-  if (migrated) return [];
+  if (migrated.get()) return [];
   let runner = migrationRunner;
   const already = new Set(runner.getEnqueued().map((m) => m.name));
   for (const [name, stmt] of MIGRATIONS) if (!already.has(name)) runner = runner.enqueue(name, stmt);
   const done = await runner.run();
-  migrated = true;
+  migrated.set(true);
   return done;
 }
 

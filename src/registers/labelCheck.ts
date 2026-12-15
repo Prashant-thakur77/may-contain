@@ -1,6 +1,6 @@
 // Label check (every current label against today's recipe), the PAL register, and the Label update a
 // coordinator can open from a failing row. The decisions come from the rules package via shared/registers.
-import { analyze } from '@may-contain/rules';
+import { analyze, checkProposedLabelFix } from '@may-contain/rules';
 import * as repo from '../db/repo';
 import { loadSiteData } from './data';
 import { analyzeOptions, keepPal, labelCheck, palRegister, printedStyle, proofCheck, recipeOf, withAnnounced } from '../shared/registers';
@@ -10,6 +10,7 @@ import type { LabelCheckView, PalRegisterView } from '../shared/registerTypes';
 import { jira, jiraStatus } from '../jira/client';
 import { adf, comment, isDone, isJiraAdmin, person, transitionTo } from '../jira/holds';
 import { canBrowseProject } from '../jira/access';
+import { unprinted } from '../shared/jobStatus';
 import { loadManifest, saveManifest } from '../demo/manifest';
 import { lpKey } from '../demo/jiraSetup';
 import { siteUrl } from '../pipeline/process';
@@ -113,8 +114,9 @@ export async function openLabelFix(accountId: string, productId: string) {
 export async function completeLabelFix(accountId: string | null, issueKey: string, opts: { fromTrigger?: boolean } = {}) {
   const fix = await repo.labelFixByIssue(issueKey);
   if (!fix || fix.state === 'done') throw new UserError('not_open', 'That Label update is not open.');
-  if (!opts.fromTrigger) await requireCoordinator(accountId ?? undefined, 'finish a Label update');
-  if (!opts.fromTrigger && !(await isDone(issueKey).catch(() => false))) await transitionTo(issueKey, 'Done');
+  const fromTrigger = opts.fromTrigger === true;
+  if (!fromTrigger) await requireCoordinator(accountId ?? undefined, 'finish a Label update');
+  if (!fromTrigger && !(await isDone(issueKey).catch(() => false))) await transitionTo(issueKey, 'Done');
   const old = await repo.labelById(fix.label_version_id);
   const data = await loadSiteData();
   const prod = data.products.find((p) => p.id === fix.product_id);
@@ -123,6 +125,18 @@ export async function completeLabelFix(accountId: string | null, issueKey: strin
     const ahead = withAnnounced(data, prod.id);
     const recipe = recipeOf(ahead.data, prod).text;
     const recipeAllergens = analyze(recipe, analyzeOptions(data)).allergens;
+    if (!declaresByEmphasis(data.market)) {
+      // The recipe may have moved on since this item was opened. Never make a label current that it outgrew.
+      const still = checkProposedLabelFix({ recipeAllergens, proposedContains: fix.contains_line || null, proposedPrecautionary: null }, data.market, analyzeOptions(data));
+      if (!still.ok) {
+        await repo.deleteLabelFix(issueKey);
+        await repo.insertAudit('label_fix_outdated', accountId ?? 'trigger', { productId: fix.product_id, product: prod.name, issueKey, containsLine: fix.contains_line, reason: still.reason });
+        const why = `The recipe of ${prod.name} changed after this Label update was opened, so its Contains line is out of date: ${still.reason} The old label stays current. Open a new Label update from the Label check page.`;
+        await comment(issueKey, why).catch(() => undefined);
+        if (fromTrigger) return { ok: false };
+        throw new UserError('recipe_changed', why);
+      }
+    }
     const id = `${old.id.replace(/-v\d+$/, '')}-v${old.version + 1}`;
     // EU and UK declare by emphasis in the list: the label gets no Contains line (the stored fix is the market's note).
     const emphasis = declaresByEmphasis(data.market);
@@ -134,7 +148,7 @@ export async function completeLabelFix(accountId: string | null, issueKey: strin
       if (ing) await repo.upsertIngredient({ ...ing, label_text: n.ingredientAfter, allergens_json: JSON.stringify(analyze(n.ingredientAfter, analyzeOptions(data)).allergens), unknowns_json: '[]' } as any);
       await repo.settlePending(n.changeId, prod.id);
     }
-    for (const j of data.printJobs.filter((x) => x.productId === prod.id && ['Draft', 'Ready', 'On hold'].includes(x.status))) await repo.setPrintJob(j.issueKey, { label_version_id: id });
+    for (const j of data.printJobs.filter((x) => x.productId === prod.id && unprinted(x.status))) await repo.setPrintJob(j.issueKey, { label_version_id: id });
     await comment(issueKey, `Label v${old.version + 1} is now current for ${prod.name}. ${emphasis ? 'No Contains line: allergens are emphasised in the ingredient list.' : `Contains line: ${containsLine}`}`).catch(() => undefined);
   }
   await repo.setLabelFixDone(fix.id);

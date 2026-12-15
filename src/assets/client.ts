@@ -1,5 +1,6 @@
 // Jira Assets (CMDB) REST through requestJira. The app's own schema is usable as the app without a
 // role grant (docs/spikes.md, S2); any failure makes the caller fall back to SQL-only master data.
+import { perSite } from '../env';
 import { jira, jiraStatus, enc } from '../jira/client';
 
 export async function workspaceId(): Promise<string | null> {
@@ -31,14 +32,15 @@ export async function createType(wid: string, schemaId: string, name: string, de
   return String(r.id);
 }
 
-let refTypeCache: string | null = null;
+const refTypeCache = perSite<string>();
 /** The workspace's "Reference" link type (ids differ per workspace). */
 export async function referenceTypeId(wid: string): Promise<string> {
-  if (refTypeCache) return refTypeCache;
+  const known = refTypeCache.get();
+  if (known) return known;
   const list = await jira<any[]>('GET', `${base(wid)}/config/referencetype`);
   const hit = list.find((r) => /^reference$/i.test(r.name)) ?? list.find((r) => /link|depend/i.test(r.name)) ?? list[0];
-  refTypeCache = String(hit.id);
-  return refTypeCache;
+  refTypeCache.set(String(hit.id));
+  return String(hit.id);
 }
 
 /** Attribute types: 0 default (defaultTypeId 0 text, 1 integer, 7 url, 9 textarea), 1 object reference. */

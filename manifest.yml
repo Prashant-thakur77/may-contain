@@ -78,7 +78,7 @@ modules:
     - key: mc-print-gate
       name: May Contain - no open allergen question
       description: Blocks the transition while a supplier-change question is open on the print job.
-      expression: "issue.properties['maycontain.hold'] == null || issue.properties['maycontain.hold'].open == 0 ? true : issue.properties['maycontain.hold'].message"
+      expression: "issue.properties['maycontain.hold'] == null ? 'May Contain has not checked this print job yet. Open the May Contain panel on it, or try again in five minutes.' : issue.properties['maycontain.hold'].open == 0 ? true : issue.properties['maycontain.hold'].message"
       errorMessage: "Held by May Contain: a supplier change added an allergen. Open the May Contain panel on this print job."
       projectTypes:
         - company-managed

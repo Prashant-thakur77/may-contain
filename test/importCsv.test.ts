@@ -12,6 +12,13 @@ describe('parseCsv', () => {
 });
 
 describe('validateImport', () => {
+  it('refuses a recipe that lists one item twice, instead of writing half of it', () => {
+    const c = ctx();
+    const gtin = c.products[0]!.gtin;
+    const code = c.ingredients[0]!.itemCode;
+    const v = validateImport('recipes', `gtin,position,item_code\n${gtin},1,${code}\n${gtin},2,${code}`, c);
+    expect(v.preview.errors.map((e) => e.message).join()).toMatch(/twice. Put it on one row/);
+  });
   it('accepts every sample against the demo data in order', () => {
     expect(IMPORT_ORDER).toEqual(['ingredients', 'products', 'recipes', 'labels', 'printjobs']);
     const ing = validateImport('ingredients', TEMPLATES.ingredients.sample, ctx());

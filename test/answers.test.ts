@@ -10,6 +10,10 @@ const db = vi.hoisted(() => ({
   settled: [] as string[][],
   synonyms: [] as { allergen: string; term: string }[],
   market: 'US',
+  recipe: [] as any[],
+  ingredients: [] as any[],
+  change: null as any,
+  queued: [] as any[],
 }));
 const jira = vi.hoisted(() => ({ labelUpdates: [] as any[], comments: [] as string[] }));
 
@@ -23,8 +27,8 @@ vi.mock('../src/db/repo', async () => {
     insertAudit: async (kind: string, account: string, payload: unknown) => void db.audits.push({ kind, account, payload }),
     insertAnswer: async (a: any) => void db.answers.push(a),
     answersForHolds: async (ids: string[]) => db.answers.filter((a) => ids.includes(a.hold_id)),
-    updateHold: async (id: string, f: any) => void Object.assign(db.holds.get(id), f.state ? { state: f.state } : {}),
-    product: async (id: string) => ({ id, name: 'Harvest Crunch Cookies', gtin: '0', line: 'Cookies' }),
+    updateHold: async (id: string, f: any) => void Object.assign(db.holds.get(id), f.state ? { state: f.state } : {}, f.label_update_key ? { label_update_key: f.label_update_key } : {}),
+    product: async (id: string) => ({ id, name: 'Harvest Crunch Cookies', gtin: '0', line: 'Cookies', recipe_id: db.recipe.length ? 'r1' : '' }),
     printJob: async () => null,
     setPrintJob: async () => undefined,
     settlePending: async (change: string, product: string, allergen?: string) => void db.settled.push([change, product, allergen ?? '*']),
@@ -32,7 +36,13 @@ vi.mock('../src/db/repo', async () => {
     currentLabel: async (productId: string) => ({ id: 'lbl-harvest-v3', product_id: productId, version: 3, ingredients_text: 'old', contains_line: 'CONTAINS: WHEAT, MILK.', pal_line: '', status: 'current' }),
     upsertLabel: async (l: any) => void db.labels.push(l),
     setLabelStatus: async () => undefined,
-    ingredient: async () => null,
+    ingredient: async (id: string) => db.recipe.find((i) => i.id === id) ?? null,
+    claimHold: async (id: string, from: string[], to: string) => { const h = db.holds.get(id); if (!h || !from.includes(h.state)) return false; h.state = to; return true; },
+    recipeIngredients: async () => db.recipe,
+    upsertIngredient: async (i: any) => void db.ingredients.push(i),
+    change: async () => db.change,
+    updateChange: async (_id: string, f: any) => void Object.assign(db.change, f),
+    addEvent: async () => undefined,
   };
 });
 vi.mock('../src/db/sql', () => ({ migrate: async () => [], newId: (p: string) => `${p}-1`, fromSqlDate: (s: string) => s, toSqlDate: () => '' }));
@@ -50,14 +60,14 @@ vi.mock('../src/jira/holds', () => ({
 vi.mock('../src/jira/client', () => ({ jira: async () => ({}), jiraStatus: async () => ({ status: 200 }), enc: encodeURIComponent }));
 vi.mock('../src/demo/manifest', () => ({ loadManifest: async () => ({ mode: 'own', issues: [], lp: { projectId: '1', labelUpdateTypeId: '2' } }), saveManifest: async () => undefined }));
 vi.mock('../src/demo/jiraSetup', () => ({ validatorAttached: async () => true }));
-vi.mock('../src/pipeline/process', () => ({ intake: vi.fn(), changeQueue: () => ({ push: vi.fn() }), siteUrl: async () => 'https://site.example' }));
+vi.mock('../src/pipeline/process', () => ({ intake: vi.fn(), changeQueue: () => ({ push: async (m: any) => void db.queued.push(m.body) }), siteUrl: async () => 'https://site.example' }));
 vi.mock('../src/realtime', () => ({ publish: async () => undefined, HOLDS_CHANNEL: 'mc-holds' }));
 vi.mock('../src/settings', () => ({
   getSettings: async () => ({ market: db.market, declareRefinedOils: false, escalationMinutes: 240, backupOwners: {}, defaultBackup: '', trustedSupplierDomains: [] }),
   ruleOptions: async () => ({ market: db.market, declareRefinedOils: false, customSynonyms: db.synonyms }),
 }));
 
-const { answerHold, completeLabelUpdate } = await import('../src/answers');
+const { answerHold, completeLabelUpdate, fixField, setField, addNoteText, checkedByHand, confirmExtraction } = await import('../src/answers');
 const { formatContainsLine, analyze } = await import('@may-contain/rules');
 
 const RECIPE = 'INGREDIENTS: ENRICHED WHEAT FLOUR, BUTTER (CREAM, SALT), ROASTED PEANUTS (PEANUTS, SALT).';
@@ -79,6 +89,10 @@ beforeEach(() => {
   db.labels = [];
   db.settled = [];
   db.synonyms = [];
+  db.recipe = [];
+  db.ingredients = [];
+  db.change = null;
+  db.queued = [];
   jira.labelUpdates = [];
   jira.comments = [];
 });
@@ -208,12 +222,137 @@ describe('what an answer means for later print jobs of the product', () => {
   it('rejecting the ingredient, or finishing the new label, settles the change for the product', async () => {
     addHold('US');
     await answerHold(OWNER, { holdId: 'hold-1', choice: 'reject', reason: 'Keep the soy nuts' });
-    expect(db.settled).toEqual([['chg-1', 'prd-harvest', '*']]);
+    expect(db.settled).toEqual([['chg-1', 'prd-harvest', 'peanut']]);
     db.settled = [];
     addHold('US');
     await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label' });
     expect(db.settled).toEqual([]);
     await completeLabelUpdate(OWNER, 'hold-1');
-    expect(db.settled).toEqual([['chg-1', 'prd-harvest', '*']]);
+    expect(db.settled).toEqual([['chg-1', 'prd-harvest', 'peanut']]);
+  });
+});
+
+describe('one label for every open change on the job', () => {
+  // Two notes are open on one job: soy nuts become peanuts, and the oat flakes get milk powder.
+  const NUTS = { id: 'ing-nuts', name: 'Roasted soy nuts', item_code: 'RN-1', label_text: 'ROASTED SOY NUTS' };
+  const OATS = { id: 'ing-oats', name: 'Oat flakes', item_code: 'OF-1', label_text: 'OAT FLAKES' };
+  const FLOUR = { id: 'ing-flour', name: 'Wheat flour', item_code: 'WF-1', label_text: 'WHEAT FLOUR' };
+  const two = () => {
+    db.market = 'US';
+    db.recipe = [FLOUR, NUTS, OATS];
+    const q = (id: string, change: string, allergen: string, ing: any, after: string, key: string) =>
+      db.holds.set(id, { id, change_id: change, issue_key: 'LP-1', product_id: 'prd-harvest', allergen, kind: 'allergen', market: 'US', evidence_json: JSON.stringify({ ingredientId: ing.id, ingredientAfter: after, requestKey: key, summary: key }), owner_account: OWNER, backup_account: null, state: 'open', label_update_key: null, opened_at: `2026-12-15 10:0${db.holds.size}:00` });
+    q('hold-1', 'chg-1', 'peanut', NUTS, 'ROASTED PEANUTS', 'SUP-1');
+    q('hold-2', 'chg-2', 'milk', OATS, 'OAT FLAKES (OATS, MILK POWDER)', 'SUP-2');
+  };
+
+  it('refuses a fix that leaves out what the other change adds', async () => {
+    two();
+    const res = await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label', containsLine: 'Contains: Wheat, Peanut' });
+    expect(res.refused?.reason).toMatch(/Milk/);
+    expect([...db.holds.values()].map((h) => h.state)).toEqual(['open', 'open']);
+  });
+
+  it('proposes a line with both, answers both questions, and the finished label puts both in the recipe', async () => {
+    two();
+    const res = await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label' });
+    expect(res.refused).toBeUndefined();
+    expect(db.answers.map((a) => a.hold_id).sort()).toEqual(['hold-1', 'hold-2']);
+    expect(db.answers[0].new_contains_line).toMatch(/milk/i);
+    expect(db.answers[0].new_contains_line).toMatch(/peanut/i);
+    await completeLabelUpdate(OWNER, 'hold-1');
+    expect([...db.holds.values()].map((h) => h.state)).toEqual(['answered', 'answered']);
+    expect(db.labels[0].ingredients_text).toContain('ROASTED PEANUTS');
+    expect(db.labels[0].ingredients_text).toContain('MILK POWDER');
+    expect(db.ingredients.map((i) => i.id).sort()).toEqual(['ing-nuts', 'ing-oats']);
+    expect(db.settled).toHaveLength(2);
+  });
+
+  it('rejecting one ingredient leaves the other question open', async () => {
+    two();
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'reject', reason: 'Keep the soy nuts' });
+    expect(db.holds.get('hold-1').state).toBe('answered');
+    expect(db.holds.get('hold-2').state).toBe('open');
+  });
+
+  it('a finished label that the recipe outgrew does not become current; its questions open again', async () => {
+    two();
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label' });
+    db.recipe = [...db.recipe, { id: 'ing-tahini', name: 'Tahini', item_code: 'T-1', label_text: 'TAHINI (SESAME SEEDS)' }];
+    await expect(completeLabelUpdate(OWNER, 'hold-1')).rejects.toThrow(/recipe changed.*Sesame/i);
+    expect(db.labels).toEqual([]);
+    expect([...db.holds.values()].map((h) => h.state)).toEqual(['open', 'open']);
+  });
+
+  it('an unknown part on the job is not answered by a label about something else', async () => {
+    two();
+    Object.assign(db.holds.get('hold-2'), { allergen: '?spice blend', kind: 'unknown' });
+    await answerHold(OWNER, { holdId: 'hold-1', choice: 'change_label', containsLine: 'Contains: Wheat, Soy, Milk, Peanut' });
+    expect(db.holds.get('hold-1').state).toBe('awaiting_label');
+    expect(db.holds.get('hold-2').state).toBe('open');
+  });
+});
+
+describe('two people answering the same question', () => {
+  it('the second is told it has an answer, and nothing is recorded twice', async () => {
+    db.market = 'US';
+    addHold('US');
+    const r = await Promise.allSettled([answerHold(OWNER, { holdId: 'hold-1', choice: 'not_affected', reason: 'Old stock' }), answerHold(OWNER, { holdId: 'hold-1', choice: 'reject', reason: 'No peanuts' })]);
+    expect(r.filter((x) => x.status === 'rejected')).toHaveLength(1);
+    expect(db.answers).toHaveLength(1);
+  });
+});
+
+describe('finishing a reading by hand', () => {
+  const change = (over: any = {}) => void (db.change = { id: 'chg-1', request_key: 'SUP-1', status: 'needs_input', note_text: 'We changed the nuts. See the attached scan.', claim_json: JSON.stringify({ changes: [{ kind: 'substitute' }], unclear: [] }), result_json: JSON.stringify({ gaps: [{ code: 'unread', text: 'Not read: scan.pdf.' }] }), unread_json: '["scan.pdf"]', ...over });
+
+  it('only real fields can be set, whatever path the browser sends', () => {
+    for (const path of ['__proto__.polluted', 'changes.0.__proto__', 'changes.0.constructor', 'changes.99.new_ingredient', 'changes.0.kind', 'unclear.0', 'changes'])
+      expect(setField({ changes: [{ kind: 'add' }] }, path, 'x'), path).toBe(false);
+    const c: any = { changes: [{ kind: 'add' }] };
+    expect(setField(c, 'changes.0.new_ingredient', 'peanuts')).toBe(true);
+    expect(setField(c, 'changes.1.new_sub_ingredients.0', 'milk')).toBe(true);
+    expect(c.changes[0].new_ingredient).toEqual({ value: 'peanuts', quote: 'peanuts' });
+    expect(({} as any).polluted).toBeUndefined();
+  });
+
+  it('a field must be in the note, and a blank is refused', async () => {
+    change();
+    await expect(fixField(OWNER, { changeId: 'chg-1', path: 'changes.0.new_ingredient', value: '  ' })).rejects.toThrow(/words from the note/);
+    await expect(fixField(OWNER, { changeId: 'chg-1', path: 'changes.0.new_ingredient', value: 'peanuts' })).rejects.toThrow(/not written in the note/);
+    expect(db.queued).toEqual([]);
+  });
+
+  it('pasted text is added to the note, clears what was not read, and runs the check again', async () => {
+    change();
+    await addNoteText(OWNER, 'chg-1', 'Roasted peanuts replace soy nuts, item RN-1.');
+    expect(db.change.note_text).toMatch(/^We changed the nuts[\s\S]*Added by hand[\s\S]*Roasted peanuts/);
+    expect(db.change.unread_json).toBeNull();
+    expect(db.queued).toEqual([{ changeId: 'chg-1' }]);
+    await addNoteText(OWNER, 'chg-1', 'A second paste replaces the first.');
+    expect(db.change.note_text).not.toMatch(/Roasted peanuts/);
+  });
+
+  it('"checked by hand" needs a reason, is recorded, and never closes an open question', async () => {
+    change();
+    await expect(checkedByHand(OWNER, 'chg-1', 'ok')).rejects.toThrow(/Say what you checked/);
+    addHold('US');
+    await checkedByHand(OWNER, 'chg-1', 'Read the scan: no allergen change');
+    expect(db.change.status).toBe('held');
+    expect(db.holds.get('hold-1').state).toBe('open');
+    expect(db.audits.at(-1)).toMatchObject({ kind: 'checked_by_hand', payload: { gaps: ['Not read: scan.pdf.'] } });
+    db.holds.clear();
+    change();
+    await checkedByHand(OWNER, 'chg-1', 'Read the scan: no allergen change');
+    expect(db.change.status).toBe('passed');
+  });
+
+  it('confirming the reading runs the check again only when that was what it waited for', async () => {
+    change();
+    await confirmExtraction(OWNER, 'chg-1');
+    expect(db.queued).toEqual([]);
+    change({ result_json: JSON.stringify({ gaps: [{ code: 'simple_reader', text: 'x' }] }) });
+    await confirmExtraction(OWNER, 'chg-1');
+    expect(db.queued).toEqual([{ changeId: 'chg-1' }]);
   });
 });

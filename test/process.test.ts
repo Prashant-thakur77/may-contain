@@ -15,6 +15,8 @@ const st = vi.hoisted(() => ({
   comments: [] as { key: string; text: string }[],
   assigned: [] as string[],
   notified: [] as string[][],
+  breakHold: '',
+  issueText: '',
   manifest: null as any,
   settings: { market: 'US', declareRefinedOils: false, escalationMinutes: 240, backupOwners: {} as Record<string, string>, defaultBackup: '', trustedSupplierDomains: [] as string[] },
 }));
@@ -50,7 +52,14 @@ vi.mock('../src/db/repo', async () => {
     dropStalePending: async () => undefined,
     jobsAtPrinter: async (productId: string) => st.atPrinter[productId] ?? [],
     openPrintJobs: async (productId: string) => st.jobs[productId] ?? [],
-    insertHold: async (h: any) => (st.holds.push(h), true),
+    insertHold: async (h: any) => {
+      if (st.breakHold === h.issue_key) throw new Error('SQL timed out');
+      if (st.holds.some((x) => x.issue_key === h.issue_key && x.allergen === h.allergen)) return false;
+      return st.holds.push(h), true;
+    },
+    holdFor: async (_c: string, k: string, a: string) => st.holds.find((x) => x.issue_key === k && x.allergen === a) ?? null,
+    setHoldEvidence: async (id: string, e: string) => void (st.holds.find((x) => x.id === id).evidence_json = e),
+    updateHold: async (id: string, f: any) => void Object.assign(st.holds.find((x) => x.id === id), { state: f.state }),
     setPrintJob: async () => undefined,
   };
 });
@@ -60,17 +69,17 @@ vi.mock('../src/settings', () => ({
 }));
 vi.mock('../src/demo/manifest', () => ({ loadManifest: async () => st.manifest }));
 vi.mock('../src/jira/holds', () => ({
-  syncHoldProperty: async () => ({ open: 1 }),
+  syncHoldProperty: async (k: string) => ({ open: st.holds.filter((h) => h.issue_key === k && h.state === 'open').length }),
   transitionTo: async () => true,
   comment: async (key: string, ...lines: string[]) => void st.comments.push({ key, text: lines.join(' ') }),
   notify: async (_k: string, ids: string[]) => void st.notified.push(ids.filter(Boolean)),
   assign: async (_k: string, id: string) => void (id && st.assigned.push(id)),
   person: async (id: string) => ({ accountId: id, displayName: id ? `Person ${id}` : 'Nobody yet' }),
-  adfToText: () => '',
+  adfToText: (d: any) => d ?? '',
 }));
 // Owner picking reads Jira: no changelog, and every account asked about is an active person.
 vi.mock('../src/jira/client', () => ({
-  jira: async (_m: string, path: string) => (path.includes('/changelog') ? { values: [] } : path.startsWith('/rest/api/3/user') ? { accountType: 'atlassian', active: true } : {}),
+  jira: async (_m: string, path: string) => (path.includes('/changelog') ? { values: [] } : path.startsWith('/rest/api/3/user') ? { accountType: 'atlassian', active: true } : path.includes('fields=summary,description') ? { fields: { summary: 'Change', description: st.issueText } } : {}),
   jiraStatus: async () => ({ status: 200 }),
   enc: encodeURIComponent,
 }));
@@ -85,7 +94,7 @@ const label = (productId: string, owner: string | null = null) => {
 };
 
 beforeEach(() => {
-  st.change = { id: 'chg-1', request_key: 'SUP-1', note_text: note, claim_json: null, result_json: null, created_by: null };
+  st.change = { id: 'chg-1', request_key: 'SUP-1', note_text: note, claim_json: null, result_json: JSON.stringify({ confirmed: { by: 'Ann', at: '' } }), created_by: null }; // the pattern reader's fields, confirmed by a person
   st.updates = [];
   st.events = [];
   st.holds = [];
@@ -96,6 +105,7 @@ beforeEach(() => {
   st.comments = [];
   st.assigned = [];
   st.notified = [];
+  st.breakHold = '';
   st.manifest = null;
   st.settings = { ...st.settings, backupOwners: {}, defaultBackup: '' };
 });
@@ -122,7 +132,8 @@ describe('a product with no current label', () => {
     st.jobs['prd-harvest'] = [{ issue_key: 'LP-1', issue_id: '1', status: 'Ready' }];
     await processChange('chg-1');
     expect(st.holds.map((h) => h.issue_key)).toEqual(['LP-2']);
-    expect(st.change.status).toBe('held');
+    expect(st.change.status).toBe('needs_input'); // one product was not checked, so it is not finished
+    expect(JSON.parse(st.change.result_json).gaps.map((g: any) => g.code)).toEqual(['no_label']);
     expect(JSON.parse(st.change.result_json).unlabelled).toEqual([{ product: 'Harvest Crunch Cookies', printJobs: ['LP-1'], message: noLabelMessage('Harvest Crunch Cookies') }]);
   });
 });
@@ -187,5 +198,77 @@ describe('a change with nothing to hold yet', () => {
     expect(st.comments.find((c) => c.key === 'LP-1')?.text).toMatch(/Already sent to print: May Contain cannot hold this job.*Stop the print run/);
     expect(st.notified).toEqual([['owner-1']]);
     expect(JSON.parse(st.change.result_json).unscheduled.find((u: any) => u.product === 'Harvest Crunch Cookies').atPrinter).toEqual(['LP-1']);
+  });
+});
+
+describe('a check that is not complete is never a pass', () => {
+  beforeEach(() => {
+    st.labels['prd-harvest'] = label('prd-harvest', 'owner-1');
+    st.labels['prd-honeyoat'] = label('prd-honeyoat', 'owner-1');
+  });
+  const gaps = () => (JSON.parse(st.change.result_json).gaps ?? []).map((g: any) => g.code);
+
+  it('waits for a person when only the pattern reader read the note, and still holds what it found', async () => {
+    st.change.result_json = null;
+    st.jobs['prd-harvest'] = [{ issue_key: 'LP-1', issue_id: '1', status: 'Ready' }];
+    await processChange('chg-1');
+    expect(st.holds).toHaveLength(1);
+    expect(st.change.status).toBe('needs_input');
+    expect(gaps()).toEqual(['simple_reader']);
+    expect(st.comments.find((c) => c.key === 'SUP-1')?.text).toMatch(/not fully checked this request/);
+  });
+
+  it('waits when an attachment could not be read, and says which', async () => {
+    st.change.unread_json = JSON.stringify(['spec.png: an image, which May Contain does not read']);
+    await processChange('chg-1');
+    expect(st.change.status).toBe('needs_input');
+    expect(gaps()).toEqual(['unread']);
+    expect(st.comments.find((c) => c.key === 'SUP-1')?.text).toContain('spec.png');
+  });
+
+  it('waits when the request has no text, or no change was found in it', async () => {
+    st.change.note_text = '';
+    await processChange('chg-1');
+    expect([st.change.status, ...gaps()]).toEqual(['needs_input', 'no_text']);
+    st.change.result_json = JSON.stringify({ confirmed: { by: 'Ann', at: '' } });
+    st.change.note_text = 'Dear customer, happy holidays from all of us at the mill.';
+    await processChange('chg-1');
+    expect([st.change.status, ...gaps()]).toEqual(['needs_input', 'nothing_new']);
+    expect(st.comments.some((c) => /No label print job was held/.test(c.text))).toBe(false);
+  });
+
+  it('says it once: a second run with the same gaps adds no comment', async () => {
+    st.change.note_text = '';
+    await processChange('chg-1');
+    await processChange('chg-1');
+    expect(st.comments.filter((c) => c.key === 'SUP-1')).toHaveLength(1);
+  });
+
+  it('a retry reads the request again', async () => {
+    st.change.note_text = '';
+    st.issueText = note;
+    await processChange('chg-1', { reread: true });
+    expect(st.change.note_text).toContain(note.slice(0, 40));
+    st.issueText = '';
+  });
+
+  it('one job whose hold fails does not cost the others, and the change ends as an error naming it', async () => {
+    st.jobs['prd-harvest'] = [{ issue_key: 'LP-1', issue_id: '1', status: 'Ready' }, { issue_key: 'LP-3', issue_id: '3', status: 'Ready' }];
+    st.breakHold = 'LP-1';
+    await expect(processChange('chg-1')).rejects.toThrow(/Could not hold LP-1/);
+    expect(st.holds.map((h) => h.issue_key)).toEqual(['LP-3']);
+    expect(st.change.status).toBe('error');
+    expect(st.comments.find((c) => c.key === 'SUP-1')?.text).toMatch(/LP-1.*by hand/);
+  });
+
+  it('an answered question stays answered when the same note is checked again', async () => {
+    st.jobs['prd-harvest'] = [{ issue_key: 'LP-1', issue_id: '1', status: 'Ready' }];
+    await processChange('chg-1');
+    st.holds[0].state = 'answered';
+    const said = st.comments.filter((c) => c.key === 'LP-1').length;
+    await processChange('chg-1');
+    expect(st.holds[0].state).toBe('answered');
+    expect(st.comments.filter((c) => c.key === 'LP-1' && /put this print job on hold/.test(c.text))).toHaveLength(said);
+    expect(st.change.status).toBe('passed');
   });
 });

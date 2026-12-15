@@ -3,6 +3,7 @@
 // comes from @may-contain/rules (checkLabel, analyze, evaluateProduct); nothing here guesses one.
 import { ALLERGENS, allergensNamed, analyze, checkLabel, formatContainsLine, marketAllergens, parseContainsLine, withSpecies, type AllergenId, type AnalyzeOptions, type Hit, type LabelFinding, type Market } from '@may-contain/rules';
 import { evaluateProduct } from '../pipeline/evaluate';
+import { unprinted } from './jobStatus';
 import type {
   CheckStatus,
   FindingView,
@@ -141,7 +142,7 @@ export function labelCheck(data: SiteData, now = new Date()): Omit<LabelCheckVie
       palReason: reg?.reason ?? '',
       palSource: reg?.source ?? '',
       openHolds: data.openHolds.filter((h) => h.productId === p.id).map((h) => ({ issueKey: h.issueKey, allergen: h.kind === 'unknown' ? '?' : h.allergen })),
-      printJobs: data.printJobs.filter((j) => j.productId === p.id && ['Draft', 'Ready', 'On hold'].includes(j.status)).map((j) => ({ issueKey: j.issueKey, status: j.status })),
+      printJobs: data.printJobs.filter((j) => j.productId === p.id && unprinted(j.status)).map((j) => ({ issueKey: j.issueKey, status: j.status })),
     };
     if (!label) {
       rows.push({ ...base, labelId: '', labelVersion: 0, containsLine: '', palLine: '', status: 'amber', proposedContainsLine: proposedLine(r.text, '', opts), findings: [{ kind: 'no_label', severity: 'amber', message: 'No current label version is on file for this product.', ruleId: 'label.none', citation: { label: 'May Contain', url: '' }, matched: [] }] });
@@ -350,7 +351,7 @@ export function whatIf(data: SiteData, ingredientId: string, statement: string, 
         removedAllergens: v.removedAllergens.map((id) => ({ id, label: allergenName(id, market) })),
         proposedContainsLine: v.proposedContainsLine,
         changesLabel: newAllergens.length > 0 || v.removedAllergens.length > 0,
-        printJobs: data.printJobs.filter((j) => j.productId === p.id && ['Draft', 'Ready', 'On hold'].includes(j.status)).map((j) => ({ issueKey: j.issueKey, status: j.status })),
+        printJobs: data.printJobs.filter((j) => j.productId === p.id && unprinted(j.status)).map((j) => ({ issueKey: j.issueKey, status: j.status })),
       };
     })
     .sort((x, y) => Number(y.changesLabel) - Number(x.changesLabel) || x.product.localeCompare(y.product));
@@ -488,6 +489,10 @@ const AUDIT_KIND: Record<string, string> = {
   pal_register: 'Precautionary line reason recorded',
   label_fix_opened: 'Label update opened from the label check',
   label_fix_done: 'Label update from the label check done',
+  label_fix_outdated: 'Label update outgrown by the recipe',
+  add_note_text: 'Text added to a supplier change',
+  checked_by_hand: 'Supplier change checked by hand',
+  gate_restored: 'Print gate put back',
   statement_dates: 'Statement dates changed',
   reconfirm_requested: 'Supplier asked to reconfirm',
   reconfirm_reply: 'Supplier reply checked',
@@ -530,6 +535,14 @@ export function auditDetail(kind: string, p: any): string {
       return `${t(p.issueKey)} for ${t(p.product)}: ${t(p.questions)} open question${Number(p.questions) === 1 ? '' : 's'} closed with it`;
     case 'job_linked':
       return `${t(p.issueKey)} prints ${t(p.product)}`;
+    case 'label_fix_outdated':
+      return `${t(p.issueKey)} for ${t(p.product)}: ${t(p.reason)}`;
+    case 'add_note_text':
+      return `${t(p.requestKey)}: "${t(p.text).slice(0, 200)}"`;
+    case 'checked_by_hand':
+      return `${t(p.requestKey)}: ${t(p.reason)}${Array.isArray(p.gaps) && p.gaps.length ? ` (could not be checked: ${p.gaps.join(' ')})` : ''}`;
+    case 'gate_restored':
+      return `${t(p.issueKey)}: the hold property said ${p.was ?? 'nothing'} open, the record has ${t(p.now)}`;
     case 'synonym_add':
       return `"${t(p.term)}" means ${t(p.allergen)}`;
     default: {

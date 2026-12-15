@@ -103,7 +103,7 @@ import { listHoldsAction, explainAction, usingAction, checkAction } from './rovo
 registerDevOp('rovo', async ({ action, payload, accountId }) => ({ list: listHoldsAction, explain: explainAction, using: usingAction, check: checkAction } as Record<string, (p: any, a?: string) => Promise<unknown>>)[action](payload ?? {}, accountId));
 
 import { tinyPdf } from './dev/tinyPdf';
-import { noteFromIssue } from './pipeline/process';
+import { noteFromIssue } from './pipeline/noteText';
 registerDevOp('pdfNote', async ({ key, line }) => {
   const form = new FormData();
   form.append('file', new Blob([tinyPdf(line ?? 'Item CAL-441: replacing roasted soy nuts with roasted peanuts') as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'spec-change.pdf');

@@ -11,6 +11,7 @@
 // and activity from `atlassianUserWorkItems` (docs/spikes.md, S6).
 import api from '@forge/api';
 import { jira, enc } from '../jira/client';
+import { perSite } from '../env';
 
 const DAY = 86400000;
 
@@ -37,14 +38,14 @@ export interface OwnerPick {
   candidates?: Candidate[];
 }
 
-const appAccounts = new Set<string>();
+const appAccounts = perSite<Set<string>>(); // app accounts already looked up on this site
 
 async function isHuman(accountId: string): Promise<boolean> {
-  if (!accountId || appAccounts.has(accountId)) return false;
+  if (!accountId || appAccounts.get()?.has(accountId)) return false;
   try {
     const u = await jira('GET', `/rest/api/3/user?accountId=${enc(accountId)}`);
     if (u.accountType !== 'atlassian') {
-      appAccounts.add(accountId);
+      appAccounts.set((appAccounts.get() ?? new Set<string>()).add(accountId));
       return false;
     }
     return u.active !== false;

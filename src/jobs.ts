@@ -8,6 +8,9 @@ import { graphTeammates } from './graph/teamwork';
 import { publish, HOLDS_CHANNEL } from './realtime';
 import { loadManifest } from './demo/manifest';
 import * as assets from './assets/client';
+import { jira } from './jira/client';
+import { changeQueue } from './pipeline/process';
+import { storedStatus, unprinted } from './shared/jobStatus';
 import { isFilmProduct } from './shared/catalog';
 
 /** Every 5 minutes: unanswered questions past the escalation time go to the backup as well. */
@@ -35,6 +38,64 @@ export async function escalateHolds(now = Date.now()): Promise<string[]> {
   }
   if (escalated.length) await publish(HOLDS_CHANNEL, 'hold-escalated', escalated);
   return escalated;
+}
+
+/**
+ * A change whose worker died stays "running" with nobody told. After this many minutes (the worker's own limit is
+ * 15) it is marked as an error, on the request and to the site's backup owner.
+ */
+export const STUCK_MINUTES = 25;
+export async function flagStuckChanges(now = Date.now()): Promise<string[]> {
+  const stuck = await repo.stuckChanges(STUCK_MINUTES, now);
+  if (!stuck.length) return [];
+  const s = await getSettings();
+  const m = await loadManifest().catch(() => null);
+  for (const c of stuck) {
+    const why = `The check of ${c.request_key} stopped before it finished. Nothing from it can be relied on yet: open the Supplier change panel and retry.`;
+    await repo.updateChange(c.id, { status: 'error' });
+    await repo.addEvent(c.id, c.request_key, 'error', { summary: why });
+    await comment(c.request_key, `May Contain: ${why}`).catch(() => undefined);
+    await notify(c.request_key, [s.defaultBackup || m?.ownerAccountId || ''], `Supplier change ${c.request_key} was not checked`, why).catch(() => undefined);
+  }
+  await publish(HOLDS_CHANNEL, 'change', stuck.map((c) => c.id));
+  return stuck.map((c) => c.id);
+}
+
+/**
+ * The validator reads one issue property, and anyone who may edit the work item could change it. Compare it with the
+ * hold table on every job that can still go to print, put it back when it differs, and pick up any job whose
+ * "created" event never arrived.
+ */
+export async function checkGate(): Promise<{ restored: string[]; adopted: string[] }> {
+  const out = { restored: [] as string[], adopted: [] as string[] };
+  const m = await loadManifest();
+  if (!m?.lp) return out;
+  const count = new Map<string, number>();
+  for (const h of await repo.openHolds()) count.set(h.issue_key, (count.get(h.issue_key) ?? 0) + 1);
+  const loaded = (await repo.allProducts()).length > 0;
+  let nextPageToken: string | undefined;
+  for (let page = 0; page < 10; page++) {
+    const r = await jira<any>('POST', '/rest/api/3/search/jql', { jql: `project = ${Number(m.lp.projectId)} AND issuetype = ${Number(m.lp.printJobTypeId)} AND statusCategory != Done ORDER BY created DESC`, fields: ['status'], properties: ['maycontain.hold'], maxResults: 100, ...(nextPageToken ? { nextPageToken } : {}) });
+    for (const i of r?.issues ?? []) {
+      const key = String(i.key);
+      if (!unprinted(storedStatus(i.fields?.status))) continue;
+      const prop = i.properties?.['maycontain.hold'];
+      if (!prop || (prop.unlinked && !prop.open && loaded)) {
+        await changeQueue().push({ body: { printJobKey: key } });
+        out.adopted.push(key);
+      } else if (!(await repo.printJob(key))) {
+        if (!prop.unlinked || !prop.open) await changeQueue().push({ body: { printJobKey: key } });
+      } else if (Number(prop.open) !== (count.get(key) ?? 0)) {
+        const { open } = await syncHoldProperty(key);
+        if (Number(prop.open) === open) continue; // it was being written while we looked
+        await repo.insertAudit('gate_restored', 'trigger', { issueKey: key, was: prop.open ?? null, now: open });
+        out.restored.push(key);
+      }
+    }
+    nextPageToken = r?.nextPageToken;
+    if (!nextPageToken) break;
+  }
+  return out;
 }
 
 /** Hourly: apply migrations (minor releases), then refresh the SQL copy from Assets when the demo uses it. */

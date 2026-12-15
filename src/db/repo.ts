@@ -2,6 +2,7 @@
 // `answer`, `change_event` and `audit` only ever receive INSERTs (see test/audit.test.ts).
 import { query, exec, newId, toSqlDate, fromSqlDate } from './sql';
 import { importedPrintJobs } from '../shared/importCsv';
+import { UNPRINTED_SQL } from '../shared/jobStatus';
 
 // ---------- master data ----------
 
@@ -142,7 +143,7 @@ export async function allCurrentLabels(): Promise<LabelRow[]> {
 }
 
 export async function openPrintJobs(productId: string): Promise<PrintJobRow[]> {
-  return query<PrintJobRow>("SELECT * FROM print_job WHERE product_id = ? AND status IN ('Draft', 'Ready', 'On hold')", [productId]);
+  return query<PrintJobRow>(`SELECT * FROM print_job WHERE product_id = ? AND ${UNPRINTED_SQL}`, [productId]);
 }
 
 /** Jobs already handed to the printer: too late to hold in Jira, so a person has to stop them. */
@@ -169,14 +170,15 @@ export interface ChangeRow {
   stage: string;
   claim_json: string | null;
   result_json: string | null;
+  unread_json?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
 }
 
-export async function insertChange(c: { id: string; request_key: string; idem_key: string; note_text: string; created_by: string | null }): Promise<boolean> {
+export async function insertChange(c: { id: string; request_key: string; idem_key: string; note_text: string; created_by: string | null; unread?: string[] }): Promise<boolean> {
   try {
-    await exec("INSERT INTO supplier_change (id, request_key, idem_key, note_text, status, stage, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, 'queued', 'intake', ?, ?, ?)", [c.id, c.request_key, c.idem_key, c.note_text, c.created_by, toSqlDate(), toSqlDate()]);
+    await exec("INSERT INTO supplier_change (id, request_key, idem_key, note_text, unread_json, status, stage, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'queued', 'intake', ?, ?, ?)", [c.id, c.request_key, c.idem_key, c.note_text, c.unread?.length ? JSON.stringify(c.unread) : null, c.created_by, toSqlDate(), toSqlDate()]);
     return true;
   } catch (e: any) {
     if (/duplicate/i.test(String(e?.message ?? e)) || /DUP/i.test(String(e?.code ?? ''))) return false;
@@ -197,11 +199,21 @@ export async function changeByRequest(requestKey: string): Promise<ChangeRow | n
   return (await query<ChangeRow>('SELECT * FROM supplier_change WHERE request_key = ? ORDER BY created_at DESC LIMIT 1', [requestKey]))[0] ?? null;
 }
 
+/** Changes a worker started and never finished (a crash or a timeout leaves no other trace). */
+export async function stuckChanges(minutes: number, now = Date.now()): Promise<ChangeRow[]> {
+  return query<ChangeRow>("SELECT * FROM supplier_change WHERE status IN ('queued', 'running') AND updated_at < ? ORDER BY updated_at LIMIT 20", [toSqlDate(new Date(now - minutes * 60000))]);
+}
+
+/** Changes waiting for a person: not fully read or checked, or stopped by an error. */
+export async function waitingChanges(): Promise<ChangeRow[]> {
+  return query<ChangeRow>("SELECT * FROM supplier_change WHERE status IN ('needs_input', 'error') ORDER BY created_at DESC LIMIT 50");
+}
+
 export async function recentChanges(limit = 20): Promise<ChangeRow[]> {
   return query<ChangeRow>(`SELECT * FROM supplier_change ORDER BY created_at DESC LIMIT ${Math.max(1, Math.min(100, Math.floor(limit)))}`);
 }
 
-export async function updateChange(id: string, fields: { status?: string; stage?: string; claim_json?: string; result_json?: string; request_key?: string; note_text?: string }) {
+export async function updateChange(id: string, fields: { status?: string; stage?: string; claim_json?: string; result_json?: string; request_key?: string; note_text?: string; unread_json?: string | null }) {
   const sets: string[] = [];
   const params: any[] = [];
   for (const [k, v] of Object.entries(fields)) {
@@ -259,6 +271,15 @@ export async function insertHold(h: Omit<HoldRowDb, 'opened_at' | 'escalated_at'
     if (/duplicate/i.test(String(e?.message ?? e)) || (await holdExists(h.change_id, h.issue_key, h.allergen).catch(() => false))) return false; // idempotent: same change + job + allergen
     throw e;
   }
+}
+
+/** The hold a change already opened on a job for one allergen, whatever its state. */
+export async function holdFor(changeId: string, issueKey: string, allergen: string): Promise<HoldRowDb | null> {
+  return (await query<HoldRowDb>('SELECT * FROM hold WHERE change_id = ? AND issue_key = ? AND allergen = ?', [changeId, issueKey, allergen]))[0] ?? null;
+}
+
+export async function setHoldEvidence(id: string, evidenceJson: string) {
+  await exec('UPDATE hold SET evidence_json = ? WHERE id = ?', [evidenceJson, id]);
 }
 
 // ---------- questions a product still carries ----------
@@ -367,6 +388,11 @@ export async function updateHold(id: string, fields: { state?: string; label_upd
   if (fields.escalated) await exec('UPDATE hold SET escalated_at = ? WHERE id = ?', [toSqlDate(), id]);
   if (fields.answered) await exec('UPDATE hold SET answered_at = ? WHERE id = ?', [toSqlDate(), id]);
   if (fields.reopened) await exec('UPDATE hold SET answered_at = NULL WHERE id = ?', [id]);
+}
+
+/** Move a hold from one of these states, once: false when someone else got there first. */
+export async function claimHold(id: string, from: string[], to: string): Promise<boolean> {
+  return (await exec(`UPDATE hold SET state = ? WHERE id = ? AND state IN (${from.map(() => '?').join(', ')})`, [to, id, ...from])) > 0;
 }
 
 export async function insertAnswer(a: { hold_id: string; account: string; choice: string; reason: string; new_contains_line?: string | null; new_ingredients?: string | null }) {
@@ -500,12 +526,12 @@ export async function setLabelFixDone(id: string) {
 
 // ---------- audit evidence ----------
 
-export async function changesBetween(from: string, to: string): Promise<ChangeRow[]> {
-  return query<ChangeRow>('SELECT * FROM supplier_change WHERE created_at >= ? AND created_at < ? ORDER BY created_at LIMIT 500', [from, to]);
+export async function changesBetween(from: string, to: string, limit = 500): Promise<ChangeRow[]> {
+  return query<ChangeRow>(`SELECT * FROM supplier_change WHERE created_at >= ? AND created_at < ? ORDER BY created_at LIMIT ${limit}`, [from, to]);
 }
 
-export async function auditBetween(from: string, to: string) {
-  return query<{ id: string; kind: string; account: string; payload_json: string; created_at: string }>('SELECT * FROM audit WHERE created_at >= ? AND created_at < ? ORDER BY created_at LIMIT 1000', [from, to]);
+export async function auditBetween(from: string, to: string, limit = 1000) {
+  return query<{ id: string; kind: string; account: string; payload_json: string; created_at: string }>(`SELECT * FROM audit WHERE created_at >= ? AND created_at < ? ORDER BY created_at LIMIT ${limit}`, [from, to]);
 }
 
 // ---------- demo removal ----------
@@ -567,7 +593,7 @@ export async function setupCounts() {
     products: await n('SELECT COUNT(*) AS n FROM product'),
     recipes: await n('SELECT COUNT(DISTINCT p.id) AS n FROM product p JOIN recipe_line r ON r.recipe_id = p.recipe_id'),
     labels: await n("SELECT COUNT(*) AS n FROM label_version WHERE status = 'current'"),
-    printJobs: await n("SELECT COUNT(*) AS n FROM print_job WHERE status IN ('Draft', 'Ready', 'On hold')"),
+    printJobs: await n(`SELECT COUNT(*) AS n FROM print_job WHERE ${UNPRINTED_SQL}`),
   };
 }
 

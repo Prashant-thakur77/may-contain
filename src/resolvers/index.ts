@@ -8,7 +8,7 @@ import { removeDemoRefusal } from '../shared/importCsv';
 import { migrate, newId } from '../db/sql';
 import { jira } from '../jira/client';
 import { holdDetail, listHolds, answerHistory, changePanel, enforced, OPEN_STATES } from '../views';
-import { answerHold, completeLabelUpdate, reopenHold, sendSupplierChange, fixField, confirmExtraction, retryChange, UserError } from '../answers';
+import { answerHold, completeLabelUpdate, reopenHold, sendSupplierChange, fixField, confirmExtraction, retryChange, addNoteText, checkedByHand, UserError } from '../answers';
 import { loadDemoState, saveDemoState, loadManifest, saveManifest, emptyManifest, loadFilmState, saveFilmState } from '../demo/manifest';
 import { removeDemo, STEPS, OWN_STEPS } from '../demo/build';
 import { appIds, supKey, lpKey } from '../demo/jiraSetup';
@@ -23,7 +23,7 @@ import { selfTests } from './selftest';
 import type { Settings } from '../shared/types';
 import { loadSiteData } from '../registers/data';
 import { allergenMatrix, questionnaire } from '../shared/registers';
-import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry, checkProof } from '../registers/labelCheck';
+import { getLabelCheck, openLabelFix, completeLabelFix, getPalRegister, savePalEntry, checkProof, requireCoordinator, canCoordinate } from '../registers/labelCheck';
 import { getAudit } from '../registers/audit';
 import { previewImport, runImport, getInventory, removeItem } from '../registers/importer';
 import { linkChoices, linkPrintJob } from '../printJobs';
@@ -142,13 +142,16 @@ define('buildFilm', async (p, ctx) => {
   return state;
 });
 define('getFilmState', async () => loadFilmState());
-define('sendSupplierChange', async (p, ctx) => sendSupplierChange(ctx.accountId, p));
+define('sendSupplierChange', async (p, ctx) => {
+  await requireCoordinator(ctx.accountId, 'send a supplier change');
+  return sendSupplierChange(ctx.accountId, p);
+});
 
 // ---------- holds page ----------
 
 define('listHolds', async (p, ctx) => {
   const res = await listHolds(p);
-  return { ...res, settingsUrl: (await appUrls()).settings, holds: await filterVisible(ctx.accountId, res.holds, (h) => h.issueKey), passes: await filterVisible(ctx.accountId, res.passes, (x) => x.requestKey) };
+  return { ...res, settingsUrl: (await appUrls()).settings, holds: await filterVisible(ctx.accountId, res.holds, (h) => h.issueKey), passes: await filterVisible(ctx.accountId, res.passes, (x) => x.requestKey), waiting: await filterVisible(ctx.accountId, res.waiting, (x) => x.requestKey) };
 });
 define('getRealtimeToken', async (p) => {
   const channel = p?.channel === DEMO_CHANNEL ? DEMO_CHANNEL : HOLDS_CHANNEL;
@@ -208,7 +211,15 @@ define('fixField', async (p, ctx) => {
 });
 define('retryChange', async (p, ctx) => {
   await requireChangeEditor(p.changeId, ctx);
-  return retryChange(p.changeId);
+  return retryChange(String(p.changeId));
+});
+define('addNoteText', async (p, ctx) => {
+  await requireChangeEditor(p.changeId, ctx);
+  return addNoteText(ctx.accountId, String(p.changeId), p.text);
+});
+define('checkedByHand', async (p, ctx) => {
+  await requireChangeEditor(p.changeId, ctx);
+  return checkedByHand(ctx.accountId, String(p.changeId), p.reason);
 });
 
 // ---------- glance ----------
@@ -229,13 +240,14 @@ define('getGlance', async (p, ctx) => {
 
 // ---------- packet check ----------
 
-define('lookupGtin', async (p) => {
+define('lookupGtin', async (p, ctx) => {
   const gtin = String(p.gtin ?? '').replace(/\D/g, '');
   const prod = (await repo.productByGtin(gtin)) ?? (gtin.length === 12 ? await repo.productByGtin('0' + gtin) : null);
   if (!prod) return null;
   const label = await repo.currentLabel(prod.id);
-  const open = (await repo.openHolds()).filter((h) => h.product_id === prod.id && h.kind === 'allergen');
-  const latest = open[0] ? repo.safeJson<any>(open[0].evidence_json, {}) : null;
+  const all = (await repo.openHolds()).filter((h) => h.product_id === prod.id && h.kind === 'allergen');
+  const open = await filterVisible(ctx.accountId, all, (h) => h.issue_key);
+  const latest = all[0] ? repo.safeJson<any>(all[0].evidence_json, {}) : null;
   const recipe = await repo.recipeIngredients(prod.recipe_id);
   const recipeText = latest?.recipeAfter ?? 'INGREDIENTS: ' + recipe.map((i) => i.label_text).join(', ') + '.';
   return {
@@ -254,7 +266,7 @@ define('savePacketCheck', async (p, ctx) => {
   if (p.issueKey) {
     p.issueKey = issueKeyOrThrow(p.issueKey);
     await requireBrowse(ctx.accountId, p.issueKey);
-  }
+  } else await requireCoordinator(ctx.accountId, 'save a packet check');
   const prod = p.gtin ? await repo.productByGtin(String(p.gtin)) : null;
   const label = prod ? await repo.currentLabel(prod.id) : null;
   const id = await repo.insertPacketCheck({ gtin: String(p.gtin ?? ''), issue_key: p.issueKey ?? null, label_version_id: label?.id ?? null, ocr_text: String(p.ocrText ?? ''), result_json: JSON.stringify(p.result ?? {}), photo_key: p.photoKey ?? null, account: ctx.accountId });
@@ -270,6 +282,7 @@ define('savePacketCheck', async (p, ctx) => {
 const PHOTO_TTL_SECONDS = 30 * 24 * 3600;
 const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
 resolver.define('photoUploadUrls', async (req: any) => {
+  if (!(await canCoordinate(req.context?.accountId))) return {};
   const items: { length: number; checksum: string; checksumType: 'SHA256' }[] = (req.payload?.allObjectMetadata ?? []).slice(0, 1);
   const out: Record<string, { key: string; checksum: string }> = {};
   for (const m of items) {
@@ -303,7 +316,8 @@ define('getSettings', async () => {
   return { ...s, names, lines };
 });
 // Settings: find a person by name, so nobody has to paste an account id.
-define('findPeople', async (p) => {
+define('findPeople', async (p, ctx) => {
+  if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Only a Jira admin can look people up here.');
   const q = String(p?.query ?? '').trim();
   if (q.length < 2) return [];
   const found = await jira<any[]>('GET', `/rest/api/3/user/search?query=${encodeURIComponent(q.slice(0, 80))}&maxResults=8`);

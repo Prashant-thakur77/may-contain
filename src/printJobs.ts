@@ -7,6 +7,7 @@ import { loadManifest } from './demo/manifest';
 import { catchUpPrintJob } from './pipeline/hold';
 import { cloudId } from './pipeline/process';
 import { productInText } from './shared/jobProduct';
+import { storedStatus } from './shared/jobStatus';
 import { requireCoordinator } from './registers/labelCheck';
 import { publish, HOLDS_CHANNEL } from './realtime';
 import { UserError } from './answers';
@@ -19,7 +20,7 @@ async function printJobIssue(issueKey: string) {
   if (!m?.lp?.printJobTypeId) return null;
   const i = await jira('GET', `/rest/api/3/issue/${enc(issueKey)}?fields=summary,description,status,issuetype,project`);
   if (String(i.fields?.project?.id) !== String(m.lp.projectId) || String(i.fields?.issuetype?.id) !== String(m.lp.printJobTypeId)) return null;
-  return { id: String(i.id), status: String(i.fields?.status?.name ?? 'Draft'), text: `${i.fields?.summary ?? ''}\n${adfToText(i.fields?.description)}` };
+  return { id: String(i.id), status: storedStatus(i.fields?.status), text: `${i.fields?.summary ?? ''}\n${adfToText(i.fields?.description)}` };
 }
 
 async function link(issueKey: string, issue: { id: string; status: string }, productId: string): Promise<{ held: number; labelVersion: number }> {
@@ -40,7 +41,11 @@ export async function adoptPrintJob(issueKey: string): Promise<'linked' | 'asked
   const issue = await printJobIssue(issueKey);
   if (!issue) return 'ignored';
   const products = await repo.allProducts();
-  if (!products.length) return 'ignored'; // nothing loaded yet, so there is nothing to choose from
+  if (!products.length) {
+    // Nothing loaded yet, so there is nothing to check or choose: let it print, and ask once products are in (checkGate)
+    await jira('PUT', `/rest/api/3/issue/${enc(issueKey)}/properties/maycontain.hold`, { open: 0, allergens: [], message: '', unlinked: true, updated: new Date().toISOString() });
+    return 'ignored';
+  }
   const p = productInText(issue.text, products);
   if (p) {
     const { held, labelVersion } = await link(issueKey, issue, p.id);
