@@ -1,6 +1,6 @@
 # Progress
 
-Dev site: one-atlas-twja (Jira, JSM, Assets). Environment: development.
+Dev site: a Jira Cloud development site (Jira, JSM, Assets). Environment: development.
 
 | Step | State | Checked on the dev site |
 | --- | --- | --- |

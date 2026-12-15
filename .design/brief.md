@@ -40,7 +40,7 @@ the app's own calm look; the story pages run at the dial values above.
 
 ## Hard constraints
 - Static site in `site/` inside this repo; builds to plain files; nothing is deployed or made public without
-  Prashant's say-so.
+  the owner's say-so.
 - Every number on the site comes from the committed results files (`eval/results/*.json`,
   `src/resolvers/optional-results.json`) at build time, never typed by hand. Same rule as the README.
 - The real July 2023 case may appear only as a cited, careful story ("fault is disputed", no company names in our
