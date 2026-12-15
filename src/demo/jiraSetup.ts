@@ -5,8 +5,38 @@ import { getAppContext } from '@forge/api';
 import { jira, jiraStatus, JiraError, enc } from '../jira/client';
 import type { DemoManifest } from './manifest';
 
-export const SUP_KEY = 'SUP';
-export const LP_KEY = 'LP';
+// Project key pairs, tried in order. A judge's site may already hold projects called SUP or LP; the demo
+// never reuses a project it did not make (marked by DEMO_MARK in its description), it moves to the next pair.
+// The trigger filter in manifest.yml lists the same keys.
+export const KEY_PAIRS = [['SUP', 'LP'], ['HBSUP', 'HBLP'], ['MCSUP', 'MCLP'], ['MCSUP2', 'MCLP2']] as const;
+export const DEMO_MARK = '(May Contain demo)';
+export const supKey = (m?: Pick<DemoManifest, 'keys'> | null) => m?.keys?.sup ?? KEY_PAIRS[0][0];
+export const lpKey = (m?: Pick<DemoManifest, 'keys'> | null) => m?.keys?.lp ?? KEY_PAIRS[0][1];
+
+/** A key is usable when no project has it, or the project there is one this app made for the demo. */
+async function keyUsable(key: string): Promise<boolean> {
+  const r = await jiraStatus('GET', `/rest/api/3/project/${key}`);
+  if (r.status === 404) {
+    // A project in Jira's trash is not found but still holds its key; Jira's own key check knows.
+    const v = await jiraStatus('GET', `/rest/api/3/projectvalidate/key?key=${encodeURIComponent(key)}`);
+    return v.status === 200 && !v.body?.errors?.projectKey;
+  }
+  // Anything else (a project Jira is still deleting answers 403) means: leave this key alone.
+  if (r.status !== 200) return false;
+  return String(r.body?.description ?? '').includes(DEMO_MARK);
+}
+
+/** Pick the demo's project keys once, before anything is created. */
+export async function chooseKeys(m: DemoManifest): Promise<void> {
+  if (m.keys) return;
+  for (const [sup, lp] of KEY_PAIRS) {
+    if ((await keyUsable(sup)) && (await keyUsable(lp))) {
+      m.keys = { sup, lp };
+      return;
+    }
+  }
+  throw new Error(`Projects already use the keys ${KEY_PAIRS.flat().join(', ')}. Rename or remove two of them, then build again.`);
+}
 export const PRINT_STATUSES = ['Draft', 'Ready', 'On hold', 'Sent to print', 'Printed'] as const;
 
 export function appIds(): { appId: string; envId: string } {
@@ -29,14 +59,16 @@ function uuid(): string {
 
 export async function ensureServiceProject(m: DemoManifest, leadAccountId: string): Promise<void> {
   if (!m.sup) {
+    const SUP_KEY = supKey(m);
     const existing = await jiraStatus('GET', `/rest/servicedeskapi/servicedesk/projectKey:${SUP_KEY}`);
+    // chooseKeys has already checked that a project with this key, if any, is one this app made.
     if (existing.status === 200) {
       m.sup = { projectId: String(existing.body.projectId), serviceDeskId: String(existing.body.id), created: false };
     } else {
       const created = await jira('POST', '/rest/api/3/project', {
         key: SUP_KEY,
         name: 'Supplier changes',
-        description: 'Supplier change notices for Hartwell Bakehouse (May Contain demo).',
+        description: `Supplier change notices for Hartwell Bakehouse ${DEMO_MARK}.`,
         projectTypeKey: 'service_desk',
         projectTemplateKey: 'com.atlassian.servicedesk:simplified-external-service-desk',
         leadAccountId,
@@ -204,6 +236,7 @@ export async function ensureWorkflows(m: DemoManifest): Promise<void> {
 
 export async function ensureLabelPrintProject(m: DemoManifest, leadAccountId: string): Promise<void> {
   if (m.lp?.projectId) return;
+  const LP_KEY = lpKey(m);
   const existing = await jiraStatus('GET', `/rest/api/3/project/${LP_KEY}`);
   if (existing.status === 200) {
     const types = await jira('GET', `/rest/api/3/project/${LP_KEY}?expand=issueTypes`);
@@ -235,7 +268,7 @@ export async function ensureLabelPrintProject(m: DemoManifest, leadAccountId: st
   const created = await jira('POST', '/rest/api/3/project', {
     key: LP_KEY,
     name: 'Label print',
-    description: 'Hartwell Bakehouse label print jobs (May Contain demo).',
+    description: `Hartwell Bakehouse label print jobs ${DEMO_MARK}.`,
     projectTypeKey: 'business',
     leadAccountId,
     assigneeType: 'UNASSIGNED',

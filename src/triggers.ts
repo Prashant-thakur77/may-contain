@@ -4,7 +4,7 @@ import * as repo from './db/repo';
 import { changeQueue, cloudId } from './pipeline/process';
 import { completeLabelUpdate } from './answers';
 import { loadManifest } from './demo/manifest';
-import { SUP_KEY } from './demo/jiraSetup';
+import { supKey } from './demo/jiraSetup';
 
 export async function handleIssueEvent(event: any, context: any) {
   const cid = String(context?.installContext ?? '').split('/').pop();
@@ -14,8 +14,8 @@ export async function handleIssueEvent(event: any, context: any) {
   if (!key) return;
   const project = issue.fields?.project?.key;
   if (event.eventType === 'avi:jira:created:issue') {
-    if (project !== SUP_KEY) return;
     const m = await loadManifest();
+    if (project !== supKey(m)) return;
     if (m?.requests.includes(key)) return; // created by the in-app send, already queued
     if (await repo.changeByRequest(key)) return;
     // Only enqueue here: reading the note (and any PDF) happens in the consumer, away from the

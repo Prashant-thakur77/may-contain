@@ -10,7 +10,7 @@ import { adf, syncHoldProperty, transitionTo } from '../jira/holds';
 import { addFieldsToProjectScreens, removeFieldsFromScreens } from '../jira/fields';
 import * as assets from '../assets/client';
 import { emptyManifest, loadManifest, saveManifest, clearManifest, saveDemoState, loadDemoState, clearFilmState, type DemoManifest } from './manifest';
-import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, LP_KEY, SUP_KEY } from './jiraSetup';
+import { ensureServiceProject, ensureRequestType, ensureLabelPrintProject, validatorAttached, chooseKeys, supKey, lpKey } from './jiraSetup';
 import { getSettings, saveSettings } from '../settings';
 import { publish, DEMO_CHANNEL } from '../realtime';
 import { siteUrl } from '../pipeline/process';
@@ -62,9 +62,11 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     await migrate();
     // 1 + 2 Jira Service Management
     await p.set('service', 'doing');
+    await chooseKeys(m);
+    await save();
     await ensureServiceProject(m, ownerAccountId);
     await save();
-    await p.set('service', 'done', m.sup?.created ? `Created ${SUP_KEY}` : `Reusing ${SUP_KEY}`);
+    await p.set('service', 'done', m.sup?.created ? `Created ${supKey(m)}` : `Reusing ${supKey(m)}`);
     current = 'requesttype';
     await p.set('requesttype', 'doing');
     try {
@@ -126,7 +128,7 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
       });
       await save();
     }
-    await p.set('project', 'done', m.lp?.created ? `Created ${LP_KEY}` : `Reusing ${LP_KEY}`);
+    await p.set('project', 'done', m.lp?.created ? `Created ${lpKey(m)}` : `Reusing ${lpKey(m)}`);
     current = 'validator';
     await p.set('validator', 'doing');
     const enforced = m.workflows ? await validatorAttached(m.workflows.print) : false;
@@ -159,8 +161,8 @@ export async function buildDemo(ownerAccountId: string): Promise<void> {
     const site = await siteUrl();
     p.state.status = 'ready';
     p.state.links = [
-      { label: 'Label print board', url: `${site}/jira/core/projects/${LP_KEY}/board` },
-      { label: 'Supplier changes queue', url: `${site}/jira/servicedesk/projects/${SUP_KEY}/queues` },
+      { label: 'Label print board', url: `${site}/jira/core/projects/${lpKey(m)}/board` },
+      { label: 'Supplier changes queue', url: `${site}/jira/servicedesk/projects/${supKey(m)}/queues` },
       ...(m.assets ? [{ label: 'Assets schema', url: `${site}/jira/assets/object-schema/${m.assets.schemaId}` }] : []),
     ];
     await saveDemoState(p.state);
@@ -285,7 +287,7 @@ export async function removeDemo(): Promise<DemoState> {
   if (m.screenFields?.length) await attempt('App fields on screens', () => removeFieldsFromScreens(m.screenFields!));
   // Jira generates per-project schemes for a new project and keeps them after the project is deleted: note them first.
   const generated = m.generated ?? [];
-  for (const [created, key, id] of [[m.lp?.created, LP_KEY, m.lp?.projectId], [m.sup?.created, SUP_KEY, m.sup?.projectId]] as const) {
+  for (const [created, key, id] of [[m.lp?.created, lpKey(m), m.lp?.projectId], [m.sup?.created, supKey(m), m.sup?.projectId]] as const) {
     if (!created || !id) continue;
     for (const g of await generatedSchemes(String(id), key).catch(() => [])) if (!generated.find((x) => x.kind === g.kind && x.id === g.id)) generated.push(g);
   }
@@ -297,9 +299,9 @@ export async function removeDemo(): Promise<DemoState> {
     if (r.status < 300 || r.status === 404) return r;
     return (await projectGone(key)) ? { status: 204 } : r;
   };
-  if (m.lp?.created) await attempt(`Project ${LP_KEY}`, () => dropProject(LP_KEY));
+  if (m.lp?.created) await attempt(`Project ${lpKey(m)}`, () => dropProject(lpKey(m)));
   else for (const k of m.issues) await attempt(`Issue ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}?deleteSubtasks=true`));
-  if (m.sup?.created) await attempt(`Project ${SUP_KEY}`, () => dropProject(SUP_KEY));
+  if (m.sup?.created) await attempt(`Project ${supKey(m)}`, () => dropProject(supKey(m)));
   else {
     for (const k of m.requests) await attempt(`Request ${k}`, () => jiraStatus('DELETE', `/rest/api/3/issue/${enc(k)}`));
     if (m.sup?.requestTypeCreated && m.sup.requestTypeId) await attempt('Request type Supplier change', () => jiraStatus('DELETE', `/rest/servicedeskapi/servicedesk/${m.sup!.serviceDeskId}/requesttype/${m.sup!.requestTypeId}`, undefined, 'app', { 'X-ExperimentalApi': 'opt-in' }));
