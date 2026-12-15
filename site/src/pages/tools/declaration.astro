@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
 ---
 <Base title="Declaration builder" description="One recipe in, the allergen declaration for the US, EU, UK, Canada and Australia and New Zealand out, each with its source." plate="var(--plate-g)" job="TOOL · DECLARATION">
-  <ToolShell no="05" name="Declare." purpose="One recipe, five markets.">
+  <ToolShell name="Declare." purpose="One recipe, five markets.">
     <div class="field"><label for="d-text">Ingredient list</label>
       <textarea id="d-text" rows="5" spellcheck="false">Wheat flour, sugar, butter (cream, salt), hazelnut paste, egg, soy lecithin, mussels, mustard seed, celery salt</textarea></div>
     <div class="dec-grid" data-out aria-live="polite"></div>

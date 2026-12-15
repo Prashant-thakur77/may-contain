@@ -53,8 +53,8 @@ Around that core:
 - A read-only Rovo agent, skill and MCP tools answer what is on hold and why, who must answer, and which
   products use an ingredient.
 
-The public website has seven free tools that run the same rule table in the browser: a label checker, an
-ingredient checker, a supplier statement compare, an allergen matrix, a declaration builder for five markets,
+The public website has eight free tools that run the same rule table in the browser: a label checker, an
+ingredient checker, a supplier statement compare, an "ask the supplier" message builder, an allergen matrix, a declaration builder for five markets,
 a "may contain" action-level calculator and the rule table itself.
 
 It covers allergen declarations. It is not a recall tool, not cross-contact management, and it does not check

@@ -9,7 +9,7 @@ const RFD: [string, number][] = [
 ];
 ---
 <Base title="“May contain” action levels" description="Work out whether a cross-contact level calls for a precautionary 'may contain' statement, from the reference dose and the serving size." plate="var(--plate-g)" job="TOOL · ACTION LEVEL">
-  <ToolShell no="06" name="Action level." purpose="Does this cross-contact call for “may contain”?">
+  <ToolShell name="Action level." purpose="Does this cross-contact call for “may contain”?">
     <div class="tool-grid2" data-pal>
       <form onsubmit="return false">
         <div class="field"><label for="p-a">Allergen</label>
@@ -23,7 +23,7 @@ const RFD: [string, number][] = [
     <div class="how">
       <h2>How this is worked out</h2>
       <p>Exposure in one eating occasion = cross-contact level (mg protein per kg) × amount eaten (kg). If that is at or above the reference dose, the cross-contact is at a level where a precautionary statement is indicated. The action level is the concentration at which a serving reaches the reference dose.</p>
-      <p>The reference doses are the ED05 values recommended by an FAO/WHO expert consultation in 2022: the dose expected to provoke a reaction in about 5% of people with that allergy. They are not a level at which no one reacts.</p>
+      <p>The reference doses are the ED05 values recommended by an FAO/WHO expert consultation in 2022: the dose expected to provoke a reaction in about 5% of people with that allergy. They are not a level at which no one reacts. For walnut and cashew the reference dose of 1 mg is rounded up from an ED05 of 0.8 mg; pecan takes the walnut value and pistachio the cashew value.</p>
       <p class="src">Source: <a href="https://www.who.int/publications/i/item/9789240065420" rel="noopener">FAO and WHO, Risk assessment of food allergens, Part 2 (2022)</a></p>
       <p class="small quiet">A precautionary statement is never a substitute for declaring an allergen that is in the recipe. This calculator is one input to your own risk assessment, not a replacement for it.</p>
     </div>

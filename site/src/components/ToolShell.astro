@@ -1,17 +1,16 @@
 ---
 // Frame for a free tool: title band, one-line purpose, the "runs in your browser" note, and related tools.
 import { RULES } from '../lib/rules-meta';
-interface Props { no: string; name: string; purpose: string }
-const { no, name, purpose } = Astro.props;
-const ALL = [
-  ['/tools/label-check', 'Label checker'], ['/tools/ingredients', 'Ingredient checker'], ['/tools/compare', 'Compare two statements'],
-  ['/tools/matrix', 'Allergen matrix'], ['/tools/declaration', 'Declaration builder'], ['/tools/pal', '“May contain” action levels'], ['/tools/rules', 'The rule table'],
-];
+import { TOOLS, toolNo } from '../lib/site';
+interface Props { name: string; purpose: string }
+const { name, purpose } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '');
+const no = toolNo(here);
+const total = String(TOOLS.length).padStart(2, '0');
 ---
 <header class="tool-head">
   <div class="wrap">
-    <div class="masthead"><a class="dots" href="/tools">Free tools</a><span class="dots">Tool {no} of 07</span><span class="dots">Rules {RULES}</span></div>
+    <div class="masthead"><a class="dots" href="/tools">Free tools</a><span class="dots">Tool {no} of {total}</span><span class="dots">Rule table {RULES}</span></div>
     <h1 class="opener"><span class="word">{name}</span><span class="sub">{purpose}<small>Runs in your browser · nothing is sent</small></span></h1>
   </div>
 </header>
@@ -22,7 +21,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   <div class="wrap">
     <p class="small quiet limits">Checks allergen declarations only, against a fixed rule table with a source for every rule. It does not check the rest of a label against the law and does not replace your own review.</p>
     <nav aria-label="Other free tools" class="others">
-      {ALL.filter(([h]) => h !== here).map(([h, t]) => <a href={h}>{t} <span aria-hidden="true">→</span></a>)}
+      {TOOLS.filter((t) => t.href !== here).map((t) => <a href={t.href}>{t.h} <span aria-hidden="true">→</span></a>)}
     </nav>
   </div>
 </section>

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
 ---
 <Base title="Compare two statements" description="Put a supplier's old and new ingredient statement side by side. Only the allergen difference is shown, with the rule for each." plate="var(--plate-g)" job="TOOL · COMPARE">
-  <ToolShell no="03" name="Compare." purpose="Old supplier statement against new.">
+  <ToolShell name="Compare." purpose="Old supplier statement against new.">
     <div class="examples"><span class="label">Try:</span>
       <button type="button" data-a="Roasted soy nuts (soybeans, salt)" data-b="Roasted peanuts (peanuts, peanut oil, salt)">Soy nuts to peanuts</button>
       <button type="button" data-a="Dark chocolate chunks (sugar, chocolate liquor, cocoa butter, soy lecithin, vanilla)" data-b="Dark chocolate chunks (sugar, chocolate liquor, cocoa butter, milkfat, soy lecithin, natural flavour)">New chocolate spec</button>

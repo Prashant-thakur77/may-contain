@@ -5,7 +5,7 @@ import PressStops from '../components/PressStops.astro';
 import HoldTag from '../components/HoldTag.astro';
 import Halftone from '../components/Halftone.astro';
 import { N } from '../lib/numbers';
-import { INSTALL_HREF } from '../lib/site';
+import { INSTALL_HREF, TOOLS } from '../lib/site';
 
 const FEATURES = [
   { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1428 },
@@ -15,14 +15,6 @@ const FEATURES = [
   { k: 'Vague', h: 'Vague ingredients are asked about', p: '“Natural flavouring” is never passed quietly. It becomes a question for the supplier about the sub-ingredients.', img: '/screens/change-unknown.webp', w: 792, hh: 1186 },
   { k: 'Proof', h: 'Every number on the record', p: 'The results page in Jira shows each evaluation, the method, and where the rules still miss.', img: '/screens/results.webp', w: 1280, hh: 3101 },
 ];
-const TOOLS = [
-  { href: '/tools/label-check', h: 'Label checker', p: 'Paste a recipe and a printed label. See what the Contains line is missing.', shape: 'tag' },
-  { href: '/tools/ingredients', h: 'Ingredient checker', p: 'Paste any ingredient list. Each allergen word is marked with its rule.', shape: 'wheat' },
-  { href: '/tools/compare', h: 'Compare two statements', p: 'Old supplier spec against new. Only the allergen difference is shown.', shape: 'hazelnut' },
-  { href: '/tools/matrix', h: 'Allergen matrix', p: 'Many recipes in, one product-by-allergen grid out, ready to print.', shape: 'sesame' },
-  { href: '/tools/declaration', h: 'Declaration builder', p: 'One recipe, the Contains line for the US, EU, UK, Canada and ANZ.', shape: 'milk' },
-  { href: '/tools/pal', h: '“May contain” action levels', p: 'Work out whether a cross-contact level calls for a precautionary line.', shape: 'peanut' },
-];
 ---
 <Base title="May Contain" description="A Jira app that holds a food label's print job when a supplier change adds an allergen, and asks one person one question." plate="var(--plate-k)">
   <section class="hero" aria-labelledby="hero-title">
@@ -30,7 +22,7 @@ const TOOLS = [
     <div class="wrap masthead">
       <span class="dots">Proof No. 01</span>
       <span class="label">For food makers who print their own labels · inside Jira</span>
-      <span class="dots">Rules {N.rules_sha1}</span>
+      <span class="dots">Evaluated rules {N.rules_sha1}</span>
     </div>
     <div class="wrap">
       <h1 id="hero-title" data-hero-lines><span>A supplier changes one ingredient.</span> <span><em>The label waits.</em></span></h1>
@@ -240,16 +232,16 @@ const TOOLS = [
   .proof .stats b { color: var(--ink); }
 
   .tools .lead { margin: 18px 0 36px; }
-  .tool-grid { list-style: none; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+  .tool-grid { list-style: none; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
   .tool-grid li { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .tool { display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto 1fr auto; column-gap: 18px; padding: 20px; height: 100%; text-decoration: none; background: var(--paper); transition: background var(--t-feedback); }
+  .tool { display: grid; grid-template-rows: auto auto 1fr auto; padding: 20px; height: 100%; text-decoration: none; background: var(--paper); transition: background var(--t-feedback); }
   .tool:hover { background: var(--paper-raised); text-decoration: none; }
-  .tool :global(.halftone) { grid-row: 1 / span 3; width: 88px; transition: transform var(--t-ui) var(--e-press); }
+  .tool :global(.halftone) { width: 72px; margin-bottom: 14px; transition: transform var(--t-ui) var(--e-press); }
   .tool:hover :global(.halftone) { transform: rotate(-6deg) scale(1.06); }
   .tool .h { font-family: var(--serif); font-size: 26px; line-height: 1.05; }
   .tool .p { font-size: 15px; color: var(--ink-quiet); margin-top: 6px; }
   .tool .go { margin-top: 10px; font: 650 13px/1 var(--sans); }
-  @media (max-width: 1000px) { .tool-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1100px) { .tool-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 640px) { .tool-grid { grid-template-columns: 1fr; } }
 
   .cta-copy { grid-column: 1 / span 7; align-self: center; }

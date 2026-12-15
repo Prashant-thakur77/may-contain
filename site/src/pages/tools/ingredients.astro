@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
 ---
 <Base title="Ingredient checker" description="Paste any ingredient list. Each allergen word is marked with the rule that matched it and its source, including hidden names like whey, tahini and semolina." plate="var(--plate-g)" job="TOOL · INGREDIENTS">
-  <ToolShell no="02" name="Ingredients." purpose="Every allergen word, with its rule.">
+  <ToolShell name="Ingredients." purpose="Every allergen word, with its rule.">
     <div class="examples"><span class="label">Try:</span>
       <button type="button" data-ex="Enriched flour, canola oil, Seasoning 44 (salt, onion powder, whey, garlic), baking soda">Hidden milk</button>
       <button type="button" data-ex="Wheat flour, sunflower oil, Worcestershire powder (vinegar, molasses, anchovy, tamarind), salt">Hidden fish</button>

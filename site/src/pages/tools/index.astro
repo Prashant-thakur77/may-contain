@@ -2,26 +2,19 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Halftone from '../../components/Halftone.astro';
-const TOOLS = [
-  { href: '/tools/label-check', no: '01', h: 'Label checker', p: 'Today’s recipe against the printed Contains line, “may contain” line and free-from claims. Each finding names its rule.', who: 'Before a reprint', shape: 'tag' },
-  { href: '/tools/ingredients', no: '02', h: 'Ingredient checker', p: 'Paste any list. Every allergen word is marked, hidden names included, with vague ingredients flagged.', who: 'Reading a new spec', shape: 'wheat' },
-  { href: '/tools/compare', no: '03', h: 'Compare two statements', p: 'A supplier’s old and new statement side by side. Only the allergen difference is shown.', who: 'When a supplier writes in', shape: 'hazelnut' },
-  { href: '/tools/matrix', no: '04', h: 'Allergen matrix', p: 'Many recipes in, one product-by-allergen grid out, to print or download as CSV.', who: 'For customers and audits', shape: 'sesame' },
-  { href: '/tools/declaration', no: '05', h: 'Declaration builder', p: 'One recipe, the declaration for the US, EU, UK, Canada and Australia and New Zealand, each with its source.', who: 'Selling abroad', shape: 'milk' },
-  { href: '/tools/pal', no: '06', h: '“May contain” action levels', p: 'Is a cross-contact level high enough to call for a precautionary line? From the reference dose and the serving.', who: 'Shared lines', shape: 'peanut' },
-  { href: '/tools/rules', no: '07', h: 'The rule table', p: 'Which allergens each market regulates, where markets differ, and the source behind every rule.', who: 'Checking our working', shape: 'wash' },
-];
+import { TOOLS, TOOL_COUNT_WORD } from '../../lib/site';
+const W = TOOL_COUNT_WORD[0].toUpperCase() + TOOL_COUNT_WORD.slice(1);
 ---
-<Base title="Free tools" description="Seven free allergen label tools that run in your browser on the same cited rule table as May Contain. Nothing you paste is sent anywhere." plate="var(--plate-g)" job="TOOLS · 7 FREE">
+<Base title="Free tools" description={`${W} free allergen label tools that run in your browser on the same cited rule table as May Contain. Nothing you paste is sent anywhere.`} plate="var(--plate-g)" job={`TOOLS · ${TOOLS.length} FREE`}>
   <PageHead word="Free tools." sub="The same rules, in your browser." small="No sign-in · nothing is sent" label="Free tools"
-    lead="Seven tools for anyone who writes or checks food labels, built on the rule table inside May Contain. They run entirely in this page." />
+    lead={`${W} tools for anyone who writes or checks food labels, built on the rule table inside May Contain. They run entirely in this page.`} />
   <section class="section" aria-label="Tools">
     <div class="wrap">
       <ul class="tool-list" data-reveal="children">
-        {TOOLS.map((t) => (
+        {TOOLS.map((t, i) => (
           <li>
             <a href={t.href}>
-              <span class="no dots">{t.no}</span>
+              <span class="no dots">{String(i + 1).padStart(2, '0')}</span>
               <span class="art"><Halftone shape={t.shape} size={200} cell={9} /></span>
               <span class="txt"><span class="h">{t.h}</span><span class="p">{t.p}</span></span>
               <span class="who label">{t.who}</span>

@@ -4,7 +4,7 @@ import ToolShell from '../../components/ToolShell.astro';
 import { ALLERGENS, MARKETS, MARKET_IDS, ALLERGEN_IDS } from '@may-contain/rules';
 ---
 <Base title="The rule table" description="Which allergens each market regulates, where each market differs, and the source behind every rule. Look up any ingredient word." plate="var(--plate-g)" job="TOOL · RULES">
-  <ToolShell no="07" name="The rules." purpose="Every allergen, every market, every source.">
+  <ToolShell name="The rules." purpose="Every allergen, every market, every source.">
     <div class="lookup">
       <div class="field"><label for="r-q">Look up an ingredient word</label><input id="r-q" value="semolina" autocomplete="off" spellcheck="false" /></div>
       <div class="out" data-out aria-live="polite"></div>

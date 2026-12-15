@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+<Base title="Ask the supplier" description="Paste a supplier specification. Every vague ingredient becomes one clear question about its sub-ingredients, in a message ready to send." plate="var(--plate-g)" job="TOOL · ASK SUPPLIER">
+  <ToolShell name="Ask." purpose="Turn a vague spec into clear questions.">
+    <div class="tool-grid2" data-ask>
+      <form onsubmit="return false">
+        <div class="field"><label for="a-spec">The supplier’s ingredient statement</label>
+          <textarea id="a-spec" rows="6" spellcheck="false">Salt, spices, natural flavouring, yeast extract, vegetable oil, lecithin, anti-caking agent (silicon dioxide)</textarea></div>
+        <div class="inline-fields">
+          <div class="field"><label for="a-item">Item name or code</label><input id="a-item" value="Seasoning 44 (OST-644)" autocomplete="off" /></div>
+          <div class="field"><label for="a-sup">Supplier</label><input id="a-sup" value="Ostrander Seasonings" autocomplete="off" /></div>
+        </div>
+        <div class="inline-fields" style="margin-top:16px">
+          <div class="field"><label for="a-from">Your name and company</label><input id="a-from" value="The label team, Hartwell Bakehouse" autocomplete="off" /></div>
+          <div class="field"><label for="a-m">Market</label><select id="a-m"><option value="US">US</option><option value="EU">EU</option><option value="UK">UK</option><option value="CA">Canada</option><option value="ANZ">Australia and New Zealand</option></select></div>
+        </div>
+      </form>
+      <div>
+        <div class="out" data-out aria-live="polite"></div>
+        <div class="btn-row" style="margin-top:14px"><button class="btn primary" type="button" data-copy>Copy the message</button><a class="btn" data-mail href="#">Open in email</a></div>
+      </div>
+    </div>
+  </ToolShell>
+</Base>
+<style>
+  .out :global(pre) { white-space: pre-wrap; font: 400 14.5px/1.55 var(--sans); margin: 0; }
+  .out :global(.qs) { margin: 0 0 16px; }
+</style>
+<script>
+  import { analyze, marketAllergens, ALLERGENS, type Market } from '@may-contain/rules';
+  import { esc } from '../../lib/mark';
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const out = document.querySelector<HTMLElement>('[data-ask] [data-out]')!;
+  const mail = document.querySelector<HTMLAnchorElement>('[data-mail]')!;
+  let msg = '';
+  const run = () => {
+    const market = $('a-m').value as Market;
+    const a = analyze($('a-spec').value, { market });
+    const list = marketAllergens(market).map((x) => (ALLERGENS[x].names[market] ?? x).toLowerCase()).join(', ');
+    const vague = [...new Set(a.unknowns.map((u) => u.term.trim()))];
+    const found = [...new Set(a.allergens.map((x) => (ALLERGENS[x].names[market] ?? x).toLowerCase()))];
+    const item = $('a-item').value.trim() || 'this item';
+    const asks = vague.length
+      ? `These ingredients do not say what is in them, so we cannot check them yet:\n\n${vague.map((t) => `- ${t}`).join('\n')}\n\nFor each one, please list its sub-ingredients and say whether it contains any of: ${list}.`
+      : 'Every ingredient in your statement is specific enough for us to check.';
+    const confirm = found.length ? `\n\nPlease also confirm that the item contains ${found.join(', ')}, as your statement shows.` : '';
+    msg = `Hello ${$('a-sup').value.trim() || 'there'},\n\nWe are checking the allergen declaration for ${item}. ${asks}${confirm}\n\nPlease tell us before any change to the recipe, the sub-ingredients or where they come from.\n\nThank you,\n${$('a-from').value.trim()}`;
+    out.innerHTML = `<p class="verdict ${vague.length ? 'amber' : 'green'}">${vague.length ? `${vague.length} vague ingredient${vague.length > 1 ? 's' : ''}` : 'Nothing vague found'}</p>${vague.length ? `<p class="qs">${vague.map((t) => `<mark class="unk">${esc(t)}</mark>`).join(' ')}</p>` : ''}<pre>${esc(msg)}</pre>`;
+    mail.href = `mailto:?subject=${encodeURIComponent(`Allergen information for ${item}`)}&body=${encodeURIComponent(msg)}`;
+  };
+  ['a-spec', 'a-item', 'a-sup', 'a-from', 'a-m'].forEach((id) => $(id).addEventListener('input', run));
+  document.querySelector('[data-copy]')!.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(msg); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy'; }
+    setTimeout(() => (b.textContent = 'Copy the message'), 1600);
+  });
+  run();
+</script>

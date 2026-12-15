@@ -1,13 +1,9 @@
 ---
 import Logo from './Logo.astro';
-import { PAGES } from '../lib/site';
+import { PAGES, TOOLS } from '../lib/site';
 import { N } from '../lib/numbers';
 const oldLine = 'Contains: wheat, milk, soy.';
 const newWords = ['Contains:', 'wheat,', 'milk,', 'soy,', 'peanut.'];
-const TOOLS = [
-  ['/tools/label-check', 'Label checker'], ['/tools/ingredients', 'Ingredient checker'], ['/tools/compare', 'Compare two statements'],
-  ['/tools/matrix', 'Allergen matrix builder'], ['/tools/declaration', 'Declaration builder'], ['/tools/pal', '"May contain" action levels'], ['/tools/rules', 'The rule table'],
-];
 ---
 <footer class="footer">
   <section class="finale" data-finale aria-labelledby="finale-title">
@@ -35,7 +31,7 @@ const TOOLS = [
   <div class="cols wrap">
     <div><a href="/" class="home" aria-label="May Contain, front page"><Logo size="lg" /></a><p class="quiet small">A Jira app that holds the label print job when a supplier change adds an allergen, and asks the one person who must answer.</p></div>
     <nav aria-label="Pages"><h2 class="fh">Pages</h2><ul>{PAGES.map((p) => <li><a href={p.href}>{p.title}</a></li>)}<li><a href="/privacy">Privacy and data</a></li></ul></nav>
-    <nav aria-label="Free tools"><h2 class="fh">Free tools</h2><ul>{TOOLS.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
+    <nav aria-label="Free tools"><h2 class="fh">Free tools</h2><ul>{TOOLS.map((t) => <li><a href={t.href}>{t.h}</a></li>)}</ul></nav>
     <div><h2 class="fh">Proof</h2><ul class="facts">
       <li><b>{N.test_labels}</b> real labels tested</li>
       <li><b>{N.mc_hard_found} of {N.hard_declared}</b> hidden allergen names found</li>
@@ -43,7 +39,7 @@ const TOOLS = [
     </ul><a href="/proof">Read the proof →</a></div>
   </div>
   <div class="legal wrap">
-    <span class="dots">RULES {N.rules_sha1.toUpperCase()} · NUMBERS FROM EVAL RESULTS</span>
+    <span class="dots">EVALUATED RULES {N.rules_sha1.toUpperCase()} · NUMBERS FROM EVAL RESULTS</span>
     <span>Checks allergen declarations only, not the rest of labelling law. Hartwell Bakehouse is a fictional company.</span>
   </div>
 </footer>
