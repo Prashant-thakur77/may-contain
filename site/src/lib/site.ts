@@ -8,6 +8,7 @@ export const PAGES: PageInfo[] = [
   { href: '/packet-check', title: 'Packet check', short: 'Packet check', plate: 'var(--plate-y)', line: 'Hold a phone over the packet. It draws what the label is missing.' },
   { href: '/tools', title: 'Free tools', short: 'Tools', plate: 'var(--plate-g)', line: 'Check a label, compare two supplier statements, build a matrix.' },
   { href: '/proof', title: 'Proof', short: 'Proof', plate: 'var(--plate-k)', line: 'Every evaluation, with the method and the results against us.' },
+  { href: '/research', title: 'Research', short: 'Research', plate: 'var(--plate-y)', line: 'Why allergen labels go wrong, from every FDA recall record.' },
   { href: '/why', title: 'Why', short: 'Why', plate: 'var(--plate-c)', line: 'Eleven people were told. Nobody was asked.' },
   { href: '/try-it', title: 'Try it', short: 'Try it', plate: 'var(--plate-m)', line: 'Install it, build the demo, follow the two-minute path.' },
 ];

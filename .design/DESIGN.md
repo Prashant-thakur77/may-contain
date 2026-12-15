@@ -114,6 +114,7 @@ footer (link columns, the finale, slug).
 | Packet check `/packet-check` | Y | The phone on the line | scan play · how it reads · upload path · privacy |
 | Tools `/tools` + 7 tool pages | green | Free checks in the browser | label checker, ingredient checker, statement compare, matrix builder, declaration builder, PAL calculator, rule browser |
 | Proof `/proof` | K | Every evaluation | stat rows, tables, negative results, method, scripts |
+| Research `/research` | Y | Why recalls happen, and what each rule adds | sheet opener with the loupe motif, causes bar chart (covered in ink, not checked hatched and labelled in hold ink), allergens bars, per-year columns (cause stated in ink, rest in inset), audit stat row, ablation table, method and links; every figure has a table view |
 | Why `/why` | C | The handoff gap | the case (cited), recall numbers, the rules that already require it |
 | Try it `/try-it` | M | Install and judge path | install steps, the 2-minute path, FAQ, what it is not |
 | Privacy `/privacy` | K | Data handling | what is stored where, what leaves the site |

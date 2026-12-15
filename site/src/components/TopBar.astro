@@ -25,7 +25,7 @@ const cta = !INSTALL.released && path === INSTALL.href ? { href: '/try-it', labe
 <style>
   .topbar { position: sticky; top: 0; z-index: 40; background: var(--paper); border-bottom: 1px solid var(--ink); transition: transform var(--t-ui) var(--e-press); }
   :global(.topbar.hidden) { transform: translateY(-100%); }
-  .plates { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 6px var(--gutter) 0; }
+  .plates { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 6px var(--gutter) 0; }
   .plates a { display: block; text-decoration: none; color: var(--ink-quiet); }
   .plates i { display: block; height: 7px; background: var(--plate); opacity: .9; transform-origin: bottom; transition: transform var(--t-ui) var(--e-press); }
   .plates span { display: block; font: 650 9.5px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

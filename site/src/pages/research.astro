@@ -1,0 +1,255 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { N, results } from '../lib/numbers';
+
+// Everything here is read from the committed results files at build time.
+const study = results('eval/results/eval7_recall_study.json')?.summary;
+const abl = results('eval/results/ablation.json');
+
+const CAUSES: { key: string; name: string }[] = [
+  { key: 'packaging_mixup', name: 'Wrong package or label' },
+  { key: 'label_omission', name: 'The label left it out' },
+  { key: 'supplier', name: 'A supplier or supplied ingredient' },
+  { key: 'recipe_change', name: 'A recipe change or wrong ingredient' },
+  { key: 'cross_contact', name: 'Cross-contact in the plant' },
+];
+const causeRows = study ? CAUSES.map((c) => ({ ...c, n: study.by_cause[c.key] as number, covered: study.coverage[c.key].covered as boolean, check: study.coverage[c.key].check as string })) : [];
+const causeMax = Math.max(1, ...causeRows.map((r) => r.n));
+
+const NAMES: Record<string, string> = { milk: 'Milk', soy: 'Soy', wheat: 'Wheat', tree_nut: 'Tree nuts', egg: 'Egg', peanut: 'Peanut', fish: 'Fish', sesame: 'Sesame', crustacean: 'Crustacean shellfish' };
+const allergenRows = study ? Object.entries(study.allergens as Record<string, number>).map(([k, n]) => ({ name: NAMES[k] ?? k, n })) : [];
+const allergenMax = Math.max(1, ...allergenRows.map((r) => r.n));
+
+const years = study ? (study.by_year as any[]).map((y) => ({ year: y.year as number, events: y.events as number, stated: (y.events as number) - (y.unstated as number) })) : [];
+const yearMax = Math.max(1, ...years.map((y) => y.events));
+const PLOT = 200; // px height of the tallest column
+const earlier = study ? (study.studied as number) - years.reduce((a, y) => a + y.events, 0) : 0;
+const fetched = study?.source?.fetched_at?.slice(0, 10) ?? '';
+
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const range = (r: number[], f: (x: number) => string) => (r[0] === r[1] ? f(r[0]) : `${f(r[0])} to ${f(r[1])}`);
+const variants = (abl?.variants ?? []) as any[];
+const GH = 'https://github.com/Prashant-thakur77/may-contain/blob/main';
+---
+<Base title="Research" description="Why undeclared-allergen recalls happen, read from every FDA recall record, and what each part of the May Contain rules adds. Every number is written by the evaluation scripts." plate="var(--plate-y)" job={`RESEARCH · ${N.rs_events} RECALL EVENTS`}>
+  <PageHead look="sheet" motif="loupe" word="Research." sub="Why allergen labels go wrong, from every FDA recall record." small="Read by scripts, checked by hand, published with the misses" label="Research"
+    lead={`We read all ${N.rs_records} FDA food recall records whose reason says “undeclared”, grouped them into ${N.rs_events} allergen recall events (${N.rs_years}), and sorted each one by the cause the record states. Then we asked what each part of our own rules is worth by switching it off.`} />
+
+  <nav class="wrap toc" aria-label="On this page">
+    <a href="#causes">Why it happened</a><a href="#silent">Most never say</a><a href="#allergens">Which allergens</a><a href="#years">By year</a><a href="#trust">How far to trust it</a><a href="#ablation">What each rule adds</a><a href="#method">Method and data</a>
+  </nav>
+
+  {study && (
+    <section class="section" id="causes" aria-labelledby="causes-t">
+      <div class="wrap cols">
+        <div class="side">
+          <p class="label">Study 1</p>
+          <h2 id="causes-t">Why it happened, when the record says.</h2>
+          <p class="quiet">{N.rs_stated} of {N.rs_events} events state a cause. Each bar is the number of events; the right column is the May Contain check built to look for that kind of failure.</p>
+        </div>
+        <div>
+          <figure class="fig chart">
+            <figcaption class="fig-cap"><span>Fig. 1 · Stated causes of undeclared-allergen recalls, {N.rs_years}</span><span><i class="sw on"></i> A check looks for it <i class="sw off"></i> Not checked</span></figcaption>
+            <div class="fig-body">
+              <ul class="hbars causes">
+                {causeRows.map((r) => (
+                  <li title={`${r.name}: ${r.n} events`}>
+                    <span class="nm">{r.name}</span>
+                    <span class="b"><i class:list={[r.covered ? 'on' : 'off']} style={`width:${(r.n / causeMax) * 100}%`}></i><em>{r.n}</em></span>
+                    <span class:list={['ck', !r.covered && 'no']}>{r.check}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </figure>
+          <div class="callout prose" style="margin-top:32px">
+            <p class="lead">{N.rs_covered} of {N.rs_stated} name a kind of failure one of the checks looks for.</p>
+            <p>That is not a claim the app would have stopped them. It says the failure is of a kind May Contain checks: a wrong package on the line (packet check), a label that leaves an allergen out (label check, printer’s proof check) or a supplier change (the hold). Cross-contact ({N.rs_cross} events) is not checked at all, and we say so in the app.</p>
+          </div>
+          <details class="tableview">
+            <summary>Fig. 1 as a table</summary>
+            <table class="data"><thead><tr><th>Cause</th><th class="num">Events</th><th>Check</th></tr></thead>
+              <tbody>{causeRows.map((r) => <tr><th scope="row">{r.name}</th><td class="num">{r.n}</td><td>{r.check}</td></tr>)}</tbody></table>
+          </details>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {study && (
+    <section class="section" id="silent" aria-labelledby="silent-t">
+      <div class="wrap cols">
+        <div class="side"><p class="label">Finding</p><h2 id="silent-t">Most records never say why.</h2></div>
+        <div>
+          <div class="stats" style="--n:3">
+            <div><b>{N.rs_stated_pct}</b><span>of allergen recall events state a cause</span></div>
+            <div><b>{study.found.supplier_notice}</b><span>say a supplier told them</span></div>
+            <div><b>{study.found.reaction_or_complaint}</b><span>say a reaction or complaint found it</span></div>
+          </div>
+          <div class="prose" style="margin-top:28px">
+            <p>A recall record is written after the food has shipped, and it usually says only what was undeclared. If the people who make labels want to learn from these failures, the record of why has to be kept before the label prints. That is what the app’s audit record is for: every supplier change, the words it was read from, the rule, who answered and why.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {study && (
+    <section class="section" id="allergens" aria-labelledby="allergens-t">
+      <div class="wrap cols">
+        <div class="side"><p class="label">Study 1</p><h2 id="allergens-t">Milk, then soy, then wheat.</h2><p class="quiet">Events whose reason names each allergen, read by the same rule table the app uses. One event can name several.</p></div>
+        <div>
+          <figure class="fig chart">
+            <figcaption class="fig-cap"><span>Fig. 2 · Allergens named in {N.rs_events} recall events</span></figcaption>
+            <div class="fig-body">
+              <ul class="hbars">
+                {allergenRows.map((r) => (
+                  <li title={`${r.name}: ${r.n} events`}>
+                    <span class="nm">{r.name}</span>
+                    <span class="b"><i class="on" style={`width:${(r.n / allergenMax) * 100}%`}></i><em>{r.n}</em></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </figure>
+          <p class="quiet" style="margin-top:16px">Milk is named in {N.rs_milk} events ({N.rs_milk_share}).</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {study && (
+    <section class="section" id="years" aria-labelledby="years-t">
+      <div class="wrap cols">
+        <div class="side"><p class="label">Study 1</p><h2 id="years-t">Every year, the same failure.</h2><p class="quiet">Allergen recall events by the year the recall started. The dark part of each column is the events that state a cause.</p></div>
+        <div>
+          <figure class="fig chart">
+            <figcaption class="fig-cap"><span>Fig. 3 · Events per year</span><span><i class="sw on"></i> Cause stated <i class="sw in"></i> No cause given</span></figcaption>
+            <div class="fig-body">
+              <div class="cols-chart" role="img" aria-label={`Allergen recall events per year from ${years[0]?.year} to ${years.at(-1)?.year}; the table below has the numbers.`}>
+                {years.map((y) => (
+                  <div class="col" title={`${y.year}: ${y.events} events, ${y.stated} with a cause`}>
+                    <span class="v">{y.events}</span>
+                    <span class="stack">
+                      <i class="rest" style={`height:${Math.round(((y.events - y.stated) / yearMax) * PLOT)}px`}></i>
+                      <i class="st" style={`height:${Math.max(2, Math.round((y.stated / yearMax) * PLOT))}px`}></i>
+                    </span>
+                    <span class="yr">{String(y.year).slice(2)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </figure>
+          <p class="quiet" style="margin-top:16px">{years.at(-1)?.year} is a part year: the data was fetched on {fetched}. The {earlier} events from before {years[0]?.year} are left off the chart.</p>
+          <details class="tableview">
+            <summary>Fig. 3 as a table</summary>
+            <table class="data"><thead><tr><th>Year</th><th class="num">Events</th><th class="num">Cause stated</th></tr></thead>
+              <tbody>{years.map((y) => <tr><th scope="row">{y.year}</th><td class="num">{y.events}</td><td class="num">{y.stated}</td></tr>)}</tbody></table>
+          </details>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {study?.audit && (
+    <section class="section" id="trust" aria-labelledby="trust-t">
+      <div class="wrap cols">
+        <div class="side"><p class="label">Check</p><h2 id="trust-t">How far to trust the sorting.</h2></div>
+        <div>
+          <div class="stats" style="--n:2">
+            <div><b>{N.rs_audit_agree}<small>/{N.rs_audit_n}</small></b><span>events where a person reading the text gave the same cause as the rules</span></div>
+            <div><b>{study.audit.disagreements.length}</b><span>disagreements, each listed in the results file</span></div>
+          </div>
+          <div class="prose" style="margin-top:28px">
+            <p>The causes come from plain phrase rules, so every call can be checked: the words that matched are saved for every event. A person labelled {N.rs_audit_n} events from the reason text alone, without seeing the rules’ answer: 60 drawn at random and 40 drawn from events the rules gave a cause. Most disagreements are between “wrong label” and “the label left it out”, which the records themselves often blur.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {variants.length > 0 && (
+    <section class="section" id="ablation" aria-labelledby="ablation-t">
+      <div class="wrap cols">
+        <div class="side"><p class="label">Study 2</p><h2 id="ablation-t">What each part of the rules adds.</h2><p class="quiet">Each row switches one part of the frozen rules off and reruns both tests: {N.test_labels} real labels, and three seeds of 1,000 supplier swaps.</p></div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+            <table class="data">
+              <thead><tr><th>Rules</th><th class="num">Declared allergens found</th><th class="num">Hidden names found (of {abl.variants[0].labels.hard_declared})</th><th class="num">Extra flags per 100 labels</th><th class="num">Swap test: new allergen caught</th></tr></thead>
+              <tbody>
+                {variants.map((v) => (
+                  <tr class:list={[v.key === 'full' && 'full']}>
+                    <th scope="row">{v.name}</th>
+                    <td class="num">{pct(v.labels.recall)}</td>
+                    <td class="num">{v.labels.hard_found}</td>
+                    <td class="num">{v.labels.extra_per_100.toFixed(1)}</td>
+                    <td class="num">{range(v.swap.caught_range, pct)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="prose" style="margin-top:28px">
+            <p>Hidden names (whey is milk, tahini is sesame) carry the swap test: without them it catches {N.abl_nohidden_swap} of new allergens instead of {N.swap_mc_caught}. Exceptions and word boundaries keep the noise down: without exceptions, extra flags rise from {N.mc_extra} to {N.abl_noexc_extra} per 100 labels; without word boundaries, to {N.abl_nobound_extra}.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="method" aria-labelledby="method-t">
+    <div class="wrap cols">
+      <div class="side"><p class="label">Method and data</p><h2 id="method-t">Check every number yourself.</h2></div>
+      <div class="prose">
+        <p>Source: openFDA food enforcement reports (US government data, public domain), every record whose reason for recall contains “undeclared”, fetched {fetched}. Events that name only colours, sulfites, drugs or other non-allergens are set aside. A recall event can cover many products; the study counts events.</p>
+        <p>Limits: openFDA covers FDA-regulated food, not USDA meat and poultry. The text is written by different people over many years, and most of it gives no cause, so the shares above are of the records that do. One event can have more than one cause; the rules keep the first they find.</p>
+        <ul class="links">
+          <li><a href={`${GH}/eval/results/eval7_recall_study.md`}>Recall study: every table, the audit and its disagreements</a></li>
+          <li><a href={`${GH}/eval/eval7_recall_study.ts`}>The script and its phrase rules</a></li>
+          <li><a href={`${GH}/eval/results/ablation.md`}>Ablation: the full table and per-seed results</a></li>
+          <li><a href="/proof">All the other evaluations</a></li>
+        </ul>
+        <p>The same recall data now runs inside the app: <a href="/in-jira">Recall watch</a> on the supplier statements page lists FDA recalls that name one of your suppliers or the same kind of ingredient you buy, and offers to ask the supplier to reconfirm. The recalls ship with each release, so the app makes no outside calls.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 20px; font-size: 15px; }
+  .stats b small { font-size: .45em; color: var(--ink-quiet); }
+  .prose p { max-width: 62ch; }
+  .prose .lead { margin-bottom: 18px; }
+  .fig-cap i.sw { display: inline-block; width: 12px; height: 10px; margin: 0 4px 0 10px; vertical-align: middle; }
+  i.on, .sw.on { background: var(--ink); }
+  i.off, .sw.off { background: repeating-linear-gradient(135deg, var(--ink-quiet) 0 2px, transparent 2px 5px); outline: 1px solid var(--ink-quiet); }
+  .sw.in { background: var(--paper-inset); outline: 1px solid var(--ink-quiet); }
+  .hbars { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .hbars li { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 14px; align-items: center; font-size: 15px; }
+  .hbars.causes li { grid-template-columns: minmax(140px, 220px) minmax(120px, 1fr) minmax(150px, 230px); }
+  .hbars .b { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hbars .b i { display: block; height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; }
+  .hbars em { font-style: normal; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .hbars .ck { font-size: 14px; color: var(--ink); }
+  .hbars .ck.no { color: var(--hold-ink); }
+  .cols-chart { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; }
+  .cols-chart .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; height: 250px; }
+  .cols-chart .v { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-quiet); }
+  .cols-chart .stack { display: flex; flex-direction: column; width: 100%; max-width: 34px; gap: 2px; }
+  .cols-chart .stack i { display: block; min-height: 0; margin: 0; }
+  .cols-chart .stack .rest { background: var(--paper-inset); outline: 1px solid var(--ink-quiet); outline-offset: -1px; border-radius: 4px 4px 0 0; }
+  .cols-chart .stack .st { background: var(--ink); }
+  .cols-chart .yr { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .tableview { margin-top: 20px; font-size: 15px; }
+  .tableview summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .tableview table { margin-top: 12px; }
+  tr.full th, tr.full td { font-weight: 700; }
+  .links { padding-left: 1.1em; display: grid; gap: 8px; margin: 20px 0; }
+  @media (max-width: 700px) {
+    .hbars.causes li { grid-template-columns: 1fr; gap: 4px; }
+    .hbars li { grid-template-columns: 110px 1fr; }
+    .cols-chart { gap: 2px; }
+    .cols-chart .v { display: none; }
+  }
+</style>
