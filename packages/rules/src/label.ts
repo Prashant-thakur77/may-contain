@@ -266,15 +266,18 @@ const LEAD_BEFORE = new RegExp(`${PRECAUTIONARY_LEAD}$`, 'i');
 // close a panel, as long as they name no allergen.
 const ADVISORY_AT =
   /(?:CAUTION|WARNING|NOTE|IMPORTANT|STORE|STORAGE|KEEP|REFRIGERATE|FREEZE|ONCE\s+OPENED|AFTER\s+OPENING|BEST\s+(?:BEFORE|BY)|USE\s+BY|SELL\s+BY|ENJOY\s+BY|SHAKE|DISTRIBUTED|(?:MANUFACTURED|PACKED|PACKAGED|PRODUCED|MADE|IMPORTED|BOTTLED)\s+(?:FOR|BY)|(?:MADE|PRODUCED|PACKED)\s+IN\s+(?!AN?\b|OUR\b|THE\b|SHARED\b)|PRODUCT\s+OF|NET\s+(?:WT|WEIGHT)|SERVING|NUTRITION|CHOKING|QUESTIONS|COMMENTS)\b/iy;
+// "BAKED IN A PEANUT FREE FACILITY": says what is not there
+const FREE_FROM = /^(?:THIS\s+PRODUCT\s+(?:IS\s+|WAS\s+)?)?(?:MADE|PRODUCED|MANUFACTURED|PROCESSED|PACKED|PACKAGED|PREPARED|BAKED)\s+(?:IN|ON|AT)\b[^.\n]*\bFREE\s+(?:FACILITY|FACTORY|PLANT|SITE|KITCHEN|BAKERY|ENVIRONMENT|PREMISES|EQUIPMENT|LINES?)\b/i;
 const ALLERGEN_POINTER = /^FOR\s+ALLERGENS?\b[^.]*\bSEE\b/i;
 
 /** An advisory sentence starting exactly at `pos` that names no allergen, or null. */
 function advisoryAt(text: string, pos: number): Span | null {
   ADVISORY_AT.lastIndex = pos;
   const isPointer = ALLERGEN_POINTER.test(text.slice(pos, pos + 200));
-  if (!isPointer && !ADVISORY_AT.test(text)) return null;
   const end = statementEnd(text, pos, false);
-  const sentence = text.slice(pos, end);
+  const isFreeFrom = FREE_FROM.test(text.slice(pos, end));
+  if (!isPointer && !isFreeFrom && !ADVISORY_AT.test(text)) return null;
+  const sentence = isFreeFrom ? text.slice(pos, end).replace(X_FREE, ' ') : text.slice(pos, end);
   if (isPointer) return [pos, end];
   if (allergensNamed(sentence).length > 0 || analyze(sentence).allergens.length > 0) return null;
   return [pos, end];
@@ -372,6 +375,19 @@ function onlyStatementsFrom(text: string, pos: number): boolean {
 
 const clean = (s: string): string => s.replace(/\s+/g, ' ').trim().replace(/[.;,\s]+$/, '');
 
+/** The list without closing sentences that only say what is not there ("PEANUT FREE.", "MADE IN A NUT-FREE FACILITY."). */
+function withoutFreeFrom(list: string): string {
+  let out = list;
+  for (;;) {
+    const m = /^([\s\S]*[^\s.;!])\s*[.;!]\s+([^.;!]+)$/.exec(out);
+    if (!m) return out;
+    const left = (m[2] as string).replace(X_FREE, ' ');
+    const says = FREE_FROM.test(m[2] as string) || (left !== m[2] && !/[A-Z]{2,}/i.test(left.replace(/\b(?:AND|OR)\b/gi, '')));
+    if (!says || analyze(left).allergens.length > 0) return out;
+    out = clean(m[1] as string);
+  }
+}
+
 /**
  * Split a printed panel into its ingredient list, its "Contains" statement and any precautionary
  * ("may contain", "produced in a facility that…") wording. The statements are the ones that close
@@ -381,7 +397,7 @@ export function splitLabel(text: string): SplitLabel {
   const { begin, contains, precautionary } = splitSpans(text);
   const cut = Math.min(contains?.[0] ?? text.length, precautionary?.[0] ?? text.length);
   return {
-    ingredients: clean(text.slice(begin, Math.max(begin, cut))),
+    ingredients: withoutFreeFrom(clean(text.slice(begin, Math.max(begin, cut)))),
     containsLine: contains ? clean(text.slice(contains[0], contains[1])) : null,
     precautionary: precautionary ? clean(text.slice(precautionary[0], precautionary[1])) || null : null,
   };
@@ -486,9 +502,9 @@ function splitSpans(text: string): { begin: number; contains: Span | null; preca
       precautionary = at;
       // "May contain peanuts. Made in a facility that also handles milk.": keep them all
       for (;;) {
-        let next = precautionary[1];
+        let next: number = precautionary[1];
         while (next < text.length && /[\s.;,:]/.test(text[next] as string)) next += 1;
-        const more = next < text.length ? precautionaryAt(text, next) : null;
+        const more: Span | null = next < text.length ? precautionaryAt(text, next) : null;
         if (!more || more[1] <= next) break;
         precautionary = [precautionary[0], more[1]];
       }

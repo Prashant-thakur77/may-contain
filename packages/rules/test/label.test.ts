@@ -508,6 +508,22 @@ describe('splitLabel: "may contain" that lists possible ingredients after a full
     expect(splitLabel(`Ingredients: sugar, salt. ${sentence}.`)).toEqual({ ingredients: 'sugar, salt', containsLine: null, precautionary: sentence });
   });
 
+  it('reads past a closing sentence that says what the facility is free from', () => {
+    expect(splitLabel('Ingredients: Wheat flour, Salt, Milk powder. Contains: Wheat, Milk. May contain: Soya, Sesame seeds. Baked in a peanut free facility.')).toEqual({
+      ingredients: 'Wheat flour, Salt, Milk powder',
+      containsLine: 'Contains: Wheat, Milk',
+      precautionary: 'May contain: Soya, Sesame seeds',
+    });
+    expect(splitLabel('INGREDIENTS: OATS, SALT. MADE IN A PEANUT-FREE AND TREE NUT-FREE FACILITY.').ingredients).toBe('OATS, SALT');
+    expect(splitLabel('INGREDIENTS: RICE FLOUR, SALT. PEANUT FREE. DAIRY-FREE.').ingredients).toBe('RICE FLOUR, SALT');
+    expect(splitLabel('INGREDIENTS: SUGAR, MILK POWDER. PEANUT FREE CHOCOLATE (SUGAR, SOY LECITHIN).').ingredients).toContain('SOY LECITHIN');
+  });
+
+  it('does not read past one that also names an allergen that is there', () => {
+    const t = 'INGREDIENTS: OATS, SALT. CONTAINS: OATS. MADE IN A PEANUT FREE FACILITY THAT USES MILK.';
+    expect(splitLabel(t).ingredients).toContain('MILK');
+  });
+
   it('keeps every closing precautionary sentence', () => {
     expect(splitLabel('Ingredients: sugar, salt. May contain peanuts. Made in a facility that also handles milk.').precautionary).toBe(
       'May contain peanuts. Made in a facility that also handles milk',
