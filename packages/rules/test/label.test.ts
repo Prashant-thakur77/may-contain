@@ -479,6 +479,42 @@ describe('splitLabel: "may contain" joined to the list by a comma', () => {
   });
 });
 
+describe('splitLabel: "may contain" that lists possible ingredients after a full stop', () => {
+  it.each([
+    ['INGREDIENTS: RICE, SALT. MAY CONTAIN ONE OR MORE OF: PEANUT FLOUR, WHEAT FLOUR.', ['peanut', 'wheat']],
+    ['INGREDIENTS: SUGAR, SALT. MAY CONTAIN LESS THAN 2% OF MILK POWDER.', ['milk']],
+    ['INGREDIENTS: SUGAR, SALT. MAY CONTAIN ANY OF THE FOLLOWING: WHEAT FLOUR, RICE FLOUR.', ['wheat']],
+  ])('%s', (text, allergens) => {
+    const r = splitLabel(text);
+    expect(r.precautionary).toBeNull();
+    expect(r.ingredients).toBe(text.replace(/^INGREDIENTS:\s*/, '').replace(/\.$/, ''));
+    expect(analyze(r.ingredients).allergens.sort()).toEqual(allergens);
+  });
+
+  it('keeps the Contains statement that follows the options', () => {
+    expect(splitLabel('INGREDIENTS: SUGAR, SALT. MAY CONTAIN ONE OR MORE OF: WHEY POWDER, SOY FLOUR. CONTAINS: MILK, SOY.')).toEqual({
+      ingredients: 'SUGAR, SALT. MAY CONTAIN ONE OR MORE OF: WHEY POWDER, SOY FLOUR',
+      containsLine: 'CONTAINS: MILK, SOY',
+      precautionary: null,
+    });
+  });
+
+  it.each([
+    'May contain one or more of these allergens: peanuts, milk',
+    'May contain one or more of the following: peanuts, tree nuts',
+    'May contain the following allergens: peanuts, milk',
+    'May contain any of the following nuts: almonds, pecans',
+  ])('is still cross-contact wording when it names only allergens, and declares none: %s', (sentence) => {
+    expect(splitLabel(`Ingredients: sugar, salt. ${sentence}.`)).toEqual({ ingredients: 'sugar, salt', containsLine: null, precautionary: sentence });
+  });
+
+  it('keeps every closing precautionary sentence', () => {
+    expect(splitLabel('Ingredients: sugar, salt. May contain peanuts. Made in a facility that also handles milk.').precautionary).toBe(
+      'May contain peanuts. Made in a facility that also handles milk',
+    );
+  });
+});
+
 describe('emphasis in the ingredient list (EU, UK)', () => {
   it('emphasizeAllergens marks every allergen word the rules find', () => {
     expect(emphasizeAllergens('Wheat flour, sugar, butter (milk), salt', { market: 'EU' }).text).toBe('**Wheat flour**, sugar, **butter** (**milk**), salt');

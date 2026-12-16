@@ -328,6 +328,9 @@ function containsAt(text: string, pos: number): Span | null {
   if (!m) return null;
   const before = text.slice(Math.max(0, pos - 20), pos);
   if (/\bMAY\s+(?:ALSO\s+)?$/i.test(before) || /\b(?:THAT|WHICH)\s+(?:ALSO\s+)?$/i.test(before)) return null;
+  // "MAY CONTAIN THE FOLLOWING ALLERGENS: PEANUTS" declares nothing
+  const sentence = /[^.;!\n]*$/.exec(text.slice(0, pos))?.[0] ?? '';
+  if (!/CONTAINS/i.test(m[0]) && /\bMAY\s+(?:ALSO\s+)?CONTAIN\b/i.test(sentence)) return null;
   const contentStart = pos + m[0].length;
   const end = statementEnd(text, contentStart, true);
   const content = text.slice(contentStart, end);
@@ -395,13 +398,29 @@ const PAL_FILLER = new Set(
   'A AN AND OR OF THE TRACES TRACE OTHER SMALL AMOUNTS AMOUNT PIECES PRODUCTS PRODUCT DERIVATIVES CONTAINING INCLUDING SUCH AS TREE NUTS NUT SEEDS SEED CEREALS CEREAL GRAINS ALSO VARIOUS SOME'.split(' '),
 );
 
+// "May contain one or more of …", "… any of the following …": the words of the phrase itself.
+const OPTION_FILLER = new Set('ONE MORE ANY EITHER ALL THE FOLLOWING THESE THIS TWO THREE FOUR ALLERGEN ALLERGENS'.split(' '));
+const OPTIONS = /\bMAY\s+(?:ALSO\s+)?CONTAIN\s*:?\s*(?:ONE\s+OR\s+MORE|ANY\s+(?:ONE\s+)?OF|EITHER|SOME\s+OR\s+ALL|LESS\s+THAN|UP\s+TO|\d|(?:ONE|TWO|THREE|FOUR)\s+OF|THE\s+FOLLOWING)\b/i;
+const AMOUNT = /\bMAY\s+(?:ALSO\s+)?CONTAIN\s*:?\s*(?:LESS\s+THAN|UP\s+TO|\d)/i;
+
+/**
+ * A "may contain" sentence that lists ingredients the product may be made with ("may contain one or more of:
+ * peanut oil, wheat flour", "may contain less than 2% of milk powder"). It belongs to the list: reading it as
+ * cross-contact wording would miss its allergens. One that names only allergens stays cross-contact wording.
+ */
+function listsPossibleIngredients(sentence: string): boolean {
+  const m = OPTIONS.exec(sentence);
+  if (!m) return false;
+  return AMOUNT.test(sentence) || !namesOnlyAllergens(sentence.slice(m.index).replace(/^MAY\s+(?:ALSO\s+)?CONTAIN/i, ''), OPTION_FILLER);
+}
+
 /** True when every word of a "may contain" sentence's content is an allergen name or one of PAL_FILLER. */
-function namesOnlyAllergens(content: string): boolean {
+function namesOnlyAllergens(content: string, filler: ReadonlySet<string> = new Set()): boolean {
   const t = content.toUpperCase().replace(/SULPHUR DIOXIDE|SULFUR DIOXIDE/g, 'SULPHITES').replace(/\([^)]*\)/g, ' ');
   let named = false;
   for (const tok of t.match(/[A-Z]+(?: NUTS?)?/g) ?? []) {
     if (tokenToAllergen(tok) || /^TREE ?NUTS?$/.test(tok)) named = true;
-    else if (!PAL_FILLER.has(tok) && !PAL_FILLER.has(tok.replace(/ NUTS?$/, ''))) return false;
+    else if (!PAL_FILLER.has(tok) && !PAL_FILLER.has(tok.replace(/ NUTS?$/, '')) && !filler.has(tok.replace(/ NUTS?$/, ''))) return false;
   }
   return named;
 }
@@ -462,8 +481,17 @@ function splitSpans(text: string): { begin: number; contains: Span | null; preca
     const afterComma = !atBoundary && /,$/.test(prev) && openDepth(prev) === 0 && precautionaryAfterComma(text, s, m.index, m[0]);
     if (!atBoundary && !afterComma) continue;
     const at = precautionaryAt(text, s);
+    if (at && (!contains || at[0] < contains[0]) && listsPossibleIngredients(text.slice(at[0], at[1]))) continue;
     if (at && onlyStatementsFrom(text, at[1])) {
       precautionary = at;
+      // "May contain peanuts. Made in a facility that also handles milk.": keep them all
+      for (;;) {
+        let next = precautionary[1];
+        while (next < text.length && /[\s.;,:]/.test(text[next] as string)) next += 1;
+        const more = next < text.length ? precautionaryAt(text, next) : null;
+        if (!more || more[1] <= next) break;
+        precautionary = [precautionary[0], more[1]];
+      }
       break;
     }
   }

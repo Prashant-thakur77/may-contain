@@ -403,7 +403,7 @@ function SupplierChanges({ data, nav }: { data: StartData; nav?: Nav }) {
                 Send a harmless change
               </button>
             ) : null}
-            <span className="mc-small mc-muted">Expected: {sample.expect}</span>
+            {sent.length ? null : <span className="mc-small mc-muted">Expected: {sample.expect}</span>}
           </div>
         </div>
       ) : null}
