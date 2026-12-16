@@ -172,6 +172,6 @@ developer's machine, not in the app.
 
 ## Runs on Atlassian
 
-`npx forge eligibility -e production` on 15 Dec 2026 reported that version 2.2.0, deployed to production, is
+`npx forge eligibility -e production` on 17 Dec 2026 reported that version 2.3.0, deployed to production, is
 **eligible**. The development build is not, for one reason: `mc-dev`, a development-only web trigger that
 `scripts/deploy-release.mjs` leaves out of every release.
