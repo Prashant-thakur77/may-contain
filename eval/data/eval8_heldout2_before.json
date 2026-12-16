@@ -1,0 +1,424 @@
+{
+ "set": "heldout2",
+ "commit": "978650c",
+ "run_at": "2026-12-16T22:30:40.867Z",
+ "summary": {
+  "photos": 49,
+  "verdict_shown": 21,
+  "grey_no_verdict": 28,
+  "shown_exact_match": 19,
+  "shown_with_missed_allergen": 1,
+  "missed_allergens": 2,
+  "shown_with_missed_allergen_excluding_reference_errors": 1,
+  "shown_with_missed_allergen_reference_errors": 0,
+  "shown_with_extra_allergen": 1,
+  "extra_allergens": 1,
+  "reference_allergens_in_shown": 37,
+  "reference_allergens_found_in_shown": 35,
+  "barcode_read": 2,
+  "ms_median": 1046
+ },
+ "rows": {
+  "20005573": {
+   "shown": true,
+   "photo": [
+    "egg",
+    "milk",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "20337179": {
+   "shown": true,
+   "photo": [
+    "egg",
+    "milk",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "20851897": {
+   "shown": true,
+   "photo": [
+    "egg",
+    "milk",
+    "soy",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "20891305": {
+   "shown": true,
+   "photo": [
+    "milk",
+    "soy"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "50457878": {
+   "shown": true,
+   "photo": [],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "80052760": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0027331320553": {
+   "shown": true,
+   "photo": [
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "0056600902565": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0078742221427": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "4099100207156": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "partial_read"
+  },
+  "0049000061017": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0058300131856": {
+   "shown": true,
+   "photo": [],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "0041800326006": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "4335619092822": {
+   "shown": true,
+   "photo": [],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "01016451": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "4088600058313": {
+   "shown": true,
+   "photo": [
+    "milk",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "4088600555577": {
+   "shown": true,
+   "photo": [
+    "egg"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "5060317351474": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0810091780909": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0066721026545": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "unknown_words"
+  },
+  "0857111004195": {
+   "shown": true,
+   "photo": [
+    "egg",
+    "tree_nut"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "3073780828628": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0049000027624": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0876063002813": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "8410076610355": {
+   "shown": true,
+   "photo": [
+    "milk",
+    "peanut",
+    "soy"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "0196633829788": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0096619533008": {
+   "shown": true,
+   "photo": [
+    "tree_nut"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "0009800895007": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "unknown_words"
+  },
+  "4061463483560": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0061362434759": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0057356010115": {
+   "shown": true,
+   "photo": [
+    "sesame",
+    "soy",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "0040822342162": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "partial_read"
+  },
+  "0051600000013": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "7290104507045": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0062020002846": {
+   "shown": true,
+   "photo": [
+    "peanut",
+    "soy",
+    "tree_nut"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "5060560280804": {
+   "shown": true,
+   "photo": [
+    "peanut"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "5601312109020": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0056951449436": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "multiple_lists"
+  },
+  "0060383708832": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "no_list"
+  },
+  "0051500243213": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "5057753897413": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0722252069450": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "5012427642201": {
+   "shown": true,
+   "photo": [
+    "fish",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "5000111041836": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "5050974505259": {
+   "shown": true,
+   "photo": [],
+   "missed": [
+    "sesame",
+    "wheat"
+   ],
+   "extra": [],
+   "reason": null
+  },
+  "00591379": {
+   "shown": true,
+   "photo": [
+    "sesame"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  },
+  "08067201": {
+   "shown": false,
+   "photo": null,
+   "missed": [],
+   "extra": [],
+   "reason": "blurry"
+  },
+  "0061362434865": {
+   "shown": true,
+   "photo": [
+    "fish",
+    "soy"
+   ],
+   "missed": [],
+   "extra": [
+    "soy"
+   ],
+   "reason": null
+  },
+  "5000116111978": {
+   "shown": true,
+   "photo": [
+    "fish",
+    "wheat"
+   ],
+   "missed": [],
+   "extra": [],
+   "reason": null
+  }
+ }
+}

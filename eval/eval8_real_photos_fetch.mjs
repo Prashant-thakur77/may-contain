@@ -1,6 +1,8 @@
 // Eval 8, step 1: pick real packet photos from Open Food Facts and download them to a local cache.
 //   node eval/eval8_real_photos_fetch.mjs --select [--set heldout]   # build the selection file
 //   node eval/eval8_real_photos_fetch.mjs [--set heldout]            # download the listed photos to eval/cache/off_photos/
+// A third set, heldout2 (eval/data/eval8_photos_heldout2.json, seed eval8-heldout2-2026, every dev and heldout
+// barcode excluded, pool pages 1-20), was selected after the panel search was added and its code committed.
 // Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) and heldout (eval/data/eval8_photos_heldout.json,
 // seed eval8-heldout-2026, every dev barcode excluded, pool pages 1-12 instead of 1-6 so the fish stratum can
 // be filled). The held-out set was selected after the fixes made on the dev set, by the same rule otherwise.
@@ -35,16 +37,18 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const setArg = process.argv.indexOf('--set');
 const SET = setArg >= 0 ? process.argv[setArg + 1] : 'dev';
-if (!['dev', 'heldout'].includes(SET)) throw new Error('--set must be dev or heldout');
+if (!['dev', 'heldout', 'heldout2'].includes(SET)) throw new Error('--set must be dev, heldout or heldout2');
 const DEV_LIST = join(here, 'data', 'eval8_photos.json');
-const LIST = SET === 'dev' ? DEV_LIST : join(here, 'data', 'eval8_photos_heldout.json');
+const listOf = (set) => (set === 'dev' ? DEV_LIST : join(here, 'data', `eval8_photos_${set}.json`));
+const LIST = listOf(SET);
+const EARLIER = { dev: [], heldout: ['dev'], heldout2: ['dev', 'heldout'] }[SET];
 const CACHE = join(here, 'cache', 'off_photos');
 const UA = 'may-contain-eval/1.0';
 
-const SEED = SET === 'dev' ? 'eval8-2026' : 'eval8-heldout-2026';
+const SEED = { dev: 'eval8-2026', heldout: 'eval8-heldout-2026', heldout2: 'eval8-heldout2-2026' }[SET];
 const COUNTRIES = ['en:united-states', 'en:united-kingdom', 'en:canada'];
 // The held-out pool reads 12 pages: the first 6 held only the 7 fish products the dev set already took.
-const POOL_PAGES = SET === 'dev' ? 6 : 12;
+const POOL_PAGES = { dev: 6, heldout: 12, heldout2: 20 }[SET];
 const POOL_PAGE_SIZE = 100;
 const MIN_LONG_SIDE = 800;
 const TARGET = ['milk', 'peanut', 'tree_nut', 'wheat', 'soy', 'egg', 'sesame', 'fish'];
@@ -141,8 +145,9 @@ async function select() {
       await sleep(2000);
     }
   }
-  // the held-out set never repeats a dev product
-  const exclude = SET === 'dev' ? new Set() : new Set(JSON.parse(await readFile(DEV_LIST, 'utf8')).photos.map((p) => p.code));
+  // a held-out set never repeats a product of an earlier set
+  const exclude = new Set();
+  for (const set of EARLIER) for (const p of JSON.parse(await readFile(listOf(set), 'utf8')).photos) exclude.add(p.code);
   for (const code of exclude) pool.delete(code);
   const ordered = [...pool.values()].map((p) => ({ ...p, allergens: referenceAllergens(p.text), key: hashOrder(p.code) })).sort((a, b) => a.key.localeCompare(b.key));
 
@@ -189,7 +194,7 @@ async function select() {
       order: `sha256("${SEED}:" + barcode), ascending`,
       strata: `${PER_ALLERGEN} products per allergen in the order ${TARGET.join(', ')} (a product counts for every allergen it contains), then ${NONE_COUNT} with none; allergens from the rules engine on the typed text, US market`,
       image: 'the full-size selected ingredients image (ingredients_en.<image_rev>.full.jpg): the crop a contributor chose from their photo',
-      ...(exclude.size ? { excluded: `the ${exclude.size} dev barcodes (eval/data/eval8_photos.json)` } : {}),
+      ...(exclude.size ? { excluded: `the ${exclude.size} barcodes of the earlier sets (${EARLIER.map((s) => relative(repo, listOf(s))).join(', ')})` } : {}),
       pool_size: pool.size,
     },
     skipped,

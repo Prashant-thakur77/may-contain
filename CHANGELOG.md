@@ -2,6 +2,23 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
+## 2.3.0 (production), 17 Dec 2026
+
+**Packet check**
+- When a photo cannot be read as it is, the page finds the ingredient panel in it, straightens it and reads it on its
+  own. This helps with small panels, dark packs, columns, tilted and sideways photos. The same confidence check
+  applies to every read.
+- No verdict on part of a list: when ingredients that name another allergen stand just outside the part that was read,
+  the page says so instead of showing a result.
+- "Ingredients" inside another phrase ("modified milk ingredients") no longer starts the list.
+
+**Rules**
+- Ingredients after "may contain one or more of" are read as part of the list, not as a precautionary statement.
+- A closing "peanut free" or "baked in a nut free facility" sentence is not read as an ingredient.
+
+**Start page**
+- The expected result of a sample note is hidden once a note has been sent.
+
 ## 2.2.0 (production), 15 Dec 2026
 
 **Nothing passes unread**

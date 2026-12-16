@@ -10,7 +10,7 @@
   "Images are 1500 x 2000 px with the panel filling most of the frame; real photos vary in resolution and framing."
  ],
  "set": "eval/eval6_packets/synthetic",
- "run_at": "2026-12-15T08:57:59.361Z",
+ "run_at": "2026-12-16T22:37:23.939Z",
  "engine": {
   "browser": "headless Chromium (Playwright)",
   "ocr": "tesseract.js, worker mode, PSM 6, whitelist as in the app",
@@ -33,21 +33,21 @@
     "misread": 0
    },
    "ocr": {
-    "cer_panel_median": 0.1183,
-    "cer_panel_mean": 0.1864,
-    "cer_list_median": 0.1503,
-    "gate_passed": 43,
-    "ocr_ms_median": 1166
+    "cer_panel_median": 0.1116,
+    "cer_panel_mean": 0.1747,
+    "cer_list_median": 0.1366,
+    "gate_passed": 44,
+    "ocr_ms_median": 904.5
    },
    "verdict_text_only": {
-    "same": 35,
-    "grey_no_verdict": 9,
+    "same": 36,
+    "grey_no_verdict": 8,
     "different": 0,
     "unsafe_different": 0
    },
    "verdict_app_flow": {
-    "same": 34,
-    "grey_no_verdict": 10,
+    "same": 35,
+    "grey_no_verdict": 9,
     "different": 0,
     "unsafe_different": 0
    },
@@ -74,9 +74,6 @@
      "seasalt_curved_glossy_band",
      "sesame_curved"
     ],
-    "gate_refused": [
-     "cocoa_curved"
-    ],
     "barcode_not_read": [
      "cocoa_curved_glossy_band",
      "ginger_curved_glossy_band",
@@ -96,21 +93,21 @@
      "misread": 0
     },
     "ocr": {
-     "cer_panel_median": 0.3456,
-     "cer_panel_mean": 0.3635,
-     "cer_list_median": 0.4219,
-     "gate_passed": 11,
-     "ocr_ms_median": 1393.5
+     "cer_panel_median": 0.3179,
+     "cer_panel_mean": 0.3205,
+     "cer_list_median": 0.3853,
+     "gate_passed": 12,
+     "ocr_ms_median": 1061.5
     },
     "verdict_text_only": {
-     "same": 7,
-     "grey_no_verdict": 5,
+     "same": 8,
+     "grey_no_verdict": 4,
      "different": 0,
      "unsafe_different": 0
     },
     "verdict_app_flow": {
-     "same": 8,
-     "grey_no_verdict": 4,
+     "same": 9,
+     "grey_no_verdict": 3,
      "different": 0,
      "unsafe_different": 0
     },
@@ -128,9 +125,6 @@
       "choco_curved",
       "lemon_curved",
       "maple_curved"
-     ],
-     "gate_refused": [
-      "cocoa_curved"
      ]
     },
     "note": "SYNTHETIC renders of fictional packets, not real photos; the real-photo run (40 photos of real packets) is pending."
@@ -148,7 +142,7 @@
      "cer_panel_mean": 0.0763,
      "cer_list_median": 0.0964,
      "gate_passed": 12,
-     "ocr_ms_median": 1135.5
+     "ocr_ms_median": 904
     },
     "verdict_text_only": {
      "same": 12,
@@ -178,7 +172,7 @@
      "cer_panel_mean": 0.0523,
      "cer_list_median": 0.064,
      "gate_passed": 4,
-     "ocr_ms_median": 1093.5
+     "ocr_ms_median": 823
     },
     "verdict_text_only": {
      "same": 4,
@@ -208,7 +202,7 @@
      "cer_panel_mean": 0.0821,
      "cer_list_median": 0.0638,
      "gate_passed": 12,
-     "ocr_ms_median": 1166
+     "ocr_ms_median": 920
     },
     "verdict_text_only": {
      "same": 10,
@@ -246,7 +240,7 @@
      "cer_panel_mean": 0.4328,
      "cer_list_median": 0.5736,
      "gate_passed": 4,
-     "ocr_ms_median": 1311
+     "ocr_ms_median": 997.5
     },
     "verdict_text_only": {
      "same": 2,
@@ -297,11 +291,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 32
+    "ms": 24
    },
    "ocr": {
-    "ms": 1728,
-    "total_ms": 3532,
+    "ms": 1276,
+    "total_ms": 2537,
     "cer_panel": 0.2509,
     "cer_list": 0.292,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), SUNFLOWER OIL, CAESAR SEASONING (SALT, PARMESAN CHEESE (MILK, CULTURES, SALT, ENZYMES), GARLIC POWDER, BLACK PEPPER, LEMON JUICE POWDER), SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -386,11 +380,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 15
+    "ms": 14
    },
    "ocr": {
-    "ms": 1160,
-    "total_ms": 1195,
+    "ms": 910,
+    "total_ms": 943,
     "cer_panel": 0.0592,
     "cer_list": 0.072,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), SUNFLOWER OIL, CAESAR SEASONING (SALT, PARMESAN CHEESE (MILK, CULTURES, SALT, ENZYMES), GARLIC POWDER, BLACK PEPPER, LEMON JUICE POWDER), SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -475,11 +469,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 13
+    "ms": 17
    },
    "ocr": {
-    "ms": 1090,
-    "total_ms": 1126,
+    "ms": 813,
+    "total_ms": 848,
     "cer_panel": 0.0906,
     "cer_list": 0.108,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), SUNFLOWER OIL, CAESAR SEASONING (SALT, PARMESAN CHEESE (MILK, CULTURES, SALT, ENZYMES), GARLIC POWDER, BLACK PEPPER, LEMON JUICE POWDER), SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -564,11 +558,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 52
+    "ms": 29
    },
    "ocr": {
-    "ms": 1264,
-    "total_ms": 1353,
+    "ms": 941,
+    "total_ms": 997,
     "cer_panel": 0.1603,
     "cer_list": 0.276,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), SUNFLOWER OIL, CAESAR SEASONING (SALT, PARMESAN CHEESE (MILK, CULTURES, SALT, ENZYMES), GARLIC POWDER, BLACK PEPPER, LEMON JUICE POWDER), SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -650,8 +644,8 @@
     "ms": 13
    },
    "ocr": {
-    "ms": 1208,
-    "total_ms": 1247,
+    "ms": 871,
+    "total_ms": 903,
     "cer_panel": 0.4312,
     "cer_list": 0.4957,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHEDDAR CHEESE POWDER (CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY, SALT), PALM FRUIT OIL, SEA SALT, BAKING SODA. CONTAINS: WHEAT, MILK.",
@@ -741,8 +735,8 @@
     "ms": 13
    },
    "ocr": {
-    "ms": 1188,
-    "total_ms": 1226,
+    "ms": 967,
+    "total_ms": 1000,
     "cer_panel": 0.026,
     "cer_list": 0.0345,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHEDDAR CHEESE POWDER (CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY, SALT), PALM FRUIT OIL, SEA SALT, BAKING SODA. CONTAINS: WHEAT, MILK.",
@@ -827,11 +821,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 14
+    "ms": 12
    },
    "ocr": {
-    "ms": 1097,
-    "total_ms": 1143,
+    "ms": 886,
+    "total_ms": 922,
     "cer_panel": 0.0149,
     "cer_list": 0.0216,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHEDDAR CHEESE POWDER (CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY, SALT), PALM FRUIT OIL, SEA SALT, BAKING SODA. CONTAINS: WHEAT, MILK.",
@@ -916,11 +910,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 29
+    "ms": 44
    },
    "ocr": {
-    "ms": 1167,
-    "total_ms": 1224,
+    "ms": 1037,
+    "total_ms": 1111,
     "cer_panel": 0.052,
     "cer_list": 0.0647,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHEDDAR CHEESE POWDER (CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY, SALT), PALM FRUIT OIL, SEA SALT, BAKING SODA. CONTAINS: WHEAT, MILK.",
@@ -1005,11 +999,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 14
+    "ms": 13
    },
    "ocr": {
-    "ms": 1352,
-    "total_ms": 1396,
+    "ms": 1001,
+    "total_ms": 1034,
     "cer_panel": 0.3596,
     "cer_list": 0.522,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), BUTTER (CREAM, SALT), CANE SUGAR, WHOLE EGGS, DARK BROWN SUGAR, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY, EGG.",
@@ -1097,11 +1091,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 14
+    "ms": 13
    },
    "ocr": {
-    "ms": 1297,
-    "total_ms": 1343,
+    "ms": 996,
+    "total_ms": 1033,
     "cer_panel": 0.1053,
     "cer_list": 0.1254,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), BUTTER (CREAM, SALT), CANE SUGAR, WHOLE EGGS, DARK BROWN SUGAR, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY, EGG.",
@@ -1198,11 +1192,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 18
+    "ms": 12
    },
    "ocr": {
-    "ms": 1082,
-    "total_ms": 1125,
+    "ms": 769,
+    "total_ms": 800,
     "cer_panel": 0.0468,
     "cer_list": 0.0576,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), BUTTER (CREAM, SALT), CANE SUGAR, WHOLE EGGS, DARK BROWN SUGAR, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY, EGG.",
@@ -1299,11 +1293,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 29
+    "ms": 17
    },
    "ocr": {
-    "ms": 1382,
-    "total_ms": 1441,
+    "ms": 1028,
+    "total_ms": 1069,
     "cer_panel": 0.0322,
     "cer_list": 0.0373,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), BUTTER (CREAM, SALT), CANE SUGAR, WHOLE EGGS, DARK BROWN SUGAR, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY, EGG.",
@@ -1400,30 +1394,37 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 26
+    "ms": 21
    },
    "ocr": {
-    "ms": 955,
-    "total_ms": 2742,
-    "cer_panel": 0.5249,
-    "cer_list": 0.6183,
+    "ms": 172,
+    "total_ms": 3056,
+    "cer_panel": 0.009,
+    "cer_list": 0.0054,
     "truth_panel": "INGREDIENTS: CRISP RICE (RICE FLOUR, SUGAR, SALT, BARLEY MALT), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), COCOA POWDER, NONFAT DRY MILK, HONEY, SEA SALT. CONTAINS: MILK, SOY.",
-    "photo_panel": "INGREDIENTS: CRISP RICE (RICE F BARLEY MALT PASIATT: LIQUOR, EE CITER. SOY GE EC ISUAAEL F COAT ECIT, CHS 3 EV: S CT CONTAINS: MILK, SOY.",
+    "photo_panel": "INGREDIENTS: CRISP RICE (RICE FLOUR, SUGAR, SALT, BARLEY MALT), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT) COCOA POWDER, NONFAT DRY MILK, HONEY, SEA SALT, CONTAINS: MILK, SOY.",
     "contains_line_read": "CONTAINS: MILK, SOY",
     "gate": {
-     "ok": false,
-     "meanConfidence": 62.5,
-     "knownRatio": 0.48,
-     "wordCount": 21,
-     "reason": "The text is blurry (confidence 63 of 100)."
+     "ok": true,
+     "meanConfidence": 94.5,
+     "knownRatio": 1,
+     "wordCount": 30
     },
-    "pass": 1
+    "pass": 3
    },
    "verdict_text_only": {
     "photo": {
-     "kind": "unreadable",
-     "signature": "unreadable",
-     "reason": "The text is blurry (confidence 63 of 100)."
+     "kind": "text-only",
+     "signature": "text-only|found=milk,soy|declared=milk,soy|missing=",
+     "found": [
+      "milk",
+      "soy"
+     ],
+     "declared": [
+      "milk",
+      "soy"
+     ],
+     "missing": []
     },
     "truth": {
      "kind": "text-only",
@@ -1438,15 +1439,19 @@
      ],
      "missing": []
     },
-    "agreement": "grey",
+    "agreement": "same",
     "unsafe": false,
-    "detail": "The text is blurry (confidence 63 of 100)."
+    "detail": ""
    },
    "verdict_app_flow": {
     "photo": {
-     "kind": "unreadable",
-     "signature": "unreadable",
-     "reason": "The text is blurry (confidence 63 of 100)."
+     "kind": "match",
+     "signature": "match|Cocoa Crunch Bars|declared=milk,soy|missing=",
+     "declared": [
+      "milk",
+      "soy"
+     ],
+     "missing": []
     },
     "truth": {
      "kind": "match",
@@ -1457,14 +1462,12 @@
      ],
      "missing": []
     },
-    "agreement": "grey",
+    "agreement": "same",
     "unsafe": false,
-    "detail": "The text is blurry (confidence 63 of 100)."
+    "detail": ""
    },
    "photo": "eval/eval6_packets/synthetic/photos/cocoa_curved.jpg",
-   "failures": [
-    "gate_refused"
-   ]
+   "failures": []
   },
   {
    "id": "cocoa_curved_glossy_band",
@@ -1480,11 +1483,11 @@
     "engine": null,
     "correct": false,
     "misread": false,
-    "ms": 26
+    "ms": 22
    },
    "ocr": {
-    "ms": 1519,
-    "total_ms": 3057,
+    "ms": 1150,
+    "total_ms": 2218,
     "cer_panel": 0.4072,
     "cer_list": 0.586,
     "truth_panel": "INGREDIENTS: CRISP RICE (RICE FLOUR, SUGAR, SALT, BARLEY MALT), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), COCOA POWDER, NONFAT DRY MILK, HONEY, SEA SALT. CONTAINS: MILK, SOY.",
@@ -1571,11 +1574,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 15
+    "ms": 12
    },
    "ocr": {
-    "ms": 1113,
-    "total_ms": 1157,
+    "ms": 831,
+    "total_ms": 863,
     "cer_panel": 0,
     "cer_list": 0,
     "truth_panel": "INGREDIENTS: CRISP RICE (RICE FLOUR, SUGAR, SALT, BARLEY MALT), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), COCOA POWDER, NONFAT DRY MILK, HONEY, SEA SALT. CONTAINS: MILK, SOY.",
@@ -1660,11 +1663,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 29
+    "ms": 24
    },
    "ocr": {
-    "ms": 1158,
-    "total_ms": 1239,
+    "ms": 849,
+    "total_ms": 897,
     "cer_panel": 0.0317,
     "cer_list": 0.0269,
     "truth_panel": "INGREDIENTS: CRISP RICE (RICE FLOUR, SUGAR, SALT, BARLEY MALT), CHOCOLATE CHUNKS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), COCOA POWDER, NONFAT DRY MILK, HONEY, SEA SALT. CONTAINS: MILK, SOY.",
@@ -1749,11 +1752,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 17
+    "ms": 13
    },
    "ocr": {
-    "ms": 1481,
-    "total_ms": 2857,
+    "ms": 1101,
+    "total_ms": 2120,
     "cer_panel": 0.2358,
     "cer_list": 0.2784,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, CANOLA OIL, WHOLE EGGS, GROUND GINGER, BAKING SODA, SEA SALT. CONTAINS: WHEAT, EGG.",
@@ -1837,11 +1840,11 @@
     "engine": null,
     "correct": false,
     "misread": false,
-    "ms": 31
+    "ms": 22
    },
    "ocr": {
-    "ms": 1438,
-    "total_ms": 2760,
+    "ms": 1107,
+    "total_ms": 2048,
     "cer_panel": 0.3349,
     "cer_list": 0.4091,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, CANOLA OIL, WHOLE EGGS, GROUND GINGER, BAKING SODA, SEA SALT. CONTAINS: WHEAT, EGG.",
@@ -1933,11 +1936,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 20
+    "ms": 12
    },
    "ocr": {
-    "ms": 1125,
-    "total_ms": 1173,
+    "ms": 817,
+    "total_ms": 851,
     "cer_panel": 0.1179,
     "cer_list": 0.1477,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, CANOLA OIL, WHOLE EGGS, GROUND GINGER, BAKING SODA, SEA SALT. CONTAINS: WHEAT, EGG.",
@@ -2022,11 +2025,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 35
+    "ms": 26
    },
    "ocr": {
-    "ms": 1130,
-    "total_ms": 1203,
+    "ms": 841,
+    "total_ms": 892,
     "cer_panel": 0.3726,
     "cer_list": 0.5227,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, CANOLA OIL, WHOLE EGGS, GROUND GINGER, BAKING SODA, SEA SALT. CONTAINS: WHEAT, EGG.",
@@ -2113,11 +2116,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 21
+    "ms": 13
    },
    "ocr": {
-    "ms": 1768,
-    "total_ms": 3374,
+    "ms": 1352,
+    "total_ms": 2516,
     "cer_panel": 0.2181,
     "cer_list": 0.2578,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, BUTTER (CREAM, SALT), ROLLED OATS, ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SOY LECITHIN, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2212,11 +2215,11 @@
     "engine": null,
     "correct": false,
     "misread": false,
-    "ms": 33
+    "ms": 22
    },
    "ocr": {
-    "ms": 1184,
-    "total_ms": 1252,
+    "ms": 888,
+    "total_ms": 930,
     "cer_panel": 0.4933,
     "cer_list": 0.5742,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, BUTTER (CREAM, SALT), ROLLED OATS, ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SOY LECITHIN, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2315,11 +2318,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 13
+    "ms": 14
    },
    "ocr": {
-    "ms": 1252,
-    "total_ms": 1289,
+    "ms": 931,
+    "total_ms": 966,
     "cer_panel": 0.0503,
     "cer_list": 0.0625,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, BUTTER (CREAM, SALT), ROLLED OATS, ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SOY LECITHIN, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2414,11 +2417,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 27
+    "ms": 12
    },
    "ocr": {
-    "ms": 1258,
-    "total_ms": 1318,
+    "ms": 833,
+    "total_ms": 873,
     "cer_panel": 0.057,
     "cer_list": 0.0703,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, BUTTER (CREAM, SALT), ROLLED OATS, ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SOY LECITHIN, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2513,11 +2516,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 35
+    "ms": 25
    },
    "ocr": {
-    "ms": 1242,
-    "total_ms": 1314,
+    "ms": 899,
+    "total_ms": 951,
     "cer_panel": 0.1242,
     "cer_list": 0.2539,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANE SUGAR, BUTTER (CREAM, SALT), ROLLED OATS, ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SOY LECITHIN, BAKING SODA, SEA SALT, VANILLA EXTRACT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2602,11 +2605,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 21
+    "ms": 12
    },
    "ocr": {
-    "ms": 1435,
-    "total_ms": 2765,
+    "ms": 1139,
+    "total_ms": 2098,
     "cer_panel": 0.3614,
     "cer_list": 0.43,
     "truth_panel": "INGREDIENTS: ROLLED OATS, HONEY, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), BUTTER (CREAM, SALT), ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SEA SALT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2703,11 +2706,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 26
+    "ms": 13
    },
    "ocr": {
-    "ms": 1164,
-    "total_ms": 1213,
+    "ms": 898,
+    "total_ms": 930,
     "cer_panel": 0.0964,
     "cer_list": 0.1208,
     "truth_panel": "INGREDIENTS: ROLLED OATS, HONEY, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), BUTTER (CREAM, SALT), ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SEA SALT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2802,11 +2805,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 31
+    "ms": 25
    },
    "ocr": {
-    "ms": 1172,
-    "total_ms": 1242,
+    "ms": 867,
+    "total_ms": 918,
     "cer_panel": 0.0522,
     "cer_list": 0.0628,
     "truth_panel": "INGREDIENTS: ROLLED OATS, HONEY, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), BUTTER (CREAM, SALT), ROASTED SOY NUTS (SOYBEANS, SALT), DARK BROWN SUGAR, SEA SALT. CONTAINS: WHEAT, MILK, SOY.",
@@ -2901,11 +2904,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 14
+    "ms": 13
    },
    "ocr": {
-    "ms": 1251,
-    "total_ms": 2556,
+    "ms": 1022,
+    "total_ms": 1950,
     "cer_panel": 0.5155,
     "cer_list": 0.6433,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), BUTTER (CREAM, SALT), CANE SUGAR, LEMON OIL, SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -2988,8 +2991,8 @@
     "ms": 14
    },
    "ocr": {
-    "ms": 1087,
-    "total_ms": 1151,
+    "ms": 849,
+    "total_ms": 887,
     "cer_panel": 0.1186,
     "cer_list": 0.1529,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), BUTTER (CREAM, SALT), CANE SUGAR, LEMON OIL, SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -3074,11 +3077,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 42
+    "ms": 24
    },
    "ocr": {
-    "ms": 1165,
-    "total_ms": 1245,
+    "ms": 817,
+    "total_ms": 865,
     "cer_panel": 0.0515,
     "cer_list": 0.0701,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), BUTTER (CREAM, SALT), CANE SUGAR, LEMON OIL, SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -3163,11 +3166,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 23
+    "ms": 12
    },
    "ocr": {
-    "ms": 1152,
-    "total_ms": 2189,
+    "ms": 892,
+    "total_ms": 1666,
     "cer_panel": 0.5391,
     "cer_list": 0.7952,
     "truth_panel": "INGREDIENTS: ROLLED OATS, PECANS, MAPLE SYRUP, BUTTER (CREAM, SALT), WHOLE WHEAT FLOUR, SEA SALT. CONTAINS: PECANS, WHEAT, MILK.",
@@ -3251,11 +3254,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 14
+    "ms": 13
    },
    "ocr": {
-    "ms": 1015,
-    "total_ms": 1054,
+    "ms": 834,
+    "total_ms": 867,
     "cer_panel": 0.1953,
     "cer_list": 0.3133,
     "truth_panel": "INGREDIENTS: ROLLED OATS, PECANS, MAPLE SYRUP, BUTTER (CREAM, SALT), WHOLE WHEAT FLOUR, SEA SALT. CONTAINS: PECANS, WHEAT, MILK.",
@@ -3346,11 +3349,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 23
+    "ms": 18
    },
    "ocr": {
-    "ms": 1046,
-    "total_ms": 1102,
+    "ms": 845,
+    "total_ms": 892,
     "cer_panel": 0.0234,
     "cer_list": 0.0241,
     "truth_panel": "INGREDIENTS: ROLLED OATS, PECANS, MAPLE SYRUP, BUTTER (CREAM, SALT), WHOLE WHEAT FLOUR, SEA SALT. CONTAINS: PECANS, WHEAT, MILK.",
@@ -3441,11 +3444,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 13
+    "ms": 12
    },
    "ocr": {
-    "ms": 1724,
-    "total_ms": 3109,
+    "ms": 1311,
+    "total_ms": 2406,
     "cer_panel": 0.2892,
     "cer_list": 0.3443,
     "truth_panel": "INGREDIENTS: ROLLED OATS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), RAISINS (RAISINS, SUNFLOWER OIL), BUTTER (CREAM, SALT), DARK BROWN SUGAR, BAKING SODA, SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -3530,11 +3533,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 16
+    "ms": 13
    },
    "ocr": {
-    "ms": 1146,
-    "total_ms": 1191,
+    "ms": 995,
+    "total_ms": 1034,
     "cer_panel": 0,
     "cer_list": 0,
     "truth_panel": "INGREDIENTS: ROLLED OATS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), RAISINS (RAISINS, SUNFLOWER OIL), BUTTER (CREAM, SALT), DARK BROWN SUGAR, BAKING SODA, SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -3619,11 +3622,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 33
+    "ms": 24
    },
    "ocr": {
-    "ms": 1315,
-    "total_ms": 1379,
+    "ms": 1034,
+    "total_ms": 1084,
     "cer_panel": 0.0161,
     "cer_list": 0.0236,
     "truth_panel": "INGREDIENTS: ROLLED OATS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), RAISINS (RAISINS, SUNFLOWER OIL), BUTTER (CREAM, SALT), DARK BROWN SUGAR, BAKING SODA, SEA SALT. CONTAINS: WHEAT, MILK.",
@@ -3708,11 +3711,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 30
+    "ms": 13
    },
    "ocr": {
-    "ms": 1436,
-    "total_ms": 2750,
+    "ms": 1159,
+    "total_ms": 2187,
     "cer_panel": 0.3043,
     "cer_list": 0.3568,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANOLA OIL, SEASONING (SALT, ONION POWDER, GARLIC POWDER, YEAST EXTRACT), SEA SALT, BAKING SODA. CONTAINS: WHEAT.",
@@ -3793,11 +3796,11 @@
     "engine": null,
     "correct": false,
     "misread": false,
-    "ms": 35
+    "ms": 22
    },
    "ocr": {
-    "ms": 1102,
-    "total_ms": 1164,
+    "ms": 745,
+    "total_ms": 800,
     "cer_panel": 0.4957,
     "cer_list": 0.5729,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANOLA OIL, SEASONING (SALT, ONION POWDER, GARLIC POWDER, YEAST EXTRACT), SEA SALT, BAKING SODA. CONTAINS: WHEAT.",
@@ -3882,11 +3885,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 27
+    "ms": 12
    },
    "ocr": {
-    "ms": 1077,
-    "total_ms": 1132,
+    "ms": 868,
+    "total_ms": 900,
     "cer_panel": 0,
     "cer_list": 0,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANOLA OIL, SEASONING (SALT, ONION POWDER, GARLIC POWDER, YEAST EXTRACT), SEA SALT, BAKING SODA. CONTAINS: WHEAT.",
@@ -3965,11 +3968,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 34
+    "ms": 19
    },
    "ocr": {
-    "ms": 1158,
-    "total_ms": 1238,
+    "ms": 1012,
+    "total_ms": 1057,
     "cer_panel": 0.0522,
     "cer_list": 0.0653,
     "truth_panel": "INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), CANOLA OIL, SEASONING (SALT, ONION POWDER, GARLIC POWDER, YEAST EXTRACT), SEA SALT, BAKING SODA. CONTAINS: WHEAT.",
@@ -4048,11 +4051,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 16
+    "ms": 12
    },
    "ocr": {
-    "ms": 876,
-    "total_ms": 923,
+    "ms": 671,
+    "total_ms": 703,
     "cer_panel": 0.3315,
     "cer_list": 0.4138,
     "truth_panel": "INGREDIENTS: SESAME SEEDS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), HONEY, CANOLA OIL, SEA SALT. CONTAINS: SESAME, WHEAT.",
@@ -4139,11 +4142,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 27
+    "ms": 13
    },
    "ocr": {
-    "ms": 1092,
-    "total_ms": 1145,
+    "ms": 949,
+    "total_ms": 982,
     "cer_panel": 0.1467,
     "cer_list": 0.1931,
     "truth_panel": "INGREDIENTS: SESAME SEEDS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), HONEY, CANOLA OIL, SEA SALT. CONTAINS: SESAME, WHEAT.",
@@ -4228,11 +4231,11 @@
     "engine": "zxing",
     "correct": true,
     "misread": false,
-    "ms": 34
+    "ms": 25
    },
    "ocr": {
-    "ms": 1139,
-    "total_ms": 1206,
+    "ms": 960,
+    "total_ms": 1016,
     "cer_panel": 0.0163,
     "cer_list": 0.0345,
     "truth_panel": "INGREDIENTS: SESAME SEEDS, ENRICHED WHEAT FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), HONEY, CANOLA OIL, SEA SALT. CONTAINS: SESAME, WHEAT.",

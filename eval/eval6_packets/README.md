@@ -156,12 +156,13 @@ Results (from `eval/results/eval6_packets_synthetic.md`):
 | Condition | Photos | Barcode | Panel CER median | Gate passed | Text-only verdict same / grey / different / unsafe |
 | --- | --- | --- | --- | --- | --- |
 | flat | 12 | 12/12 | 0.078 | 12/12 | 12 / 0 / 0 / 0 |
-| curved | 12 | 12/12 | 0.346 | 11/12 | 7 / 5 / 0 / 0 |
+| curved | 12 | 12/12 | 0.318 | 12/12 | 8 / 4 / 0 / 0 |
 | low light | 12 | 12/12 | 0.052 | 12/12 | 10 / 2 / 0 / 0 |
 | flat + tiny font | 4 | 4/4 | 0.052 | 4/4 | 4 / 0 / 0 / 0 |
 | curved + glossy band | 4 | 0/4 | 0.450 | 4/4 | 2 / 2 / 0 / 0 (app flow: 0 / 4 / 0 / 0) |
 
-These are with the second OCR read (a contrast-stretched copy at 1.5 times the size, used only when the
+These are with the panel search (the panel is found in the picture, straightened and read on its own, used only when
+the first two reads fail the gate and only if it passes the same gate) and the second OCR read (a contrast-stretched copy at 1.5 times the size, used only when the
 first read fails the gate and only if it passes the same gate), added after the real-photo dev set. Before
 it, the gate refused 9 of the 12 curved renders; the second read recovers most of them, with no unsafe
 verdict.
@@ -169,9 +170,9 @@ verdict.
 What broke, and why:
 
 - **Curved panels** wreck the first OCR read (CER about 0.5): the bowed lines are read as one block
-  (PSM 6) and words from neighbouring lines get mixed. The second, contrast-stretched read gets 11 of 12
-  through the gate (CER median 0.35); 7 give the right text-only verdict and the other 5 are grey (one
-  still refused, the rest lost their Contains line or read nothing missing).
+  (PSM 6) and words from neighbouring lines get mixed. The later reads get all 12 through the gate (CER median
+  0.32); 8 give the right text-only verdict and the other 4 are grey (they lost their Contains line or read
+  nothing missing).
 - **Glossy band**: the specular stripe crosses the barcode, so **no barcode was read on any of the 4**,
   and the app falls back to the text-only check, which cannot see a recipe change (on the Harvest Crunch
   packet, whose recipe now has peanut, it could at best say the printed list and CONTAINS line agree).

@@ -2,22 +2,22 @@
 
 > **SYNTHETIC renders of fictional packets, not real photos; the real-photo run (40 photos of real packets) is pending.**
 
-Set: `eval/eval6_packets/synthetic`. Run 2026-12-15T08:57:59.361Z. tesseract.js, worker mode, PSM 6, whitelist as in the app; barcode: BarcodeDetector if present, else zxing-wasm (as in the app); headless Chromium (Playwright).
+Set: `eval/eval6_packets/synthetic`. Run 2026-12-16T22:37:23.939Z. tesseract.js, worker mode, PSM 6, whitelist as in the app; barcode: BarcodeDetector if present, else zxing-wasm (as in the app); headless Chromium (Playwright).
 
 ## By condition
 
 | Condition | Photos | Barcode read correctly | Panel CER (median / mean) | Gate passed | Text-only verdict: same / grey / different / unsafe | App-flow verdict: same / grey / different / unsafe |
 | --- | --- | --- | --- | --- | --- | --- |
-| curved | 12 | 12/12 | 0.3456 / 0.363 | 11/12 | 7 / 5 / 0 / 0 | 8 / 4 / 0 / 0 |
+| curved | 12 | 12/12 | 0.3179 / 0.321 | 12/12 | 8 / 4 / 0 / 0 | 9 / 3 / 0 / 0 |
 | flat | 12 | 12/12 | 0.0778 / 0.076 | 12/12 | 12 / 0 / 0 / 0 | 12 / 0 / 0 / 0 |
 | flat + tiny_font | 4 | 4/4 | 0.0519 / 0.052 | 4/4 | 4 / 0 / 0 / 0 | 4 / 0 / 0 / 0 |
 | low_light | 12 | 12/12 | 0.0518 / 0.082 | 12/12 | 10 / 2 / 0 / 0 | 10 / 2 / 0 / 0 |
 | curved + glossy_band | 4 | 0/4 | 0.4503 / 0.433 | 4/4 | 2 / 2 / 0 / 0 | 0 / 4 / 0 / 0 |
-| **All** | 44 | 40/44 | 0.1183 / 0.186 | 43/44 | 35 / 9 / 0 / 0 | 34 / 10 / 0 / 0 |
+| **All** | 44 | 40/44 | 0.1116 / 0.175 | 44/44 | 36 / 8 / 0 / 0 | 35 / 9 / 0 / 0 |
 
 ## What broke
 
-- **curved**: gate_passed_with_cer_over_0.3 7 (cheddar_curved, choco_curved, honeyoat_curved, lemon_curved, maple_curved, seasalt_curved, sesame_curved); contains_line_not_found 3 (choco_curved, lemon_curved, maple_curved); gate_refused 1 (cocoa_curved)
+- **curved**: gate_passed_with_cer_over_0.3 7 (cheddar_curved, choco_curved, honeyoat_curved, lemon_curved, maple_curved, seasalt_curved, sesame_curved); contains_line_not_found 3 (choco_curved, lemon_curved, maple_curved)
 - **flat**: nothing
 - **flat + tiny_font**: nothing
 - **low_light**: contains_line_not_found 2 (caesar_low_light, harvest_low_light); gate_passed_with_cer_over_0.3 1 (ginger_low_light)
@@ -39,7 +39,7 @@ Set: `eval/eval6_packets/synthetic`. Run 2026-12-15T08:57:59.361Z. tesseract.js,
 | choco_flat | flat | read | 0.1053 | pass (81.4 / 0.82) | same | same |  |
 | choco_flat_tiny_font | flat + tiny_font | read | 0.0468 | pass (88.9 / 0.9) | same | same |  |
 | choco_low_light | low_light | read | 0.0322 | pass (91.7 / 0.98) | same | same |  |
-| cocoa_curved | curved | read | 0.5249 | refused (62.5 / 0.48) | grey | grey | gate_refused |
+| cocoa_curved | curved | read | 0.009 | pass (94.5 / 1) | same | same |  |
 | cocoa_curved_glossy_band | curved + glossy_band | not read | 0.4072 | pass (77.5 / 0.71) | grey | grey | barcode_not_read, contains_line_not_found, gate_passed_with_cer_over_0.3 |
 | cocoa_flat | flat | read | 0 | pass (94.9 / 1) | same | same |  |
 | cocoa_low_light | low_light | read | 0.0317 | pass (88.1 / 0.97) | same | same |  |

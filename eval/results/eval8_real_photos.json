@@ -1,7 +1,7 @@
 {
  "eval": "Eval 8: packet check on real packet photos",
  "kind": "real",
- "headline": "heldout",
+ "headline": "heldout2",
  "engine": "headless Chromium (Playwright), tesseract.js worker mode with the app's settings, barcode as in the app",
  "licence": "Photos and typed texts are from Open Food Facts (photos CC BY-SA, database ODbL). Neither is stored here: this file holds barcodes, image URLs, allergen sets, verdict states and reason codes only.",
  "changes": [
@@ -11,11 +11,14 @@
   "Cleaning: a stray full stop next to a comma or colon is dropped (\"WATER,.\" and \"SOY.:\"), a split \"I NGREDIENTS\" heading is joined, \"AY CONTAIN\" becomes \"MAY CONTAIN\", words joined in the facility sentence are split (\"INA FACILITY\", \"ALSOUSES\"), \"OH\" after an oil name becomes \"OIL\", and two known words run together are split (\"COCOAPOWDER\").",
   "Panel cut: without a CONTAINS line, a full stop followed by more list words is read as a comma; a full stop inside brackets that close soon after (\"S. THERMOPHILUS\") does not end the list; \"may contain\" after a closing bracket with no full stop starts a new sentence; \"Made in <country>\" is no longer kept as a precautionary sentence.",
   "Gate vocabulary: 968 words found in at least 3 of the 2,645 US ingredient lists in eval/labels.json, plus about 360 British spellings, herbs, spices, teas, produce, grains and additives.",
-  "OCR: when the first read fails the gate, a second read of a contrast-stretched grey copy at 1.5 times the size; it is used only if it passes the same gate."
+  "OCR: when the first read fails the gate, a second read of a contrast-stretched grey copy at 1.5 times the size; it is used only if it passes the same gate.",
+  "Panel search (after 2.2.0): when both reads fail, the light is evened out so that all print is dark on white, the \"Ingredients\" heading is looked for upright and then on its side, and the column under it is cut out, straightened, brought to a fixed letter size and read on its own. It must pass the same gate, and must not have lost an allergen that the earlier read of the same panel named.",
+  "Heading (after 2.2.0): \"ingredients\" inside an ingredient (\"modified milk ingredients\"), in \"see ingredients in bold\" or in an origin line no longer starts the list.",
+  "Gate (after 2.2.0): no verdict when list items with another allergen stand just before or after the part read as the panel, or when the part read as the list is a sentence."
  ],
  "method": [
   "Photos: the full-size selected English ingredients image of each product on Open Food Facts (the crop a contributor chose from their own photo). Not stored in this repository; eval/eval8_real_photos_fetch.mjs downloads them from the URLs in the selection files.",
-  "Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once.",
+  "Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once. Held-out 2 (eval/data/eval8_photos_heldout2.json, seed eval8-heldout2-2026, the barcodes of both earlier sets excluded, pool pages 1-20) was selected after the panel search was committed and run once.",
   "Photo path: the packet check upload path on the whole image (canvasFromFile, barcodeFromCanvas, readPhoto: OCR, and a second OCR read of an enhanced copy when the first fails the gate, readingFromOcr with the confidence gate and panel cut, computeVerdict without a catalog match).",
   "Verdict shown: the confidence gate passed, so the page lists the allergens it read. Grey: the gate refused, no allergen verdict.",
   "Photo allergens: the allergens the rules found in the printed list read from the photo, plus those on the CONTAINS line read from it.",
@@ -27,41 +30,41 @@
   "This eval counts every photo that passed the gate as a verdict shown, because the page then lists the allergens it read. Eval 6 counts a text-only result with nothing missing as grey (the page shows it in grey, e.g. \"No CONTAINS line found\")."
  ],
  "summary": {
-  "photos": 45,
-  "verdict_shown": 23,
+  "photos": 49,
+  "verdict_shown": 27,
   "grey_no_verdict": 22,
-  "shown_exact_match": 20,
-  "shown_with_missed_allergen": 2,
+  "shown_exact_match": 24,
+  "shown_with_missed_allergen": 1,
   "missed_allergens": 3,
   "shown_with_missed_allergen_excluding_reference_errors": 0,
-  "shown_with_missed_allergen_reference_errors": 2,
-  "shown_with_extra_allergen": 1,
-  "extra_allergens": 1,
-  "reference_allergens_in_shown": 38,
-  "reference_allergens_found_in_shown": 35,
-  "barcode_read": 4,
-  "ms_median": 1547
+  "shown_with_missed_allergen_reference_errors": 1,
+  "shown_with_extra_allergen": 2,
+  "extra_allergens": 5,
+  "reference_allergens_in_shown": 45,
+  "reference_allergens_found_in_shown": 42,
+  "barcode_read": 2,
+  "ms_median": 1312
  },
  "sets": {
   "dev": {
    "list": "eval/data/eval8_photos.json",
    "selected_at": "2026-12-15",
-   "run_at": "2026-12-15T09:08:35.697Z",
+   "run_at": "2026-12-16T22:36:20.815Z",
    "summary": {
     "photos": 45,
-    "verdict_shown": 27,
-    "grey_no_verdict": 18,
-    "shown_exact_match": 26,
+    "verdict_shown": 30,
+    "grey_no_verdict": 15,
+    "shown_exact_match": 30,
     "shown_with_missed_allergen": 0,
     "missed_allergens": 0,
     "shown_with_missed_allergen_excluding_reference_errors": 0,
     "shown_with_missed_allergen_reference_errors": 0,
-    "shown_with_extra_allergen": 1,
-    "extra_allergens": 1,
-    "reference_allergens_in_shown": 36,
-    "reference_allergens_found_in_shown": 36,
+    "shown_with_extra_allergen": 0,
+    "extra_allergens": 0,
+    "reference_allergens_in_shown": 39,
+    "reference_allergens_found_in_shown": 39,
     "barcode_read": 0,
-    "ms_median": 1509
+    "ms_median": 1845
    },
    "rows": [
     {
@@ -75,7 +78,7 @@
       "height": 955
      },
      "barcode": null,
-     "ms": 829,
+     "ms": 594,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -118,7 +121,7 @@
       "height": 993
      },
      "barcode": null,
-     "ms": 1128,
+     "ms": 886,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -165,7 +168,7 @@
       "height": 301
      },
      "barcode": null,
-     "ms": 401,
+     "ms": 317,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -202,7 +205,7 @@
       "height": 72
      },
      "barcode": null,
-     "ms": 104,
+     "ms": 73,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -251,7 +254,7 @@
       "height": 904
      },
      "barcode": null,
-     "ms": 856,
+     "ms": 707,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -301,7 +304,7 @@
       "height": 882
      },
      "barcode": null,
-     "ms": 2891,
+     "ms": 2429,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -354,7 +357,7 @@
       "height": 374
      },
      "barcode": null,
-     "ms": 325,
+     "ms": 253,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -397,7 +400,7 @@
       "height": 436
      },
      "barcode": null,
-     "ms": 704,
+     "ms": 578,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -443,7 +446,7 @@
       "height": 752
      },
      "barcode": null,
-     "ms": 519,
+     "ms": 430,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -492,7 +495,7 @@
       "height": 2400
      },
      "barcode": null,
-     "ms": 1343,
+     "ms": 4931,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -531,7 +534,7 @@
       "height": 371
      },
      "barcode": null,
-     "ms": 1026,
+     "ms": 860,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -568,7 +571,7 @@
       "height": 1999
      },
      "barcode": null,
-     "ms": 2555,
+     "ms": 2316,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -617,7 +620,7 @@
       "height": 1243
      },
      "barcode": null,
-     "ms": 995,
+     "ms": 883,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -666,7 +669,7 @@
       "height": 998
      },
      "barcode": null,
-     "ms": 2599,
+     "ms": 6196,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -703,7 +706,7 @@
       "height": 609
      },
      "barcode": null,
-     "ms": 233,
+     "ms": 495,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -740,7 +743,7 @@
       "height": 1129
      },
      "barcode": null,
-     "ms": 2209,
+     "ms": 12130,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -781,7 +784,7 @@
       "height": 1558
      },
      "barcode": null,
-     "ms": 4100,
+     "ms": 8834,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -820,7 +823,7 @@
       "height": 744
      },
      "barcode": null,
-     "ms": 1029,
+     "ms": 865,
      "ocr_pass": 2,
      "gate": {
       "ok": true,
@@ -857,7 +860,7 @@
       "height": 2400
      },
      "barcode": null,
-     "ms": 3544,
+     "ms": 5339,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -897,7 +900,7 @@
       "height": 442
      },
      "barcode": null,
-     "ms": 1384,
+     "ms": 1935,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -936,7 +939,7 @@
       "height": 890
      },
      "barcode": null,
-     "ms": 653,
+     "ms": 572,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -973,7 +976,7 @@
       "height": 465
      },
      "barcode": null,
-     "ms": 508,
+     "ms": 431,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1010,7 +1013,7 @@
       "height": 1446
      },
      "barcode": null,
-     "ms": 1509,
+     "ms": 1485,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1056,7 +1059,7 @@
       "height": 1342
      },
      "barcode": null,
-     "ms": 2499,
+     "ms": 6636,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1098,7 +1101,7 @@
       "height": 1224
      },
      "barcode": null,
-     "ms": 1952,
+     "ms": 3049,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1140,13 +1143,13 @@
       "height": 580
      },
      "barcode": null,
-     "ms": 474,
-     "ocr_pass": 1,
+     "ms": 793,
+     "ocr_pass": 2,
      "gate": {
       "ok": true,
-      "meanConfidence": 73.9,
-      "knownRatio": 0.8,
-      "wordCount": 5,
+      "meanConfidence": 82.8,
+      "knownRatio": 1,
+      "wordCount": 4,
       "reason": null
      },
      "verdict": {
@@ -1162,7 +1165,7 @@
      "missed": [],
      "extra": [],
      "exact": true,
-     "cer_vs_typed": 0.58,
+     "cer_vs_typed": 0.34,
      "miss_reasons": [],
      "extra_reasons": []
     },
@@ -1177,31 +1180,37 @@
       "height": 2400
      },
      "barcode": null,
-     "ms": 4801,
-     "ocr_pass": 1,
+     "ms": 5419,
+     "ocr_pass": 3,
      "gate": {
-      "ok": false,
-      "meanConfidence": 63.6,
-      "knownRatio": 0.5,
-      "wordCount": 36,
-      "reason": "blurry"
+      "ok": true,
+      "meanConfidence": 92.7,
+      "knownRatio": 0.91,
+      "wordCount": 22,
+      "reason": null
      },
      "verdict": {
-      "kind": "unreadable",
-      "found": null,
-      "declared": null,
-      "missing": null
+      "kind": "text-only",
+      "found": [
+       "peanut"
+      ],
+      "declared": [
+       "peanut"
+      ],
+      "missing": []
      },
-     "shown": false,
-     "page_title": "Can't read clearly. Try flatter or brighter",
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
      "reference": [
       "peanut"
      ],
-     "photo": null,
+     "photo": [
+      "peanut"
+     ],
      "missed": [],
      "extra": [],
-     "exact": false,
-     "cer_vs_typed": 0.956,
+     "exact": true,
+     "cer_vs_typed": 0.2201,
      "miss_reasons": [],
      "extra_reasons": []
     },
@@ -1217,7 +1226,7 @@
       "height": 755
      },
      "barcode": null,
-     "ms": 1161,
+     "ms": 1023,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1254,7 +1263,7 @@
       "height": 841
      },
      "barcode": null,
-     "ms": 2506,
+     "ms": 7311,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1293,7 +1302,7 @@
       "height": 2400
      },
      "barcode": null,
-     "ms": 3974,
+     "ms": 8891,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1333,7 +1342,7 @@
       "height": 1613
      },
      "barcode": null,
-     "ms": 1855,
+     "ms": 2340,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1376,7 +1385,7 @@
       "height": 688
      },
      "barcode": null,
-     "ms": 441,
+     "ms": 558,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1425,7 +1434,7 @@
       "height": 636
      },
      "barcode": null,
-     "ms": 2627,
+     "ms": 3186,
      "ocr_pass": 2,
      "gate": {
       "ok": true,
@@ -1468,7 +1477,7 @@
       "height": 786
      },
      "barcode": null,
-     "ms": 2173,
+     "ms": 7044,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1507,7 +1516,7 @@
       "height": 1800
      },
      "barcode": null,
-     "ms": 2965,
+     "ms": 2980,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1547,7 +1556,7 @@
       "height": 2400
      },
      "barcode": null,
-     "ms": 6982,
+     "ms": 9248,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1587,20 +1596,19 @@
       "height": 698
      },
      "barcode": null,
-     "ms": 1477,
-     "ocr_pass": 1,
+     "ms": 2092,
+     "ocr_pass": 2,
      "gate": {
       "ok": true,
-      "meanConfidence": 77.9,
-      "knownRatio": 0.81,
-      "wordCount": 16,
+      "meanConfidence": 78.5,
+      "knownRatio": 0.75,
+      "wordCount": 20,
       "reason": null
      },
      "verdict": {
       "kind": "text-only",
       "found": [
-       "peanut",
-       "soy"
+       "peanut"
       ],
       "declared": null,
       "missing": []
@@ -1611,23 +1619,14 @@
       "peanut"
      ],
      "photo": [
-      "peanut",
-      "soy"
+      "peanut"
      ],
      "missed": [],
-     "extra": [
-      "soy"
-     ],
-     "exact": false,
-     "cer_vs_typed": 0.5729,
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.7708,
      "miss_reasons": [],
-     "extra_reasons": [
-      {
-       "allergen": "soy",
-       "tag": "typed_not_counted",
-       "review": "ocr_or_panel_cut"
-      }
-     ]
+     "extra_reasons": []
     },
     {
      "code": "0096619316212",
@@ -1640,7 +1639,7 @@
       "height": 1663
      },
      "barcode": null,
-     "ms": 3375,
+     "ms": 2371,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1689,31 +1688,37 @@
       "height": 713
      },
      "barcode": null,
-     "ms": 1991,
-     "ocr_pass": 1,
+     "ms": 1845,
+     "ocr_pass": 3,
      "gate": {
-      "ok": false,
-      "meanConfidence": 51,
-      "knownRatio": 0.25,
-      "wordCount": 8,
-      "reason": "blurry"
+      "ok": true,
+      "meanConfidence": 72.6,
+      "knownRatio": 0.76,
+      "wordCount": 17,
+      "reason": null
      },
      "verdict": {
-      "kind": "unreadable",
-      "found": null,
-      "declared": null,
-      "missing": null
+      "kind": "text-only",
+      "found": [
+       "sesame"
+      ],
+      "declared": [
+       "sesame"
+      ],
+      "missing": []
      },
-     "shown": false,
-     "page_title": "Can't read clearly. Try flatter or brighter",
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
      "reference": [
       "sesame"
      ],
-     "photo": null,
+     "photo": [
+      "sesame"
+     ],
      "missed": [],
      "extra": [],
-     "exact": false,
-     "cer_vs_typed": 0.7396,
+     "exact": true,
+     "cer_vs_typed": 0.5833,
      "miss_reasons": [],
      "extra_reasons": []
     },
@@ -1728,7 +1733,7 @@
       "height": 300
      },
      "barcode": null,
-     "ms": 359,
+     "ms": 208,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1773,7 +1778,7 @@
       "height": 1163
      },
      "barcode": null,
-     "ms": 3010,
+     "ms": 1676,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1826,31 +1831,35 @@
       "height": 691
      },
      "barcode": null,
-     "ms": 2427,
-     "ocr_pass": 1,
+     "ms": 2996,
+     "ocr_pass": 3,
      "gate": {
-      "ok": false,
-      "meanConfidence": 54.7,
-      "knownRatio": 0.3,
-      "wordCount": 27,
-      "reason": "blurry"
+      "ok": true,
+      "meanConfidence": 75.5,
+      "knownRatio": 0.75,
+      "wordCount": 4,
+      "reason": null
      },
      "verdict": {
-      "kind": "unreadable",
-      "found": null,
+      "kind": "text-only",
+      "found": [
+       "fish"
+      ],
       "declared": null,
-      "missing": null
+      "missing": []
      },
-     "shown": false,
-     "page_title": "Can't read clearly. Try flatter or brighter",
+     "shown": true,
+     "page_title": "No CONTAINS line found",
      "reference": [
       "fish"
      ],
-     "photo": null,
+     "photo": [
+      "fish"
+     ],
      "missed": [],
      "extra": [],
-     "exact": false,
-     "cer_vs_typed": 4.375,
+     "exact": true,
+     "cer_vs_typed": 0.55,
      "miss_reasons": [],
      "extra_reasons": []
     },
@@ -1865,7 +1874,7 @@
       "height": 2400
      },
      "barcode": null,
-     "ms": 1934,
+     "ms": 1290,
      "ocr_pass": 1,
      "gate": {
       "ok": true,
@@ -1911,7 +1920,7 @@
       "height": 2000
      },
      "barcode": null,
-     "ms": 5104,
+     "ms": 3445,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -1950,7 +1959,7 @@
       "height": 464
      },
      "barcode": null,
-     "ms": 889,
+     "ms": 1449,
      "ocr_pass": 1,
      "gate": {
       "ok": false,
@@ -3964,6 +3973,2194 @@
      "extra_reasons": []
     }
    ]
+  },
+  "heldout2": {
+   "list": "eval/data/eval8_photos_heldout2.json",
+   "selected_at": "2026-12-16",
+   "run_at": "2026-12-16T22:32:48.504Z",
+   "summary": {
+    "photos": 49,
+    "verdict_shown": 27,
+    "grey_no_verdict": 22,
+    "shown_exact_match": 24,
+    "shown_with_missed_allergen": 1,
+    "missed_allergens": 3,
+    "shown_with_missed_allergen_excluding_reference_errors": 0,
+    "shown_with_missed_allergen_reference_errors": 1,
+    "shown_with_extra_allergen": 2,
+    "extra_allergens": 5,
+    "reference_allergens_in_shown": 45,
+    "reference_allergens_found_in_shown": 42,
+    "barcode_read": 2,
+    "ms_median": 1312
+   },
+   "rows": [
+    {
+     "code": "0027331320553",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/002/733/132/0553/ingredients_en.408.full.jpg",
+     "image": {
+      "width": 1222,
+      "height": 527
+     },
+     "barcode": null,
+     "ms": 691,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 92.1,
+      "knownRatio": 0.91,
+      "wordCount": 46,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "wheat"
+     ],
+     "photo": [
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.2213,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0056600902565",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/005/660/090/2565/ingredients_en.8.full.jpg",
+     "image": {
+      "width": 1751,
+      "height": 604
+     },
+     "barcode": null,
+     "ms": 2125,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 32.6,
+      "knownRatio": 0.1,
+      "wordCount": 10,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "milk",
+      "soy"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.7761,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0078742221427",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/007/874/222/1427/ingredients_en.15.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 1800
+     },
+     "barcode": null,
+     "ms": 6553,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 30.4,
+      "knownRatio": 0.35,
+      "wordCount": 23,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "tree_nut"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.5511,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "4099100207156",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/409/910/020/7156/ingredients_en.13.full.jpg",
+     "image": {
+      "width": 1761,
+      "height": 699
+     },
+     "barcode": null,
+     "ms": 1305,
+     "ocr_pass": 3,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 89.5,
+      "knownRatio": 0.6,
+      "wordCount": 5,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [],
+     "photo": [],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.75,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0049000061017",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/004/900/006/1017/ingredients_en.32.full.jpg",
+     "image": {
+      "width": 1672,
+      "height": 834
+     },
+     "barcode": null,
+     "ms": 4157,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 60.2,
+      "knownRatio": 0,
+      "wordCount": 0,
+      "reason": "no_list"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 1,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0058300131856",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/005/830/013/1856/ingredients_en.4.full.jpg",
+     "image": {
+      "width": 894,
+      "height": 642
+     },
+     "barcode": null,
+     "ms": 854,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 95.7,
+      "knownRatio": 0.82,
+      "wordCount": 11,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [],
+     "photo": [],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.8629,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0041800326006",
+     "countries": [
+      "en:canada",
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/004/180/032/6006/ingredients_en.10.full.jpg",
+     "image": {
+      "width": 1195,
+      "height": 280
+     },
+     "barcode": null,
+     "ms": 1031,
+     "ocr_pass": 3,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 80.8,
+      "knownRatio": 1,
+      "wordCount": 4,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [],
+     "photo": [],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.8225,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "4335619092822",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/433/561/909/2822/ingredients_en.14.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 1807
+     },
+     "barcode": null,
+     "ms": 764,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 94.8,
+      "knownRatio": 0.92,
+      "wordCount": 13,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [],
+     "photo": [],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.14,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "01016451",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/01016451/ingredients_en.28.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 389
+     },
+     "barcode": null,
+     "ms": 1312,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 45.9,
+      "knownRatio": 0.25,
+      "wordCount": 12,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.55,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "4088600058313",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/408/860/005/8313/ingredients_en.22.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 340
+     },
+     "barcode": null,
+     "ms": 312,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 94.8,
+      "knownRatio": 0.97,
+      "wordCount": 35,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "milk",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "milk",
+      "wheat"
+     ],
+     "photo": [
+      "milk",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "4088600555577",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/408/860/055/5577/ingredients_en.12.full.jpg",
+     "image": {
+      "width": 1250,
+      "height": 908
+     },
+     "barcode": null,
+     "ms": 720,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 77.8,
+      "knownRatio": 0.88,
+      "wordCount": 26,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "egg"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "egg"
+     ],
+     "photo": [
+      "egg"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.0976,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5060317351474",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/506/031/735/1474/ingredients_en.17.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 800
+     },
+     "barcode": null,
+     "ms": 3400,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 91.8,
+      "knownRatio": 0.67,
+      "wordCount": 3,
+      "reason": "no_list"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.9085,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0810091780909",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/081/009/178/0909/ingredients_en.16.full.jpg",
+     "image": {
+      "width": 1208,
+      "height": 2000
+     },
+     "barcode": null,
+     "ms": 4752,
+     "ocr_pass": 3,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 73.8,
+      "knownRatio": 0.75,
+      "wordCount": 32,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "tree_nut",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "tree_nut",
+      "wheat"
+     ],
+     "photo": [
+      "tree_nut",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.373,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0066721026545",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/006/672/102/6545/ingredients_en.28.full.jpg",
+     "image": {
+      "width": 1800,
+      "height": 2400
+     },
+     "barcode": null,
+     "ms": 5304,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 70.6,
+      "knownRatio": 0.41,
+      "wordCount": 22,
+      "reason": "unknown_words"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.7993,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0857111004195",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/085/711/100/4195/ingredients_en.12.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 1800
+     },
+     "barcode": null,
+     "ms": 1036,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 78.9,
+      "knownRatio": 0.93,
+      "wordCount": 14,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "egg",
+       "tree_nut"
+      ],
+      "declared": [
+       "egg",
+       "tree_nut"
+      ],
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
+     "reference": [
+      "egg",
+      "tree_nut"
+     ],
+     "photo": [
+      "egg",
+      "tree_nut"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 1.2769,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "3073780828628",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/307/378/082/8628/ingredients_en.13.full.jpg",
+     "image": {
+      "width": 1813,
+      "height": 349
+     },
+     "barcode": null,
+     "ms": 1046,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 0,
+      "knownRatio": 0,
+      "wordCount": 0,
+      "reason": "no_list"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "milk"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 1,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "20891305",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/20891305/ingredients_en.5.full.jpg",
+     "image": {
+      "width": 2046,
+      "height": 946
+     },
+     "barcode": null,
+     "ms": 1369,
+     "ocr_pass": 2,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 78.4,
+      "knownRatio": 0.8,
+      "wordCount": 35,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "milk",
+       "soy"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "milk",
+      "soy"
+     ],
+     "photo": [
+      "milk",
+      "soy"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.4518,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0049000027624",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/004/900/002/7624/ingredients_en.13.full.jpg",
+     "image": {
+      "width": 1295,
+      "height": 420
+     },
+     "barcode": null,
+     "ms": 2089,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 31.5,
+      "knownRatio": 0.18,
+      "wordCount": 11,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.5593,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0876063002813",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/087/606/300/2813/ingredients_en.249.full.jpg",
+     "image": {
+      "width": 1373,
+      "height": 1574
+     },
+     "barcode": null,
+     "ms": 6358,
+     "ocr_pass": 3,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 79.7,
+      "knownRatio": 0.89,
+      "wordCount": 84,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "milk"
+      ],
+      "declared": [
+       "milk"
+      ],
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
+     "reference": [
+      "milk"
+     ],
+     "photo": [
+      "milk"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.572,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "20337179",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/20337179/ingredients_en.47.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 699
+     },
+     "barcode": null,
+     "ms": 727,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 84.2,
+      "knownRatio": 0.67,
+      "wordCount": 57,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "egg",
+       "milk",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "egg",
+      "milk",
+      "wheat"
+     ],
+     "photo": [
+      "egg",
+      "milk",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.491,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "8410076610355",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/841/007/661/0355/ingredients_en.24.full.jpg",
+     "image": {
+      "width": 1926,
+      "height": 1729
+     },
+     "barcode": null,
+     "ms": 1021,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 89.5,
+      "knownRatio": 0.92,
+      "wordCount": 49,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "milk",
+       "peanut",
+       "soy"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "milk",
+      "peanut",
+      "soy"
+     ],
+     "photo": [
+      "milk",
+      "peanut",
+      "soy"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.0365,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "80052760",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/80052760/ingredients_en.474.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 645
+     },
+     "barcode": null,
+     "ms": 1977,
+     "ocr_pass": 3,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 71,
+      "knownRatio": 0.66,
+      "wordCount": 64,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "milk",
+       "soy",
+       "tree_nut",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [],
+     "photo": [
+      "milk",
+      "soy",
+      "tree_nut",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [
+      "milk",
+      "soy",
+      "tree_nut",
+      "wheat"
+     ],
+     "exact": false,
+     "cer_vs_typed": 1.7277,
+     "miss_reasons": [],
+     "extra_reasons": [
+      {
+       "allergen": "milk",
+       "tag": "not_in_typed",
+       "review": "typed_text_wrong"
+      },
+      {
+       "allergen": "soy",
+       "tag": "not_in_typed",
+       "review": "typed_text_wrong"
+      },
+      {
+       "allergen": "tree_nut",
+       "tag": "not_in_typed",
+       "review": "typed_text_wrong"
+      },
+      {
+       "allergen": "wheat",
+       "tag": "not_in_typed",
+       "review": "typed_text_wrong"
+      }
+     ]
+    },
+    {
+     "code": "0196633829788",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/019/663/382/9788/ingredients_en.15.full.jpg",
+     "image": {
+      "width": 1417,
+      "height": 1922
+     },
+     "barcode": null,
+     "ms": 5236,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 65.4,
+      "knownRatio": 0.67,
+      "wordCount": 9,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "tree_nut"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.5978,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0096619533008",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/009/661/953/3008/ingredients_en.23.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 1289
+     },
+     "barcode": null,
+     "ms": 761,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 91.3,
+      "knownRatio": 0.94,
+      "wordCount": 35,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "tree_nut"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "tree_nut"
+     ],
+     "photo": [
+      "tree_nut"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.0489,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "50457878",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/50457878/ingredients_en.35.full.jpg",
+     "image": {
+      "width": 1288,
+      "height": 616
+     },
+     "barcode": null,
+     "ms": 677,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 76.7,
+      "knownRatio": 1,
+      "wordCount": 20,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [],
+     "photo": [],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.1139,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0009800895007",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/000/980/089/5007/ingredients_en.114.full.jpg",
+     "image": {
+      "width": 1800,
+      "height": 2400
+     },
+     "barcode": null,
+     "ms": 6197,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 71.3,
+      "knownRatio": 0.44,
+      "wordCount": 82,
+      "reason": "unknown_words"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "milk",
+      "soy",
+      "tree_nut"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 5.1869,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "4061463483560",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/406/146/348/3560/ingredients_en.25.full.jpg",
+     "image": {
+      "width": 850,
+      "height": 1265
+     },
+     "barcode": null,
+     "ms": 4567,
+     "ocr_pass": 2,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 76.9,
+      "knownRatio": 0.93,
+      "wordCount": 41,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "egg",
+       "milk"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "egg",
+      "milk"
+     ],
+     "photo": [
+      "egg",
+      "milk"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.0404,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0061362434759",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/006/136/243/4759/ingredients_en.10.full.jpg",
+     "image": {
+      "width": 975,
+      "height": 215
+     },
+     "barcode": null,
+     "ms": 1016,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 92.5,
+      "knownRatio": 0.67,
+      "wordCount": 3,
+      "reason": "no_list"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "fish"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.7,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0057356010115",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/005/735/601/0115/ingredients_en.10.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 980
+     },
+     "barcode": null,
+     "ms": 879,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 94.2,
+      "knownRatio": 0.88,
+      "wordCount": 66,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "sesame",
+       "soy",
+       "wheat"
+      ],
+      "declared": [
+       "soy",
+       "sesame",
+       "wheat"
+      ],
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
+     "reference": [
+      "sesame",
+      "soy",
+      "wheat"
+     ],
+     "photo": [
+      "sesame",
+      "soy",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 1.0172,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0040822342162",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/004/082/234/2162/ingredients_en.10.full.jpg",
+     "image": {
+      "width": 1668,
+      "height": 635
+     },
+     "barcode": "0040822342162",
+     "ms": 2266,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 76.8,
+      "knownRatio": 1,
+      "wordCount": 16,
+      "reason": "partial_read"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "sesame"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.2164,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0051600000013",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/005/160/000/0013/ingredients_en.33.full.jpg",
+     "image": {
+      "width": 1698,
+      "height": 424
+     },
+     "barcode": null,
+     "ms": 2877,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 35,
+      "knownRatio": 0.33,
+      "wordCount": 18,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "fish"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.7651,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "7290104507045",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/729/010/450/7045/ingredients_en.36.full.jpg",
+     "image": {
+      "width": 720,
+      "height": 960
+     },
+     "barcode": "7290104507045",
+     "ms": 3299,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 40.3,
+      "knownRatio": 0.67,
+      "wordCount": 3,
+      "reason": "no_list"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "sesame",
+      "tree_nut"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.9339,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0062020002846",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/006/202/000/2846/ingredients_en.9.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 430
+     },
+     "barcode": null,
+     "ms": 342,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 80.2,
+      "knownRatio": 0.9,
+      "wordCount": 21,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "peanut",
+       "soy",
+       "tree_nut"
+      ],
+      "declared": [
+       "peanut",
+       "tree_nut",
+       "soy"
+      ],
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
+     "reference": [
+      "peanut",
+      "soy",
+      "tree_nut"
+     ],
+     "photo": [
+      "peanut",
+      "soy",
+      "tree_nut"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.4911,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5060560280804",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/506/056/028/0804/ingredients_en.9.full.jpg",
+     "image": {
+      "width": 1859,
+      "height": 574
+     },
+     "barcode": null,
+     "ms": 512,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 90.4,
+      "knownRatio": 0.8,
+      "wordCount": 10,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "peanut"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "peanut"
+     ],
+     "photo": [
+      "peanut"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 3.6786,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5601312109020",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/560/131/210/9020/ingredients_en.9.full.jpg",
+     "image": {
+      "width": 1800,
+      "height": 2400
+     },
+     "barcode": null,
+     "ms": 7244,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 51.3,
+      "knownRatio": 0.09,
+      "wordCount": 23,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "milk",
+      "peanut",
+      "soy",
+      "wheat"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.7808,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0056951449436",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/005/695/144/9436/ingredients_en.21.full.jpg",
+     "image": {
+      "width": 2252,
+      "height": 1826
+     },
+     "barcode": null,
+     "ms": 1188,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 95.5,
+      "knownRatio": 0.97,
+      "wordCount": 34,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "milk",
+       "wheat"
+      ],
+      "declared": [
+       "wheat",
+       "milk"
+      ],
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "Not checked against the recipe: no barcode read",
+     "reference": [
+      "milk",
+      "peanut",
+      "sesame",
+      "soy",
+      "wheat"
+     ],
+     "photo": [
+      "milk",
+      "wheat"
+     ],
+     "missed": [
+      "peanut",
+      "sesame",
+      "soy"
+     ],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.1519,
+     "miss_reasons": [
+      {
+       "allergen": "peanut",
+       "tag": "cut_from_panel",
+       "review": "reference_wrong"
+      },
+      {
+       "allergen": "sesame",
+       "tag": "read_as_may_contain",
+       "review": "reference_wrong"
+      },
+      {
+       "allergen": "soy",
+       "tag": "read_as_may_contain",
+       "review": "reference_wrong"
+      }
+     ],
+     "extra_reasons": []
+    },
+    {
+     "code": "20851897",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/20851897/ingredients_en.78.full.jpg",
+     "image": {
+      "width": 2000,
+      "height": 994
+     },
+     "barcode": null,
+     "ms": 793,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 83.3,
+      "knownRatio": 0.89,
+      "wordCount": 53,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "egg",
+       "milk",
+       "soy",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "egg",
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "photo": [
+      "egg",
+      "milk",
+      "soy",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.2655,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0060383708832",
+     "countries": [
+      "en:canada"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/006/038/370/8832/ingredients_en.30.full.jpg",
+     "image": {
+      "width": 1643,
+      "height": 254
+     },
+     "barcode": null,
+     "ms": 573,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 95.6,
+      "knownRatio": 1,
+      "wordCount": 3,
+      "reason": "no_list"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "peanut"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 1.5417,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0051500243213",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/005/150/024/3213/ingredients_en.146.full.jpg",
+     "image": {
+      "width": 1350,
+      "height": 2400
+     },
+     "barcode": null,
+     "ms": 7294,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 45.5,
+      "knownRatio": 0.1,
+      "wordCount": 71,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "peanut"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 10.425,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "20005573",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/20005573/ingredients_en.140.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 524
+     },
+     "barcode": null,
+     "ms": 541,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 88.1,
+      "knownRatio": 0.89,
+      "wordCount": 70,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "egg",
+       "milk",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "egg",
+      "milk",
+      "wheat"
+     ],
+     "photo": [
+      "egg",
+      "milk",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.2269,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5057753897413",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/505/775/389/7413/ingredients_en.18.full.jpg",
+     "image": {
+      "width": 1512,
+      "height": 2016
+     },
+     "barcode": null,
+     "ms": 4317,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 60.1,
+      "knownRatio": 0.64,
+      "wordCount": 14,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "egg"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.6667,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0722252069450",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/072/225/206/9450/ingredients_en.23.full.jpg",
+     "image": {
+      "width": 1483,
+      "height": 2400
+     },
+     "barcode": null,
+     "ms": 8203,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 19.7,
+      "knownRatio": 0,
+      "wordCount": 9,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "peanut",
+      "sesame",
+      "soy",
+      "tree_nut",
+      "wheat"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.9086,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5012427642201",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/501/242/764/2201/ingredients_en.12.full.jpg",
+     "image": {
+      "width": 1800,
+      "height": 2400
+     },
+     "barcode": null,
+     "ms": 2439,
+     "ocr_pass": 3,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 79.2,
+      "knownRatio": 0.89,
+      "wordCount": 18,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "fish",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "fish",
+      "wheat"
+     ],
+     "photo": [
+      "fish",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.513,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5000111041836",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/500/011/104/1836/ingredients_en.28.full.jpg",
+     "image": {
+      "width": 1041,
+      "height": 629
+     },
+     "barcode": null,
+     "ms": 4120,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 66.1,
+      "knownRatio": 0.71,
+      "wordCount": 17,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "fish"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.1232,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "5050974505259",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/505/097/450/5259/ingredients_en.33.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 624
+     },
+     "barcode": null,
+     "ms": 1372,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 88.8,
+      "knownRatio": 0.7,
+      "wordCount": 10,
+      "reason": "partial_read"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "sesame",
+      "wheat"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 0.8067,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "00591379",
+     "countries": [
+      "en:canada",
+      "en:united-kingdom",
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/00591379/ingredients_en.7.full.jpg",
+     "image": {
+      "width": 976,
+      "height": 434
+     },
+     "barcode": null,
+     "ms": 507,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 83.1,
+      "knownRatio": 1,
+      "wordCount": 16,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "sesame"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "sesame"
+     ],
+     "photo": [
+      "sesame"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.1346,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "08067201",
+     "countries": [
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/08067201/ingredients_en.14.full.jpg",
+     "image": {
+      "width": 1152,
+      "height": 2048
+     },
+     "barcode": null,
+     "ms": 4447,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": false,
+      "meanConfidence": 46.1,
+      "knownRatio": 0.27,
+      "wordCount": 59,
+      "reason": "blurry"
+     },
+     "verdict": {
+      "kind": "unreadable",
+      "found": null,
+      "declared": null,
+      "missing": null
+     },
+     "shown": false,
+     "page_title": "Can't read clearly. Try flatter or brighter",
+     "reference": [
+      "fish"
+     ],
+     "photo": null,
+     "missed": [],
+     "extra": [],
+     "exact": false,
+     "cer_vs_typed": 6.1607,
+     "miss_reasons": [],
+     "extra_reasons": []
+    },
+    {
+     "code": "0061362434865",
+     "countries": [
+      "en:canada",
+      "en:united-states"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/006/136/243/4865/ingredients_en.45.full.jpg",
+     "image": {
+      "width": 872,
+      "height": 410
+     },
+     "barcode": null,
+     "ms": 688,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 86.6,
+      "knownRatio": 0.88,
+      "wordCount": 24,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "fish"
+      ],
+      "declared": [
+       "soy"
+      ],
+      "missing": [
+       "fish"
+      ]
+     },
+     "shown": true,
+     "page_title": "Not declared: FISH",
+     "reference": [
+      "fish"
+     ],
+     "photo": [
+      "fish",
+      "soy"
+     ],
+     "missed": [],
+     "extra": [
+      "soy"
+     ],
+     "exact": false,
+     "cer_vs_typed": 0.2535,
+     "miss_reasons": [],
+     "extra_reasons": [
+      {
+       "allergen": "soy",
+       "tag": "contains_line_only",
+       "review": "reference_wrong"
+      }
+     ]
+    },
+    {
+     "code": "5000116111978",
+     "countries": [
+      "en:united-kingdom"
+     ],
+     "image_url": "https://images.openfoodfacts.org/images/products/500/011/611/1978/ingredients_en.20.full.jpg",
+     "image": {
+      "width": 2400,
+      "height": 612
+     },
+     "barcode": null,
+     "ms": 369,
+     "ocr_pass": 1,
+     "gate": {
+      "ok": true,
+      "meanConfidence": 88.7,
+      "knownRatio": 0.95,
+      "wordCount": 22,
+      "reason": null
+     },
+     "verdict": {
+      "kind": "text-only",
+      "found": [
+       "fish",
+       "wheat"
+      ],
+      "declared": null,
+      "missing": []
+     },
+     "shown": true,
+     "page_title": "No CONTAINS line found",
+     "reference": [
+      "fish",
+      "wheat"
+     ],
+     "photo": [
+      "fish",
+      "wheat"
+     ],
+     "missed": [],
+     "extra": [],
+     "exact": true,
+     "cer_vs_typed": 0.3538,
+     "miss_reasons": [],
+     "extra_reasons": []
+    }
+   ],
+   "before": {
+    "source": "eval/data/eval8_heldout2_before.json",
+    "commit": "978650c",
+    "run_at": "2026-12-16T22:30:40.867Z",
+    "summary": {
+     "photos": 49,
+     "verdict_shown": 21,
+     "grey_no_verdict": 28,
+     "shown_exact_match": 19,
+     "shown_with_missed_allergen": 1,
+     "missed_allergens": 2,
+     "shown_with_missed_allergen_excluding_reference_errors": 1,
+     "shown_with_missed_allergen_reference_errors": 0,
+     "shown_with_extra_allergen": 1,
+     "extra_allergens": 1,
+     "reference_allergens_in_shown": 37,
+     "reference_allergens_found_in_shown": 35,
+     "barcode_read": 2,
+     "ms_median": 1046
+    }
+   }
   }
  }
 }

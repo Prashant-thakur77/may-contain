@@ -1,8 +1,11 @@
 // Eval 8: the packet check on real packet photos (Open Food Facts), in headless Chromium.
 //   node eval/eval8_real_photos_fetch.mjs [--set heldout]   # once: download the listed photos to eval/cache/off_photos/
-//   node eval/eval8_real_photos.mjs --set dev|heldout [--only <barcode,...>]
-// Two sets: "dev", the first 45 photos, used to find and fix the failures; "heldout", 45 more chosen by
-// the same rule with another seed after the fixes were done, and run once. The headline is the held-out set.
+//   node eval/eval8_real_photos.mjs --set dev|heldout|heldout2 [--only <barcode,...>]
+//   node eval/eval8_real_photos.mjs --set heldout2 --before <checkout>   # the same photos through older scan code
+// Three sets, each chosen by the same rule with another seed. "dev": the first photos, used to find and fix the
+// failures. "heldout": chosen after those fixes and run once; its published section is that run. Its photos were
+// looked at later, while the panel search was written, so it can no longer measure that. "heldout2": chosen after
+// the panel search was committed, and run once. The headline is heldout2.
 // Each photo goes through the packet check's own upload path (canvasFromFile -> barcodeFromCanvas ->
 // ocrRegion(whole photo) -> readingFromOcr -> computeVerdict; see eval6_packets/runner/runner.ts). The
 // allergens the page would show (printed list plus CONTAINS line) are compared with the reference: the
@@ -22,13 +25,17 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const setArg = process.argv.indexOf('--set');
 const SET = setArg >= 0 ? process.argv[setArg + 1] : 'dev';
-if (!['dev', 'heldout'].includes(SET)) throw new Error('--set must be dev or heldout');
-const LIST = join(here, 'data', SET === 'dev' ? 'eval8_photos.json' : 'eval8_photos_heldout.json');
+if (!['dev', 'heldout', 'heldout2'].includes(SET)) throw new Error('--set must be dev, heldout or heldout2');
+const LIST = join(here, 'data', SET === 'dev' ? 'eval8_photos.json' : `eval8_photos_${SET}.json`);
 const BEFORE = join(here, 'data', 'eval8_dev_before.json');
+const beforeArg = process.argv.indexOf('--before');
+// another checkout of this repo (its node_modules may be a link to this one's, so that both use the same rules)
+const CHECKOUT = beforeArg >= 0 ? resolve(process.argv[beforeArg + 1]) : null;
+const EARLIER = (set) => join(here, 'data', `eval8_${set}_before.json`);
 const REVIEW = join(here, 'data', 'eval8_review.json');
 const CACHE = join(here, 'cache', 'off_photos');
 const OUT = join(here, 'results', 'eval8_real_photos.json');
-const runnerDir = join(here, 'eval6_packets', 'runner');
+const runnerDir = join(CHECKOUT ?? repo, 'eval', 'eval6_packets', 'runner');
 
 const onlyArg = process.argv.indexOf('--only');
 const only = onlyArg >= 0 ? new Set(process.argv[onlyArg + 1].split(',')) : null;
@@ -173,7 +180,7 @@ function committedRow(r) {
   };
 }
 
-const SET_NAME = { dev: 'Dev set', heldout: 'Held-out set' };
+const SET_NAME = { dev: 'Dev set', heldout: 'First held-out set', heldout2: 'Held-out set' };
 
 function resultsTable(cols) {
   const L = [];
@@ -245,27 +252,30 @@ function setSection(name, set, review) {
 
 function markdown(r, review) {
   const L = [];
-  const ho = r.sets.heldout;
+  const ho1 = r.sets.heldout;
+  const ho = r.sets.heldout2;
   const dev = r.sets.dev;
   L.push('# Eval 8: packet check on real packet photos', '');
   L.push(`Public photos of real ingredient panels from Open Food Facts, taken by contributors, each compared with the ingredient text typed for the same product. ${r.engine}.`, '');
   L.push('Reference: the rules engine (US market) on the typed text (list plus Contains statement; "may contain" wording left out). Photo: the allergens the packet check would show for the photo (the printed list plus the CONTAINS line, text-only, because these products are not in the catalog).', '');
-  L.push(`Two sets. **Dev**: the first 45 photos. Every failure on them was looked at, and the fixes listed below were made on them, so their "after" numbers are tuned and flatter the app. **Held-out**: ${ho ? ho.summary.photos : 'about 45'} other photos chosen afterwards by the same rule with a different seed (no dev barcode; pool pages 1-12 so the fish stratum could be filled), run once with the finished pipeline. The held-out numbers are the ones to quote.`, '');
-  L.push('A later rules fix splits a "may contain" sentence joined to the list by a comma (the held-out miss on 4000417702005 below); it came after the held-out run, the held-out set was not run again, and its numbers do not reflect it.', '');
+  L.push(`Three sets, chosen by the same rule with different seeds and no product in common. **Dev**: ${dev?.summary.photos} photos, used to find and fix failures, so their "after" numbers are tuned and flatter the app. **First held-out**: ${ho1?.summary.photos} photos chosen after the first round of fixes and run once, with the reader released in 2.2.0. They were looked at later, while the panel search was written, so they no longer measure it and their numbers stay as first published. **Held-out**: ${ho?.summary.photos} photos chosen after the panel search was finished and committed, and run once. These are the numbers to quote. The same photos were also run through the 2.2.0 reader${ho?.before ? ` (commit ${ho.before.commit})` : ''}, with the same rules, for the comparison.`, '');
+  L.push('Rules fixes made after a held-out run are not in its numbers, and no held-out set was run again: a "may contain" sentence joined to the list by a comma (first held-out set, 4000417702005) and a closing "baked in a peanut free facility" sentence (held-out set, 0056951449436) are now read past.', '');
   L.push('## Results', '');
   L.push(
     ...resultsTable([
       { title: 'Held-out (headline)', s: ho?.summary },
+      { title: 'Held-out photos, 2.2.0 reader', s: ho?.before?.summary },
+      { title: 'First held-out, 2.2.0 reader', s: ho1?.summary },
       { title: 'Dev, before (as first published)', s: dev?.before?.summary_as_published },
       { title: 'Dev, before (re-scored with the fixed reference)', s: dev?.before?.summary_rescored },
       { title: 'Dev, after', s: dev?.summary },
     ]),
   );
   L.push('', '"Before, re-scored" keeps the photo results of the first run but scores them against the current reference: the rules fix below changed the reference allergens of 2 dev products, whose typed text has a "may contain" sentence the old rules read as ingredients.', '');
-  L.push('## Changes made on the dev set', '');
+  L.push('## Changes made on the photos that were looked at', '');
   for (const c of r.changes) L.push(`- ${c}`);
   L.push('');
-  for (const name of ['heldout', 'dev']) if (r.sets[name]) L.push(...setSection(name, r.sets[name], review));
+  for (const name of ['heldout2', 'heldout', 'dev']) if (r.sets[name]) L.push(...setSection(name, r.sets[name], review));
   L.push('## Method and limits', '');
   for (const m of r.method) L.push(`- ${m}`);
   L.push('');
@@ -291,6 +301,9 @@ const CHANGES = [
   'Panel cut: without a CONTAINS line, a full stop followed by more list words is read as a comma; a full stop inside brackets that close soon after ("S. THERMOPHILUS") does not end the list; "may contain" after a closing bracket with no full stop starts a new sentence; "Made in <country>" is no longer kept as a precautionary sentence.',
   'Gate vocabulary: 968 words found in at least 3 of the 2,645 US ingredient lists in eval/labels.json, plus about 360 British spellings, herbs, spices, teas, produce, grains and additives.',
   'OCR: when the first read fails the gate, a second read of a contrast-stretched grey copy at 1.5 times the size; it is used only if it passes the same gate.',
+  'Panel search (after 2.2.0): when both reads fail, the light is evened out so that all print is dark on white, the "Ingredients" heading is looked for upright and then on its side, and the column under it is cut out, straightened, brought to a fixed letter size and read on its own. It must pass the same gate, and must not have lost an allergen that the earlier read of the same panel named.',
+  'Heading (after 2.2.0): "ingredients" inside an ingredient ("modified milk ingredients"), in "see ingredients in bold" or in an origin line no longer starts the list.',
+  'Gate (after 2.2.0): no verdict when list items with another allergen stand just before or after the part read as the panel, or when the part read as the list is a sentence.',
 ];
 
 async function main() {
@@ -301,14 +314,14 @@ async function main() {
   // --rescore: rebuild the results from the cached rows of the last run (after adding review notes), no OCR
   if (process.argv.includes('--rescore')) return write(list, review, reviewOf, JSON.parse(await readFile(join(here, 'cache', `eval8_rows_${SET}.json`), 'utf8')), null);
   const missing = items.filter((p) => !existsSync(join(CACHE, `${p.code}.jpg`)) || !existsSync(join(CACHE, `${p.code}.json`)));
-  if (missing.length) throw new Error(`${missing.length} photos not downloaded: run node eval/eval8_real_photos_fetch.mjs${SET === 'dev' ? '' : ' --set heldout'}`);
+  if (missing.length) throw new Error(`${missing.length} photos not downloaded: run node eval/eval8_real_photos_fetch.mjs${SET === 'dev' ? '' : ` --set ${SET}`}`);
 
   const server = await createServer({
     root: runnerDir,
     configFile: false,
     publicDir: join(repo, 'static', 'ui', 'public'),
     resolve: { alias: { '@shared': join(repo, 'src', 'shared') } },
-    server: { host: '127.0.0.1', port: 6100 + Math.floor(Math.random() * 300), strictPort: false, fs: { allow: [repo] }, hmr: false, watch: null },
+    server: { host: '127.0.0.1', port: 6100 + Math.floor(Math.random() * 300), strictPort: false, fs: { allow: [repo, ...(CHECKOUT ? [CHECKOUT] : [])] }, hmr: false, watch: null },
     // force: the rules package is a workspace link whose dist changes without a lockfile change, so a cached
     // pre-bundle would run old rules
     optimizeDeps: { include: ['tesseract.js', 'zxing-wasm/reader', '@may-contain/rules'], force: true },
@@ -342,6 +355,14 @@ async function main() {
     await browser.close();
     await server.close();
   }
+  if (CHECKOUT) {
+    const { execFileSync } = await import('node:child_process');
+    const commit = execFileSync('git', ['-C', CHECKOUT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+    const out = { set: SET, commit, run_at: new Date().toISOString(), summary: summarise(rows, reviewOf), rows: Object.fromEntries(rows.map((r) => [r.code, { shown: r.shown, photo: r.photo, missed: r.missed, extra: r.extra, reason: reasonCode(r.gate) }])) };
+    await writeFile(EARLIER(SET), JSON.stringify(out, null, 1) + '\n');
+    console.log(JSON.stringify(out.summary, null, 1));
+    return;
+  }
   // the full rows, with the text read from each photo and the typed text, stay in the gitignored cache
   await writeFile(join(here, 'cache', `eval8_rows_${SET}${only ? '_only' : ''}.json`), JSON.stringify(rows, null, 1) + '\n');
   await writeFile(join(here, 'cache', `eval8_text_${SET}${only ? '_only' : ''}.md`), textMarkdown(rows));
@@ -365,17 +386,22 @@ async function write(list, review, reviewOf, rows, ocrMode) {
     delete rescored.ms_median;
     section.before = { source: relative(repo, BEFORE), summary_as_published: before.summary_as_published, summary_rescored: rescored };
   }
+  if (SET !== 'dev' && existsSync(EARLIER(SET))) {
+    const before = JSON.parse(await readFile(EARLIER(SET), 'utf8'));
+    section.before = { source: relative(repo, EARLIER(SET)), commit: before.commit, run_at: before.run_at, summary: summarise(rows.map((r) => ({ ...r, ...before.rows[r.code], photo: before.rows[r.code].photo ?? [] })), reviewOf) };
+    section.before.summary.ms_median = before.summary.ms_median;
+  }
   const sets = { ...(prev.sets ?? {}), [SET]: section };
   const result = {
     eval: 'Eval 8: packet check on real packet photos',
     kind: 'real',
-    headline: sets.heldout ? 'heldout' : 'dev',
+    headline: sets.heldout2 ? 'heldout2' : sets.heldout ? 'heldout' : 'dev',
     engine: `headless Chromium (Playwright), tesseract.js ${ocrMode ?? prev.engine?.match(/tesseract\.js (\S+) mode/)?.[1] ?? 'unknown'} mode with the app's settings, barcode as in the app`,
     licence: 'Photos and typed texts are from Open Food Facts (photos CC BY-SA, database ODbL). Neither is stored here: this file holds barcodes, image URLs, allergen sets, verdict states and reason codes only.',
     changes: CHANGES,
     method: [
       'Photos: the full-size selected English ingredients image of each product on Open Food Facts (the crop a contributor chose from their own photo). Not stored in this repository; eval/eval8_real_photos_fetch.mjs downloads them from the URLs in the selection files.',
-      'Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once.',
+      'Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once. Held-out 2 (eval/data/eval8_photos_heldout2.json, seed eval8-heldout2-2026, the barcodes of both earlier sets excluded, pool pages 1-20) was selected after the panel search was committed and run once.',
       'Photo path: the packet check upload path on the whole image (canvasFromFile, barcodeFromCanvas, readPhoto: OCR, and a second OCR read of an enhanced copy when the first fails the gate, readingFromOcr with the confidence gate and panel cut, computeVerdict without a catalog match).',
       'Verdict shown: the confidence gate passed, so the page lists the allergens it read. Grey: the gate refused, no allergen verdict.',
       'Photo allergens: the allergens the rules found in the printed list read from the photo, plus those on the CONTAINS line read from it.',
@@ -386,7 +412,7 @@ async function write(list, review, reviewOf, rows, ocrMode) {
       'Open Food Facts typed text and photos are not always of the same label version.',
       'This eval counts every photo that passed the gate as a verdict shown, because the page then lists the allergens it read. Eval 6 counts a text-only result with nothing missing as grey (the page shows it in grey, e.g. "No CONTAINS line found").',
     ],
-    summary: (sets.heldout ?? sets.dev).summary,
+    summary: (sets.heldout2 ?? sets.heldout ?? sets.dev).summary,
     sets,
   };
   await writeFile(OUT, JSON.stringify(result, null, 1) + '\n');

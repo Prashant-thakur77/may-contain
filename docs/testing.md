@@ -44,16 +44,16 @@ npm install
 | ID | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- | --- |
 | A1 | Backend (vitest, Node) | `npm run test:backend` | 220 in 25 files | 15 Dec 2026: all pass |
-| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,364 in 8 files | 15 Dec 2026: all pass |
+| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,375 in 8 files | 17 Dec 2026: all pass |
 | A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | 15 Dec 2026: exact match, 0 of 2,645 labels differ |
-| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 112 in 16 files | 15 Dec 2026: all pass |
+| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 127 in 17 files | 17 Dec 2026: all pass |
 | A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 106 | 15 Dec 2026: all pass |
 | A6 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
 | A7 | Type check | `npm run typecheck` | | |
 | A8 | Published numbers | `node scripts/readme-numbers.mjs --check` | script | 15 Dec 2026: match |
 
 The counts for A1, A2 and A4 were taken from vitest's JSON reporter on 15 December 2026; the A5 and A6
-counts are from the same day's run.
+counts are from the same day's run. A2 and A4 were counted again on 17 December.
 
 `npm test` runs the three unit suites in order: `vitest run && npm test -w @may-contain/rules && npm test -w
 @may-contain/ui`. Because the steps are joined with `&&`, a backend failure stops the rules and UI suites
@@ -118,7 +118,7 @@ and parity with the frozen evaluation.
 citation), then runs vitest.
 
 **Expected result.** The generator prints one `gen-table:` line with the allergen, row and unknown-row
-counts and the table version; vitest reports 1,364 tests in 8 files, all passing.
+counts and the table version; vitest reports 1,375 tests in 8 files, all passing.
 
 **Pass criteria.** The generator exits 0 and every test passes. A generator error is a failure even if
 an older `table.ts` would let the tests pass.
@@ -161,7 +161,7 @@ backend, with no Jira.
 **How to run.** `npm test -w @may-contain/ui`. Config: `static/ui/vitest.config.ts` (jsdom,
 `src/**/*.test.{ts,tsx}`). Surfaces run against the in-memory mock backend (`src/mocks/backend.ts`).
 
-**Expected result.** 112 tests in 16 files, all passing.
+**Expected result.** 127 tests in 17 files, all passing.
 
 **Pass criteria.** Every test passes.
 
@@ -178,7 +178,7 @@ backend, with no Jira.
 | `src/__tests__/statements.test.tsx` | 6 | The overdue statement is listed first; Request reconfirmation is announced and the row becomes requested, then reconfirmed; a pasted reply goes through the supplier-change pipeline; the recall watch shows what it checked, no match for the demo, and the recent recalls; a pasted recall notice is checked and the named supplier is asked to reconfirm; a bad date is refused; the what-if preview for a peanut supplier names Harvest Crunch Cookies and its new Contains line and says nothing is held |
 | `src/__tests__/proof.test.tsx` | 2 | The proof check flags a Contains line missing milk and says it does not check the rest of the artwork; the market's law is shown next to a non-law source for the EU and not for the US |
 | `src/__tests__/results.test.tsx` | 2 | The Results page renders the committed numbers and changes when the data changes (no number is typed into the page) |
-| `src/scan/__tests__/*.test.ts` | 75 | Packet check: OCR text cleaner (7), GTIN/UPC normalisation and EAN-13 check digit and encoder (11), coordinate mapping, steady counter and re-tracking (8), verdicts including match, not declared, may-contain, can't read, no Contains line, label on file and text only (19), failure shapes from real photos: partial reads and skipped lines, punctuation slips, split headings, joined words, lost letters, several lists, vocabulary, second-read preprocessing (30) |
+| `src/scan/__tests__/*.test.ts` | 90 | Packet check: OCR text cleaner (7), GTIN/UPC normalisation and EAN-13 check digit and encoder (11), coordinate mapping, steady counter and re-tracking (8), verdicts including match, not declared, may-contain, can't read, no Contains line, label on file and text only (19), failure shapes from real photos: partial reads and skipped lines, punctuation slips, split headings, joined words, lost letters, several lists, vocabulary, second-read preprocessing (30), finding the panel in a photo: evening out the light, dark packs, headings, columns, tilt and sideways packs (15) |
 
 ### A5. UI end to end with axe
 
@@ -340,7 +340,7 @@ variant reproduces the committed Eval 1 and 2 results exactly.
 | 4 Extraction | `eval4_record.ts`, `eval4_extraction.ts`, `eval4_lib.ts`, `eval4_noforge.ts`, `test/eval4.test.ts` | 120 hand-labelled notes in `fixtures/notes/` (60 clear, 30 messy, 30 harmless; 40 dev / 80 test). The recorder saves model replies as cassettes under `eval/cassettes/eval4/` through the dev op `extractText`; the scorer makes no network calls and runs the pattern reader, three runs of the default model, the larger model on notes over 2,000 characters, and the app's own combination (model first, pattern reader on failure) through the quote check and the pure pipeline | `results/eval4_extraction.json`, `results/eval4_failures.md` |
 | 5 Recall replay | `eval5_fetch_openfda.ts`, `eval5_recalls.ts`, `vite.eval.config.ts`, `stubs/forge-llm.ts` | Fetches public food enforcement records whose reason says "undeclared" and names a supplier or vendor (raw JSON saved under `eval/data/openfda/`), writes the smallest supplier note each reason supports, and runs it through the pattern reader, quote check, resolve, apply and rules offline | `results/eval5_recalls.json`, `results/eval5_recalls.md` |
 | 6 Packet photos | `eval6_packets/make_synthetic.mjs`, `eval6_packets/run.mjs`, `eval6_packets/runner/`, `eval6_packets/README.md` | Scores a folder of packet photos against hand transcriptions with the packet check's own browser code in headless Chromium: barcode read rate, OCR character error rate, verdict agreement. The synthetic set is computer renders of the 12 demo packets, distorted to look like photos | `results/eval6_packets_synthetic.json`, `results/eval6_packets_synthetic.md` |
-| 8 Real packet photos | `eval8_real_photos_fetch.mjs`, `eval8_real_photos.mjs`, `data/eval8_photos.json`, `data/eval8_photos_heldout.json`, `data/eval8_dev_before.json`, `data/eval8_review.json` | Runs public photos of real ingredient panels from Open Food Facts through the packet check's own browser code in headless Chromium and compares the allergens it would show with the rules on the ingredient text typed for the same product: verdict shown or grey, exact matches, missed (unsafe) and extra allergens, every miss checked by eye. Two sets: dev (45 photos, used to find and fix failures; before and after) and held-out (45 photos chosen afterwards by the same rule with another seed, run once; the numbers to quote). `node eval/eval8_real_photos.mjs --set dev\|heldout`; `--rescore` rebuilds the report from the cached run after review notes are added. The photos, typed texts and text read from the photos stay in `eval/cache/` and are not committed; the selection rule and revisions are in the selection files | `results/eval8_real_photos.json`, `results/eval8_real_photos.md` |
+| 8 Real packet photos | `eval8_real_photos_fetch.mjs`, `eval8_real_photos.mjs`, `data/eval8_photos.json`, `data/eval8_photos_heldout.json`, `data/eval8_photos_heldout2.json`, `data/eval8_dev_before.json`, `data/eval8_heldout2_before.json`, `data/eval8_review.json` | Runs public photos of real ingredient panels from Open Food Facts through the packet check's own browser code in headless Chromium and compares the allergens it would show with the rules on the ingredient text typed for the same product: verdict shown or grey, exact matches, missed (unsafe) and extra allergens, every miss checked by eye. Three sets, chosen by the same rule with different seeds: dev (45 photos, used to find and fix failures; before and after), a first held-out set (45 photos, run once with the 2.2.0 reader and looked at later, so no longer held out) and the current held-out set (49 photos chosen after the panel search was committed, run once; the numbers to quote). `node eval/eval8_real_photos.mjs --set dev\|heldout\|heldout2`; `--before <checkout>` reads the same photos with the reader of an older checkout; `--rescore` rebuilds the report from the cached run after review notes are added. The photos, typed texts and text read from the photos stay in `eval/cache/` and are not committed; the selection rule and revisions are in the selection files | `results/eval8_real_photos.json`, `results/eval8_real_photos.md` |
 | Soak | `soak.py` | N synthetic notes as real requests on a development site (in-app send path), with notifications switched off; reports time to final stage, errors, lost events and duplicate holds: `python3 eval/soak.py --n 500 --seed 1 --workers 4`. Run it on a freshly built demo: an answered hold changes a recipe (the demo path answers one), so a later note can rightly pass where the script expects a hold, and the script refuses to start if any current hold has an answer | `results/soak.json` |
 
 Commands for the TypeScript evals are in each file's header, for example

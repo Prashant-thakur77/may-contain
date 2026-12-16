@@ -4,28 +4,28 @@ Public photos of real ingredient panels from Open Food Facts, taken by contribut
 
 Reference: the rules engine (US market) on the typed text (list plus Contains statement; "may contain" wording left out). Photo: the allergens the packet check would show for the photo (the printed list plus the CONTAINS line, text-only, because these products are not in the catalog).
 
-Two sets. **Dev**: the first 45 photos. Every failure on them was looked at, and the fixes listed below were made on them, so their "after" numbers are tuned and flatter the app. **Held-out**: 45 other photos chosen afterwards by the same rule with a different seed (no dev barcode; pool pages 1-12 so the fish stratum could be filled), run once with the finished pipeline. The held-out numbers are the ones to quote.
+Three sets, chosen by the same rule with different seeds and no product in common. **Dev**: 45 photos, used to find and fix failures, so their "after" numbers are tuned and flatter the app. **First held-out**: 45 photos chosen after the first round of fixes and run once, with the reader released in 2.2.0. They were looked at later, while the panel search was written, so they no longer measure it and their numbers stay as first published. **Held-out**: 49 photos chosen after the panel search was finished and committed, and run once. These are the numbers to quote. The same photos were also run through the 2.2.0 reader (commit 978650c), with the same rules, for the comparison.
 
-A later rules fix splits a "may contain" sentence joined to the list by a comma (the held-out miss on 4000417702005 below); it came after the held-out run, the held-out set was not run again, and its numbers do not reflect it.
+Rules fixes made after a held-out run are not in its numbers, and no held-out set was run again: a "may contain" sentence joined to the list by a comma (first held-out set, 4000417702005) and a closing "baked in a peanut free facility" sentence (held-out set, 0056951449436) are now read past.
 
 ## Results
 
-| Measure | Held-out (headline) | Dev, before (as first published) | Dev, before (re-scored with the fixed reference) | Dev, after |
-| --- | --- | --- | --- | --- |
-| Photos tested | 45 | 45 | 45 | 45 |
-| Verdict shown (passed the confidence gate) | 23 | 16 | 16 | 27 |
-| No verdict (grey) | 22 | 29 | 29 | 18 |
-| Verdict shown, allergens exactly as in the typed text | 20 of 23 | 10 of 16 | 12 of 16 | 26 of 27 |
-| **Unsafe**: verdict shown but an allergen in the typed text is missing | **2** (3 allergens) | **3** (14 allergens) | **1** (2 allergens) | **0** (0 allergens) |
-| Unsafe, leaving out misses where the reference, not the photo reading, is wrong (checked by eye) | 0 (2 left out) | 1 (2 left out) | 1 (0 left out) | 0 (0 left out) |
-| Verdict shown with an extra allergen not in the typed text | 1 (1 allergen) | 3 (4 allergens) | 3 (4 allergens) | 1 (1 allergen) |
-| Allergens in the typed text found on the photo, across shown verdicts | 35 of 38 | 29 of 43 | 29 of 31 | 36 of 36 |
-| Barcode read from the ingredients photo | 4 | 0 | – | 0 |
-| Median time per photo (desktop, headless) | 1.5 s | 0.8 s | – | 1.5 s |
+| Measure | Held-out (headline) | Held-out photos, 2.2.0 reader | First held-out, 2.2.0 reader | Dev, before (as first published) | Dev, before (re-scored with the fixed reference) | Dev, after |
+| --- | --- | --- | --- | --- | --- | --- |
+| Photos tested | 49 | 49 | 45 | 45 | 45 | 45 |
+| Verdict shown (passed the confidence gate) | 27 | 21 | 23 | 16 | 16 | 30 |
+| No verdict (grey) | 22 | 28 | 22 | 29 | 29 | 15 |
+| Verdict shown, allergens exactly as in the typed text | 24 of 27 | 19 of 21 | 20 of 23 | 10 of 16 | 12 of 16 | 30 of 30 |
+| **Unsafe**: verdict shown but an allergen in the typed text is missing | **1** (3 allergens) | **1** (2 allergens) | **2** (3 allergens) | **3** (14 allergens) | **1** (2 allergens) | **0** (0 allergens) |
+| Unsafe, leaving out misses where the reference, not the photo reading, is wrong (checked by eye) | 0 (1 left out) | 1 (0 left out) | 0 (2 left out) | 1 (2 left out) | 1 (0 left out) | 0 (0 left out) |
+| Verdict shown with an extra allergen not in the typed text | 2 (5 allergens) | 1 (1 allergen) | 1 (1 allergen) | 3 (4 allergens) | 3 (4 allergens) | 0 (0 allergens) |
+| Allergens in the typed text found on the photo, across shown verdicts | 42 of 45 | 35 of 37 | 35 of 38 | 29 of 43 | 29 of 31 | 39 of 39 |
+| Barcode read from the ingredients photo | 2 | 2 | 4 | 0 | – | 0 |
+| Median time per photo (desktop, headless) | 1.3 s | 1.0 s | 1.5 s | 0.8 s | – | 1.8 s |
 
 "Before, re-scored" keeps the photo results of the first run but scores them against the current reference: the rules fix below changed the reference allergens of 2 dev products, whose typed text has a "may contain" sentence the old rules read as ingredients.
 
-## Changes made on the dev set
+## Changes made on the photos that were looked at
 
 - Rules (every paste and label check, not only photos): a precautionary sentence followed by an advisory sentence ("Caution: ...", "Store in ...", "Made in Canada") is split off, and so is one introduced by a reason clause ("Due to processing on shared equipment, may contain ..."). An advisory sentence that names an allergen is never skipped.
 - Gate: no verdict when no CONTAINS line was read and the read looks partial: the text stops mid-list (on a comma, an open bracket, a colon or a joining word), or two lines of the list are more than 2.5 line heights apart (OCR skipped the lines between).
@@ -34,8 +34,92 @@ A later rules fix splits a "may contain" sentence joined to the list by a comma 
 - Panel cut: without a CONTAINS line, a full stop followed by more list words is read as a comma; a full stop inside brackets that close soon after ("S. THERMOPHILUS") does not end the list; "may contain" after a closing bracket with no full stop starts a new sentence; "Made in <country>" is no longer kept as a precautionary sentence.
 - Gate vocabulary: 968 words found in at least 3 of the 2,645 US ingredient lists in eval/labels.json, plus about 360 British spellings, herbs, spices, teas, produce, grains and additives.
 - OCR: when the first read fails the gate, a second read of a contrast-stretched grey copy at 1.5 times the size; it is used only if it passes the same gate.
+- Panel search (after 2.2.0): when both reads fail, the light is evened out so that all print is dark on white, the "Ingredients" heading is looked for upright and then on its side, and the column under it is cut out, straightened, brought to a fixed letter size and read on its own. It must pass the same gate, and must not have lost an allergen that the earlier read of the same panel named.
+- Heading (after 2.2.0): "ingredients" inside an ingredient ("modified milk ingredients"), in "see ingredients in bold" or in an origin line no longer starts the list.
+- Gate (after 2.2.0): no verdict when list items with another allergen stand just before or after the part read as the panel, or when the part read as the list is a sentence.
 
 ## Held-out set: every miss, extra and grey photo
+
+Selection: `eval/data/eval8_photos_heldout2.json` (chosen 2026-12-16). Run 2026-12-16T22:32:48.504Z.
+
+### Every miss (verdict shown, allergen missing)
+
+- **0056951449436** (page showed "Not checked against the recipe: no barcode read", allergens: milk, wheat): missed **peanut**. Automatic: cut_from_panel. Review: reference wrong. Read right: the panel declares wheat and milk, has soya and sesame in its may-contain sentence, and closes by saying the bakery is peanut free. The typed text says the same. The rules engine did not read past that closing sentence, so it counted all three as ingredients of the typed text. Fixed in the rules after this run.
+- **0056951449436** (page showed "Not checked against the recipe: no barcode read", allergens: milk, wheat): missed **sesame**. Automatic: read_as_may_contain. Review: reference wrong. Read right: the panel declares wheat and milk, has soya and sesame in its may-contain sentence, and closes by saying the bakery is peanut free. The typed text says the same. The rules engine did not read past that closing sentence, so it counted all three as ingredients of the typed text. Fixed in the rules after this run.
+- **0056951449436** (page showed "Not checked against the recipe: no barcode read", allergens: milk, wheat): missed **soy**. Automatic: read_as_may_contain. Review: reference wrong. Read right: the panel declares wheat and milk, has soya and sesame in its may-contain sentence, and closes by saying the bakery is peanut free. The typed text says the same. The rules engine did not read past that closing sentence, so it counted all three as ingredients of the typed text. Fixed in the rules after this run.
+
+### Extra allergens (verdict shown, allergen not in the typed text)
+
+- **80052760**: extra **milk**. Automatic: not_in_typed. Review: typed text wrong. Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed "English" text is in French, which the rules do not read, so the reference is empty.
+- **80052760**: extra **soy**. Automatic: not_in_typed. Review: typed text wrong. Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed "English" text is in French, which the rules do not read, so the reference is empty.
+- **80052760**: extra **tree_nut**. Automatic: not_in_typed. Review: typed text wrong. Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed "English" text is in French, which the rules do not read, so the reference is empty.
+- **80052760**: extra **wheat**. Automatic: not_in_typed. Review: typed text wrong. Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed "English" text is in French, which the rules do not read, so the reference is empty.
+- **0061362434865**: extra **soy**. Automatic: contains_line_only. Review: reference wrong. Read right: the panel closes with a Contains statement that names soy. The typed text leaves that statement out, and the soya oil in its list is an exempt refined oil.
+
+### Grey (no verdict)
+
+By the gate's reason:
+
+- The text is blurry (mean word confidence under 70): 12 (0056600902565, 0078742221427, 01016451, 0049000027624, 0196633829788, 0051600000013, 5601312109020, 0051500243213, 5057753897413, 0722252069450, 5000111041836, 08067201)
+- No ingredient list found: 6 (0049000061017, 5060317351474, 3073780828628, 0061362434759, 7290104507045, 0060383708832)
+- Under 60% of the words look like ingredients: 2 (0066721026545, 0009800895007)
+- Only part of the panel was read (no CONTAINS line, and the list stops mid-way or OCR skipped lines): 2 (0040822342162, 5050974505259)
+
+### Every photo
+
+| Barcode | Image px | OCR pass | Gate (conf / known) | Page title | Typed text allergens | Photo allergens | Missed | Extra | CER vs typed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0027331320553 | 1222x527 | 1 | pass (92.1 / 0.91) | No CONTAINS line found | wheat | wheat | none | none | 0.2213 |
+| 0056600902565 | 1751x604 | 1 | refused: blurry (32.6 / 0.1) | grey | milk, soy | – | – | – | 0.7761 |
+| 0078742221427 | 2400x1800 | 1 | refused: blurry (30.4 / 0.35) | grey | tree_nut | – | – | – | 0.5511 |
+| 4099100207156 | 1761x699 | 3 | pass (89.5 / 0.6) | No CONTAINS line found | none | none | none | none | 0.75 |
+| 0049000061017 | 1672x834 | 1 | refused: no_list (60.2 / 0) | grey | none | – | – | – | 1 |
+| 0058300131856 | 894x642 | 1 | pass (95.7 / 0.82) | No CONTAINS line found | none | none | none | none | 0.8629 |
+| 0041800326006 | 1195x280 | 3 | pass (80.8 / 1) | No CONTAINS line found | none | none | none | none | 0.8225 |
+| 4335619092822 | 2400x1807 | 1 | pass (94.8 / 0.92) | No CONTAINS line found | none | none | none | none | 0.14 |
+| 01016451 | 2400x389 | 1 | refused: blurry (45.9 / 0.25) | grey | none | – | – | – | 0.55 |
+| 4088600058313 | 2400x340 | 1 | pass (94.8 / 0.97) | No CONTAINS line found | milk, wheat | milk, wheat | none | none | 0 |
+| 4088600555577 | 1250x908 | 1 | pass (77.8 / 0.88) | No CONTAINS line found | egg | egg | none | none | 0.0976 |
+| 5060317351474 | 2400x800 | 1 | refused: no_list (91.8 / 0.67) | grey | none | – | – | – | 0.9085 |
+| 0810091780909 | 1208x2000 | 3 | pass (73.8 / 0.75) | No CONTAINS line found | tree_nut, wheat | tree_nut, wheat | none | none | 0.373 |
+| 0066721026545 | 1800x2400 | 1 | refused: unknown_words (70.6 / 0.41) | grey | milk, soy, wheat | – | – | – | 0.7993 |
+| 0857111004195 | 2400x1800 | 1 | pass (78.9 / 0.93) | Not checked against the recipe: no barcode read | egg, tree_nut | egg, tree_nut | none | none | 1.2769 |
+| 3073780828628 | 1813x349 | 1 | refused: no_list (0 / 0) | grey | milk | – | – | – | 1 |
+| 20891305 | 2046x946 | 2 | pass (78.4 / 0.8) | No CONTAINS line found | milk, soy | milk, soy | none | none | 0.4518 |
+| 0049000027624 | 1295x420 | 1 | refused: blurry (31.5 / 0.18) | grey | none | – | – | – | 0.5593 |
+| 0876063002813 | 1373x1574 | 3 | pass (79.7 / 0.89) | Not checked against the recipe: no barcode read | milk | milk | none | none | 0.572 |
+| 20337179 | 2400x699 | 1 | pass (84.2 / 0.67) | No CONTAINS line found | egg, milk, wheat | egg, milk, wheat | none | none | 0.491 |
+| 8410076610355 | 1926x1729 | 1 | pass (89.5 / 0.92) | No CONTAINS line found | milk, peanut, soy | milk, peanut, soy | none | none | 0.0365 |
+| 80052760 | 2400x645 | 3 | pass (71 / 0.66) | No CONTAINS line found | none | milk, soy, tree_nut, wheat | none | milk, soy, tree_nut, wheat | 1.7277 |
+| 0196633829788 | 1417x1922 | 1 | refused: blurry (65.4 / 0.67) | grey | tree_nut | – | – | – | 0.5978 |
+| 0096619533008 | 2400x1289 | 1 | pass (91.3 / 0.94) | No CONTAINS line found | tree_nut | tree_nut | none | none | 0.0489 |
+| 50457878 | 1288x616 | 1 | pass (76.7 / 1) | No CONTAINS line found | none | none | none | none | 0.1139 |
+| 0009800895007 | 1800x2400 | 1 | refused: unknown_words (71.3 / 0.44) | grey | milk, soy, tree_nut | – | – | – | 5.1869 |
+| 4061463483560 | 850x1265 | 2 | pass (76.9 / 0.93) | No CONTAINS line found | egg, milk | egg, milk | none | none | 0.0404 |
+| 0061362434759 | 975x215 | 1 | refused: no_list (92.5 / 0.67) | grey | fish | – | – | – | 0.7 |
+| 0057356010115 | 2400x980 | 1 | pass (94.2 / 0.88) | Not checked against the recipe: no barcode read | sesame, soy, wheat | sesame, soy, wheat | none | none | 1.0172 |
+| 0040822342162 | 1668x635 | 1 | refused: partial_read (76.8 / 1) | grey | sesame | – | – | – | 0.2164 |
+| 0051600000013 | 1698x424 | 1 | refused: blurry (35 / 0.33) | grey | fish | – | – | – | 0.7651 |
+| 7290104507045 | 720x960 | 1 | refused: no_list (40.3 / 0.67) | grey | sesame, tree_nut | – | – | – | 0.9339 |
+| 0062020002846 | 2400x430 | 1 | pass (80.2 / 0.9) | Not checked against the recipe: no barcode read | peanut, soy, tree_nut | peanut, soy, tree_nut | none | none | 0.4911 |
+| 5060560280804 | 1859x574 | 1 | pass (90.4 / 0.8) | No CONTAINS line found | peanut | peanut | none | none | 3.6786 |
+| 5601312109020 | 1800x2400 | 1 | refused: blurry (51.3 / 0.09) | grey | milk, peanut, soy, wheat | – | – | – | 0.7808 |
+| 0056951449436 | 2252x1826 | 1 | pass (95.5 / 0.97) | Not checked against the recipe: no barcode read | milk, peanut, sesame, soy, wheat | milk, wheat | peanut, sesame, soy | none | 0.1519 |
+| 20851897 | 2000x994 | 1 | pass (83.3 / 0.89) | No CONTAINS line found | egg, milk, soy, wheat | egg, milk, soy, wheat | none | none | 0.2655 |
+| 0060383708832 | 1643x254 | 1 | refused: no_list (95.6 / 1) | grey | peanut | – | – | – | 1.5417 |
+| 0051500243213 | 1350x2400 | 1 | refused: blurry (45.5 / 0.1) | grey | peanut | – | – | – | 10.425 |
+| 20005573 | 2400x524 | 1 | pass (88.1 / 0.89) | No CONTAINS line found | egg, milk, wheat | egg, milk, wheat | none | none | 0.2269 |
+| 5057753897413 | 1512x2016 | 1 | refused: blurry (60.1 / 0.64) | grey | egg | – | – | – | 0.6667 |
+| 0722252069450 | 1483x2400 | 1 | refused: blurry (19.7 / 0) | grey | peanut, sesame, soy, tree_nut, wheat | – | – | – | 0.9086 |
+| 5012427642201 | 1800x2400 | 3 | pass (79.2 / 0.89) | No CONTAINS line found | fish, wheat | fish, wheat | none | none | 0.513 |
+| 5000111041836 | 1041x629 | 1 | refused: blurry (66.1 / 0.71) | grey | fish | – | – | – | 0.1232 |
+| 5050974505259 | 2400x624 | 1 | refused: partial_read (88.8 / 0.7) | grey | sesame, wheat | – | – | – | 0.8067 |
+| 00591379 | 976x434 | 1 | pass (83.1 / 1) | No CONTAINS line found | sesame | sesame | none | none | 0.1346 |
+| 08067201 | 1152x2048 | 1 | refused: blurry (46.1 / 0.27) | grey | fish | – | – | – | 6.1607 |
+| 0061362434865 | 872x410 | 1 | pass (86.6 / 0.88) | Not declared: FISH | fish | fish, soy | none | soy | 0.2535 |
+| 5000116111978 | 2400x612 | 1 | pass (88.7 / 0.95) | No CONTAINS line found | fish, wheat | fish, wheat | none | none | 0.3538 |
+
+## First held-out set: every miss, extra and grey photo
 
 Selection: `eval/data/eval8_photos_heldout.json` (chosen 2026-12-15). Run 2026-12-15T09:17:33.061Z.
 
@@ -110,7 +194,7 @@ By the gate's reason:
 
 ## Dev set: every miss, extra and grey photo
 
-Selection: `eval/data/eval8_photos.json` (chosen 2026-12-15). Run 2026-12-15T09:08:35.697Z.
+Selection: `eval/data/eval8_photos.json` (chosen 2026-12-15). Run 2026-12-16T22:36:20.815Z.
 
 ### Every miss (verdict shown, allergen missing)
 
@@ -119,13 +203,14 @@ None.
 
 ### Extra allergens (verdict shown, allergen not in the typed text)
 
-- **0037600110723**: extra **soy**. Automatic: typed_not_counted. Review: ocr or panel cut. The printed list has hydrogenated vegetable oil with its oils in brackets (cottonseed, soybean, rapeseed). OCR garbled the opening bracket and the first oil, so soybean was no longer read as one of the oils and was flagged as soy.
+None.
+
 
 ### Grey (no verdict)
 
 By the gate's reason:
 
-- The text is blurry (mean word confidence under 70): 12 (4052917958390, 50184385, 5201054017418, 0859162007606, 0068100083293, 5900085011012, 0068100084276, 0055991040863, 0770333222027, 8850620888012, 8004030344938, 0096619977819)
+- The text is blurry (mean word confidence under 70): 9 (4052917958390, 50184385, 5201054017418, 0859162007606, 5900085011012, 0068100084276, 0055991040863, 8004030344938, 0096619977819)
 - Under 60% of the words look like ingredients: 3 (4056489695318, 3451790988677, 8000500310397)
 - Only part of the panel was read (no CONTAINS line, and the list stops mid-way or OCR skipped lines): 1 (0060885000489)
 - No ingredient list found: 1 (0722252100900)
@@ -138,12 +223,9 @@ By what is in the photo (sorted by eye, eval/data/eval8_review.json):
   - 3451790988677: French panel.
   - 8000500310397: German panel.
   - 5900085011012: Polish panel.
-- Bilingual or multilingual panel: the other language lowers the known-word share or mixes into the list: 5
+- Bilingual or multilingual panel: the other language lowers the known-word share or mixes into the list: 2
   - 0859162007606: English and French, glossy and curved.
-  - 0068100083293: English and French in small type on a curved jar.
   - 0065172939503: Several products on one panel, English and French, small type. Refused: more than one English ingredient list.
-  - 0770333222027: English and French; the heading line is slanted and OCR started mid-list.
-  - 8850620888012: Six-language fish sauce label on a curved bottle.
 - Panel small in the frame (whole packet, lid, box side) or on a curved, glossy pack: 7
   - 4052917958390: Whole tin, panel small and curved.
   - 50184385: Round lid; mostly branding, the list is small and curved.
@@ -185,8 +267,8 @@ By what is in the photo (sorted by eye, eval/data/eval8_review.json):
 | 5411188121213 | 1673x1446 | 1 | pass (91.4 / 0.89) | No CONTAINS line found | milk, soy | milk, soy | none | none | 0.1722 |
 | 8000500310397 | 2400x1342 | 1 | refused: unknown_words (72.5 / 0) | grey | milk, soy, tree_nut, wheat | – | – | – | 0.9354 |
 | 0859162007606 | 2400x1224 | 1 | refused: blurry (68.3 / 0.21) | grey | egg, tree_nut | – | – | – | 0.9143 |
-| 0898999010007 | 2400x580 | 1 | pass (73.9 / 0.8) | No CONTAINS line found | none | none | none | none | 0.58 |
-| 0068100083293 | 1800x2400 | 1 | refused: blurry (63.6 / 0.5) | grey | peanut | – | – | – | 0.956 |
+| 0898999010007 | 2400x580 | 2 | pass (82.8 / 1) | No CONTAINS line found | none | none | none | none | 0.34 |
+| 0068100083293 | 1800x2400 | 3 | pass (92.7 / 0.91) | Not checked against the recipe: no barcode read | peanut | peanut | none | none | 0.2201 |
 | 0853496008124 | 1292x755 | 1 | pass (93.4 / 0.87) | No CONTAINS line found | none | none | none | none | 0.171 |
 | 5900085011012 | 1062x841 | 1 | refused: blurry (60.3 / 0) | grey | egg | – | – | – | 0.8249 |
 | 0722252100900 | 1800x2400 | 1 | refused: no_list (22.3 / 0) | grey | peanut, soy | – | – | – | 0.9775 |
@@ -196,12 +278,12 @@ By what is in the photo (sorted by eye, eval/data/eval8_review.json):
 | 0068100084276 | 893x786 | 1 | refused: blurry (22.5 / 0) | grey | peanut | – | – | – | 0.761 |
 | 0065172939503 | 2400x1800 | 1 | refused: multiple_lists (84.4 / 1) | grey | sesame, tree_nut | – | – | – | 0.55 |
 | 0055991040863 | 1800x2400 | 1 | refused: blurry (34.5 / 0) | grey | sesame, wheat | – | – | – | 0.8578 |
-| 0037600110723 | 1200x698 | 1 | pass (77.9 / 0.81) | No CONTAINS line found | peanut | peanut, soy | none | soy | 0.5729 |
+| 0037600110723 | 1200x698 | 2 | pass (78.5 / 0.75) | No CONTAINS line found | peanut | peanut | none | none | 0.7708 |
 | 0096619316212 | 1777x1663 | 1 | pass (74.4 / 0.76) | Not checked against the recipe: no barcode read | sesame, wheat | sesame, wheat | none | none | 0.4651 |
-| 0770333222027 | 2400x713 | 1 | refused: blurry (51 / 0.25) | grey | sesame | – | – | – | 0.7396 |
+| 0770333222027 | 2400x713 | 3 | pass (72.6 / 0.76) | Not checked against the recipe: no barcode read | sesame | sesame | none | none | 0.5833 |
 | 0070303022160 | 2400x300 | 1 | pass (94.6 / 0.86) | Not checked against the recipe: no barcode read | fish | fish | none | none | 0.9375 |
 | 0066019800109 | 1035x1163 | 1 | pass (76 / 0.91) | Not checked against the recipe: no barcode read | egg, fish, milk | egg, fish, milk | none | none | 0.196 |
-| 8850620888012 | 1375x691 | 1 | refused: blurry (54.7 / 0.3) | grey | fish | – | – | – | 4.375 |
+| 8850620888012 | 1375x691 | 3 | pass (75.5 / 0.75) | No CONTAINS line found | fish | fish | none | none | 0.55 |
 | 0859480006589 | 1807x2400 | 1 | pass (81.1 / 0.6) | Not checked against the recipe: no barcode read | fish | fish | none | none | 0.4318 |
 | 8004030344938 | 414x2000 | 1 | refused: blurry (20.2 / 0.05) | grey | fish | – | – | – | 10.8 |
 | 0096619977819 | 2400x464 | 1 | refused: blurry (59.4 / 0.5) | grey | fish | – | – | – | 1.1897 |
@@ -209,7 +291,7 @@ By what is in the photo (sorted by eye, eval/data/eval8_review.json):
 ## Method and limits
 
 - Photos: the full-size selected English ingredients image of each product on Open Food Facts (the crop a contributor chose from their own photo). Not stored in this repository; eval/eval8_real_photos_fetch.mjs downloads them from the URLs in the selection files.
-- Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once.
+- Sets: dev (eval/data/eval8_photos.json, seed eval8-2026) was used to find and fix failures. Held-out (eval/data/eval8_photos_heldout.json, seed eval8-heldout-2026, dev barcodes excluded, same pool, filters and strata) was selected after the fixes and run once. Held-out 2 (eval/data/eval8_photos_heldout2.json, seed eval8-heldout2-2026, the barcodes of both earlier sets excluded, pool pages 1-20) was selected after the panel search was committed and run once.
 - Photo path: the packet check upload path on the whole image (canvasFromFile, barcodeFromCanvas, readPhoto: OCR, and a second OCR read of an enhanced copy when the first fails the gate, readingFromOcr with the confidence gate and panel cut, computeVerdict without a catalog match).
 - Verdict shown: the confidence gate passed, so the page lists the allergens it read. Grey: the gate refused, no allergen verdict.
 - Photo allergens: the allergens the rules found in the printed list read from the photo, plus those on the CONTAINS line read from it.

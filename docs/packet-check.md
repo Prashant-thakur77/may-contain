@@ -19,6 +19,11 @@ Code: `static/ui/src/scan/`. Entry: `ScanPage` (default export of `src/scan/Scan
    about 1800 px wide first. Word boxes come back in frame pixels. When that read fails the confidence gate
    (step 7), a second read runs on a contrast-stretched grey copy at 1.5 times the size (at most 4000 px on the
    long side); it is used only if it passes the same gate (`readPanelImage` in `src/scan/pipeline.ts`).
+   When both fail, the panel is looked for inside the picture (`src/scan/locate.ts`): the light is evened out and
+   all print made dark on white, the "Ingredients" heading is found, the column under it is cut out, straightened,
+   brought to a fixed letter size and read on its own. An uploaded photo is also tried on its side; a camera frame
+   is not, so the page keeps up with the hand. This read must pass the same gate, and it is thrown away if it lost
+   an allergen that an earlier read of the same panel named.
 6. **Clean.** Uppercase, join words hyphenated across a line break, fix 0→O, 1→I, 5→S (and 8→B, |→I) inside
    words while leaving numbers, units and codes alone, tidy punctuation, drop a stray full stop next to a comma
    or colon ("WATER,."). Repair the words that steer the cut: a split heading ("I NGREDIENTS"), "AY CONTAIN" for
@@ -37,7 +42,8 @@ Code: `static/ui/src/scan/`. Entry: `ScanPage` (default export of `src/scan/Scan
    British spellings, herbs, spices, teas and produce, allergen names; words of six letters or more may be one
    edit away). With no `CONTAINS` line, a read that stops mid-list (on a comma, an open bracket, a colon or a
    joining word) or has a gap of more than 2.5 line heights between two list lines (OCR skipped the lines in
-   between) gets "Only part of the panel was read". A second list in English (a variety pack) gets "More than one
+   between) gets "Only part of the panel was read"; so does a read with items of the list, naming another allergen,
+   just before or after the part taken as the panel. A second list in English (a variety pack) gets "More than one
    ingredient list in the picture". Otherwise: "Can't read clearly. Try flatter or brighter" plus the paste box.
    A weak or partial read never produces a verdict, green or red.
 8. **Verdict.** `analyze()` on the recipe as it will be vs `parseContainsLine()` on the Contains line read from the
@@ -96,10 +102,11 @@ Bakehouse) to PDF and PNG with Playwright's Chromium: the exact `printedIngredie
   confidence gate, verdicts (match, not declared, reverse note, may-contain, can't read, no Contains line, label on
   file, text only), panel extraction, coordinate mapping both ways, steady counter, re-tracking, and the failure
   shapes found on real photos (`realpanels.test.ts`: partial reads, skipped lines, punctuation slips, split
-  headings, joined words, lost letters, several lists, second-read preprocessing). 75 tests.
+  headings, joined words, lost letters, several lists, second-read preprocessing) and the panel search
+  (`locate.test.ts`). 90 tests.
 - Real photos: Eval 8 (`eval/eval8_real_photos.mjs`, results in `eval/results/eval8_real_photos.md`) runs public
-  photos of real ingredient panels through this code, on a dev set used for the fixes above and a held-out set
-  chosen afterwards.
+  photos of real ingredient panels through this code: on the photos used for the fixes above, and on a held-out
+  set chosen after the code was committed and run once.
 - End to end (`tests/scan.spec.ts`, run with `npx playwright test -c tests/fixtures/scan/playwright.scan.config.ts`):
   upload the sample card (new recipe → PEANUT not declared, then Report with photo; old recipe → Match), paste text
   for a non-Hartwell barcode, and a fake camera (Chromium `--use-file-for-fake-video-capture` with a .y4m built from
@@ -120,16 +127,17 @@ OCR confidence on the card: 95 mean, 100% known words. Phone timings are not mea
   the pack or tilt it out of the glare.
 - **Small type.** Back-panel type under about 1.5 mm cap height needs the phone close; the camera's focus may not
   keep up. The steady check only waits for sharpness, not size.
-- **Two-column or wrapped panels.** PSM 6 reads one block; a panel set in two columns comes out interleaved and
-  usually fails the vocabulary check.
+- **Two-column or wrapped panels.** PSM 6 reads one block, so a panel set in two columns comes out interleaved
+  and fails the gate; the panel search then reads the column under the heading. A list that runs on into a second
+  column is refused as partly read.
 - **Contains line outside the guide box.** Reported as "The CONTAINS line wasn't found", never as a match.
 - **Unknown ingredient words.** A real packet full of unusual words can fall under 60% known words. Paste text skips
   the vocabulary check (a person typed it).
 - **A crop that cuts the list after a whole item.** If the photo ends exactly after an item ("…, TOMATO JUICE") and
   there is no `CONTAINS` line, the read looks complete and the page lists what it read. Keep the whole panel in
   the box.
-- **Time.** A read that fails the gate is read twice, so "Can't read clearly" takes about twice as long as a
-  verdict (desktop median about 3 s for a refusal against 0.8 s for a first-read verdict).
+- **Time.** A photo that fails the gate is read again several more ways, so "Can't read clearly" takes
+  longer than a verdict. Median over the held-out photos is in `eval/results/eval8_real_photos.md`.
 - **Thresholds.** Sharpness (40) and stillness (6) were set on the fake camera and the sample card, not on phones.
 - **Re-tracking** follows small translations only (no rotation or zoom); the overlay fades when the match is poor.
 - **In the Forge iframe** the worker path, `getUserMedia` and the Cache API are untested until the first deploy.

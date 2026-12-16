@@ -123,12 +123,11 @@ on Declare refined oils raises recall to <!-- n:ro_recall -->99.2%<!-- /n --> an
 <!-- n:ro_extra -->21.5<!-- /n --> per 100 labels. The app shows both and leaves the choice to the user.
 
 The packet check was run on public photos of real ingredient panels and compared with the ingredient text
-typed for each product. On a held-out set of <!-- n:photo_ho_n -->45<!-- /n --> photos, chosen after the fixes and run once, it gave a
-verdict on <!-- n:photo_ho_verdicts -->23<!-- /n --> and refused <!-- n:photo_ho_grey -->22<!-- /n --> as too poor or too partial to read;
-<!-- n:photo_ho_same -->20 of 23<!-- /n --> verdicts listed exactly the typed allergens. <!-- n:photo_ho_unsafe -->2<!-- /n --> verdicts missed an
-allergen, and on <!-- n:photo_ho_unsafe_ref -->2<!-- /n --> of them the photo was read right and the reference was wrong, so
-<!-- n:photo_ho_unsafe_ocr -->0<!-- /n --> came from the photo reading. On the <!-- n:photo_n -->45<!-- /n --> development photos the fixes were made on,
-unsafe verdicts went from <!-- n:photo_dev_before_unsafe -->3<!-- /n --> to <!-- n:photo_unsafe -->0<!-- /n -->.
+typed for each product. On a held-out set of <!-- n:photo_ho_n -->49<!-- /n --> photos, chosen after the reader was finished and run once,
+it gave a verdict on <!-- n:photo_ho_verdicts -->27<!-- /n --> and refused <!-- n:photo_ho_grey -->22<!-- /n --> as too poor or too partial to read;
+<!-- n:photo_ho_same -->24 of 27<!-- /n --> verdicts listed exactly the typed allergens. <!-- n:photo_ho_unsafe -->1<!-- /n --> verdict missed an allergen of the typed
+text; checked by eye, <!-- n:photo_ho_unsafe_ocr -->0<!-- /n --> came from the photo reading. The previous reader gave <!-- n:photo_ho_prev_verdicts -->21<!-- /n --> verdicts on the
+same photos and lost a printed allergen on <!-- n:photo_ho_prev_unsafe_ocr -->1<!-- /n -->.
 
 Two studies sit behind the design. We read all <!-- n:rs_records -->6,416<!-- /n --> FDA food recall records whose
 reason says "undeclared": of <!-- n:rs_events -->2,160<!-- /n --> allergen recall events, only

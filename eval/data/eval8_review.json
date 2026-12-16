@@ -68,6 +68,22 @@
   "0039978001733:sesame": {
    "verdict": "typed_text_wrong",
    "note": "Checked on the photo: the printed list has no sesame seeds (pumpkin and sunflower seeds only). The typed text lists sesame seeds, so it is from another version of the recipe. The photo was read right."
+  },
+  "0056951449436:peanut": {
+   "verdict": "reference_wrong",
+   "note": "Read right: the panel declares wheat and milk, has soya and sesame in its may-contain sentence, and closes by saying the bakery is peanut free. The typed text says the same. The rules engine did not read past that closing sentence, so it counted all three as ingredients of the typed text. Fixed in the rules after this run."
+  },
+  "0056951449436:sesame": {
+   "verdict": "reference_wrong",
+   "note": "Read right: the panel declares wheat and milk, has soya and sesame in its may-contain sentence, and closes by saying the bakery is peanut free. The typed text says the same. The rules engine did not read past that closing sentence, so it counted all three as ingredients of the typed text. Fixed in the rules after this run."
+  },
+  "0056951449436:soy": {
+   "verdict": "reference_wrong",
+   "note": "Read right: the panel declares wheat and milk, has soya and sesame in its may-contain sentence, and closes by saying the bakery is peanut free. The typed text says the same. The rules engine did not read past that closing sentence, so it counted all three as ingredients of the typed text. Fixed in the rules after this run."
+  },
+  "5050974505259:sesame": {
+   "verdict": "ocr_or_panel_cut",
+   "note": "Read by the 2.2.0 reader only. The panel is laid out as pictures with words under them, and the footnote with the sesame seeds was cut off. The current reader gives no verdict on it."
   }
  },
  "extras": {
@@ -94,6 +110,26 @@
   "0056600782471:wheat": {
    "verdict": "ocr_or_panel_cut",
    "note": "The printed allergy information sentence says the product may contain wheat. OCR lost the start of its heading, so the may-contain sentence was not split off and wheat was read as an ingredient."
+  },
+  "80052760:milk": {
+   "verdict": "typed_text_wrong",
+   "note": "Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed \"English\" text is in French, which the rules do not read, so the reference is empty."
+  },
+  "80052760:soy": {
+   "verdict": "typed_text_wrong",
+   "note": "Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed \"English\" text is in French, which the rules do not read, so the reference is empty."
+  },
+  "80052760:tree_nut": {
+   "verdict": "typed_text_wrong",
+   "note": "Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed \"English\" text is in French, which the rules do not read, so the reference is empty."
+  },
+  "80052760:wheat": {
+   "verdict": "typed_text_wrong",
+   "note": "Read right: the photo shows an English panel that names milk, wheat, hazelnuts and soya. The typed \"English\" text is in French, which the rules do not read, so the reference is empty."
+  },
+  "0061362434865:soy": {
+   "verdict": "reference_wrong",
+   "note": "Read right: the panel closes with a Contains statement that names soy. The typed text leaves that statement out, and the soya oil in its list is an exempt refined oil."
   }
  },
  "grey_categories": {

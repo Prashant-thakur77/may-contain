@@ -83,7 +83,8 @@ if (e6) {
 }
 // Eval 8, real packet photos. photo_*: the dev set (the 45 photos the fixes were made on), current pipeline;
 // photo_dev_before_*: the dev set as first published, before the fixes; photo_ho_*: the held-out set, chosen
-// after the fixes and run once (the numbers to quote).
+// after the panel search was committed and run once (the numbers to quote); photo_ho_prev_*: the same photos read
+// by the 2.2.0 reader.
 const e8 = j('eval/results/eval8_real_photos.json');
 const photoKeys = (prefix, s) => ({
   [`${prefix}_n`]: String(s.photos),
@@ -100,8 +101,9 @@ const e8dev = e8?.sets ? e8.sets.dev?.summary : e8?.summary;
 if (e8dev) Object.assign(V, photoKeys('photo', e8dev));
 const e8before = e8?.sets?.dev?.before?.summary_as_published;
 if (e8before) Object.assign(V, photoKeys('photo_dev_before', e8before));
-const e8ho = e8?.sets?.heldout?.summary;
-if (e8ho) Object.assign(V, photoKeys('photo_ho', e8ho));
+const e8ho = e8?.sets?.heldout2;
+if (e8ho) Object.assign(V, photoKeys('photo_ho', e8ho.summary));
+if (e8ho?.before) Object.assign(V, photoKeys('photo_ho_prev', e8ho.before.summary));
 const soak = j('eval/results/soak.json');
 if (soak) {
   Object.assign(V, {
