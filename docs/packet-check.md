@@ -140,4 +140,4 @@ OCR confidence on the card: 95 mean, 100% known words. Phone timings are not mea
   longer than a verdict. Median over the held-out photos is in `eval/results/eval8_real_photos.md`.
 - **Thresholds.** Sharpness (40) and stillness (6) were set on the fake camera and the sample card, not on phones.
 - **Re-tracking** follows small translations only (no rotation or zoom); the overlay fades when the match is poor.
-- **In the Forge iframe** the worker path, `getUserMedia` and the Cache API are untested until the first deploy.
+- **In the Forge iframe** the worker path, `getUserMedia` and the Cache API still need a check by hand on a phone.

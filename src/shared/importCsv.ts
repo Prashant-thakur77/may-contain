@@ -1,6 +1,7 @@
 // CSV import of a food maker's own master data: ingredients (with supplier statements), products, recipes
 // and current labels. Everything is validated row by row before anything is written; the writes go to the
 // same Forge SQL tables the demo builder fills. Pure: parsing and validation only.
+import { parseContainsLine, splitLabel } from '@may-contain/rules';
 import type { ImportKind, ImportPreview, ImportRowError, SiteData } from './registerTypes';
 
 export interface TemplateColumn {
@@ -331,6 +332,7 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
     });
   } else {
     const seen = new Set<string>();
+    let wholePanels = 0;
     body.forEach((r, i) => {
       const n = i + 1;
       const e = required(r);
@@ -341,7 +343,17 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
       if (get(r, 'version') && (!Number.isInteger(version) || version < 1)) e.push(['version', 'Use a whole number from 1.']);
       if (gtin && seen.has(gtin)) e.push(['gtin', `${gtin} has two current labels in this file; keep one.`]);
       seen.add(gtin);
-      for (const c of ['contains_line', 'precautionary_line', 'claims']) if (get(r, c).length > 500) e.push([c, 'At most 500 characters.']);
+      // Many exports keep the whole panel in one column: take its Contains line and may-contain sentence from there.
+      const printed = get(r, 'printed_ingredients');
+      const panel = splitLabel(printed);
+      const whole = !!(panel.containsLine || panel.precautionary);
+      const containsLine = get(r, 'contains_line') || (panel.containsLine ?? '');
+      const palLine = get(r, 'precautionary_line') || (panel.precautionary ?? '');
+      if (panel.containsLine && get(r, 'contains_line')) {
+        const [a, b] = [panel.containsLine, containsLine].map((l) => parseContainsLine(l).sort().join());
+        if (a !== b) e.push(['contains_line', `printed_ingredients also has a Contains line, and it names other allergens: "${panel.containsLine}". Keep the one that is printed.`]);
+      }
+      for (const [c, v] of [['contains_line', containsLine], ['precautionary_line', palLine], ['claims', get(r, 'claims')]] as const) if (v.length > 500) e.push([c, 'At most 500 characters.']);
       const onFile = p ? ctx.labels.find((l) => l.productId === p.id) : undefined;
       if (onFile && Number.isInteger(version) && version < onFile.version) e.push(['version', `Version ${version} is older than the current label (v${onFile.version}).`]);
       if (!rowErrors(n, e)) return;
@@ -350,8 +362,10 @@ export function validateImport(kind: ImportKind, text: string, ctx: ImportContex
       const id = `lbl-${p!.id.replace(/^prd-/, '')}-v${version}`;
       if (current && current.id === id) updates++;
       else creates++;
-      ops.push({ kind: 'label', id, productId: p!.id, version, ingredientsText: get(r, 'printed_ingredients'), containsLine: get(r, 'contains_line'), palLine: get(r, 'precautionary_line'), palReason: get(r, 'pal_reason'), palSource: get(r, 'pal_source'), claims: get(r, 'claims'), retire: current && current.id !== id ? current.id : null, create: !(current && current.id === id) });
+      if (whole) wholePanels++;
+      ops.push({ kind: 'label', id, productId: p!.id, version, ingredientsText: whole ? panel.ingredients : printed, containsLine, palLine, palReason: get(r, 'pal_reason'), palSource: get(r, 'pal_source'), claims: get(r, 'claims'), retire: current && current.id !== id ? current.id : null, create: !(current && current.id === id) });
     });
+    if (wholePanels) warnings.push(`${wholePanels} label${wholePanels === 1 ? ' has' : 's have'} the Contains line or a "may contain" sentence inside printed_ingredients. Each part is read from there.`);
   }
   if (kind === 'ingredients' && updates) warnings.push(`${updates} ingredient${updates === 1 ? ' is' : 's are'} already on file and will be overwritten. An import does not hold print jobs: send a supplier's change through the Supplier changes project so it is checked.`);
   if (kind === 'labels' && ops.some((o) => o.kind === 'label' && o.retire)) warnings.push('Each new label version becomes current and the one before it is retired.');

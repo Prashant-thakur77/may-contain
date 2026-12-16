@@ -20,6 +20,7 @@ export { cleanText } from './text.js';
 export { parseTree } from './tree.js';
 export {
   splitLabel,
+  checkPanel,
   parseContainsLine,
   allergensNamed,
   declarationText,
@@ -32,6 +33,7 @@ export {
   checkProposedLabelFix,
   isPrecautionaryOnly,
   type SplitLabel,
+  type PanelCheck,
   type ContainsLineFormat,
   type Emphasis,
   type ProposedLabelFix,

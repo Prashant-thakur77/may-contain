@@ -216,7 +216,7 @@ modules:
           title: Ingredient list
           type: string
           required: true
-          description: The full ingredient text
+          description: The ingredient list, or everything printed on the panel including the Contains line
         market:
           title: Market
           type: string

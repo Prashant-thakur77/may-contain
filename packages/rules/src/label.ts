@@ -403,6 +403,34 @@ export function splitLabel(text: string): SplitLabel {
   };
 }
 
+export interface PanelCheck extends SplitLabel {
+  /** The rules on the ingredient list alone. */
+  analysis: ReturnType<typeof analyze>;
+  /** Allergens the printed Contains line declares. */
+  declared: AllergenId[];
+  /** In the list but not in the Contains line; empty when the panel has no Contains line. */
+  undeclared: AllergenId[];
+  /** Allergens the "may contain" wording names. */
+  mayContain: AllergenId[];
+}
+
+/**
+ * Check pasted label text, which may be a bare list or a whole panel. The rules run on the list only, so
+ * "may contain peanuts" or "baked in a peanut free facility" is not read as an ingredient.
+ */
+export function checkPanel(text: string, opts: AnalyzeOptions = {}): PanelCheck {
+  const split = splitLabel(text);
+  const analysis = analyze(split.ingredients, opts);
+  const declared = split.containsLine ? parseContainsLine(split.containsLine, opts.market) : [];
+  return {
+    ...split,
+    analysis,
+    declared,
+    undeclared: split.containsLine ? analysis.allergens.filter((a) => !declared.includes(a)) : [],
+    mayContain: split.precautionary ? allergensNamed(split.precautionary, opts.market) : [],
+  };
+}
+
 // After a comma, only "may (also) contain" and "made/produced in a facility / on shared equipment" start a
 // precautionary sentence, and never "may contain one or more of …" or a list joined by "and/or": those name
 // ingredients that are (or may be) in the product, so they are declarations, not cross-contact wording.

@@ -16,6 +16,12 @@ Versions are the app's Forge production versions. Dates are UTC.
 - Ingredients after "may contain one or more of" are read as part of the list, not as a precautionary statement.
 - A closing "peanut free" or "baked in a nut free facility" sentence is not read as an ingredient.
 
+**Whole labels**
+- A label import takes the Contains line and the "may contain" sentence out of `printed_ingredients` when an export
+  keeps the whole panel in one column, and refuses a row whose two Contains lines disagree.
+- The Rovo and MCP ingredient check reads a whole pasted panel: it names the allergens the Contains line leaves out and
+  keeps "may contain" wording apart from the ingredients.
+
 **Start page**
 - The expected result of a sample note is hidden once a note has been sent.
 

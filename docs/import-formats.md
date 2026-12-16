@@ -117,6 +117,7 @@ gtin,version,printed_ingredients,contains_line,precautionary_line,pal_reason,pal
 Notes:
 
 - Copy the label text as printed, including a Contains line that is wrong. The label check compares it with the recipe; in this sample it finds that sesame is missing from the Contains line.
+- If your export keeps the whole panel in one column, put it in `printed_ingredients` and leave the other two blank. The Contains line and the "may contain" sentence at the end are read from it. If both are filled in and name different allergens, the row is refused.
 - A version lower than the current one is refused. A higher one becomes current, and print jobs that printed the old version now print the new one.
 
 ## 5. Print jobs

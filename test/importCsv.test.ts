@@ -58,6 +58,19 @@ describe('validateImport', () => {
     expect(op.retire).toMatch(/^lbl-ginger-v\d+$/);
   });
 
+  it('takes the Contains line and the may-contain sentence out of a whole panel in one column', () => {
+    const v = validateImport('labels', 'gtin,version,printed_ingredients\r\n2004011001320,9,"INGREDIENTS: WHEAT FLOUR, SUGAR, EGGS, SALT. CONTAINS: WHEAT, EGG. MAY CONTAIN PEANUTS."\r\n', ctx());
+    expect(v.preview.errors).toEqual([]);
+    expect(v.ops[0]).toMatchObject({ ingredientsText: 'WHEAT FLOUR, SUGAR, EGGS, SALT', containsLine: 'CONTAINS: WHEAT, EGG', palLine: 'MAY CONTAIN PEANUTS' });
+    expect(v.preview.warnings.join(' ')).toMatch(/^1 label has the Contains line/);
+  });
+
+  it('refuses a Contains line that disagrees with the one inside the panel', () => {
+    const row = (c: string) => validateImport('labels', `gtin,version,printed_ingredients,contains_line\r\n2004011001320,9,"FLOUR, EGGS. CONTAINS: WHEAT, EGG.","${c}"\r\n`, ctx()).preview.errors;
+    expect(row('CONTAINS: WHEAT.')[0]).toMatchObject({ column: 'contains_line', message: expect.stringContaining('CONTAINS: WHEAT, EGG') });
+    expect(row('Contains egg and wheat')).toEqual([]);
+  });
+
   it('refuses a label version older than the current one', () => {
     const v = validateImport('labels', 'gtin,version,printed_ingredients\r\n2004011001320,1,"INGREDIENTS: FLOUR."\r\n', ctx());
     expect(v.preview.errors[0]!.message).toMatch(/^Version 1 is older than the current label \(v\d+\)\.$/);

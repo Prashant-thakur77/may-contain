@@ -16,10 +16,11 @@ May Contain is a Jira app for food makers. When a supplier changes an ingredient
 
 | Tool | Input | Returns |
 | --- | --- | --- |
-| `mc-check-list` | `text` (an ingredient list), `market` (US, EU, UK, CA or ANZ; optional) | `allergens[]`, `hits[{allergen, matched, rule_id, source, source_url}]`, `unknowns[{words, status}]`, `notes[]`, `caution` |
+| `mc-check-list` | `text` (an ingredient list, or the whole printed panel), `market` (US, EU, UK, CA or ANZ; optional) | `allergens[]`, `hits[{allergen, matched, rule_id, source, source_url}]`, `unknowns[{words, status}]`, `notes[]`, `caution`. For a panel also `printed_contains_line`, `in_the_list_but_not_declared[]`, `may_contain_sentence`, `may_contain[]` |
 | `mc-list-holds` | `product` (name or GTIN; optional) | `count`, `enforced`, `holds[{issue, url, product, allergen, owner, why_owner, backup, age_minutes, evidence, supplier, request, state}]`, `recent_passes[]` |
 | `mc-explain-hold` | `issueKey` (a print job such as `LP-1`) | `held`, `questions[{allergen, question, supplier_quote, rules[], must_answer, why_this_person, proposed_contains_line, state}]`, `how_to_answer` |
 | `mc-products-using` | `ingredient` (name or supplier item code) | `products[{ingredient, product, gtin, line, label_version, contains_line, print_jobs[]}]` |
+| `mc-recall-check` | `text` (a recall notice; optional) | `allergens_named[]`, `matches[{ingredient, why, matched_words, recall, allergens_in_recall[], not_on_statement_on_file[], products[]}]`. With no text it checks the FDA allergen recalls shipped with the release |
 
 ## How to check a supplier change
 

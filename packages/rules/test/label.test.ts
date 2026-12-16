@@ -10,6 +10,7 @@ import {
   isPrecautionaryOnly,
   parseContainsLine,
   allergensNamed,
+  checkPanel,
   splitLabel,
   toLegacyIds,
 } from '../src/index.js';
@@ -622,5 +623,27 @@ describe('checkProposedLabelFix: Contains-line markets are unchanged', () => {
     expect(checkProposedLabelFix({ recipeAllergens: allergens, proposedContains: line, proposedPrecautionary: null }, m).ok).toBe(true);
     const without = formatContainsLine(allergens.filter((a) => a !== 'peanut'), m).line!;
     expect(checkProposedLabelFix({ recipeAllergens: allergens, proposedContains: without, proposedPrecautionary: 'May contain peanuts' }, m)).toMatchObject({ ok: false, precautionaryOnly: ['peanut'] });
+  });
+});
+
+describe('checkPanel: pasted label text', () => {
+  it('reads the list, the Contains line and the may-contain sentence apart', () => {
+    const r = checkPanel('INGREDIENTS: WHEAT FLOUR, SUGAR, BUTTER, SALT. CONTAINS: WHEAT. MAY CONTAIN PEANUTS.', { market: 'US' });
+    expect(r.analysis.allergens.sort()).toEqual(['milk', 'wheat']);
+    expect(r).toMatchObject({ declared: ['wheat'], undeclared: ['milk'], mayContain: ['peanut'] });
+  });
+
+  it('does not report an allergen a peanut free sentence names', () => {
+    expect(checkPanel('INGREDIENTS: WHEAT FLOUR, SUGAR. BAKED IN A PEANUT FREE FACILITY.', { market: 'US' }).analysis.allergens).toEqual(['wheat']);
+  });
+
+  it('a bare list has no Contains line, so nothing is undeclared', () => {
+    const r = checkPanel('roasted peanuts (peanuts, salt)', { market: 'US' });
+    expect(r).toMatchObject({ containsLine: null, undeclared: [], mayContain: [] });
+    expect(r.analysis.allergens).toEqual(['peanut']);
+  });
+
+  it('possible ingredients stay in the list', () => {
+    expect(checkPanel('POTATOES, VEGETABLE OIL. MAY CONTAIN ONE OR MORE OF: WHEAT FLOUR, SALT.', { market: 'US' }).analysis.allergens).toEqual(['wheat']);
   });
 });

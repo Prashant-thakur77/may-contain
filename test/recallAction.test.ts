@@ -11,9 +11,9 @@ vi.mock('../src/registers/labelCheck', () => access);
 vi.mock('../src/db/repo', () => ({}));
 vi.mock('../src/views', () => ({ listHolds: vi.fn(), holdDetail: vi.fn(), OPEN_STATES: [] }));
 vi.mock('../src/pipeline/process', () => ({ siteUrl: vi.fn() }));
-vi.mock('../src/settings', () => ({ getSettings: vi.fn() }));
+vi.mock('../src/settings', () => ({ getSettings: async () => ({ market: 'US' }), ruleOptions: async () => ({}) }));
 vi.mock('../src/jira/access', () => ({ filterVisible: vi.fn(), canBrowseIssue: vi.fn() }));
-import { recallAction, forCoordinators } from '../src/rovo/actions';
+import { checkAction, recallAction, forCoordinators } from '../src/rovo/actions';
 
 const match = {
   recall: { recallNumber: 'pasted', date: '', firm: '', product: '', reason: '' },
@@ -55,5 +55,20 @@ describe('Rovo answers about recipes and statements', () => {
     access.canCoordinate.mockResolvedValue(true);
     expect(await forCoordinators(fn)({ a: 1 }, 'coordinator')).toEqual({ products: ['Harvest Crunch'] });
     expect(fn).toHaveBeenCalledWith({ a: 1 }, 'coordinator');
+  });
+});
+
+describe('Rovo ingredient check', () => {
+  it('reads a pasted panel: the list, what the Contains line leaves out and the may-contain sentence', async () => {
+    const out: any = await checkAction({ text: 'INGREDIENTS: WHEAT FLOUR, BUTTER, SALT. CONTAINS: WHEAT. MAY CONTAIN PEANUTS.' });
+    expect([...out.allergens].sort()).toEqual(['Milk', 'Wheat']);
+    expect(out).toMatchObject({ printed_contains_line: 'CONTAINS: WHEAT', in_the_list_but_not_declared: ['Milk'], may_contain: ['Peanut'] });
+  });
+
+  it('a bare list has no label lines to report', async () => {
+    const out: any = await checkAction({ text: 'ROASTED PEANUTS (PEANUTS, SALT)' });
+    expect(out.allergens).toEqual(['Peanut']);
+    expect(out).not.toHaveProperty('printed_contains_line');
+    expect(out).not.toHaveProperty('may_contain');
   });
 });

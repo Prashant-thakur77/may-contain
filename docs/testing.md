@@ -43,8 +43,8 @@ npm install
 
 | ID | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- | --- |
-| A1 | Backend (vitest, Node) | `npm run test:backend` | 220 in 25 files | 15 Dec 2026: all pass |
-| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,375 in 8 files | 17 Dec 2026: all pass |
+| A1 | Backend (vitest, Node) | `npm run test:backend` | 224 in 25 files | 17 Dec 2026: all pass |
+| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,379 in 8 files | 17 Dec 2026: all pass |
 | A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | 15 Dec 2026: exact match, 0 of 2,645 labels differ |
 | A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 127 in 17 files | 17 Dec 2026: all pass |
 | A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 106 | 15 Dec 2026: all pass |
@@ -53,7 +53,7 @@ npm install
 | A8 | Published numbers | `node scripts/readme-numbers.mjs --check` | script | 15 Dec 2026: match |
 
 The counts for A1, A2 and A4 were taken from vitest's JSON reporter on 15 December 2026; the A5 and A6
-counts are from the same day's run. A2 and A4 were counted again on 17 December.
+counts are from the same day's run. A1, A2 and A4 were counted again on 17 December.
 
 `npm test` runs the three unit suites in order: `vitest run && npm test -w @may-contain/rules && npm test -w
 @may-contain/ui`. Because the steps are joined with `&&`, a backend failure stops the rules and UI suites
@@ -70,7 +70,7 @@ on the sample notes, idempotency, owner scoring, registers, import and the inser
 Config: `vitest.config.ts` (`test/**/*.test.ts`, Node). Forge modules are mocked where imported; nothing
 calls Jira or a model.
 
-**Expected result.** vitest reports 220 tests in 25 files, all passing, and exits 0.
+**Expected result.** vitest reports 224 tests in 25 files, all passing, and exits 0.
 
 **Pass criteria.** Every test passes. A test that is skipped or deleted to make the run green is a
 failure of this plan.
@@ -85,14 +85,14 @@ failure of this plan.
 | `pdf.test.ts` | 1 | Reads the text layer of a small generated PDF |
 | `complete.test.ts` | 10 | Breakdowns read from a later sentence ("The lemon paste contains sugar, lemon oil and egg white") are quoted spans and hold for egg; a given breakdown is left alone; a compound food with no breakdown is an open question; walnut replacing pecan holds even though tree nuts are declared; the same nut in another form holds nothing; a change the model marked "other" that names an ingredient is checked; an addition that names no item goes to the one item the rest of the note is about |
 | `film.test.ts` | 3 | Film data: 40 products with unique GTINs; every film label declares what the rules find today; the five film notes hold exactly nine film print jobs and no base demo product |
-| `importCsv.test.ts` | 14 | CSV parsing (quotes, doubled quotes, CRLF and LF); every sample validates against the demo data; a missing column stops at the header; each bad row gets its own error and column; an existing item code is an update with a warning that an import does not hold print jobs; a new label version retires the current one, an older one is refused; the row limit; every template has a sample whose header lists exactly its columns; print jobs: a job is created for a product with a current label and an existing one is linked, unknown products, keys from other projects, bad keys and repeats are refused, the Label print project and a current label are needed, at most 25 rows because each is a Jira work item |
+| `importCsv.test.ts` | 16 | CSV parsing (quotes, doubled quotes, CRLF and LF); every sample validates against the demo data; a missing column stops at the header; each bad row gets its own error and column; an existing item code is an update with a warning that an import does not hold print jobs; a new label version retires the current one, an older one is refused; the row limit; every template has a sample whose header lists exactly its columns; print jobs: a job is created for a product with a current label and an existing one is linked, unknown products, keys from other projects, bad keys and repeats are refused, the Label print project and a current label are needed, at most 25 rows because each is a Jira work item |
 | `importDocs.test.ts` | 2 | `docs/import-formats.md` lists every column with the help text the app shows, and ships a template and a sample for each file that match the app |
 | `demoRows.test.ts` | 3 | Removing the demo scopes every master-data delete to rows that were not imported; keeping the projects deletes only demo jobs and the demo requests; every id an import writes carries the import marker |
 | `keys.test.ts` | 5 | Demo project keys: SUP and LP on an empty site; a key held by a project in the trash is taken; the next pair when a project the app did not make has the key; a pair whose projects the app made for the demo is kept; a message when every pair is taken |
 | `proof.test.ts` | 6 | Reading a proof's ingredient list, Contains line and precautionary line from PDF-like text ("contains 2% or less of" stays in the list); the word diff; a matching proof is green; a proof that drops milk is red with the rule finding; a changed ingredient list is amber and names the words; a proof with no ingredient list is red |
 | `registers.test.ts` | 22 | The coordinator's registers on the demo data as built: the label check finds exactly the seeded problems (Ginger Snaps egg only in "may contain", Oat & Raisin soy no longer in the recipe, Cheddar Rounds natural flavor, Cocoa Crunch gluten-free with barley malt, Maple Pecan precautionary line with no reason) and leaves every print-job product green; matched words name their ingredient; a supplier change turns a label red; CSV quoting and formula cells; the PAL register; the allergen matrix, its filters and the questionnaire; the what-if preview changes nothing; the statement register; the audit CSV (one row per answer, pass and decision, all the same width) and its wording; the reconfirmation request text |
 | `recallWatch.test.ts` | 9 | Recall matching: a recall that names the supplier, with the products that use the ingredient; the same kind of ingredient only when the recall's allergen is not on the statement; recalls with no allergen in the rule table and short one-word supplier names are ignored; only the product name is read, not the ingredient list in the description; compound products that only start with the ingredient do not match; every significant word of the ingredient name is needed; an openFDA record becomes the kept fields and a careful request line; openFDA is asked for a 90-day window and nothing about the site; a pasted recall notice from any sender is checked |
-| `recallAction.test.ts` | 4 | The Rovo recall check matches pasted text and creates nothing; a notice that is too short returns the error message; with no text it checks the shipped snapshot |
+| `recallAction.test.ts` | 6 | The Rovo ingredient check reads a whole pasted panel and a bare list; the Rovo recall check matches pasted text and creates nothing; a notice that is too short returns the error message; with no text it checks the shipped snapshot |
 | `answers.test.ts` | 28 | Label fixes by market: EU and UK accept an ingredient list with every new allergen emphasised (and an older hold with no stored list), refuse an unemphasised list or "may contain" only, and finishing the update stores the plain list with no Contains line; US, CA and ANZ accept and refuse Contains lines as before; custom synonyms count in the fix check for US and EU |
 | `process.test.ts` | 16 | A product with no current label is reported ("… has no current label on file"), the change is `needs_input` and no pass comment is written; held and unlabelled products together; the owner falls back to the default backup, then to the admin who set up the app, then to nobody, and the hold is still created each time |
 | `removeDemo.test.ts` | 5 | Remove demo is refused, with nothing deleted, when there are imported rows or print jobs the demo did not create, and the message points to "Keep the projects, remove the demo data"; it runs as before when there are none |
@@ -118,7 +118,7 @@ and parity with the frozen evaluation.
 citation), then runs vitest.
 
 **Expected result.** The generator prints one `gen-table:` line with the allergen, row and unknown-row
-counts and the table version; vitest reports 1,375 tests in 8 files, all passing.
+counts and the table version; vitest reports 1,379 tests in 8 files, all passing.
 
 **Pass criteria.** The generator exits 0 and every test passes. A generator error is a failure even if
 an older `table.ts` would let the tests pass.
@@ -127,7 +127,7 @@ an older `table.ts` would let the tests pass.
 | --- | --- | --- |
 | `table.test.ts` | 925 | Table-driven: every derived name in the YAML hits its allergen, every exception does not, EU gluten covers every wheat row, table integrity |
 | `engine.test.ts` | 190 | The named exceptions (cocoa butter, buckwheat, coconut milk, non-wheat flours and others), refined-oil policy on and off, market maps (molluscs EU/UK only), hit evidence and spans, the ingredient tree with nested brackets, unknowns, custom synonyms, diff |
-| `label.test.ts` | 142 | `splitLabel` (37), a "may contain" sentence joined to the list by a comma, split off without swallowing real declarations (11), `parseContainsLine` (31), precautionary wording (13), `checkProposedLabelFix` (8, refuses "may contain" for a recipe allergen), the same with an emphasised EU or UK ingredient list (9) and unchanged for US, CA and ANZ (3), emphasis in the ingredient list (4), `formatContainsLine` (7), `emphasize` (3) |
+| `label.test.ts` | 157 | `splitLabel` (37), a "may contain" sentence joined to the list by a comma, split off without swallowing real declarations (11), `parseContainsLine` (31), precautionary wording (13), `checkProposedLabelFix` (8, refuses "may contain" for a recipe allergen), the same with an emphasised EU or UK ingredient list (9) and unchanged for US, CA and ANZ (3), emphasis in the ingredient list (4), `formatContainsLine` (7), `emphasize` (3), possible ingredients and free-from sentences (11), `checkPanel` on a pasted panel (4) |
 | `golden.test.ts` | 37 | The TypeScript legacy engine reproduces the frozen Python evaluation (`eval/score.py`, `eval/rules.py`) metric for metric and label for label; `pyRound` matches Python's `round()` |
 | `score.test.ts` | 7 | `scoreLabels` (the Results page's "Re-run on this site"), id mapping, v2 on the dev half |
 | `claims.test.ts` | 20 | `checkLabel` red, amber and green cases (missing, only in "may contain", declared but not in the recipe, vague ingredient, blanket or unexplained precautionary line, "may contain X" on a declared ingredient, X-free with X, gluten-free with barley malt or oats, EU emphasis) and `parseClaims` |

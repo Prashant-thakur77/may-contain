@@ -1,5 +1,5 @@
 // Read-only Rovo / MCP actions. They reuse the same read models as the panels, so answers match.
-import { analyze, ALLERGENS } from '@may-contain/rules';
+import { checkPanel, ALLERGENS } from '@may-contain/rules';
 import * as repo from '../db/repo';
 import { listHolds, holdDetail, OPEN_STATES } from '../views';
 import { siteUrl } from '../pipeline/process';
@@ -67,10 +67,14 @@ export async function usingAction(payload: any, accountId?: string) {
 export async function checkAction(payload: any) {
   const s = await getSettings();
   const market = MARKETS.includes(String(payload?.market ?? '').toUpperCase()) ? (String(payload.market).toUpperCase() as any) : s.market;
-  const a = analyze(String(payload?.text ?? ''), { ...(await ruleOptions()), market });
+  const panel = checkPanel(String(payload?.text ?? ''), { ...(await ruleOptions()), market });
+  const a = panel.analysis;
+  const named = (ids: readonly string[]) => ids.map((id) => (ALLERGENS as any)[id]?.names?.[market] ?? id);
   return {
     market,
-    allergens: a.allergens.map((id) => (ALLERGENS as any)[id]?.names?.[market] ?? id),
+    allergens: named(a.allergens),
+    ...(panel.containsLine ? { printed_contains_line: panel.containsLine, in_the_list_but_not_declared: named(panel.undeclared) } : {}),
+    ...(panel.precautionary ? { may_contain_sentence: panel.precautionary, may_contain: named(panel.mayContain) } : {}),
     hits: a.hits
       .filter((h, i, all) => all.findIndex((x) => x.allergen === h.allergen && x.rule_id === h.rule_id && x.matched_text.toUpperCase() === h.matched_text.toUpperCase()) === i)
       .map((h) => ({ allergen: (ALLERGENS as any)[h.allergen]?.names?.[market] ?? h.allergen, matched: h.matched_text, rule_id: h.rule_id, source: h.citation.label, source_url: h.citation.url })),
