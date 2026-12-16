@@ -10,6 +10,12 @@ export type OcrProgress = (status: string, progress: number) => void;
 // A–Z, a–z, 0–9 and the punctuation found on ingredient panels.
 export const OCR_WHITELIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;()[]%&\'-/*"';
 
+/** Page segmentation: one block of text (a panel filling the frame), or let tesseract find the columns. */
+export const BLOCK = '6';
+export const COLUMNS = '3';
+export const ONE_COLUMN = '4';
+let segmentation = BLOCK;
+
 let workerPromise: Promise<TWorker> | null = null;
 let progressCb: OcrProgress | null = null;
 export let ocrMode: 'worker' | 'blob-worker' | null = null;
@@ -58,11 +64,12 @@ async function create(): Promise<TWorker> {
     try {
       const w = await withTimeout(createWorker('eng', 1, options(blob)), 90_000, 'Starting the text reader');
       await w.setParameters({
-        tessedit_pageseg_mode: '6' as never,
+        tessedit_pageseg_mode: BLOCK as never,
         tessedit_char_whitelist: OCR_WHITELIST,
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
       });
+      segmentation = BLOCK;
       ocrMode = blob ? 'blob-worker' : 'worker';
       return w;
     } catch (e) {
@@ -85,9 +92,13 @@ export function warmOcr(onProgress?: OcrProgress): Promise<TWorker> {
 }
 
 /** Run OCR on a canvas. Word boxes are returned in the canvas's pixel space. */
-export async function recognize(canvas: HTMLCanvasElement, onProgress?: OcrProgress): Promise<OcrResult> {
+export async function recognize(canvas: HTMLCanvasElement, onProgress?: OcrProgress, mode: string = BLOCK): Promise<OcrResult> {
   if (onProgress) progressCb = onProgress;
   const worker = await warmOcr();
+  if (mode !== segmentation) {
+    await worker.setParameters({ tessedit_pageseg_mode: mode as never });
+    segmentation = mode;
+  }
   const t0 = performance.now();
   const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
   const ms = Math.round(performance.now() - t0);

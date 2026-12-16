@@ -1,8 +1,10 @@
 // Browser-side glue: canvases in, OCR words (in source pixels) and a reading out.
 import { readBarcode, type BarcodeHit } from './barcode';
-import { clampBox, enhanceForOcr, type Box } from './frame';
-import { recognize, type OcrProgress } from './ocr';
-import { readPanel, type OcrResult, type PacketReading, type Source } from './verdict';
+import { clampBox, enhanceForOcr, toGray, type Box } from './frame';
+import { cleanOcrText } from './clean';
+import { findPanels, flattenPrint } from './locate';
+import { BLOCK, COLUMNS, ONE_COLUMN, recognize, type OcrProgress } from './ocr';
+import { MANY_LISTS, readPanel, readsDisagree, secondEnglishList, type OcrResult, type PacketReading, type Source } from './verdict';
 
 export function makeCanvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -94,20 +96,109 @@ export const SECOND_READ: NonNullable<OcrOptions['enhance']> = { binarize: false
 export interface PanelRead {
   ocr: OcrResult;
   reading: PacketReading;
-  /** 1: the first read passed the gate (or both failed); 2: the second, enhanced read passed. */
-  pass: 1 | 2;
+  /** 1: the whole picture was read (or every read failed); 2: its enhanced copy; 3: a panel found in it. */
+  pass: 1 | 2 | 3;
+  tried: { read: string; gate: PacketReading['gate'] }[];
+}
+
+const MAX_FIND_SIDE = 2000;
+// the line heights a found panel is read at: the second only when the first read fails the gate
+const LINE_PX = [38, 28];
+const MAX_PANELS = 3;
+
+/** The source drawn through `m` (source → view pixels), with the print evened out. */
+function flattened(src: HTMLCanvasElement, m: DOMMatrix, w: number, h: number, r: number, around?: number): HTMLCanvasElement {
+  const c = makeCanvas(w, h);
+  const g = ctx2d(c);
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = 'high';
+  g.setTransform(m);
+  g.drawImage(src, 0, 0);
+  g.resetTransform();
+  const img = g.getImageData(0, 0, c.width, c.height);
+  const flat = flattenPrint(toGray(img.data, c.width, c.height), Math.max(4, Math.round(r)), around);
+  for (let i = 0; i < flat.length; i += 1) img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = flat[i]!;
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+function boxThrough(m: DOMMatrix, b: Box): Box {
+  const ps = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y]) => m.transformPoint({ x: x!, y: y! }));
+  const x = Math.min(...ps.map((p) => p.x));
+  const y = Math.min(...ps.map((p) => p.y));
+  return { x, y, w: Math.max(...ps.map((p) => p.x)) - x, h: Math.max(...ps.map((p) => p.y)) - y };
+}
+
+/** Source → view for the region turned by a quarter turn (`turn` × 90°), at most MAX_FIND_SIDE on its long side. */
+function turned(r: Box, turn: number): { m: DOMMatrix; w: number; h: number } {
+  const k = Math.min(2, MAX_FIND_SIDE / Math.max(r.w, r.h));
+  const flip = turn % 2 === 1;
+  const w = (flip ? r.h : r.w) * k;
+  const h = (flip ? r.w : r.h) * k;
+  const m = new DOMMatrix().translate(w / 2, h / 2).rotate(turn * 90).scale(k).translate(-(r.x + r.w / 2), -(r.y + r.h / 2));
+  return { m, w, h };
+}
+
+/**
+ * Look for "INGREDIENTS" in the picture (upright, then on its side), cut out the text under it, straighten it,
+ * bring it to a size the reader is good at and read only that. `null` when no heading leads to a clear read.
+ */
+async function readFoundPanel(src: HTMLCanvasElement, region: Box, source: Source, tried: PanelRead['tried'], onProgress?: OcrProgress): Promise<PanelRead | null> {
+  // small print first, then print that fills the picture, then the pack on its side. At the camera the person has
+  // framed the panel upright and can try again sooner than two more reads would take.
+  const looks = [[0, 70, 2, COLUMNS], [0, 25, 4, ONE_COLUMN], [1, 70, 2, COLUMNS], [3, 70, 2, COLUMNS]] as const;
+  for (const [turn, lines, around, mode] of source === 'camera' ? looks.slice(0, 2) : looks) {
+    const { m, w, h } = turned(region, turn);
+    const whole = await recognize(flattened(src, m, w, h, Math.max(w, h) / lines, around), onProgress, mode);
+    const panels = findPanels(whole.words, w, h);
+    tried.push({ read: `find ${turn * 90}: ${panels.length}`, gate: { ok: false, meanConfidence: 0, knownRatio: 0, wordCount: whole.words.length } });
+    // a variety pack: one of its lists would pass for the whole packet
+    if (panels.length > 1 && secondEnglishList(cleanOcrText(whole.text))) return null;
+    for (const p of panels.slice(0, MAX_PANELS)) {
+      const inBox = whole.words.filter((v) => v.box.x + v.box.w / 2 > p.box.x && v.box.x + v.box.w / 2 < p.box.x + p.box.w && v.box.y + v.box.h / 2 > p.box.y && v.box.y + v.box.h / 2 < p.box.y + p.box.h);
+      const earlier = [inBox.map((v) => v.text).join(' ')];
+      for (const px of LINE_PX) {
+        const k = Math.min(4, px / p.lineHeight, 3600 / Math.max(p.box.w, p.box.h));
+        const view = new DOMMatrix()
+          .translate((p.box.w * k) / 2, (p.box.h * k) / 2)
+          .scale(k)
+          .rotate((-p.tilt * 180) / Math.PI)
+          .translate(-(p.box.x + p.box.w / 2), -(p.box.y + p.box.h / 2))
+          .multiply(m);
+        const ocr = await recognize(flattened(src, view, p.box.w * k, p.box.h * k, px, 4), onProgress, BLOCK);
+        const reading = readPanel(ocr.text, source, ocr.words, true);
+        if (reading.gate.ok && earlier.some((t) => readsDisagree(t, reading))) reading.gate = { ...reading.gate, ok: false, reason: 'Two reads of the panel differ.' };
+        tried.push({ read: `panel ${turn * 90}, ${px} px`, gate: reading.gate });
+        earlier.push(ocr.text);
+        if (!reading.gate.ok) continue;
+        const back = view.inverse();
+        return { ocr: { ...ocr, width: src.width, height: src.height, words: ocr.words.map((v) => ({ ...v, box: boxThrough(back, v.box) })) }, reading, pass: 3, tried };
+      }
+    }
+    if (panels.length) return null;
+  }
+  return null;
 }
 
 /**
  * Read a panel: OCR, and when that read fails the confidence gate, a second OCR of a contrast-stretched,
- * enlarged copy. The second read is used only if it passes the same gate; otherwise the first read's
- * refusal stands. A weak read still never gives a verdict.
+ * enlarged copy, then a search for the panel inside the picture. A later read is used only if it passes the
+ * same gate; otherwise the first read's refusal stands. A weak read still never gives a verdict.
  */
 export async function readPanelImage(src: HTMLCanvasElement, region: Box | null, source: Source, onProgress?: OcrProgress): Promise<PanelRead> {
+  const tried: PanelRead['tried'] = [];
   const first = await ocrRegion(src, region, onProgress);
   const r1 = readingFromOcr(first, source);
-  if (r1.gate.ok) return { ocr: first, reading: r1, pass: 1 };
-  const second = await ocrRegion(src, region, onProgress && ((_st, p) => onProgress('Reading again with more contrast', p)), { enhance: SECOND_READ });
+  tried.push({ read: 'whole', gate: r1.gate });
+  if (r1.gate.ok) return { ocr: first, reading: r1, pass: 1, tried };
+  const again = (msg: string) => onProgress && ((_st: string, p: number) => onProgress(msg, p));
+  const second = await ocrRegion(src, region, again('Reading again with more contrast'), { enhance: SECOND_READ });
   const r2 = readingFromOcr(second, source);
-  return r2.gate.ok ? { ocr: second, reading: r2, pass: 2 } : { ocr: first, reading: r1, pass: 1 };
+  tried.push({ read: 'enhanced', gate: r2.gate });
+  if (r2.gate.ok) return { ocr: second, reading: r2, pass: 2, tried };
+  if (r1.gate.reason === MANY_LISTS || r2.gate.reason === MANY_LISTS) return { ocr: first, reading: r1, pass: 1, tried };
+  const r = region ? clampBox(region, src.width, src.height) : { x: 0, y: 0, w: src.width, h: src.height };
+  const found = await readFoundPanel(src, r, source, tried, again('Looking for the ingredient list'));
+  return found ?? { ocr: first, reading: r1, pass: 1, tried };
 }

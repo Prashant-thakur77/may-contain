@@ -195,7 +195,7 @@ window.__evalAllergens = async ({ b64, mime, typed }) => {
   const t0 = performance.now();
   const canvas = await canvasFromFile(blob);
   const hit = await barcodeFromCanvas(canvas).catch(() => null);
-  const { ocr, reading, pass } = await readPanelImage(canvas, null, 'photo');
+  const { ocr, reading, pass, tried } = await readPanelImage(canvas, null, 'photo');
   const verdict = computeVerdict({ lookup: null, reading });
   const totalMs = Math.round(performance.now() - t0);
 
@@ -223,6 +223,7 @@ window.__evalAllergens = async ({ b64, mime, typed }) => {
     barcode: hit?.gtin ?? null,
     ms: totalMs,
     ocr_pass: pass,
+    tried,
     gate: reading.gate,
     verdict: verdictSummary(verdict),
     shown,
