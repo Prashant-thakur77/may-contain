@@ -118,6 +118,9 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
       await p.getByTestId('questionnaire').getByText('May contain').first().waitFor();
     },
   },
+  { name: 'line-plan', url: '?mock=mc-app&route=/line-plan&seed=ready', ready: '[data-testid=line-plan]' },
+  { name: 'line-plan-new-allergen', url: '?mock=mc-app&route=/line-plan&seed=peanut', ready: '[data-testid=new-to-line]' },
+  { name: 'line-plan-empty', url: '?mock=mc-app&route=/line-plan&seed=none', ready: '[data-testid=line-plan-empty]' },
   { name: 'goods-in', url: '?mock=mc-app&route=/goods-in&seed=ready', ready: '[data-testid=goods-in]' },
   {
     name: 'goods-in-new-allergen',

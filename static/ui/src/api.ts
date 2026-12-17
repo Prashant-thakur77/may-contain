@@ -22,6 +22,7 @@ import type {
   Synonym,
 } from '@shared/types';
 import type { BagCheck } from '@shared/goodsIn';
+import type { LinePlanView } from '@shared/linePlan';
 import type { PastedRecallView, RecallWatchView } from '@shared/recallWatch';
 import type {
   AuditView,
@@ -162,6 +163,10 @@ export const requestReconfirmation = (ingredientId: string) => call<{ requestKey
 export const checkReconfirmationReply = (p: { ingredientId: string; text?: string }) => call<{ requestKey: string; changeId: string; source: string }>('checkReconfirmationReply', p);
 export const markReconfirmed = (p: { ingredientId: string; months?: number }) => call<StatementView>('markReconfirmed', p);
 
+// Line plan
+export const getLinePlan = () => call<LinePlanView>('getLinePlan');
+export const saveLinePlan = (p: { line: string; order: string[] }) => call<{ cleans: number }>('saveLinePlan', p);
+
 // Goods in
 export const getGoodsIn = () => call<GoodsInView>('getGoodsIn');
 export const checkDeliveredBag = (p: { ingredientId?: string; text: string; printedName?: string; lot?: string }) => call<{ id: string; check: BagCheck } | { pick: string[] }>('checkDeliveredBag', p);
@@ -229,6 +234,8 @@ export const api = {
   getRecallWatch,
   checkRecallNotice,
   getGoodsIn,
+  getLinePlan,
+  saveLinePlan,
   checkDeliveredBag,
   openFromBag,
   requestFromRecall,

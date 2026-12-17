@@ -53,6 +53,8 @@ modules:
           route: labels
         - title: Allergen matrix
           route: matrix
+        - title: Line plan
+          route: line-plan
         - title: Supplier statements
           route: statements
         - title: Audit record

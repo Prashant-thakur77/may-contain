@@ -507,6 +507,7 @@ const AUDIT_KIND: Record<string, string> = {
   job_deleted: 'Held print job deleted in Jira',
   job_linked: 'Print job linked to a product',
   goods_in: 'Delivered bag checked',
+  line_plan: 'Line plan recorded',
 };
 export const auditKindLabel = (kind: string) => AUDIT_KIND[kind] ?? kind.replace(/_/g, ' ');
 
@@ -539,6 +540,8 @@ export function auditDetail(kind: string, p: any): string {
       return `${t(p.kind)} ${t(p.name)} (${t(p.code)})`;
     case 'job_deleted':
       return `${t(p.issueKey)} for ${t(p.product)}: ${t(p.questions)} open question${Number(p.questions) === 1 ? '' : 's'} closed with it`;
+    case 'line_plan':
+      return `${t(p.line)}, ${t(p.cleans)} full clean${Number(p.cleans) === 1 ? '' : 's'}: ${(Array.isArray(p.steps) ? p.steps : []).map((s: any) => `${Array.isArray(s?.cleanFirst) ? `[clean: ${s.cleanFirst.join(', ')}] ` : ''}${t(s?.product)}`).join(' > ')}`;
     case 'goods_in':
       return `${t(p.ingredient)}${p.lot ? `, lot ${t(p.lot)}` : ''}: ${t(p.headline)}${p.requestKey ? ` Opened ${t(p.requestKey)}.` : ''}`;
     case 'job_linked':

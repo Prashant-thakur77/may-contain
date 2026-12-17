@@ -9,6 +9,7 @@ import { IMPORT_ORDER, TEMPLATES, contextFrom, validateImport, type ImportOp } f
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
 import { params } from '../env';
+import { linePlan, runPlan } from '@shared/linePlan';
 import { bagClaim, checkBag, codesIn } from '@shared/goodsIn';
 import { analyzeOptions } from '@shared/registers';
 import { SAMPLE_RECALLS } from './recalls';
@@ -308,6 +309,15 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
       const statement = String(p.statement ?? '').trim();
       if (statement.length < 2) w.fail('empty', "Paste the alternate supplier's ingredient statement first.");
       return whatIf(siteData(w), String(p.ingredientId), statement, (p.printedName as string) || undefined) ?? w.fail('not_found', 'That ingredient is not in May Contain.');
+    },
+    getLinePlan: () => linePlan(siteData(w)),
+    saveLinePlan: (p) => {
+      if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can record a line plan.');
+      const line = linePlan(siteData(w)).lines.find((l) => l.line === p.line);
+      if (!line) return w.fail('not_found', 'That line is not in May Contain.');
+      const plan = runPlan((p.order as string[]).map((id) => line.products.find((x) => x.id === id)!));
+      note('line_plan', `${line.line}, ${plan.cleans} full cleans: ${plan.steps.map((s) => s.name).join(' > ')}`, w);
+      return done({ cleans: plan.cleans });
     },
     getGoodsIn: () => {
       if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can see goods-in checks.');

@@ -269,6 +269,17 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 .mc-bag__img { width: 100%; max-height: 360px; object-fit: contain; background: ${s.sunken}; border-radius: ${s.r1}; }
 @media (max-width: 620px) { .mc-bag--photo { grid-template-columns: 1fr; } }
 
+/* line plan: the run as a strip of jobs with the cleans between them */
+.mc-run { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mc-run__row { display: flex; gap: ${s.sp150}; align-items: center; padding: ${s.sp150} ${s.sp100}; border-bottom: 1px solid ${s.border}; flex-wrap: wrap; }
+.mc-run__n { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: ${s.neutral}; font: ${s.fHxs}; }
+.mc-run__name { font: ${s.fHxs}; }
+.mc-run__chips { margin-top: ${s.sp050}; }
+.mc-run__clean { padding: ${s.sp100} ${s.sp150}; background: ${s.warningBg}; color: ${s.warning}; border-left: 4px solid ${s.warningBorder}; font: ${s.fBody}; }
+.mc-run__pick { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: ${s.sp075}; }
+.mc-check-label { display: flex; gap: ${s.sp075}; align-items: center; min-height: 28px; }
+.mc-run__mins { max-width: 320px; }
+
 /* holds page */
 .mc-filters { display: flex; gap: ${s.sp150}; flex-wrap: wrap; align-items: flex-end; margin-bottom: ${s.sp200}; }
 .mc-filters .mc-field { min-width: 180px; }

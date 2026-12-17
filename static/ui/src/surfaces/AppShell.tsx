@@ -14,6 +14,7 @@ import { ImportPage } from './ImportPage';
 import { StatementsPage } from './StatementsPage';
 import { AuditPage } from './AuditPage';
 import { MatrixPage } from './MatrixPage';
+import { LinePlanPage } from './LinePlanPage';
 import { GoodsInPage } from './GoodsInPage';
 
 const TABS = [
@@ -22,6 +23,7 @@ const TABS = [
   { path: '/goods-in', label: 'Goods in' },
   { path: '/labels', label: 'Label check' },
   { path: '/matrix', label: 'Allergen matrix' },
+  { path: '/line-plan', label: 'Line plan' },
   { path: '/statements', label: 'Supplier statements' },
   { path: '/audit', label: 'Audit record' },
   { path: '/import', label: 'Import' },
@@ -65,6 +67,7 @@ export function AppShell({ history }: { history: AppHistory }) {
   else if (path === '/scan') page = <ScanRoute gtin={q.get('gtin') ?? undefined} job={q.get('job') ?? undefined} />;
   else if (path === '/results') page = <ResultsPage />;
   else if (path === '/goods-in') page = <GoodsInPage nav={nav} />;
+  else if (path === '/line-plan') page = <LinePlanPage nav={nav} />;
   else if (path === '/labels') page = <LabelCheckPage nav={nav} />;
   else if (path === '/matrix') page = <MatrixPage nav={nav} />;
   else if (path === '/audit') page = <AuditPage nav={nav} />;
