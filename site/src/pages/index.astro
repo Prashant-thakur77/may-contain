@@ -15,14 +15,22 @@ const FEATURES = [
   { k: 'Vague', h: 'Vague ingredients are asked about', p: '“Natural flavouring” is never passed quietly. The job is held until someone gets the sub-ingredients from the supplier.', img: '/screens/change-unknown.webp', w: 784, hh: 1170 },
   { k: 'Results', h: 'Every number on the record', p: 'The results page in Jira shows each evaluation, the method, and where the rules still miss.', img: '/screens/results.webp', w: 1280, hh: 1397 },
 ];
+// Where one change can be caught, in the order it travels.
+const POINTS = [
+  { h: 'The email', p: 'A supplier’s note is read when it arrives. A new allergen holds the print jobs.', a: 'Change panel', href: '/in-jira#ch-2' },
+  { h: 'The loading dock', p: 'The bag is compared with the statement on file. It can catch a change nobody wrote to you about.', a: 'Goods in', href: '/in-jira#ch-7' },
+  { h: 'The line', p: 'The run order with the fewest full cleans, and the neighbours a new allergen reaches.', a: 'Line plan', href: '/in-jira#ch-8' },
+  { h: 'The packet', p: 'A phone reads the printed panel and draws what the label is missing.', a: 'Packet check', href: '/packet-check' },
+];
 // The rest of the app, set like the panel on a packet. Chapter numbers match the In Jira page.
 const ALSO = [
-  { h: 'Label check', p: 'Every current label against today’s recipe: Contains line, “may contain” line and free-from claims, red, amber or green.', ch: 7 },
-  { h: 'Proof check', p: 'The printer’s proof against the approved label and today’s recipe, before anyone signs it off.', ch: 8 },
-  { h: 'Allergen matrix', p: 'Products and raw materials by allergen, each cell with its reason, and a questionnaire for customers.', ch: 9 },
-  { h: 'Supplier statements', p: 'When each statement is due, a reconfirmation request to the supplier, and a preview of a supplier switch.', ch: 10 },
-  { h: 'Audit record', p: 'Each change and decision for a date range: the quotes, the rule, who answered, when and why.', ch: 11 },
-  { h: 'Import', p: 'Your own ingredients, products, recipes and labels from CSV, every row checked before anything is written.', ch: 12 },
+  { h: 'Hold drill', p: 'A made-up change to the person a real one would reach: how long the answer took, and which labels were missed.', ch: 9 },
+  { h: 'Label check', p: 'Every current label against today’s recipe: Contains line, “may contain” line and free-from claims, red, amber or green.', ch: 10 },
+  { h: 'Proof check', p: 'The printer’s proof against the approved label and today’s recipe, before anyone signs it off.', ch: 11 },
+  { h: 'Allergen matrix', p: 'Products and raw materials by allergen, each cell with its reason, and a questionnaire for customers.', ch: 12 },
+  { h: 'Supplier statements', p: 'When each statement is due, a reconfirmation request to the supplier, and a preview of a supplier switch.', ch: 13 },
+  { h: 'Audit record', p: 'Each change and decision for a date range: the quotes, the rule, who answered, when and why.', ch: 14 },
+  { h: 'Import', p: 'Your own ingredients, products, recipes and labels from CSV, every row checked before anything is written.', ch: 15 },
 ];
 ---
 <Base title="May Contain" description="A Jira app that holds a food label's print job when a supplier change adds an allergen, and asks one person one question." plate="var(--plate-k)">
@@ -107,6 +115,22 @@ const ALSO = [
     </div>
   </section>
 
+  <section class="section points" aria-labelledby="points-title">
+    <div class="wrap">
+      <p class="label">Four points, one rule table</p>
+      <h2 id="points-title">The email can miss everyone. <em>The bag arrives anyway.</em></h2>
+      <ol class="points-list" data-reveal="children">
+        {POINTS.map((x) => (
+          <li>
+            <h3>{x.h}</h3>
+            <p>{x.p}</p>
+            <a href={x.href}>{x.a} <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
   <section class="section features" aria-labelledby="features-title">
     <div class="wrap">
       <p class="label">In Jira</p>
@@ -159,7 +183,7 @@ const ALSO = [
       </div>
       <div class="panel-box" role="group" aria-labelledby="also-panel-t">
         <p class="panel-t packet" id="also-panel-t">Also in the app</p>
-        <p class="panel-sub">Six pages in Jira · demo data included</p>
+        <p class="panel-sub">Seven pages in Jira · demo data included</p>
         <ul>
           {ALSO.map((a) => (
             <li><a href={`/in-jira#ch-${a.ch}`}><span class="an">{a.h}</span><span class="ap">{a.p}</span><span class="ag" aria-hidden="true">→</span></a></li>
@@ -258,6 +282,16 @@ const ALSO = [
   @media (prefers-reduced-motion: no-preference) { .screen .scan { animation: scan 3.2s var(--e-press) infinite alternate; } }
   @keyframes scan { from { transform: translateY(-40px); } to { transform: translateY(170px); } }
   @media (max-width: 860px) { .pt-art, .pt-copy { grid-column: 1 / -1; } .pt-copy { margin-top: 32px; } }
+
+  .points h2 { max-width: 24ch; margin: 10px 0 clamp(28px, 4vw, 52px); }
+  .points-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 3px solid var(--ink); }
+  .points-list li { padding: 18px 24px 8px 0; display: flex; flex-direction: column; gap: 10px; }
+  .points-list li + li { border-left: 1px solid var(--rule); padding-left: 24px; }
+  .points-list h3 { margin: 0; font-family: var(--serif); font-weight: inherit; font-size: clamp(24px, 2.2vw, 32px); line-height: 1.1; }
+  .points-list p { margin: 0; color: var(--ink-quiet); font-size: 16px; }
+  .points-list a { margin-top: auto; padding: 10px 0; font-weight: 700; }
+  @media (max-width: 960px) { .points-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .points-list li:nth-child(3) { border-left: 0; padding-left: 0; } .points-list li:nth-child(n + 3) { border-top: 1px solid var(--rule); } }
+  @media (max-width: 560px) { .points-list { grid-template-columns: 1fr; } .points-list li, .points-list li + li { border-left: 0; padding-left: 0; } .points-list li + li { border-top: 1px solid var(--rule); } }
 
   .features h2 { max-width: 20ch; margin-bottom: clamp(32px, 4vw, 56px); }
   .feat-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
