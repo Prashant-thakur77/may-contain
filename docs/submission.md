@@ -41,7 +41,7 @@ The answer panel offers three answers. Change the label comes with the new Conta
 the rules; a label that only adds "may contain peanuts" is refused when the recipe contains peanut. Reject the
 ingredient replies to the supplier. Not affected needs a reason, which is kept.
 
-An email is only one way a change goes wrong. So the same rules check at four points:
+An email is only one place to catch a change. The same rules check at four points:
 
 1. The email: a supplier's note is read when it arrives.
 2. The loading dock: the goods-in check compares the bag in someone's hands with the statement on file. If it lists
