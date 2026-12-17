@@ -280,6 +280,11 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 .mc-check-label { display: flex; gap: ${s.sp075}; align-items: center; min-height: 28px; }
 .mc-run__mins { max-width: 320px; }
 
+/* hold drill */
+.mc-stats { display: flex; flex-wrap: wrap; gap: ${s.sp300} ${s.sp500}; }
+.mc-stats > div { display: flex; flex-direction: column; }
+.mc-stats__n { font: ${s.fHl}; font-variant-numeric: tabular-nums; }
+
 /* holds page */
 .mc-filters { display: flex; gap: ${s.sp150}; flex-wrap: wrap; align-items: flex-end; margin-bottom: ${s.sp200}; }
 .mc-filters .mc-field { min-width: 180px; }
@@ -347,12 +352,14 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 
 /* answer panel */
 .mc-question { font: ${s.fHs}; margin: 0; }
-.mc-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: ${s.sp100}; }
+.mc-choices { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: ${s.sp100}; }
 @media (max-width: 560px) { .mc-choices { grid-template-columns: 1fr; } }
 .mc-choice { display: flex; flex-direction: column; gap: ${s.sp025}; text-align: left; padding: ${s.sp100} ${s.sp150}; border-radius: ${s.r2};
   border: 1px solid ${s.border}; background: ${s.raised}; color: ${s.text}; font: ${s.fBody}; cursor: pointer; }
 .mc-choice:hover { background: ${s.subtleHover}; }
-.mc-choice[aria-pressed='true'] { border-color: ${s.selectedBorder}; box-shadow: inset 0 0 0 1px ${s.selectedBorder}; background: ${s.selected}; }
+.mc-choice[aria-pressed='true'], .mc-choice[data-checked='true'] { border-color: ${s.selectedBorder}; box-shadow: inset 0 0 0 1px ${s.selectedBorder}; background: ${s.selected}; }
+label.mc-choice { flex-direction: row; align-items: flex-start; gap: ${s.sp100}; }
+label.mc-choice > span { display: flex; flex-direction: column; gap: ${s.sp025}; }
 .mc-choice__title { font-weight: ${s.wSemi}; }
 .mc-choice__desc { font: ${s.fBodySmall}; color: ${s.subtle}; }
 .mc-refusal { border-left: 4px solid ${s.dangerBorder}; background: ${s.dangerBg}; padding: ${s.sp150} ${s.sp200}; border-radius: ${s.r1}; display: flex; flex-direction: column; gap: ${s.sp100}; }

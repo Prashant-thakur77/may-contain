@@ -57,21 +57,17 @@ export interface PlacedHold {
   late: boolean;
 }
 
-/**
- * First half of a hold, the part that stops the print: one owner, the hold rows, then the property the
- * validator reads. Safe to repeat: a hold is keyed by change + job + allergen. A repeat with the same evidence
- * leaves an answered question answered; when the reading was corrected, the question is asked again.
- */
-export async function placeHold(job: repo.PrintJobRow, p: repo.ProductRow, label: repo.LabelRow, questions: Question[], ctx: HoldContext): Promise<PlacedHold> {
+/** The one person a question about this label goes to, and why. The hold drill asks the same person. */
+export async function whoIsAsked(p: repo.ProductRow, label: repo.LabelRow, job: repo.PrintJobRow | null, ctx: HoldContext): ReturnType<typeof pickOwner> {
   const settings = await getSettings();
   const manifest = await loadManifest().catch(() => null);
-  const owner = await pickOwner({
+  return pickOwner({
     labelOwner: label.owner_account,
     labelVersion: label.version,
     product: p.name,
     line: p.line,
-    issueKeys: [job.issue_key, ...(label.issue_key ? [label.issue_key] : [])],
-    issueIds: [job.issue_id].filter(Boolean),
+    issueKeys: [...(job ? [job.issue_key] : []), ...(label.issue_key ? [label.issue_key] : [])],
+    issueIds: job?.issue_id ? [job.issue_id] : [],
     cloudId: ctx.cloudId,
     impersonate: ctx.impersonate,
     lineBackup: settings.backupOwners[p.line],
@@ -79,10 +75,19 @@ export async function placeHold(job: repo.PrintJobRow, p: repo.ProductRow, label
     setupAdmin: manifest?.ownerAccountId,
   }).catch((e) => {
     // Finding a person must never stop the hold
-    console.error('owner lookup failed', job.issue_key, e);
+    console.error('owner lookup failed', p.name, e);
     const accountId = label.owner_account || settings.backupOwners[p.line] || settings.defaultBackup || manifest?.ownerAccountId || '';
     return { accountId, reason: accountId ? 'Owner or backup on file (the contributor lookup failed)' : 'No owner found: set a backup in Settings. Until then any Jira admin can answer it', how: accountId ? 'default_backup' : 'none' } as Awaited<ReturnType<typeof pickOwner>>;
   });
+}
+
+/**
+ * First half of a hold, the part that stops the print: one owner, the hold rows, then the property the
+ * validator reads. Safe to repeat: a hold is keyed by change + job + allergen. A repeat with the same evidence
+ * leaves an answered question answered; when the reading was corrected, the question is asked again.
+ */
+export async function placeHold(job: repo.PrintJobRow, p: repo.ProductRow, label: repo.LabelRow, questions: Question[], ctx: HoldContext): Promise<PlacedHold> {
+  const owner = await whoIsAsked(p, label, job, ctx);
   const opened: string[] = [];
   const asked: Question[] = [];
   for (const q of questions) {

@@ -14,6 +14,7 @@ import { ImportPage } from './ImportPage';
 import { StatementsPage } from './StatementsPage';
 import { AuditPage } from './AuditPage';
 import { MatrixPage } from './MatrixPage';
+import { DrillPage } from './DrillPage';
 import { LinePlanPage } from './LinePlanPage';
 import { GoodsInPage } from './GoodsInPage';
 
@@ -63,7 +64,8 @@ export function AppShell({ history }: { history: AppHistory }) {
   const q = new URLSearchParams(loc.search);
 
   let page;
-  if (path === '/holds') page = <HoldsPage />;
+  if (path === '/holds') page = <HoldsPage nav={nav} />;
+  else if (path === '/drill') page = <DrillPage nav={nav} />;
   else if (path === '/scan') page = <ScanRoute gtin={q.get('gtin') ?? undefined} job={q.get('job') ?? undefined} />;
   else if (path === '/results') page = <ResultsPage />;
   else if (path === '/goods-in') page = <GoodsInPage nav={nav} />;
@@ -90,7 +92,7 @@ export function AppShell({ history }: { history: AppHistory }) {
                   <a
                     className="mc-tab"
                     href={isForge() ? t.path : mockUrl('mc-app', t.path === '/' ? {} : { route: t.path })}
-                    aria-current={path === t.path ? 'page' : undefined}
+                    aria-current={path === t.path || (path === '/drill' && t.path === '/holds') ? 'page' : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       nav(t.path);

@@ -31,6 +31,7 @@ import { getRecallWatch, checkRecallNotice, requestFromRecall } from '../registe
 import { getStatements, saveStatementDates, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from '../registers/statements';
 import { getGoodsIn, checkDeliveredBag, openFromBag } from '../registers/goodsIn';
 import { getLinePlan, saveLinePlan } from '../registers/linePlan';
+import { answerDrill, getDrills, missDrill, startDrill } from '../registers/drill';
 
 const resolver = new Resolver();
 
@@ -389,6 +390,10 @@ define('markReconfirmed', async (p, ctx) => markReconfirmed(ctx.accountId, Strin
 defineForCoordinators('whatIf', async (p) => whatIfPreview(p));
 defineForCoordinators('getLinePlan', async () => getLinePlan());
 define('saveLinePlan', async (p, ctx) => saveLinePlan(ctx.accountId, p));
+define('getDrills', async (_p, ctx) => getDrills(ctx.accountId));
+define('startDrill', async (p, ctx) => startDrill(ctx.accountId, p, ctx.cloudId));
+define('answerDrill', async (p, ctx) => answerDrill(ctx.accountId, p));
+define('missDrill', async (p, ctx) => missDrill(ctx.accountId, p.id));
 define('getGoodsIn', async (_p, ctx) => getGoodsIn(ctx.accountId));
 define('checkDeliveredBag', async (p, ctx) => checkDeliveredBag(ctx.accountId, p));
 define('openFromBag', async (p, ctx) => openFromBag(ctx.accountId, p.checkId));

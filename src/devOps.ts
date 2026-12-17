@@ -180,5 +180,7 @@ registerDevOp('removeItem', async ({ accountId, kind, id }) => removeItem(accoun
 
 import { checkProof } from './registers/labelCheck';
 registerDevOp('proof', async (p) => checkProof(p));
+import { answerDrill, getDrills, missDrill, startDrill } from './registers/drill';
 import { checkDeliveredBag, getGoodsIn, openFromBag } from './registers/goodsIn';
+registerDevOp('drill', async ({ accountId, start, answer, miss }) => (start ? startDrill(accountId, start) : answer ? answerDrill(accountId, answer) : miss ? missDrill(accountId, miss) : getDrills(accountId)));
 registerDevOp('goodsIn', async ({ accountId, open, list, ...p }) => (list ? getGoodsIn(accountId) : open ? openFromBag(accountId, open) : checkDeliveredBag(accountId, p)));

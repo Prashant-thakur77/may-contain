@@ -461,6 +461,47 @@ export async function recentGoodsIn(limit = 300) {
   return query<Omit<GoodsInRow, 'label_text' | 'result_json'>>(`SELECT id, ingredient_id, item_code, lot, verdict, printed_name, request_key, account, created_at FROM goods_in ORDER BY created_at DESC, id DESC LIMIT ${Math.max(1, Math.min(1000, Math.round(limit)))}`);
 }
 
+// ---------- hold drills ----------
+
+export interface DrillDbRow {
+  id: string;
+  issue_key: string;
+  ingredient_id: string;
+  ingredient: string;
+  supplier: string;
+  allergen: string;
+  allergen_label: string;
+  product_id: string;
+  product: string;
+  owner_account: string;
+  owner_reason: string;
+  expected_json: string;
+  result_json: string | null;
+  state: string;
+  started_by: string;
+  started_at: string;
+  answered_at: string | null;
+}
+
+export async function insertDrill(d: Omit<DrillDbRow, 'id' | 'state' | 'result_json' | 'started_at' | 'answered_at'>): Promise<string> {
+  const id = newId('drl');
+  await exec("INSERT INTO drill (id, issue_key, ingredient_id, ingredient, supplier, allergen, allergen_label, product_id, product, owner_account, owner_reason, expected_json, state, started_by, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)", [id, d.issue_key, d.ingredient_id, d.ingredient, d.supplier, d.allergen, d.allergen_label, d.product_id, d.product, d.owner_account, d.owner_reason.slice(0, 500), d.expected_json, d.started_by, toSqlDate()]);
+  return id;
+}
+
+export async function drills(limit = 200): Promise<DrillDbRow[]> {
+  return query<DrillDbRow>(`SELECT * FROM drill ORDER BY started_at DESC, id DESC LIMIT ${Math.max(1, Math.min(500, Math.round(limit)))}`);
+}
+
+export async function drillById(id: string): Promise<DrillDbRow | null> {
+  return (await query<DrillDbRow>('SELECT * FROM drill WHERE id = ?', [id]))[0] ?? null;
+}
+
+/** Close an open drill once. False when someone else closed it first. */
+export async function closeDrill(id: string, state: 'answered' | 'missed', resultJson: string | null): Promise<boolean> {
+  return (await exec("UPDATE drill SET state = ?, result_json = ?, answered_at = ? WHERE id = ? AND state = 'open'", [state, resultJson, toSqlDate(), id])) > 0;
+}
+
 // ---------- synonyms ----------
 
 export async function synonyms() {
@@ -576,7 +617,7 @@ export async function auditBetween(from: string, to: string, limit = 1000) {
 
 // ---------- demo removal ----------
 
-export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix', 'pending_question', 'goods_in'];
+export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix', 'pending_question', 'goods_in', 'drill'];
 
 // Rows a user imported carry "-imp-" in their ids (src/shared/importCsv.ts); demo and film rows never do.
 const DEMO = (col: string) => `(${col} IS NULL OR ${col} NOT LIKE '%-imp-%')`;
@@ -591,11 +632,12 @@ export function demoRowStatements(scope: 'all' | 'keepProjects', requests: strin
   ];
   if (scope === 'all') {
     // The projects are deleted, so every print job, request, hold, packet check and label fix in them goes too.
-    for (const t of ['print_job', 'supplier_change', 'hold', 'packet_check', 'label_fix', 'pending_question']) out.push({ sql: `DELETE FROM ${t}`, params: [] });
+    for (const t of ['print_job', 'supplier_change', 'hold', 'packet_check', 'label_fix', 'pending_question', 'drill']) out.push({ sql: `DELETE FROM ${t}`, params: [] });
   } else {
     out.push({ sql: `DELETE FROM print_job WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM hold WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM label_fix WHERE ${DEMO('product_id')}`, params: [] });
+    out.push({ sql: `DELETE FROM drill WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM pending_question WHERE ${DEMO('product_id')}`, params: [] });
     out.push({ sql: `DELETE FROM packet_check WHERE ${DEMO('label_version_id')}`, params: [] });
     for (let i = 0; i < requests.length; i += 100) {

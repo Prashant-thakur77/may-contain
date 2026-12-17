@@ -9,6 +9,7 @@ import { IMPORT_ORDER, TEMPLATES, contextFrom, validateImport, type ImportOp } f
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
 import { params } from '../env';
+import { allergenChoices, drillScenario, drillStats, markDrill, minutesBetween, suggestDrill, type DrillChoice, type DrillOption, type DrillRow } from '@shared/drill';
 import { linePlan, runPlan } from '@shared/linePlan';
 import { bagClaim, checkBag, codesIn } from '@shared/goodsIn';
 import { analyzeOptions } from '@shared/registers';
@@ -24,6 +25,8 @@ export interface MockWorld {
   changes(): { key: string; createdAt: number; processed: boolean }[];
   changePanel(key: string): ChangePanel;
   sendNote(text: string, supplier?: string): { requestKey: string; changeId: string };
+  /** Who a question about this label goes to. */
+  owner(productId: string): { accountId: string; displayName: string; reason: string; how: 'label_owner' | 'line_backup' };
   /** The Supplier changes and Label print projects exist (demo or own setup). */
   hasProjects(): boolean;
   fail(code: string, message: string): never;
@@ -41,6 +44,7 @@ interface RegState {
   printJobs?: { key: string; productId: string; labelId: string; status: string }[];
   audit: AuditOtherRow[];
   bags?: { id: string; ingredientId: string; lot: string; verdict: string; text: string; name: string; at: string; request?: string }[];
+  drills?: (DrillRow & { expected: DrillOption[] })[];
   seq: number;
 }
 
@@ -169,6 +173,8 @@ function recallView(w: MockWorld) {
     canRequest: canEdit(),
   };
 }
+
+const drillProducts = (d: SiteData): DrillOption[] => d.products.filter((p) => p.recipe.length).map((p) => ({ id: p.id, label: p.name })).sort((a, b) => a.label.localeCompare(b.label));
 
 function statementsView(w: MockWorld) {
   return { ...statementRegister(siteData(w), today()), canRequest: canEdit() };
@@ -309,6 +315,49 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
       const statement = String(p.statement ?? '').trim();
       if (statement.length < 2) w.fail('empty', "Paste the alternate supplier's ingredient statement first.");
       return whatIf(siteData(w), String(p.ingredientId), statement, (p.printedName as string) || undefined) ?? w.fail('not_found', 'That ingredient is not in May Contain.');
+    },
+    getDrills: () => {
+      const d = siteData(w);
+      const rows = (R().drills ?? []).map(({ expected: _e, ...x }) => (x.state === 'open' ? { ...x, minutes: minutesBetween(x.startedAt, new Date().toISOString()) } : x));
+      return {
+        open: rows.filter((x) => x.state === 'open'),
+        history: rows.filter((x) => x.state !== 'open'),
+        stats: drillStats(rows),
+        targetMinutes: 240,
+        products: drillProducts(d),
+        ingredients: d.ingredients.filter((i) => d.products.some((p) => p.recipe.includes(i.id))).map((i) => ({ id: i.id, label: `${i.name} (${i.itemCode}, ${i.supplierName})` })).sort((a, b) => a.label.localeCompare(b.label)),
+        allergens: allergenChoices(d.market),
+        suggestion: suggestDrill(d),
+        ready: w.ready() ? d.products.map((p) => ({ productId: p.id, product: p.name, line: p.line, who: w.owner(p.id).displayName, how: w.owner(p.id).how, ownerGone: false })) : [],
+      };
+    },
+    startDrill: (p) => {
+      const s = drillScenario(siteData(w), String(p.ingredientId), String(p.allergen));
+      if (!s) return w.fail('no_scenario', 'Every label that uses this ingredient has that allergen already, so there is nothing to practise. Pick another allergen.');
+      const r = R();
+      if (r.drills?.some((x) => x.state === 'open')) w.fail('already_open', 'A drill is running already. Wait for its answer, or close it as missed, before starting another.');
+      r.seq += 1;
+      const key = `LP-${400 + r.seq}`;
+      const o = w.owner(s.productId);
+      r.drills = [{ id: `drl-${r.seq}`, issue: { key, url: `${SITE}/browse/${key}` }, ingredient: s.ingredient, supplier: s.supplier, allergenLabel: s.allergenLabel, product: s.product, owner: o.displayName, ownerReason: o.reason, yours: o.accountId === w.you().accountId, state: 'open', startedAt: new Date().toISOString(), startedBy: w.you().displayName, expected: s.affected }, ...(r.drills ?? [])];
+      note('drill_started', `${key} (practice): ${s.ingredient} and ${s.allergenLabel}. Asked ${o.displayName} about ${s.product}`, w);
+      return done({ issueKey: key, url: `${SITE}/browse/${key}`, owner: o.displayName });
+    },
+    answerDrill: (p) => {
+      const d = R().drills?.find((x) => x.id === p.id && x.state === 'open');
+      if (!d) return w.fail('closed', 'That drill is closed.');
+      const result = markDrill(d.expected, p.choice as DrillChoice, p.products as string[], drillProducts(siteData(w)));
+      const minutes = minutesBetween(d.startedAt, new Date().toISOString());
+      Object.assign(d, { state: 'answered', minutes, result });
+      note('drill_answered', `${d.issue.key} (practice): answered in ${minutes} minutes, ${result.found.length} of ${d.expected.length} labels found`, w);
+      return done({ ...result, minutes });
+    },
+    missDrill: (p) => {
+      const d = R().drills?.find((x) => x.id === p.id && x.state === 'open');
+      if (!d) return w.fail('closed', 'That drill is closed.');
+      Object.assign(d, { state: 'missed', minutes: minutesBetween(d.startedAt, new Date().toISOString()) });
+      note('drill_missed', `${d.issue.key} (practice): no answer from ${d.owner}`, w);
+      return done({ ok: true });
     },
     getLinePlan: () => linePlan(siteData(w)),
     saveLinePlan: (p) => {

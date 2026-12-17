@@ -22,6 +22,7 @@ import type {
   Synonym,
 } from '@shared/types';
 import type { BagCheck } from '@shared/goodsIn';
+import type { DrillChoice, DrillResult, DrillView } from '@shared/drill';
 import type { LinePlanView } from '@shared/linePlan';
 import type { PastedRecallView, RecallWatchView } from '@shared/recallWatch';
 import type {
@@ -163,6 +164,12 @@ export const requestReconfirmation = (ingredientId: string) => call<{ requestKey
 export const checkReconfirmationReply = (p: { ingredientId: string; text?: string }) => call<{ requestKey: string; changeId: string; source: string }>('checkReconfirmationReply', p);
 export const markReconfirmed = (p: { ingredientId: string; months?: number }) => call<StatementView>('markReconfirmed', p);
 
+// Hold drill
+export const getDrills = () => call<DrillView>('getDrills');
+export const startDrill = (p: { ingredientId: string; allergen: string }) => call<{ issueKey: string; url: string; owner: string }>('startDrill', p);
+export const answerDrill = (p: { id: string; choice: DrillChoice; products: string[] }) => call<DrillResult & { minutes: number }>('answerDrill', p);
+export const missDrill = (id: string) => call<unknown>('missDrill', { id });
+
 // Line plan
 export const getLinePlan = () => call<LinePlanView>('getLinePlan');
 export const saveLinePlan = (p: { line: string; order: string[] }) => call<{ cleans: number }>('saveLinePlan', p);
@@ -234,6 +241,10 @@ export const api = {
   getRecallWatch,
   checkRecallNotice,
   getGoodsIn,
+  getDrills,
+  startDrill,
+  answerDrill,
+  missDrill,
   getLinePlan,
   saveLinePlan,
   checkDeliveredBag,

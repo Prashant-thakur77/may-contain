@@ -178,7 +178,7 @@ export function WaitingList({ waiting }: { waiting: HoldList['waiting'] }) {
   );
 }
 
-export function HoldsPage() {
+export function HoldsPage({ nav }: { nav?: (path: string) => void } = {}) {
   const [filters, setFilters] = useState<Filters>({ line: '', supplier: '', allergen: '' });
   const r = useResource(() => api.listHolds({ ...filters }), [filters.line, filters.supplier, filters.allergen]);
   const known = useRef<Set<string> | null>(null);
@@ -213,7 +213,16 @@ export function HoldsPage() {
       <div className="mc-page-head" style={{ marginBottom: 0 }}>
         <div className="mc-stack">
           <h1 className="mc-h1">Labels on hold</h1>
-          <p className="mc-p mc-subtle">Live. Every print job waiting for an answer, and who must give it.</p>
+          <p className="mc-p mc-subtle">Live. Every print job waiting for an answer, and who must give it.
+            {nav ? (
+              <>
+                {' '}
+                <button type="button" className="mc-link" onClick={() => nav('/drill')}>
+                  Practise with a hold drill
+                </button>
+              </>
+            ) : null}
+          </p>
         </div>
         {data ? (
           <p className="mc-p mc-subtle" aria-hidden={!data.holds.length}>

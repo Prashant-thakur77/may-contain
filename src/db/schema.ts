@@ -31,6 +31,8 @@ export const MIGRATIONS: [string, string][] = [
   ['v021_change_unread', `ALTER TABLE supplier_change ADD COLUMN unread_json TEXT NULL`],
   // Delivered bags checked against the statement on file (src/registers/goodsIn.ts)
   ['v022_goods_in', `CREATE TABLE IF NOT EXISTS goods_in (id VARCHAR(64) PRIMARY KEY, ingredient_id VARCHAR(64), item_code VARCHAR(64), lot VARCHAR(64), verdict VARCHAR(16), label_text MEDIUMTEXT, printed_name VARCHAR(255), result_json MEDIUMTEXT, request_key VARCHAR(32) NULL, account VARCHAR(128), created_at DATETIME, INDEX idx_gi_ing (ingredient_id), INDEX idx_gi_at (created_at))`],
+  // Hold drills: practice questions with the time they took (src/registers/drill.ts)
+  ['v023_drill', `CREATE TABLE IF NOT EXISTS drill (id VARCHAR(64) PRIMARY KEY, issue_key VARCHAR(32), ingredient_id VARCHAR(64), ingredient VARCHAR(255), supplier VARCHAR(255), allergen VARCHAR(32), allergen_label VARCHAR(64), product_id VARCHAR(64), product VARCHAR(255), owner_account VARCHAR(128), owner_reason VARCHAR(512), expected_json MEDIUMTEXT, result_json MEDIUMTEXT NULL, state VARCHAR(16), started_by VARCHAR(128), started_at DATETIME, answered_at DATETIME NULL, INDEX idx_drill_state (state))`],
 ];
 
 // Tables the insert-only rule covers.

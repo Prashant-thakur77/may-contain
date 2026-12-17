@@ -121,6 +121,30 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
   { name: 'line-plan', url: '?mock=mc-app&route=/line-plan&seed=ready', ready: '[data-testid=line-plan]' },
   { name: 'line-plan-new-allergen', url: '?mock=mc-app&route=/line-plan&seed=peanut', ready: '[data-testid=new-to-line]' },
   { name: 'line-plan-empty', url: '?mock=mc-app&route=/line-plan&seed=none', ready: '[data-testid=line-plan-empty]' },
+  { name: 'drill', url: '?mock=mc-app&route=/drill&seed=ready', ready: '[data-testid=drill-page]' },
+  {
+    name: 'drill-open',
+    url: '?mock=mc-app&route=/drill&seed=ready',
+    ready: '[data-testid=drill-page]',
+    prepare: async (p) => {
+      await p.getByTestId('drill-start').click();
+      await p.getByTestId('drill-form').waitFor();
+      await p.getByRole('radio', { name: /Change the label/ }).check();
+    },
+  },
+  {
+    name: 'drill-done',
+    url: '?mock=mc-app&route=/drill&seed=ready',
+    ready: '[data-testid=drill-page]',
+    prepare: async (p) => {
+      await p.getByTestId('drill-start').click();
+      await p.getByRole('radio', { name: /Change the label/ }).check();
+      await p.getByRole('checkbox').first().check();
+      await p.getByTestId('drill-answer').click();
+      await p.getByTestId('drill-row').waitFor();
+    },
+  },
+  { name: 'drill-empty', url: '?mock=mc-app&route=/drill&seed=none', ready: '[data-testid=drill-empty]' },
   { name: 'goods-in', url: '?mock=mc-app&route=/goods-in&seed=ready', ready: '[data-testid=goods-in]' },
   {
     name: 'goods-in-new-allergen',

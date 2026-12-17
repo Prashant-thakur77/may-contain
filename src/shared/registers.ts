@@ -508,6 +508,9 @@ const AUDIT_KIND: Record<string, string> = {
   job_linked: 'Print job linked to a product',
   goods_in: 'Delivered bag checked',
   line_plan: 'Line plan recorded',
+  drill_started: 'Hold drill started',
+  drill_answered: 'Hold drill answered',
+  drill_missed: 'Hold drill closed without an answer',
 };
 export const auditKindLabel = (kind: string) => AUDIT_KIND[kind] ?? kind.replace(/_/g, ' ');
 
@@ -540,6 +543,12 @@ export function auditDetail(kind: string, p: any): string {
       return `${t(p.kind)} ${t(p.name)} (${t(p.code)})`;
     case 'job_deleted':
       return `${t(p.issueKey)} for ${t(p.product)}: ${t(p.questions)} open question${Number(p.questions) === 1 ? '' : 's'} closed with it`;
+    case 'drill_started':
+      return `${t(p.issueKey)} (practice): ${t(p.ingredient)} and ${t(p.allergen)}. Asked ${t(p.owner)} about ${t(p.product)}`;
+    case 'drill_answered':
+      return `${t(p.issueKey)} (practice): answered in ${t(p.minutes)} minutes, ${t(p.found)} of ${t(p.expected)} labels found${Number(p.extra) ? `, ${t(p.extra)} ticked in error` : ''}${p.stopped === false ? ', label not stopped' : ''}`;
+    case 'drill_missed':
+      return `${t(p.issueKey)} (practice): no answer from ${t(p.owner)} after ${t(p.minutes)} minutes`;
     case 'line_plan':
       return `${t(p.line)}, ${t(p.cleans)} full clean${Number(p.cleans) === 1 ? '' : 's'}: ${(Array.isArray(p.steps) ? p.steps : []).map((s: any) => `${Array.isArray(s?.cleanFirst) ? `[clean: ${s.cleanFirst.join(', ')}] ` : ''}${t(s?.product)}`).join(' > ')}`;
     case 'goods_in':

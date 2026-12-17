@@ -40,7 +40,8 @@ export interface OwnerPick {
 
 const appAccounts = perSite<Set<string>>(); // app accounts already looked up on this site
 
-async function isHuman(accountId: string): Promise<boolean> {
+/** An active account of a person: not an app, and not closed. */
+export async function isHuman(accountId: string): Promise<boolean> {
   if (!accountId || appAccounts.get()?.has(accountId)) return false;
   try {
     const u = await jira('GET', `/rest/api/3/user?accountId=${enc(accountId)}`);

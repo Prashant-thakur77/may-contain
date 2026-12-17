@@ -967,6 +967,11 @@ const world: MockWorld = {
     ready: () => S().demoStatus === 'ready' && S().mode !== 'own',
     hasProjects: () => S().demoStatus === 'ready' || S().mode === 'own',
     you: () => YOU,
+    owner: (productId) => {
+      const p = PRODUCTS.find((x) => x.id === productId)!;
+      const { owner, reason } = ownerFor(productId, p.line, p.labelVersion);
+      return { ...owner, reason, how: p.ownerIsUser ? 'label_owner' : 'line_backup' };
+    },
     jobs: () => S().jobs,
     holds: () => S().holds,
     answers: () => S().answers,
