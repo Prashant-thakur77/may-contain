@@ -41,6 +41,18 @@ The answer panel offers three answers. Change the label comes with the new Conta
 the rules; a label that only adds "may contain peanuts" is refused when the recipe contains peanut. Reject the
 ingredient replies to the supplier. Not affected needs a reason, which is kept.
 
+An email is only one way a change goes wrong. So the same rules check at four points:
+
+1. The email: a supplier's note is read when it arrives.
+2. The loading dock: the goods-in check compares the bag in someone's hands with the statement on file. If it lists
+   an allergen nobody announced, the bag's own words open the supplier change and the print jobs are held.
+3. The line: the line plan finds the run order with the fewest full allergen cleans, and when a change brings an
+   allergen a line has never had, it names the neighbouring products whose own recipes did not change.
+4. The packet: a phone reads the printed panel and draws what is missing.
+
+And it can be practised. A hold drill sends a made-up change to the person a real one would reach, times the answer,
+and shows which affected labels they missed.
+
 Around that core:
 
 - Labels on hold lists every held job live, with filters by line, supplier and allergen.
@@ -73,8 +85,8 @@ The public website has eight free tools that run the same rule table in the brow
 ingredient checker, a supplier statement compare, an "ask the supplier" message builder, an allergen matrix, a declaration builder for five markets,
 a "may contain" action-level calculator and the rule table itself.
 
-It covers allergen declarations. It is not a recall tool, not cross-contact management, and it does not check
-a whole label against a market's labelling law.
+It covers allergen declarations. It is not a recall tool, and it does not check a whole label against a market's
+labelling law. The line plan works from recipes: it does not check that a clean was done.
 
 ## How we built it
 
@@ -92,6 +104,12 @@ The pipeline is a queue consumer with eight stages, each logged on the change's 
 busy, a note waits 30, 60 and then 120 seconds before a pattern reader takes over, and its output goes through
 the same quote check. Holds are unique per change, job and allergen, so a retry never holds twice. Answers and
 events are insert-only.
+
+A bag checked at the dock skips the model: its fields are copied from the bag by code, then go through the same
+stages. The line plan is a small piece of graph theory. Products can follow each other without a clean when each
+one's allergens are contained in the next one's, so the fewest cleans is a minimum chain cover, found by maximum
+matching. A test compares it with every possible order on 400 random days. The drill uses the same function as a real
+hold to pick who is asked.
 
 ## Proof
 
@@ -180,8 +198,13 @@ supplier replies as they arrive instead of on a button, and writing imported dat
 10. Optional: open Label check and click Check all labels again. Expected: Cocoa Crunch Bars and Ginger Snaps
     red (a gluten-free claim with barley malt in the recipe; egg only in the "may contain" line), with the rule
     for each. Open Allergen matrix and click any cell to see why.
-11. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?"
-12. Remove demo deletes the two projects and the demo's data. Answers and the audit record are kept. It is refused
+11. Optional: open Goods in, click Use a sample bag, then Compare with the statement on file. Expected: an allergen nobody announced, and a
+    button that opens the change and holds the print job. Open Line plan for the neighbours it reaches.
+12. Optional: on Labels on hold, follow Practise with a hold drill and start the suggested one. Expected: a work item
+    marked DRILL assigned to you, and your time and missed labels after you answer.
+13. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?" or "What run order needs the
+    fewest cleans on Cookies?"
+14. Remove demo deletes the two projects and the demo's data. Answers and the audit record are kept. It is refused
     once the site holds imported data.
 
 ## Bonus prizes
@@ -192,7 +215,7 @@ still active, and who shares a team with them. The chosen owner is shown with th
 "Recent contributor: commented 2 days ago, on the line owner's team". The graph does a visible job: it decides who is asked.
 
 Rovo agents. The May Contain agent answers what is on hold and why, who must answer, which products use an
-ingredient, and whether an ingredient list contains an allergen. It reads only; a hold can be released only by a
+ingredient, whether an ingredient list contains an allergen, and which run order needs the fewest cleans. It reads only; a hold can be released only by a
 person through the answer panel.
 
 Atlassian MCP. The same read-only tools are exposed over MCP, with a skill file describing how an outside agent

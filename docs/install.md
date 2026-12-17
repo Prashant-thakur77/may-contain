@@ -91,13 +91,19 @@ Run **Self-test** at the bottom of Settings. Every line should be green, or say 
 
 Open **Label check** and click **Check all labels**. Each label is compared with today's recipe: red when an allergen is missing from the Contains line, only in "may contain", or a free-from claim is contradicted; amber for something to ask or tidy. Fix what it finds first, so the first hold is about a supplier change and nothing else. A red row can open a Label update.
 
-## 7. Bring supplier notes in
+## 7. Try the three checks around the hold
+
+- **Goods in**: photograph the next bag that arrives, or use the sample bag. The app compares it with the statement on file.
+- **Line plan**: pick a line to see the run order with the fewest full allergen cleans.
+- **Hold drill** (open Labels on hold, then **Practise with a hold drill**): send a made-up change and see who it reaches and how long they take. The page also lists labels that would reach nobody but the admin.
+
+## 8. Bring supplier notes in
 
 - **Portal**: in the Supplier changes project, open **Project settings → Request types** and add **Supplier change** to a portal group. Share the portal link with your suppliers.
 - **Email**: connect an email address to the Supplier changes project in its project settings. Emailed notes can take a few minutes to reach the app.
 - **Paste**: on the Start page, paste a note into **Send a supplier change** to test it yourself.
 
-## 8. The first hold
+## 9. The first hold
 
 When a note changes an ingredient you buy, May Contain reads it (each field must quote the note), works out the allergen difference with its rule table, and finds every product, label and print job that uses the ingredient. Then:
 

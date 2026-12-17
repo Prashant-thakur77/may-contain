@@ -8,8 +8,8 @@ the code that does it), a manual checklist that still needs a person, and the ga
 `static/ui/e2e/surfaces.spec.ts` (run with `npm run test:e2e -w @may-contain/ui`) loads each screen below in
 Chromium, in **light and dark** colour modes, with `prefers-reduced-motion: reduce` emulated. It runs axe
 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and fails on any **serious or
-critical** violation (moderate and minor ones are not failures) or any page error. 46 screens × 2 modes =
-92 tests; the last run on 15 Dec 2026 passed all of them.
+critical** violation (moderate and minor ones are not failures) or any page error. 56 screens × 2 modes =
+112 tests; the last run on 17 Dec 2026 passed all of them.
 
 | Screen | Surface (module) | State |
 | --- | --- | --- |
@@ -37,6 +37,16 @@ critical** violation (moderate and minor ones are not failures) or any page erro
 | glance-held | Glance (`mc-glance`) | Held |
 | glance-clear | Glance | Clear |
 | results | Results (`mc-app`, `/results`) | After "Re-run on this site" |
+| goods-in | Goods in (`mc-app`, `/goods-in`) | Ready for a photo or typed label |
+| goods-in-new-allergen | Goods in | Sample bag checked, a new allergen found and the change opened |
+| goods-in-empty | Goods in | No ingredients yet |
+| line-plan | Line plan (`mc-app`, `/line-plan`) | The order with the fewest cleans for one line |
+| line-plan-new-allergen | Line plan | An allergen on hold is new to a line, with its neighbours |
+| line-plan-empty | Line plan | No products yet |
+| drill | Hold drill (`mc-app`, `/drill`) | Ready to start, with who each label reaches |
+| drill-open | Hold drill | The question, on the screen of the person asked |
+| drill-done | Hold drill | Answered, with the result and the history |
+| drill-empty | Hold drill | No products yet |
 | label-check | Label check (`mc-app`, `/labels`) | After "Check all labels": red, amber and green rows with findings |
 | label-check-pal-edit | Label check | Recording a precautionary-line reason in the register |
 | label-check-proof | Label check | Proof check result for a proof missing milk |

@@ -43,17 +43,17 @@ npm install
 
 | ID | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- | --- |
-| A1 | Backend (vitest, Node) | `npm run test:backend` | 224 in 25 files | 17 Dec 2026: all pass |
+| A1 | Backend (vitest, Node) | `npm run test:backend` | 258 in 28 files | 17 Dec 2026: all pass |
 | A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,379 in 8 files | 17 Dec 2026: all pass |
-| A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | 15 Dec 2026: exact match, 0 of 2,645 labels differ |
-| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 127 in 17 files | 17 Dec 2026: all pass |
-| A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 106 | 15 Dec 2026: all pass |
-| A6 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 15 Dec 2026: all pass |
+| A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | 17 Dec 2026: exact match, 0 of 2,645 labels differ |
+| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 135 in 20 files | 17 Dec 2026: all pass |
+| A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 127 | 17 Dec 2026: all pass |
+| A6 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 17 Dec 2026: all pass |
 | A7 | Type check | `npm run typecheck` | | |
-| A8 | Published numbers | `node scripts/readme-numbers.mjs --check` | script | 15 Dec 2026: match |
+| A8 | Published numbers | `node scripts/readme-numbers.mjs --check` | script | 17 Dec 2026: match |
 
 The counts for A1, A2 and A4 were taken from vitest's JSON reporter on 15 December 2026; the A5 and A6
-counts are from the same day's run. A1, A2 and A4 were counted again on 17 December.
+counts are from the same day's run. All of them were counted again on 17 December.
 
 `npm test` runs the three unit suites in order: `vitest run && npm test -w @may-contain/rules && npm test -w
 @may-contain/ui`. Because the steps are joined with `&&`, a backend failure stops the rules and UI suites
@@ -70,7 +70,7 @@ on the sample notes, idempotency, owner scoring, registers, import and the inser
 Config: `vitest.config.ts` (`test/**/*.test.ts`, Node). Forge modules are mocked where imported; nothing
 calls Jira or a model.
 
-**Expected result.** vitest reports 224 tests in 25 files, all passing, and exits 0.
+**Expected result.** vitest reports 258 tests in 28 files, all passing, and exits 0.
 
 **Pass criteria.** Every test passes. A test that is skipped or deleted to make the run green is a
 failure of this plan.
@@ -79,7 +79,7 @@ failure of this plan.
 | --- | --- | --- |
 | `audit.test.ts` | 3 | No file under `src/` contains `UPDATE`, `DELETE FROM` or `TRUNCATE` for `answer`, `change_event` or `audit` |
 | `verify.test.ts` | 5 | Quote check: any exact substring passes and its span maps back to the original note (property test with fast-check); quotes not in the note and values outside their quote are rejected; case, spacing and curly quotes are ignored; unquoted fields are dropped from a claim |
-| `pipeline.test.ts` | 22 | The sample notes through the pure pipeline with the pattern reader: peanut holds exactly the two CAL-441 products; the proposed Contains line keeps the printed order; whey → milk, praline → tree nut, Worcestershire → fish; same-item supplier move and "no change" notes hold nothing; injected instructions are ignored; a model reply that obeys the injection loses its unquoted fields; a bracketed breakdown in an ingredient name reaches the rules; market names; site ids are removed from platform error text; a change kind from the model is normalised, and an unlisted kind is read as "other" instead of failing the whole reading; the proposed fix per market (an emphasised ingredient list for EU and UK, a Contains line for US, CA and ANZ) |
+| `pipeline.test.ts` | 25 | The sample notes through the pure pipeline with the pattern reader: peanut holds exactly the two CAL-441 products; the proposed Contains line keeps the printed order; whey → milk, praline → tree nut, Worcestershire → fish; same-item supplier move and "no change" notes hold nothing; injected instructions are ignored; a model reply that obeys the injection loses its unquoted fields; a bracketed breakdown in an ingredient name reaches the rules; market names; site ids are removed from platform error text; a change kind from the model is normalised, and an unlisted kind is read as "other" instead of failing the whole reading; the proposed fix per market (an emphasised ingredient list for EU and UK, a Contains line for US, CA and ANZ) |
 | `idempotency.test.ts` | 5 | Same key for notes that differ only in case and spacing; the earlier key is reused while its change has open holds; a fresh key once the earlier change is closed and old |
 | `owner.test.ts` | 3 | Owner scoring: approver > editor > commenter; inactive people drop below everyone; ties go to the most recent activity, with the explanation |
 | `pdf.test.ts` | 1 | Reads the text layer of a small generated PDF |
@@ -92,15 +92,18 @@ failure of this plan.
 | `proof.test.ts` | 6 | Reading a proof's ingredient list, Contains line and precautionary line from PDF-like text ("contains 2% or less of" stays in the list); the word diff; a matching proof is green; a proof that drops milk is red with the rule finding; a changed ingredient list is amber and names the words; a proof with no ingredient list is red |
 | `registers.test.ts` | 22 | The coordinator's registers on the demo data as built: the label check finds exactly the seeded problems (Ginger Snaps egg only in "may contain", Oat & Raisin soy no longer in the recipe, Cheddar Rounds natural flavor, Cocoa Crunch gluten-free with barley malt, Maple Pecan precautionary line with no reason) and leaves every print-job product green; matched words name their ingredient; a supplier change turns a label red; CSV quoting and formula cells; the PAL register; the allergen matrix, its filters and the questionnaire; the what-if preview changes nothing; the statement register; the audit CSV (one row per answer, pass and decision, all the same width) and its wording; the reconfirmation request text |
 | `recallWatch.test.ts` | 9 | Recall matching: a recall that names the supplier, with the products that use the ingredient; the same kind of ingredient only when the recall's allergen is not on the statement; recalls with no allergen in the rule table and short one-word supplier names are ignored; only the product name is read, not the ingredient list in the description; compound products that only start with the ingredient do not match; every significant word of the ingredient name is needed; an openFDA record becomes the kept fields and a careful request line; openFDA is asked for a 90-day window and nothing about the site; a pasted recall notice from any sender is checked |
-| `recallAction.test.ts` | 6 | The Rovo ingredient check reads a whole pasted panel and a bare list; the Rovo recall check matches pasted text and creates nothing; a notice that is too short returns the error message; with no text it checks the shipped snapshot |
+| `recallAction.test.ts` | 8 | The Rovo ingredient check reads a whole pasted panel and a bare list; the Rovo recall check matches pasted text and creates nothing; a notice that is too short returns the error message; with no text it checks the shipped snapshot |
 | `answers.test.ts` | 28 | Label fixes by market: EU and UK accept an ingredient list with every new allergen emphasised (and an older hold with no stored list), refuse an unemphasised list or "may contain" only, and finishing the update stores the plain list with no Contains line; US, CA and ANZ accept and refuse Contains lines as before; custom synonyms count in the fix check for US and EU |
-| `process.test.ts` | 16 | A product with no current label is reported ("… has no current label on file"), the change is `needs_input` and no pass comment is written; held and unlabelled products together; the owner falls back to the default backup, then to the admin who set up the app, then to nobody, and the hold is still created each time |
+| `process.test.ts` | 18 | A product with no current label is reported ("… has no current label on file"), the change is `needs_input` and no pass comment is written; held and unlabelled products together; the owner falls back to the default backup, then to the admin who set up the app, then to nobody, and the hold is still created each time |
 | `removeDemo.test.ts` | 5 | Remove demo is refused, with nothing deleted, when there are imported rows or print jobs the demo did not create, and the message points to "Keep the projects, remove the demo data"; it runs as before when there are none |
 | `catchup.test.ts` | 13 | A print job that comes after the supplier change is held with the same question, once; a newer label or a person's decision settles it, a printed job is left alone; a job made by hand is linked by the product its text names, or waits for a person to choose; deleting a print job or a Label update closes or re-opens its questions |
 | `gate.test.ts` | 8 | A changed hold property is put back and recorded; a job that was never checked is picked up; the validator blocks a job with no property; a change whose worker died becomes an error; which end states of a Label update count as done; no value is kept from one site to the next |
 | `noteText.test.ts` | 5 | Words of a Word file and cells of an Excel sheet; a file that is not what its name says; scans, photos and unknown files are listed as not read; signature logos are left out; a cut note says so |
 | `inventory.test.ts` | 14 | Which imported items can be removed and why not; the label check reads the recipe as it will be after an open change; finding the product a print job names |
 | `setupResume.test.ts` | 11 | Setting up the Label print project while Jira returns temporary errors at each step: it carries on, can be run again after a failure, leaves an earlier install's schemes alone and never repeats a refused call |
+| `goodsIn.test.ts` | 9 | A delivered bag against the statement on file: the item is found by its code; a new allergen, a vague part, a different list and a match each get their own verdict; a label that was already wrong is reported apart from the bag's news; the words quoted to the pipeline are the bag's own |
+| `linePlan.test.ts` | 8 | Run order: a clean only when something left behind is not in the next product; the fewest cleans equals the best of every possible order on 400 random days; the neighbours an allergen on hold is new to, also after another answer has updated the shared ingredient |
+| `drill.test.ts` | 10 | Hold drill: which labels a made-up change touches; marking; one drill at a time; only the person asked can answer, once; no print job is touched; the open drill does not give the answer away; labels whose owner has left are listed first |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |
 
 **Eval 4 replay.** `test/eval4.test.ts` replays the recorded model replies under `eval/cassettes/eval4/` and
@@ -161,7 +164,7 @@ backend, with no Jira.
 **How to run.** `npm test -w @may-contain/ui`. Config: `static/ui/vitest.config.ts` (jsdom,
 `src/**/*.test.{ts,tsx}`). Surfaces run against the in-memory mock backend (`src/mocks/backend.ts`).
 
-**Expected result.** 127 tests in 17 files, all passing.
+**Expected result.** 135 tests in 20 files, all passing.
 
 **Pass criteria.** Every test passes.
 
@@ -177,6 +180,9 @@ backend, with no Jira.
 | `src/__tests__/matrix.test.tsx` | 3 | A matrix cell explains itself with the matched words and the rule; a vague raw material shows "?" (needs a breakdown); the per-product questionnaire shows contains and may contain and says not in recipe is not a free-from claim |
 | `src/__tests__/statements.test.tsx` | 6 | The overdue statement is listed first; Request reconfirmation is announced and the row becomes requested, then reconfirmed; a pasted reply goes through the supplier-change pipeline; the recall watch shows what it checked, no match for the demo, and the recent recalls; a pasted recall notice is checked and the named supplier is asked to reconfirm; a bad date is refused; the what-if preview for a peanut supplier names Harvest Crunch Cookies and its new Contains line and says nothing is held |
 | `src/__tests__/proof.test.tsx` | 2 | The proof check flags a Contains line missing milk and says it does not check the rest of the artwork; the market's law is shown next to a non-law source for the EU and not for the US |
+| `src/__tests__/goodsIn.test.tsx` | 4 | Goods in: the item is found by its code, the allergen nobody announced is named and the change opens once; a match opens nothing |
+| `src/__tests__/linePlan.test.tsx` | 2 | Line plan: the fewest cleans first, the count of any other order, recording a plan; the neighbours when an allergen is new to a line |
+| `src/__tests__/drill.test.tsx` | 2 | Hold drill: start, answer, the result and the history; closing one nobody answered; who each label reaches |
 | `src/__tests__/results.test.tsx` | 2 | The Results page renders the committed numbers and changes when the data changes (no number is typed into the page) |
 | `src/scan/__tests__/*.test.ts` | 90 | Packet check: OCR text cleaner (7), GTIN/UPC normalisation and EAN-13 check digit and encoder (11), coordinate mapping, steady counter and re-tracking (8), verdicts including match, not declared, may-contain, can't read, no Contains line, label on file and text only (19), failure shapes from real photos: partial reads and skipped lines, punctuation slips, split headings, joined words, lost letters, several lists, vocabulary, second-read preprocessing (30), finding the panel in a photo: evening out the light, dark packs, headings, columns, tilt and sideways packs (15) |
 
@@ -185,11 +191,11 @@ backend, with no Jira.
 **Objective.** Load every screen in a real browser, in light and dark, and check accessibility and the
 two-minute path end to end against the mock backend.
 
-**How to run.** `npm run test:e2e -w @may-contain/ui` (106 tests). Config `static/ui/playwright.config.ts`:
+**How to run.** `npm run test:e2e -w @may-contain/ui` (127 tests). Config `static/ui/playwright.config.ts`:
 starts Vite on `127.0.0.1:${MC_PORT:-5179}` (reuses a server that is already running), Chromium, the UI in
 mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
 
-- `e2e/surfaces.spec.ts`, 92 tests: 46 screens × light and dark. Each loads the screen with reduced motion,
+- `e2e/surfaces.spec.ts`, 112 tests: 56 screens × light and dark. Each loads the screen with reduced motion,
   checks `data-color-mode`, runs axe (WCAG 2.0/2.1 A and AA, 2.2 AA) and fails on any serious or critical
   violation or any page error, and saves a screenshot to `test-results/screens/`. Screens are listed in
   `docs/accessibility.md`.
@@ -203,15 +209,17 @@ mock mode (`?mock=<moduleKey>&seed=<scenario>`), not inside Jira.
   the demo data; Settings lists lines from the products and picks a backup by name.
 - `e2e/latejobs.spec.ts`, 3 tests: choosing the product of a print job made by hand asks its open question at once;
   "Not affected" says whether later jobs are covered; removing one imported item is refused while a recipe needs it.
+- `e2e/goods-in.spec.ts`, 1 test: the sample bag photo is read in the browser, the new allergen is named, and opening
+  the change holds the print job.
 - `e2e/fixes.spec.ts`, 6 tests: on EU and UK sites the label fix is the emphasised ingredient list and goes
   through; a US site keeps the Contains line; "No owner found" on the answer panel and Labels on hold with a
   link to Settings; a product with no current label is listed as not checked; Remove demo is refused on a demo
   site with imported data, and Keep the projects still works.
 
-**Expected result.** 106 passed; a screenshot per screen and mode under `test-results/screens/`.
+**Expected result.** 127 passed; a screenshot per screen and mode under `test-results/screens/`.
 
 **Pass criteria.** No failed test, which means no serious or critical axe violation and no page error on
-any of the 92 screen runs, every step of the demo path spec reached, and every fixes, late-jobs and own-data spec passing.
+any of the 112 screen runs, every step of the demo path spec reached, and every fixes, late-jobs and own-data spec passing.
 
 ### A6. Packet check end to end
 

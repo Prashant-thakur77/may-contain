@@ -2,6 +2,28 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
+## 2.4.0 (production), 17 Dec 2026
+
+**Goods in**
+- Photograph a delivered bag, or type its label, and the app compares it with the supplier statement on file. An
+  allergen nobody announced opens a supplier change with the bag's own words, and the print jobs that use the
+  ingredient are held.
+- The same bag twice leads to one request. The photo is read in the browser and is not stored.
+
+**Line plan**
+- For each shared line: the run order that needs the fewest full allergen cleans, with what is left on the line at
+  each one. Move products to see what another order costs, record the plan, print the run sheet.
+- When a change brings an allergen a line has never had, the page names the neighbouring products to review.
+- Rovo and MCP can answer the same question with a read-only action.
+
+**Hold drill**
+- Send a made-up change to the person a real one would reach, marked as practice, and see how long the answer takes
+  and which affected labels were missed. Nothing is held.
+- A list of who a change would reach for every label today, with the weak spots first.
+
+**Holds**
+- When a note lists a breakdown, the hold quotes the part that carries the allergen instead of the first part.
+
 ## 2.3.0 (production), 17 Dec 2026
 
 **Packet check**

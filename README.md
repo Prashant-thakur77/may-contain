@@ -385,7 +385,7 @@ Jira triggers can take up to 3 minutes to arrive (documented platform behaviour)
 
 ## Privacy and security
 
-- No outside calls: the manifest has no external permissions, and the recall data ships with each release. Production (2.3.0) is eligible for Runs on Atlassian (`forge eligibility -e production`, 17 Dec 2026). Only the development build is not, because of a development-only web trigger the release script leaves out.
+- No outside calls: the manifest has no external permissions, and the recall data ships with each release. Production (2.4.0) is eligible for Runs on Atlassian (`forge eligibility -e production`, 17 Dec 2026). Only the development build is not, because of a development-only web trigger the release script leaves out.
 - The model runs through Forge LLM on Atlassian. It receives a fixed prompt and the supplier note text only.
 - A packet photo leaves the phone only if the user ticks **Save photo (30 days)**; otherwise only the read text is saved, and only when they tap Report.
 - Answers, pipeline events and the audit record are insert-only. A test scans the backend code and fails the build on any `UPDATE`, `DELETE` or `TRUNCATE` against those tables.
