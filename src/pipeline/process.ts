@@ -9,7 +9,7 @@ import { ChangeClaim } from '../llm/schema';
 import { verifyClaim, norm } from './verify';
 import { completeClaim } from './complete';
 import { GOODS_IN_READER } from '../shared/goodsIn';
-import { resolveChanges, applyChange, evaluateProduct, allergenLabel, readingGaps, speciesList, type Gap, type Resolved } from './evaluate';
+import { resolveChanges, applyChange, quoteFor, evaluateProduct, allergenLabel, readingGaps, speciesList, type Gap, type Resolved } from './evaluate';
 import { ruleOptions, getSettings } from '../settings';
 import { comment, notify } from '../jira/holds';
 import { placeHold, announceHold, questionNames, unknownKeyFor, type PlacedHold, type Question } from './hold';
@@ -305,7 +305,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
         const impactRow: ChangeResult['impact'][number] = { productId: p.id, product: p.name, gtin: p.gtin, line: p.line, labelVersion: label.version, containsLine: label.contains_line, printJobs: [] };
         const questions: Question[] = holdAllergens.map((h) => {
           const evidence: Evidence & Record<string, unknown> = {
-            quote: applied.quote,
+            quote: quoteFor(r.change, [...h.hits.map((x) => x.matchedText), h.term ?? ''], applied.quote),
             oldIngredient: r.change.old_ingredient?.value ?? r.ingredient!.name,
             newIngredient: r.change.new_ingredient?.value ?? r.change.new_sub_ingredients?.map((s) => s.value).join(', '),
             supplier: supplierName || r.ingredient!.supplier_name,
@@ -348,8 +348,9 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
             // Jira can no longer stop this one: say so on the job and tell whoever can ring the printer.
             atPrinterNow.push(async () => {
               const what = questionNames(questions);
-              await comment(job.issue_key, `Already sent to print: May Contain cannot hold this job. Supplier note ${key} adds ${what} to ${p.name}, and label v${label.version} does not declare it. Stop the print run and check before these labels are used.`, `Supplier note ${key}: "${applied.quote}"`);
-              await notify(job.issue_key, [label.owner_account || settings.backupOwners[p.line] || settings.defaultBackup || manifest?.ownerAccountId || ''], `Stop the print run: ${p.name} (${job.issue_key})`, `${job.issue_key} was already sent to print. A supplier change adds ${what} to ${p.name}, and label v${label.version} does not declare it.\nSupplier note ${key}: "${applied.quote}"`);
+              const said = [...new Set(questions.map((q) => q.evidence.quote))].join('" and "');
+              await comment(job.issue_key, `Already sent to print: May Contain cannot hold this job. Supplier note ${key} adds ${what} to ${p.name}, and label v${label.version} does not declare it. Stop the print run and check before these labels are used.`, `Supplier note ${key}: "${said}"`);
+              await notify(job.issue_key, [label.owner_account || settings.backupOwners[p.line] || settings.defaultBackup || manifest?.ownerAccountId || ''], `Stop the print run: ${p.name} (${job.issue_key})`, `${job.issue_key} was already sent to print. A supplier change adds ${what} to ${p.name}, and label v${label.version} does not declare it.\nSupplier note ${key}: "${said}"`);
             });
           }
         }

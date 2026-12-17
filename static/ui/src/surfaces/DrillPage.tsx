@@ -184,7 +184,7 @@ export function DrillPage({ nav }: { nav?: Nav }) {
               {d.yours ? 'You are asked' : `Waiting for ${d.owner}`}
             </h2>
             <p className="mc-p mc-subtle">
-              {d.ingredient} and {d.allergenLabel.toLowerCase()}, on the {d.product} label. {d.ownerReason}
+              {d.ingredient} and {d.allergenLabel.toLowerCase()}, on the {d.product} label. {d.ownerReason.replace(/\.$/, '')}.
             </p>
             {d.yours ? <AnswerForm d={d} v={v} onDone={(x) => { setDone(x); void r.reload(); }} /> : null}
             <div>

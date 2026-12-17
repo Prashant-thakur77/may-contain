@@ -190,6 +190,20 @@ export function applyChange(ing: IngredientLike, c: Change): Applied {
   return { ...applied(ing, c), ...(stated ? { stated } : {}) };
 }
 
+/**
+ * The note's own words for one question. A note that lists a breakdown has a quote per part, so the question
+ * shows the part that carries the allergen ("whey powder (milk)"), not whichever part came first.
+ */
+export function quoteFor(c: Change, words: readonly string[], fallback: string): string {
+  const fields = [c.new_ingredient, ...(c.new_sub_ingredients ?? [])].filter((f) => !!f?.quote);
+  const want = words.map(norm).filter(Boolean);
+  for (const text of [(f: (typeof fields)[number]) => f!.quote, (f: (typeof fields)[number]) => f!.value]) {
+    const hit = fields.find((f) => want.some((w) => norm(text(f)).includes(w)));
+    if (hit) return hit.quote;
+  }
+  return fallback;
+}
+
 function applied(ing: IngredientLike, c: Change): Applied {
   const before = ing.label_text;
   const subs = (c.new_sub_ingredients ?? []).map((s) => s.value);

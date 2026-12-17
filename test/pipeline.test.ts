@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('@forge/llm', () => ({ chat: async () => { throw new Error('no model in tests'); } }));
 import { SAMPLE_NOTES } from '../src/shared/catalog';
 import { patternExtract } from '../src/llm/extract';
-import { readingGaps, resolveChanges } from '../src/pipeline/evaluate';
+import { quoteFor, readingGaps, resolveChanges } from '../src/pipeline/evaluate';
 import { allergenLabel } from '../src/pipeline/evaluate';
 import { runPure } from './harness';
 
@@ -138,5 +138,25 @@ describe('an item code that two suppliers use', () => {
     const known = [at('a', 'Calder'), { ...at('c', 'Dale Dairy'), item_code: 'MP-1' }];
     expect(resolveChanges(claim('Dale Dairy'), known)[0]).toMatchObject({ how: 'fuzzy', ingredient: { id: 'a' } });
     expect(resolveChanges(claim('A new mill'), known)[0]).toMatchObject({ how: 'code', ingredient: { id: 'a' } });
+  });
+});
+
+describe('the words quoted on a hold', () => {
+  const f = (value: string, quote = value) => ({ value, quote });
+  const blend: any = { kind: 'reformulate', new_sub_ingredients: [f('salt'), f('onion powder'), f('whey powder (milk)'), f('natural flavouring')] };
+
+  it('are the part of the breakdown that carries the allergen, not the first part', () => {
+    expect(quoteFor(blend, ['WHEY', 'MILK'], 'salt')).toBe('whey powder (milk)');
+    expect(quoteFor(blend, ['natural flavouring'], 'salt')).toBe('natural flavouring');
+  });
+
+  it('are the sentence about the new ingredient when that names it', () => {
+    const swap: any = { kind: 'substitute', new_ingredient: f('roasted peanuts', 'soy nuts replaced with roasted peanuts'), new_sub_ingredients: [f('peanuts'), f('salt')] };
+    expect(quoteFor(swap, ['PEANUTS'], 'x')).toBe('soy nuts replaced with roasted peanuts');
+  });
+
+  it('fall back to the change itself when no part has the word', () => {
+    expect(quoteFor(blend, ['sesame'], 'salt')).toBe('salt');
+    expect(quoteFor(blend, [''], 'salt')).toBe('salt');
   });
 });
