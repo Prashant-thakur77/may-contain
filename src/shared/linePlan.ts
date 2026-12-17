@@ -91,7 +91,9 @@ export function linePlan(data: SiteData): LinePlanView {
         .filter((h) => h.productId === p.id)
         .map((h) => ({ ...(h.kind === 'unknown' ? vagueTrace(h.allergen.replace(/^\?:?/, '') || 'a part') : traceOf(h.allergen, data.market)), requestKey: h.requestKey }));
       // A hold names the group; when the recipe has a named member of it, the new member still counts as new.
-      const incoming = uniq([...noted, ...held].filter((t) => !have.has(t.key)));
+      // An open hold counts even when the recipe on file has the allergen by now: one product's answer updates the
+      // shared ingredient, while this product's question, and its neighbours' review, are still open.
+      const incoming = uniq([...noted.filter((t) => !have.has(t.key)), ...held]);
       const l = labels.get(p.id);
       return { id: p.id, name: p.name, line: p.line || 'No line set', containsLine: l?.containsLine ?? '', palLine: l?.palLine ?? '', traces: uniq([...onFile, ...incoming.map(({ requestKey: _k, ...t }) => t)]), incoming };
     })

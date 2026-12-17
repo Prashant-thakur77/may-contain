@@ -55,6 +55,12 @@ describe('the line on the demo data', () => {
     expect(bars.neighbours.map((n) => [n.name, n.warned])).toEqual([['Cocoa Crunch Bars', false], ['Maple Pecan Bars', true]]);
   });
 
+  it('still names the neighbours when another product\'s answer has already updated the shared ingredient', () => {
+    const ingredients = data.ingredients.map((i) => (i.id === 'ing-soynuts' ? { ...i, labelText: 'ROASTED PEANUTS (PEANUTS, SALT)' } : i));
+    const v = linePlan({ ...data, ingredients, openHolds: [{ productId: 'prd-honeyoat', issueKey: 'LP-2', allergen: 'peanut', kind: 'allergen', requestKey: 'SUP-1' }] });
+    expect(v.newToLine.map((n) => [n.line, n.from])).toEqual([['Bars', 'Honey Oat Bars']]);
+  });
+
   it('says nothing is new when a neighbour has the allergen already', () => {
     const v = linePlan({ ...data, openHolds: [{ productId: 'prd-lemon', issueKey: 'LP-7', allergen: 'soy', kind: 'allergen', requestKey: 'SUP-2' }] });
     expect(v.newToLine).toEqual([]);
