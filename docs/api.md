@@ -87,6 +87,24 @@ print project (`requireCoordinator` in `src/registers/labelCheck.ts`). A line th
 - `runSelfTests()` → `{checks: {id, label, state: 'ok'|'warn'|'fail', detail}[]}` (SQL, Assets, Teamwork Graph, validator, LLM)
 - `checkText({text})` → the rules package's `Analysis` for the text in the site's market, with the site's custom synonyms (allergens, hits with rule and source, unknowns, notes). Reads only.
 
+## Goods in
+
+- `getGoodsIn()` → the ingredients to choose from and the deliveries checked so far (coordinator).
+- `checkDeliveredBag({text, ingredientId?, lot?, printedName?})` → `BagCheck` (coordinator). Compares the words on a bag with the statement on file. `verdict` is `new_allergen`, `ask` (something vague), `different`, `matches` or `unread`. Records the check; holds nothing.
+- `openFromBag({checkId})` → `{requestKey, url, duplicate}` (coordinator). Opens a supplier change with the bag's words as the evidence. The same bag text twice points to the first request.
+
+## Line plan
+
+- `getLinePlan()` → `LinePlanView`: `{lines, newToLine, note}` (coordinator). Each product with the allergens it leaves on the line, and allergens on hold that no other product on that line has.
+- `saveLinePlan({line, order})` → `{cleans}` (coordinator). Counts the cleans again on the server and writes an `audit` row.
+
+## Hold drill
+
+- `getDrills()` → `DrillView`: the open drill, past drills, the median time, and who a change would reach for each label today (coordinator).
+- `startDrill({ingredientId, allergen})` → `{issueKey, url, owner}` (coordinator). Picks the person with the same code as a real hold and gives them a Label update work item whose title starts with "DRILL, nothing is held". One drill at a time. No print job or hold is touched.
+- `answerDrill({id, choice, products})` → the marks and the minutes. Only the person asked.
+- `missDrill({id})` closes a drill nobody answered (coordinator).
+
 ## Label check and precautionary register
 
 - `getLabelCheck()` → `LabelCheckView`: `{market, checkedAt, counts, rows, empty, canFix}`; each row has the product, its findings (severity, matched words, rule, source), the proposed Contains line, print jobs, open holds and any open label fix. Issue keys in projects the caller cannot browse are left out. Reads only.

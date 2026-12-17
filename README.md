@@ -79,6 +79,9 @@ Recall tools start after the food ships. May Contain starts before the label pri
 | **Answer panel** on a held print job | One question, three answers: **Change the label** (with the new Contains line), **Reject the ingredient** (replies to the supplier), **Not affected** (reason required, kept for audit) |
 | **Send to print** guard | A workflow validator refuses that step in Jira while a question is open, and says who must answer. A print job nobody has checked is refused too. It controls the Jira step, not the printer |
 | **Labels on hold** page | Every held job, live, with the evidence and the owner; filters by line, supplier and allergen |
+| **Goods in** page | Someone at the loading dock photographs the bag, or types its label. The app finds the item by its code and compares the bag with the supplier statement on file. An allergen nobody announced opens a supplier change, and the print jobs that use the ingredient are held |
+| **Line plan** page | The run order on a shared line that needs the fewest full allergen cleans, with the reason for each clean. When a change brings an allergen the line has never had, it names the neighbouring products whose own recipes did not change |
+| **Hold drill** page | A fire drill: a made-up change goes to the person a real one would reach, marked as practice. It records how long the answer took and which affected labels were missed, and lists labels that would reach nobody but the admin |
 | **Label check** page | One button compares every current label with today's recipe. Red when an allergen is missing from the Contains line, only in "may contain", or a free-from or gluten-free claim is contradicted. Amber for a vague ingredient, an allergen no longer in the recipe, a precautionary line that names an ingredient allergen, names no allergen or has no recorded reason, and gluten-free with oats. Each finding shows the matched words, the ingredient, the rule and its source, and a failing row can open a Label update. Also the register of precautionary lines and claims with their reasons, and a printer's proof check: the proof's ingredient list, Contains line and precautionary line against the approved label and today's recipe (PDF with text, or pasted text) |
 | **Allergen matrix** page | Raw material × allergen and product × allergen. Each cell says why (the words, the ingredient, the rule and its source); "?" means the supplier must give a breakdown. Filters by line and supplier, CSV and a printable page, and a per-product customer questionnaire (contains / may contain / not in recipe, with evidence). "Not in recipe" is not a free-from claim |
 | **Supplier statements** page | Each ingredient's statement date and review-by date, with overdue and due-soon first. **Request reconfirmation** opens a request in the Supplier changes project asking the supplier to confirm or send the current statement; when a coordinator checks the reply, it goes through the same pipeline as any supplier note. It reminds and records; it does not verify suppliers. Also a what-if preview: paste an alternate supplier's statement to see the allergens it adds, the products whose Contains line would change and what to ask first. The preview creates nothing |
@@ -87,9 +90,9 @@ Recall tools start after the food ships. May Contain starts before the label pri
 | **Import** page | Your own ingredients (with statement dates), products, recipes, current labels and print jobs from CSV, with a documented template and a sample for each. Every row is checked first, with the row, column and problem; nothing is written while any row has a problem |
 | **Packet check** | A phone reads the barcode and the printed ingredient panel and draws what is missing over the packet. No phone? Upload a photo or paste the text |
 | **Settings** and **Results** | Market, refined-oil policy, backup owners, escalation time, trusted supplier domains, custom synonyms; the evaluation, with a re-run on your own labels |
-| **Rovo agent, skill and MCP tools** | Read-only: what's on hold and why, who must answer, which products use an ingredient, check an ingredient list, check a recall notice. The agent can also preview another supplier's statement (not an MCP tool) |
+| **Rovo agent, skill and MCP tools** | Read-only: what's on hold and why, who must answer, which products use an ingredient, check an ingredient list, check a recall notice, plan a line's run order. The agent can also preview another supplier's statement (not an MCP tool) |
 
-It is not a recall tool, not cross-contact management, and it does not judge a whole label against a market's labelling law. It covers allergen declarations.
+It is not a recall tool and it does not judge a whole label against a market's labelling law. The line plan works from recipes: it does not check that a clean was done, and it does not replace your cross-contact controls.
 
 ## Key features
 
@@ -104,6 +107,9 @@ It is not a recall tool, not cross-contact management, and it does not judge a w
 - "May contain" is not a fix. If the recipe contains peanut, the app refuses a label that only says "may contain peanuts" (FDA allergen Q&A, D.14, in the US; Regulation (EU) 1169/2011 Article 21 in the EU).
 - One named owner, with a reason. The panel says why that person was chosen, and an unanswered hold escalates to a backup after the time you set. If no rule finds anyone, the hold is still created, goes to the Jira admin who set up May Contain (or, failing that, any Jira admin can answer it), and the panel and Labels on hold say "No owner found: set a backup in Settings" with a link.
 - Phone packet check. Barcode and ingredient panel are read on the device (zxing-wasm and tesseract.js, bundled), with a confidence gate: a poor photo gets no verdict instead of a wrong one.
+- It checks what arrived, not only what was announced. The goods-in check reads the delivered bag and compares it with the statement on file, because the warning email can miss everyone, or never be sent.
+- It looks past the recipe. The line plan finds an order with the fewest full cleans (proved against every possible order in the tests) and names the neighbours a new allergen reaches.
+- It can be practised. A hold drill measures how fast the right person answers before a real change does.
 - Recall watch. FDA allergen recalls matched to your own suppliers and ingredients, plus any pasted notice, without any outside call from the app.
 - Your own data. CSV import for ingredients, products, recipes, labels and print jobs, checked row by row before anything is written ([docs/import-formats.md](docs/import-formats.md)).
 - An audit record of every change, quote, rule, hold, answer and release. Answers and pipeline events are insert-only in Forge SQL.
@@ -339,7 +345,7 @@ The manual tests, with expected results for every step, are in [docs/testing.md]
 │   ├── jira/                    holds.ts (hold, status, comment), access.ts (permission checks), fields.ts, client.ts
 │   ├── graph/teamwork.ts        Owner choice from the issue history and Teamwork Graph
 │   ├── db/                      Forge SQL schema, migrations and queries
-│   ├── registers/               Label check, statements, recall watch, audit, CSV import
+│   ├── registers/               Label check, goods in, line plan, hold drill, statements, recall watch, audit, CSV import
 │   ├── rovo/actions.ts          Read-only Rovo and MCP actions
 │   ├── demo/                    Demo, film data and own-data setup, demo removal
 │   ├── assets/client.ts         Jira Assets client (demo schema and hourly sync)
@@ -388,7 +394,7 @@ Jira triggers can take up to 3 minutes to arrive (documented platform behaviour)
 
 ## Limits
 
-- It checks allergen declarations only. It does not manage cross-contact, judge a whole label against a market's law, or verify what a supplier says.
+- It checks allergen declarations only. The line plan counts cleans from the recipes on file; it knows nothing about dust, rework, shared tools or whether a clean was done. The app does not judge a whole label against a market's law, or verify what a supplier says.
 - It is only as good as the recipes and statements on file. "Not in recipe" is not a free-from claim.
 - The frozen rules miss some declared allergens on real labels (<!-- n:mc_missed -->59<!-- /n --> of <!-- n:test_declared -->2,956<!-- /n -->), many of them refined soybean or peanut oil, which US law exempts. Counts by allergen are in `eval/results_test.json`; per-label predictions are in `eval/preds_py.json`.
 - The tables the app runs still miss <!-- n:v2_missed -->28<!-- /n --> of the same <!-- n:test_declared -->2,956<!-- /n -->. They have been scored on that half once; a later change to them is not a new held-out result.
@@ -407,6 +413,7 @@ Done:
 - Answer panel with Change the label, Reject and Not affected, and linked Label updates
 - Label check, proof check, allergen matrix, customer questionnaire, supplier statements and what-if
 - Recall watch and the Rovo recall check
+- Goods-in check, line plan and hold drill
 - Phone packet check with upload and paste fallbacks
 - Setup for your own data, CSV import, audit record, Rovo agent, skill and MCP tools
 - Five markets, evaluations, ablation and the recall study

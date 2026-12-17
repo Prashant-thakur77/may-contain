@@ -169,6 +169,7 @@ modules:
         - Which products use Calder's roasted soy nuts?
         - Check this ingredient list for allergens
         - Does this recall notice affect any of our suppliers?
+        - What run order needs the fewest cleans on Cookies?
       actions:
         - mc-list-holds
         - mc-explain-hold
@@ -176,6 +177,7 @@ modules:
         - mc-check-list
         - mc-what-if
         - mc-recall-check
+        - mc-line-plan
       skills:
         - mc-allergen-check
   action:
@@ -260,6 +262,17 @@ modules:
           type: string
           required: false
           description: The recall notice text (product, firm and reason). Leave empty to check recent FDA recalls.
+    - key: mc-line-plan
+      name: Plan a production line
+      function: actLinePlan
+      actionVerb: GET
+      description: The run order that needs the fewest full allergen cleans on a production line, where each clean falls and why, and any allergen on hold that is new to the line with the neighbouring products to review. Read-only; creates nothing.
+      inputs:
+        line:
+          title: Line
+          type: string
+          required: false
+          description: Production line name, such as Cookies. Leave empty for every line.
   rovo:skill:
     - key: mc-allergen-check
       source:
@@ -277,6 +290,7 @@ modules:
         - mc-explain-hold
         - mc-products-using
         - mc-recall-check
+        - mc-line-plan
   function:
     - key: resolver
       handler: index.resolver
@@ -313,6 +327,8 @@ modules:
       handler: index.actWhatIf
     - key: actRecall
       handler: index.actRecall
+    - key: actLinePlan
+      handler: index.actLinePlan
 
 resources:
   - key: ui

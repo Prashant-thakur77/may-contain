@@ -7,6 +7,8 @@ import { getSettings, ruleOptions } from '../settings';
 import { filterVisible, canBrowseIssue } from '../jira/access';
 import { canCoordinate } from '../registers/labelCheck';
 import { whatIfPreview } from '../registers/statements';
+import { getLinePlan } from '../registers/linePlan';
+import { bestOrder, runPlan } from '../shared/linePlan';
 import { checkRecallNotice, getRecallWatch } from '../registers/recallWatch';
 import type { RecallMatch } from '../shared/recallWatch';
 
@@ -103,6 +105,28 @@ export async function whatIfAction(payload: any, accountId?: string) {
     ask_the_supplier_first: v.unknowns.map((u) => u.why),
     products: products.map((p) => ({ product: p.product, printed_contains_line: p.containsLine, contains_line_needed: p.changesLabel ? p.proposedContainsLine : 'no change', open_print_jobs: p.printJobs.map((j) => j.issueKey) })),
     note: v.note,
+  };
+}
+
+/** Read-only: the run order with the fewest full allergen cleans on each line, and allergens on hold that are new to a line. */
+export async function linePlanAction(payload: any) {
+  const v = await getLinePlan();
+  const q = String(payload?.line ?? '').trim().toLowerCase();
+  const lines = q ? v.lines.filter((l) => l.line.toLowerCase().includes(q)) : v.lines;
+  if (!lines.length) return { message: `No line matches "${payload?.line}".`, lines_on_file: v.lines.map((l) => l.line) };
+  return {
+    lines: lines.map((l) => {
+      const plan = runPlan(bestOrder(l.products));
+      return {
+        line: l.line,
+        fewest_full_cleans: plan.cleans,
+        cleans_in_name_order: runPlan([...l.products].sort((a, b) => a.name.localeCompare(b.name))).cleans,
+        run_order: plan.steps.map((s) => ({ product: s.name, clean_first: s.clean, ...(s.clean ? { because_still_on_the_line: s.left.map((t) => t.label) } : {}) })),
+      };
+    }),
+    new_to_a_line: v.newToLine.filter((n) => lines.some((l) => l.line === n.line)).map((n) => ({ line: n.line, allergen: n.trace.label, brought_by: n.from, request: n.requestKey, neighbours_to_review: n.neighbours.map((x) => ({ product: x.name, warned_already: x.warned })) })),
+    note: v.note,
+    next: 'To move products or record a plan, open the Line plan page. This action creates nothing.',
   };
 }
 

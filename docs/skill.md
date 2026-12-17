@@ -21,6 +21,7 @@ May Contain is a Jira app for food makers. When a supplier changes an ingredient
 | `mc-explain-hold` | `issueKey` (a print job such as `LP-1`) | `held`, `questions[{allergen, question, supplier_quote, rules[], must_answer, why_this_person, proposed_contains_line, state}]`, `how_to_answer` |
 | `mc-products-using` | `ingredient` (name or supplier item code) | `products[{ingredient, product, gtin, line, label_version, contains_line, print_jobs[]}]` |
 | `mc-recall-check` | `text` (a recall notice; optional) | `allergens_named[]`, `matches[{ingredient, why, matched_words, recall, allergens_in_recall[], not_on_statement_on_file[], products[]}]`. With no text it checks the FDA allergen recalls shipped with the release |
+| `mc-line-plan` | `line` (a production line name; optional) | `lines[{line, fewest_full_cleans, cleans_in_name_order, run_order[{product, clean_first, because_still_on_the_line[]}]}]`, `new_to_a_line[{line, allergen, brought_by, request, neighbours_to_review[]}]`, `note` |
 
 ## How to check a supplier change
 

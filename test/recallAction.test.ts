@@ -13,7 +13,12 @@ vi.mock('../src/views', () => ({ listHolds: vi.fn(), holdDetail: vi.fn(), OPEN_S
 vi.mock('../src/pipeline/process', () => ({ siteUrl: vi.fn() }));
 vi.mock('../src/settings', () => ({ getSettings: async () => ({ market: 'US' }), ruleOptions: async () => ({}) }));
 vi.mock('../src/jira/access', () => ({ filterVisible: vi.fn(), canBrowseIssue: vi.fn() }));
-import { checkAction, recallAction, forCoordinators } from '../src/rovo/actions';
+vi.mock('../src/registers/linePlan', async () => {
+  const { demoSiteData } = await import('../src/shared/demoSiteData');
+  const { linePlan } = await import('../src/shared/linePlan');
+  return { getLinePlan: async () => linePlan(demoSiteData('2026-12-15')) };
+});
+import { checkAction, linePlanAction, recallAction, forCoordinators } from '../src/rovo/actions';
 
 const match = {
   recall: { recallNumber: 'pasted', date: '', firm: '', product: '', reason: '' },
@@ -70,5 +75,21 @@ describe('Rovo ingredient check', () => {
     expect(out.allergens).toEqual(['Peanut']);
     expect(out).not.toHaveProperty('printed_contains_line');
     expect(out).not.toHaveProperty('may_contain');
+  });
+});
+
+describe('Rovo line plan', () => {
+  it('gives the order with the fewest cleans and says why each clean is there', async () => {
+    const out: any = await linePlanAction({ line: 'cookies' });
+    expect(out.lines).toHaveLength(1);
+    const l = out.lines[0];
+    expect(l.fewest_full_cleans).toBeLessThan(l.cleans_in_name_order);
+    expect(l.run_order.filter((s: any) => s.clean_first)).toHaveLength(l.fewest_full_cleans);
+    expect(l.run_order.every((s: any) => !s.clean_first || s.because_still_on_the_line.length > 0)).toBe(true);
+  });
+
+  it('names the lines on file when the line is unknown', async () => {
+    const out: any = await linePlanAction({ line: 'pies' });
+    expect(out.lines_on_file).toContain('Cookies');
   });
 });
