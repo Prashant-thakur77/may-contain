@@ -176,9 +176,9 @@ export interface ChangeRow {
   updated_at: string;
 }
 
-export async function insertChange(c: { id: string; request_key: string; idem_key: string; note_text: string; created_by: string | null; unread?: string[] }): Promise<boolean> {
+export async function insertChange(c: { id: string; request_key: string; idem_key: string; note_text: string; created_by: string | null; unread?: string[]; claim_json?: string; result_json?: string }): Promise<boolean> {
   try {
-    await exec("INSERT INTO supplier_change (id, request_key, idem_key, note_text, unread_json, status, stage, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'queued', 'intake', ?, ?, ?)", [c.id, c.request_key, c.idem_key, c.note_text, c.unread?.length ? JSON.stringify(c.unread) : null, c.created_by, toSqlDate(), toSqlDate()]);
+    await exec("INSERT INTO supplier_change (id, request_key, idem_key, note_text, unread_json, claim_json, result_json, status, stage, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', 'intake', ?, ?, ?)", [c.id, c.request_key, c.idem_key, c.note_text, c.unread?.length ? JSON.stringify(c.unread) : null, c.claim_json ?? null, c.result_json ?? null, c.created_by, toSqlDate(), toSqlDate()]);
     return true;
   } catch (e: any) {
     if (/duplicate/i.test(String(e?.message ?? e)) || /DUP/i.test(String(e?.code ?? ''))) return false;
@@ -426,6 +426,41 @@ export async function insertPacketCheck(p: { gtin: string; issue_key?: string | 
   return id;
 }
 
+// ---------- goods-in checks ----------
+
+export interface GoodsInRow {
+  id: string;
+  ingredient_id: string;
+  item_code: string;
+  lot: string | null;
+  verdict: string;
+  label_text: string;
+  printed_name: string | null;
+  result_json: string;
+  request_key: string | null;
+  account: string;
+  created_at: string;
+}
+
+export async function insertGoodsIn(g: Omit<GoodsInRow, 'id' | 'created_at' | 'request_key'>): Promise<string> {
+  const id = newId('gi');
+  await exec('INSERT INTO goods_in (id, ingredient_id, item_code, lot, verdict, label_text, printed_name, result_json, account, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [id, g.ingredient_id, g.item_code, g.lot, g.verdict, g.label_text, g.printed_name, g.result_json, g.account, toSqlDate()]);
+  return id;
+}
+
+export async function goodsInById(id: string): Promise<GoodsInRow | null> {
+  return (await query<GoodsInRow>('SELECT * FROM goods_in WHERE id = ?', [id]))[0] ?? null;
+}
+
+export async function setGoodsInRequest(id: string, requestKey: string) {
+  await exec('UPDATE goods_in SET request_key = ? WHERE id = ?', [requestKey, id]);
+}
+
+/** Newest first, without the stored label text. */
+export async function recentGoodsIn(limit = 300) {
+  return query<Omit<GoodsInRow, 'label_text' | 'result_json'>>(`SELECT id, ingredient_id, item_code, lot, verdict, printed_name, request_key, account, created_at FROM goods_in ORDER BY created_at DESC, id DESC LIMIT ${Math.max(1, Math.min(1000, Math.round(limit)))}`);
+}
+
 // ---------- synonyms ----------
 
 export async function synonyms() {
@@ -541,7 +576,7 @@ export async function auditBetween(from: string, to: string, limit = 1000) {
 
 // ---------- demo removal ----------
 
-export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix', 'pending_question'];
+export const DEMO_TABLES = ['supplier', 'ingredient', 'recipe', 'recipe_line', 'product', 'label_version', 'print_job', 'supplier_change', 'hold', 'packet_check', 'label_register', 'statement_review', 'label_fix', 'pending_question', 'goods_in'];
 
 // Rows a user imported carry "-imp-" in their ids (src/shared/importCsv.ts); demo and film rows never do.
 const DEMO = (col: string) => `(${col} IS NULL OR ${col} NOT LIKE '%-imp-%')`;
@@ -552,6 +587,7 @@ export function demoRowStatements(scope: 'all' | 'keepProjects', requests: strin
     { sql: `DELETE FROM recipe_line WHERE ${DEMO('recipe_id')}`, params: [] },
     { sql: `DELETE FROM label_register WHERE ${DEMO('product_id')}`, params: [] },
     { sql: `DELETE FROM statement_review WHERE ${DEMO('ingredient_id')}`, params: [] },
+    { sql: `DELETE FROM goods_in WHERE ${DEMO('ingredient_id')}`, params: [] },
   ];
   if (scope === 'all') {
     // The projects are deleted, so every print job, request, hold, packet check and label fix in them goes too.

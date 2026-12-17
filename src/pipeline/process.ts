@@ -8,6 +8,7 @@ import { extract, redactIds } from '../llm/extract';
 import { ChangeClaim } from '../llm/schema';
 import { verifyClaim, norm } from './verify';
 import { completeClaim } from './complete';
+import { GOODS_IN_READER } from '../shared/goodsIn';
 import { resolveChanges, applyChange, evaluateProduct, allergenLabel, readingGaps, speciesList, type Gap, type Resolved } from './evaluate';
 import { ruleOptions, getSettings } from '../settings';
 import { comment, notify } from '../jira/holds';
@@ -62,15 +63,18 @@ async function repeatOf(prior: repo.ChangeRow, requestKey: string): Promise<{ ch
   return { changeId: prior.id, duplicate: true };
 }
 
-/** Stage 1 (both doors): record the change and enqueue it. Returns the existing change for duplicates. */
-export async function intake(requestKey: string, noteIn: string | NoteText, createdBy: string | null): Promise<{ changeId: string; duplicate: boolean }> {
+/**
+ * Stage 1 (every door): record the change and enqueue it. Returns the existing change for duplicates. `read`:
+ * the fields are already known (a goods-in check copied them from the bag), so the model step is skipped.
+ */
+export async function intake(requestKey: string, noteIn: string | NoteText, createdBy: string | null, read?: { claim: ChangeClaim; reader: string }): Promise<{ changeId: string; duplicate: boolean }> {
   const { text: note, unread } = typeof noteIn === 'string' ? limitNote({ text: noteIn, unread: [] }) : noteIn;
   // Two requests with nothing readable, or with different unread files, are not the same note
   const idem = await idemKeyFor(note.length < 10 || unread.length ? `${requestKey}\n${note}` : note);
   const existing = await repo.changeByIdem(idem);
   if (existing) return repeatOf(existing, requestKey);
   const id = newId('chg');
-  const inserted = await repo.insertChange({ id, request_key: requestKey, idem_key: idem, note_text: note, created_by: createdBy, unread });
+  const inserted = await repo.insertChange({ id, request_key: requestKey, idem_key: idem, note_text: note, created_by: createdBy, unread, ...(read ? { claim_json: JSON.stringify(read.claim), result_json: JSON.stringify({ ...EMPTY_RESULT, extraction: { model: read.reader, ms: 0, fallback: false } }) } : {}) });
   if (!inserted) {
     const again = await repo.changeByIdem(idem);
     return repeatOf(again!, requestKey);
@@ -186,8 +190,10 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
       const [, added] = note.split(PASTED);
       const fresh = await noteFromIssue(key);
       const text = added ? `${fresh.text}${PASTED}${added}` : fresh.text;
-      if (norm(text) !== norm(note) && prior?.edits?.length) prior = { ...prior, edits: undefined, confirmed: undefined };
-      note = text;
+      // The request of a goods-in check is its summary line plus the note as we wrote it: unchanged unless edited.
+      const asWritten = prior?.extraction?.model === GOODS_IN_READER && norm(text).endsWith(norm(note)) && norm(text).length - norm(note).length < 260;
+      if (!asWritten && norm(text) !== norm(note) && prior && (prior.edits?.length || prior.extraction?.model === GOODS_IN_READER)) prior = { ...prior, edits: undefined, confirmed: undefined, extraction: EMPTY_RESULT.extraction };
+      if (!asWritten) note = text;
       if (!added) unread = fresh.unread; // pasted text stands in for the files it was pasted for
       await repo.updateChange(changeId, { note_text: note, unread_json: unread.length ? JSON.stringify(unread) : null });
     }
@@ -203,9 +209,11 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
     // 3 Extract (the only model step) — skipped when a person already fixed the fields
     let claim: ChangeClaim;
     let extraction: ChangeResult['extraction'];
-    if (ch.claim_json && prior?.edits?.length) {
+    const fromBag = prior?.extraction?.model === GOODS_IN_READER;
+    if (ch.claim_json && prior && (prior.edits?.length || fromBag)) {
       claim = ChangeClaim.parse(JSON.parse(ch.claim_json));
       extraction = prior.extraction;
+      if (fromBag) await stage('extract', { summary: 'Fields copied from the label on the bag by the goods-in check; no model was used', changes: claim.changes.length });
     } else {
       const ex = await extract(note);
       const attempt = ctx.attempt ?? 0;
@@ -223,7 +231,7 @@ export async function processChange(changeId: string, ctx: { cloudId?: string; a
     }
 
     // 3b Breakdown given in a later sentence
-    const completed = completeClaim(claim, note);
+    const completed = fromBag ? { claim, filled: [] } : completeClaim(claim, note);
     if (completed.filled.length) {
       claim = completed.claim;
       await repo.addEvent(changeId, key, 'complete', { summary: `Breakdown taken from the note: ${completed.filled.join('; ')}` });

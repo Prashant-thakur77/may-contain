@@ -118,6 +118,20 @@ const SCREENS: { name: string; url: string; ready: string; prepare?: (p: Page) =
       await p.getByTestId('questionnaire').getByText('May contain').first().waitFor();
     },
   },
+  { name: 'goods-in', url: '?mock=mc-app&route=/goods-in&seed=ready', ready: '[data-testid=goods-in]' },
+  {
+    name: 'goods-in-new-allergen',
+    url: '?mock=mc-app&route=/goods-in&seed=ready',
+    ready: '[data-testid=goods-in]',
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Use a sample bag' }).click();
+      await p.getByTestId('bag-check').click();
+      await p.getByTestId('bag-result').waitFor();
+      await p.getByTestId('bag-open').click();
+      await p.getByTestId('bag-sent').waitFor();
+    },
+  },
+  { name: 'goods-in-empty', url: '?mock=mc-app&route=/goods-in&seed=none', ready: '[data-testid=goods-in-empty]' },
   { name: 'matrix-empty', url: '?mock=mc-app&route=/matrix&seed=none', ready: '[data-testid=matrix-empty]' },
   { name: 'statements', url: '?mock=mc-app&route=/statements&seed=ready', ready: '[data-testid=statement-row]' },
   {

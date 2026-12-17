@@ -264,6 +264,11 @@ a.mc-link, button.mc-link { text-decoration: underline; text-decoration-thicknes
 .mc-note-preview { white-space: pre-wrap; font: ${s.fBodySmall}; font-family: inherit; color: ${s.subtle}; background: ${s.sunken}; border-radius: ${s.r1};
   padding: ${s.sp150}; max-height: 220px; overflow: auto; margin: 0; }
 
+/* goods in: the photo beside the text read from it */
+.mc-bag--photo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: ${s.sp200}; align-items: start; }
+.mc-bag__img { width: 100%; max-height: 360px; object-fit: contain; background: ${s.sunken}; border-radius: ${s.r1}; }
+@media (max-width: 620px) { .mc-bag--photo { grid-template-columns: 1fr; } }
+
 /* holds page */
 .mc-filters { display: flex; gap: ${s.sp150}; flex-wrap: wrap; align-items: flex-end; margin-bottom: ${s.sp200}; }
 .mc-filters .mc-field { min-width: 180px; }

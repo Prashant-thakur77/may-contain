@@ -240,7 +240,8 @@ export function ChangePanel({ issueKey }: { issueKey: string }) {
             </h2>
             {p.llm ? (
               <span className="mc-small mc-muted">
-                Read by {p.llm.model} in {(p.llm.ms / 1000).toFixed(1)} s{p.llm.fallback ? ' (fallback)' : ''}; every field checked against the note
+                {p.llm.model === 'goods-in check' ? 'Copied from the label on the bag by the goods-in check, with no model' : `Read by ${p.llm.model} in ${(p.llm.ms / 1000).toFixed(1)} s${p.llm.fallback ? ' (fallback)' : ''}`}; every field
+                checked against the note
               </span>
             ) : null}
           </div>

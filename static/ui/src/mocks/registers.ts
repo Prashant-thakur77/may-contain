@@ -9,6 +9,8 @@ import { IMPORT_ORDER, TEMPLATES, contextFrom, validateImport, type ImportOp } f
 import type { AuditChangeRow, AuditOtherRow, AuditView, ImportKind, SiteData, SiteIngredient, SiteLabel, SitePal, SiteProduct, SiteStatement, SiteSupplier } from '@shared/registerTypes';
 import type { AnswerRow, ChangePanel, HoldDetail } from '@shared/types';
 import { params } from '../env';
+import { bagClaim, checkBag, codesIn } from '@shared/goodsIn';
+import { analyzeOptions } from '@shared/registers';
 import { SAMPLE_RECALLS } from './recalls';
 import { SOURCE, WINDOW_DAYS, checkPasted, matchRecalls, recallAllergens, recallNote, recentAllergenRecalls } from '@shared/recallWatch';
 
@@ -37,6 +39,7 @@ interface RegState {
   suppliers: Record<string, SiteSupplier>;
   printJobs?: { key: string; productId: string; labelId: string; status: string }[];
   audit: AuditOtherRow[];
+  bags?: { id: string; ingredientId: string; lot: string; verdict: string; text: string; name: string; at: string; request?: string }[];
   seq: number;
 }
 
@@ -305,6 +308,57 @@ export function registerHandlers(w: MockWorld): Record<string, Handler> {
       const statement = String(p.statement ?? '').trim();
       if (statement.length < 2) w.fail('empty', "Paste the alternate supplier's ingredient statement first.");
       return whatIf(siteData(w), String(p.ingredientId), statement, (p.printedName as string) || undefined) ?? w.fail('not_found', 'That ingredient is not in May Contain.');
+    },
+    getGoodsIn: () => {
+      if (!canEdit()) w.fail('forbidden', 'Only a Jira admin or someone who can see the Label print project can see goods-in checks.');
+      const d = siteData(w);
+      const bags = (R().bags ?? []).filter((b) => d.ingredients.some((i) => i.id === b.ingredientId));
+      return {
+        ingredients: d.ingredients
+          .map((i) => {
+            const last = bags.find((b) => b.ingredientId === i.id && b.verdict !== 'unread');
+            return { id: i.id, name: i.name, itemCode: i.itemCode, supplier: i.supplierName, onFile: i.labelText, products: d.products.filter((p) => p.recipe.includes(i.id)).length, ...(last ? { last: { at: last.at, verdict: last.verdict, lot: last.lot } } : {}) };
+          })
+          .sort((a, b) => a.supplier.localeCompare(b.supplier) || a.itemCode.localeCompare(b.itemCode)),
+        recent: bags.slice(0, 12).map((b) => {
+          const i = d.ingredients.find((x) => x.id === b.ingredientId)!;
+          return { id: b.id, at: b.at, ingredient: i.name, itemCode: i.itemCode, lot: b.lot, verdict: b.verdict, by: w.you().displayName, ...(b.request ? { request: { key: b.request, url: `${SITE}/browse/${b.request}` } } : {}) };
+        }),
+      };
+    },
+    checkDeliveredBag: (p) => {
+      const text = String(p.text ?? '').trim();
+      if (text.length < 3) w.fail('empty', 'Photograph the label on the bag, or type its ingredient list, first.');
+      const d = siteData(w);
+      let id = String(p.ingredientId ?? '');
+      if (!id) {
+        const hits = codesIn(text, d.ingredients);
+        if (hits.length !== 1) return { pick: hits.map((h) => h.id) };
+        id = hits[0]!.id;
+      }
+      const check = checkBag(d, id, text, String(p.printedName ?? ''));
+      if (!check) return w.fail('not_found', 'That ingredient is not in May Contain.');
+      const r = R();
+      r.seq += 1;
+      const row = { id: `gi-${r.seq}`, ingredientId: id, lot: String(p.lot ?? ''), verdict: check.verdict, text, name: String(p.printedName ?? ''), at: new Date().toISOString() };
+      r.bags = [row, ...(r.bags ?? [])];
+      note('goods_in', `${check.ingredient.itemCode} ${check.ingredient.name}${row.lot ? `, lot ${row.lot}` : ''}: ${check.headline}`, w);
+      return done({ id: row.id, check });
+    },
+    openFromBag: (p) => {
+      const row = R().bags?.find((b) => b.id === p.checkId);
+      if (!row) return w.fail('not_found', 'That goods-in check is not on file. Check the bag again.');
+      if (!w.hasProjects()) w.fail('no_project', 'There is no Supplier changes project yet. On the Start page, click "Set up with my own data" (or build the demo) first.');
+      const same = R().bags?.find((b) => b.request && b.ingredientId === row.ingredientId && b.text === row.text && b.name === row.name);
+      if (same) {
+        row.request = same.request;
+        return done({ requestKey: same.request, url: `${SITE}/browse/${same.request}`, changeId: '', duplicate: true });
+      }
+      const d = siteData(w);
+      const c = bagClaim(d.ingredients.find((i) => i.id === row.ingredientId)!, row.text, row.name, analyzeOptions(d));
+      const sent = w.sendNote(c.note);
+      row.request = sent.requestKey;
+      return done({ requestKey: sent.requestKey, url: `${SITE}/browse/${sent.requestKey}`, changeId: sent.changeId, duplicate: false });
     },
     getStatements: () => statementsView(w),
     getRecallWatch: () => recallView(w),

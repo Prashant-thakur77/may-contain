@@ -381,3 +381,22 @@ export interface ProofView {
   proofChars: number;
   note: string;
 }
+
+// ---------- goods-in check ----------
+
+export interface GoodsInRecent {
+  id: string;
+  at: string;
+  ingredient: string;
+  itemCode: string;
+  lot: string;
+  verdict: string;
+  by: string;
+  request?: { key: string; url: string; status?: string };
+}
+
+export interface GoodsInView {
+  /** Every ingredient, with the last bag of it that was checked. */
+  ingredients: { id: string; name: string; itemCode: string; supplier: string; onFile: string; products: number; last?: { at: string; verdict: string; lot: string } }[];
+  recent: GoodsInRecent[];
+}

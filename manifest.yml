@@ -47,6 +47,8 @@ modules:
           route: start
         - title: Labels on hold
           route: holds
+        - title: Goods in
+          route: goods-in
         - title: Label check
           route: labels
         - title: Allergen matrix

@@ -29,6 +29,7 @@ import { previewImport, runImport, getInventory, removeItem } from '../registers
 import { linkChoices, linkPrintJob } from '../printJobs';
 import { getRecallWatch, checkRecallNotice, requestFromRecall } from '../registers/recallWatch';
 import { getStatements, saveStatementDates, requestReconfirmation, checkReconfirmationReply, markReconfirmed, whatIfPreview } from '../registers/statements';
+import { getGoodsIn, checkDeliveredBag, openFromBag } from '../registers/goodsIn';
 
 const resolver = new Resolver();
 
@@ -385,6 +386,9 @@ define('requestReconfirmation', async (p, ctx) => requestReconfirmation(ctx.acco
 define('checkReconfirmationReply', async (p, ctx) => checkReconfirmationReply(ctx.accountId, String(p.ingredientId ?? ''), p.text));
 define('markReconfirmed', async (p, ctx) => markReconfirmed(ctx.accountId, String(p.ingredientId ?? ''), p.months));
 defineForCoordinators('whatIf', async (p) => whatIfPreview(p));
+define('getGoodsIn', async (_p, ctx) => getGoodsIn(ctx.accountId));
+define('checkDeliveredBag', async (p, ctx) => checkDeliveredBag(ctx.accountId, p));
+define('openFromBag', async (p, ctx) => openFromBag(ctx.accountId, p.checkId));
 define('previewImport', async (p, ctx) => previewImport(ctx.accountId, p.kind, p.csv));
 define('runImport', async (p, ctx) => runImport(ctx.accountId, p.kind, p.csv));
 define('getInventory', async (_p, ctx) => getInventory(ctx.accountId));

@@ -213,19 +213,25 @@ export async function reopenHold(accountId: string, holdId: string, reason: stri
 
 // ---------- the in-app send (door 1) ----------
 
-export async function sendSupplierChange(accountId: string, input: { sampleId?: string; text?: string; supplier?: string }) {
-  const sample = input.sampleId ? SAMPLE_NOTES.find((s) => s.id === input.sampleId) : undefined;
-  const text = cleanText(sample?.text ?? input.text ?? '').trim();
-  if (text.length < 10) throw new UserError('empty', 'Paste the supplier note first.');
-  if (text.length > 20000) throw new UserError('too_long', 'That note is over 20,000 characters; attach it as a file instead.');
+/** A request in the Supplier changes project carrying this note, recorded before the created-issue trigger sees it. */
+export async function openRequest(subject: string, text: string): Promise<string> {
   const m = await loadManifest();
   if (!m?.sup?.requestTypeId) throw new UserError('no_project', 'There is no Supplier changes project yet. On the Start page, click "Set up with my own data" (or build the demo) first.');
-  const subject = text.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() ?? `Supplier change${input.supplier ? ` from ${input.supplier}` : ''}`;
   const req = await jira('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: subject.slice(0, 250) } });
   const key = String(req.issueKey);
   await jira('PUT', `/rest/api/3/issue/${key}`, { fields: { description: adf(...text.split(/\n{2,}/)) } });
   m.requests.push(key);
   await saveManifest(m);
+  return key;
+}
+
+export async function sendSupplierChange(accountId: string, input: { sampleId?: string; text?: string; supplier?: string }) {
+  const sample = input.sampleId ? SAMPLE_NOTES.find((s) => s.id === input.sampleId) : undefined;
+  const text = cleanText(sample?.text ?? input.text ?? '').trim();
+  if (text.length < 10) throw new UserError('empty', 'Paste the supplier note first.');
+  if (text.length > 20000) throw new UserError('too_long', 'That note is over 20,000 characters; attach it as a file instead.');
+  const subject = text.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() ?? `Supplier change${input.supplier ? ` from ${input.supplier}` : ''}`;
+  const key = await openRequest(subject, text);
   const { changeId, duplicate } = await intake(key, text, accountId);
   return { requestKey: key, requestUrl: `${await siteUrl()}/browse/${key}`, changeId, duplicate };
 }

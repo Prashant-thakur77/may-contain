@@ -2,6 +2,8 @@
 // with no owner is still opened, falls back to the admin who set up May Contain, and says so.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { INGREDIENTS, PRODUCTS, SAMPLE_NOTES, SUPPLIERS } from '../src/shared/catalog';
+import { demoSiteData } from '../src/shared/demoSiteData';
+import { bagClaim, GOODS_IN_READER } from '../src/shared/goodsIn';
 
 const st = vi.hoisted(() => ({
   change: null as any,
@@ -301,5 +303,36 @@ describe('a note about a change that is in the recipe on file already', () => {
     expect(st.comments.find((c) => c.key === 'LP-1')?.text).toContain('Nothing is held.');
     // Never "nothing is held" on a job that another note holds
     expect(st.comments.find((c) => c.key === 'LP-2')?.text).toContain('the one already open stays');
+  });
+});
+
+describe('a change opened by the goods-in check', () => {
+  const bag = 'INGREDIENTS: SALT, ONION POWDER, SOY SAUCE POWDER (SOYBEANS, WHEAT, SALT), GARLIC POWDER, YEAST EXTRACT. CONTAINS: SOY, WHEAT.';
+  const open = () => {
+    const data = demoSiteData('2026-12-17');
+    const c = bagClaim(data.ingredients.find((i) => i.id === 'ing-seasoning44')!, bag, '', { market: 'US' });
+    st.labels = { 'prd-seasalt': label('prd-seasalt', 'owner-1') };
+    st.jobs = { 'prd-seasalt': [{ issue_key: 'LP-4', issue_id: '4', status: 'Ready' }] };
+    st.change = { id: 'chg-1', request_key: 'SUP-1', note_text: c.note, claim_json: JSON.stringify(c.claim), result_json: JSON.stringify({ extraction: { model: GOODS_IN_READER, ms: 0, fallback: false } }), created_by: null };
+    return c;
+  };
+
+  it('holds the label without asking the model', async () => {
+    open();
+    await processChange('chg-1');
+    expect(st.holds.map((h) => [h.issue_key, h.allergen])).toEqual([['LP-4', 'soy']]);
+    expect(st.change.status).toBe('held');
+    expect(st.events.find((e) => e.stage === 'extract')?.payload.summary).toContain('no model was used');
+    expect(JSON.parse(st.holds[0].evidence_json).quote).toContain('SOY SAUCE POWDER');
+  });
+
+  it('keeps its fields on a retry of the same request, and reads it again once the request was edited', async () => {
+    const c = open();
+    st.issueText = c.note;
+    await processChange('chg-1', { reread: true });
+    expect(JSON.parse(st.change.result_json).extraction.model).toBe(GOODS_IN_READER);
+    st.issueText = `${c.note}\n\nCorrection: the bag also lists whey.`;
+    await processChange('chg-1', { reread: true });
+    expect(JSON.parse(st.change.result_json).extraction.model).not.toBe(GOODS_IN_READER);
   });
 });

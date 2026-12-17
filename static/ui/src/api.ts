@@ -21,10 +21,12 @@ import type {
   StartView,
   Synonym,
 } from '@shared/types';
+import type { BagCheck } from '@shared/goodsIn';
 import type { PastedRecallView, RecallWatchView } from '@shared/recallWatch';
 import type {
   AuditView,
   ProofView,
+  GoodsInView,
   ImportKind,
   InventoryKind,
   InventoryView,
@@ -160,6 +162,11 @@ export const requestReconfirmation = (ingredientId: string) => call<{ requestKey
 export const checkReconfirmationReply = (p: { ingredientId: string; text?: string }) => call<{ requestKey: string; changeId: string; source: string }>('checkReconfirmationReply', p);
 export const markReconfirmed = (p: { ingredientId: string; months?: number }) => call<StatementView>('markReconfirmed', p);
 
+// Goods in
+export const getGoodsIn = () => call<GoodsInView>('getGoodsIn');
+export const checkDeliveredBag = (p: { ingredientId?: string; text: string; printedName?: string; lot?: string }) => call<{ id: string; check: BagCheck } | { pick: string[] }>('checkDeliveredBag', p);
+export const openFromBag = (checkId: string) => call<{ requestKey: string; url: string; changeId: string; duplicate: boolean }>('openFromBag', { checkId });
+
 // Recall watch
 export const getRecallWatch = () => call<RecallWatchView>('getRecallWatch');
 export const checkRecallNotice = (text: string) => call<PastedRecallView>('checkRecallNotice', { text });
@@ -221,6 +228,9 @@ export const api = {
   markReconfirmed,
   getRecallWatch,
   checkRecallNotice,
+  getGoodsIn,
+  checkDeliveredBag,
+  openFromBag,
   requestFromRecall,
   previewImport,
   runImport,

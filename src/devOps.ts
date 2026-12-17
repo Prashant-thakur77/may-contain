@@ -180,3 +180,5 @@ registerDevOp('removeItem', async ({ accountId, kind, id }) => removeItem(accoun
 
 import { checkProof } from './registers/labelCheck';
 registerDevOp('proof', async (p) => checkProof(p));
+import { checkDeliveredBag, getGoodsIn, openFromBag } from './registers/goodsIn';
+registerDevOp('goodsIn', async ({ accountId, open, list, ...p }) => (list ? getGoodsIn(accountId) : open ? openFromBag(accountId, open) : checkDeliveredBag(accountId, p)));

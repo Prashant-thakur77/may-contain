@@ -29,6 +29,8 @@ export const MIGRATIONS: [string, string][] = [
   ['v020_note_mediumtext', `ALTER TABLE supplier_change MODIFY note_text MEDIUMTEXT`],
   // Attachments and pages that could not be read: the change cannot pass while any are left
   ['v021_change_unread', `ALTER TABLE supplier_change ADD COLUMN unread_json TEXT NULL`],
+  // Delivered bags checked against the statement on file (src/registers/goodsIn.ts)
+  ['v022_goods_in', `CREATE TABLE IF NOT EXISTS goods_in (id VARCHAR(64) PRIMARY KEY, ingredient_id VARCHAR(64), item_code VARCHAR(64), lot VARCHAR(64), verdict VARCHAR(16), label_text MEDIUMTEXT, printed_name VARCHAR(255), result_json MEDIUMTEXT, request_key VARCHAR(32) NULL, account VARCHAR(128), created_at DATETIME, INDEX idx_gi_ing (ingredient_id), INDEX idx_gi_at (created_at))`],
 ];
 
 // Tables the insert-only rule covers.
