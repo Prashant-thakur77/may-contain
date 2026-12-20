@@ -63,3 +63,4 @@ export {
   type LegacyOptions,
 } from './legacy.js';
 export { RULES_VERSION } from './generated/table.js';
+export { bestOrder, runPlan, type PlanStep, type RunPlan, type RunItem, type Trace } from './runOrder.js';

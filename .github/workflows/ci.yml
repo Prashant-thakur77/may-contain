@@ -16,9 +16,13 @@ jobs:
       # npm ci also builds packages/rules (the root "prepare" script); the app imports the built package
       - run: npm ci
       - name: Typecheck
-        run: npx tsc --noEmit -p . && (cd packages/rules && npx tsc --noEmit) && (cd static/ui && npx tsc --noEmit -p .)
+        run: npx tsc --noEmit -p . && (cd packages/rules && npx tsc --noEmit) && (cd static/ui && npx tsc --noEmit -p .) && (cd packages/cli && npx tsc --noEmit)
       - name: Backend, rules and UI unit tests
         run: npm test
+      - name: The npm package builds, packs and runs
+        run: |
+          npm run build -w packages/cli
+          cd packages/cli && npm pack --dry-run && node dist/cli.js change --before "soy nuts" --after "peanuts" --contains "Contains: soy" || test $? -eq 2
       - name: Rules match the frozen Python rules on all 2,645 labels
         run: npm run golden -w @may-contain/rules
       - name: README numbers match the results files

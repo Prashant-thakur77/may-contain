@@ -1,0 +1,58 @@
+{
+  "name": "may-contain",
+  "version": "1.0.0",
+  "description": "Allergen rules for food labels, as a command line tool and a local MCP server: check an ingredient list, a supplier change, a printed label, or a line's run order. Every finding names its rule and source.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "may-contain": "dist/cli.js",
+    "may-contain-mcp": "dist/mcp.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "allergen",
+    "food",
+    "label",
+    "ingredients",
+    "mcp",
+    "model-context-protocol",
+    "food-safety",
+    "fda",
+    "falcpa"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prashant-thakur77/may-contain.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://may-contain.prashantthakur.dev/developers",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@may-contain/rules": "0.1.0",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

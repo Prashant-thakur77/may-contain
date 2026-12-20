@@ -12,7 +12,7 @@
     "prepare": "npm run build:rules",
     "build:rules": "npm run build -w @may-contain/rules",
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run && npm test -w @may-contain/rules && npm test -w @may-contain/ui",
+    "test": "vitest run && npm test -w @may-contain/rules && npm test -w @may-contain/ui && npm test -w packages/cli",
     "build:ui": "npm run build:rules && npm run build -w @may-contain/ui",
     "predeploy": "npm run build:ui",
     "test:backend": "vitest run",
