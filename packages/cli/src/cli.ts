@@ -1,6 +1,6 @@
 // may-contain: the allergen rules on the command line. Run with no arguments for help.
 import { readFileSync } from 'node:fs';
-import { allergensFor, checkChange, checkIngredients, checkLabelAgainstRecipe, planLine, proposeContainsLine, readProducts, type Finding, type Options } from './core.js';
+import { allergenMatrix, matrixCsv, allergensFor, checkChange, checkIngredients, checkLabelAgainstRecipe, planLine, proposeContainsLine, readProducts, type Finding, type Options } from './core.js';
 
 const HELP = `may-contain: check food allergen declarations with a cited rule table.
 
@@ -12,6 +12,7 @@ Usage
                                                            a printed label against today's recipe
   may-contain propose "<recipe>"                           the Contains line the rules would print
   may-contain plan <products.csv|products.json>            run order with the fewest allergen cleans
+  may-contain matrix <products.csv|products.json> [--csv]  product × allergen table for a range
   may-contain allergens                                    the allergens of a market
   may-contain mcp                                          start the MCP server on stdio
 
@@ -37,7 +38,7 @@ function parse(argv: string[]): Args {
     const a = argv[i]!;
     if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split(/=(.*)/s);
-      const flag = ['json', 'refined-oils', 'help'].includes(k!);
+      const flag = ['json', 'csv', 'refined-oils', 'help'].includes(k!);
       out[k!] = v !== undefined ? v : flag ? true : (argv[++i] ?? '');
     } else if (a === '-h') out.help = true;
     else out._.push(a);
@@ -49,6 +50,7 @@ const stdin = (): string => readFileSync(0, 'utf8');
 const val = (x: string | boolean | string[] | undefined): string => (typeof x === 'string' ? (x === '-' ? stdin() : x) : '');
 const bold = (s: string) => (process.stdout.isTTY ? `\x1b[1m${s}\x1b[0m` : s);
 const red = (s: string) => (process.stdout.isTTY ? `\x1b[31m${s}\x1b[0m` : s);
+const yellow = (s: string) => (process.stdout.isTTY ? `\x1b[33m${s}\x1b[0m` : s);
 
 function showFindings(fs: Finding[]): string[] {
   const w = Math.max(0, ...fs.map((f) => f.allergen.length)) + 2;
@@ -108,6 +110,21 @@ export function run(argv: string[], print: (s: string) => void = (s) => process.
       if (!json && r.allergens.length && !/^contains/i.test(r.line)) {
         const words = checkIngredients(recipe, o).findings.map((f) => `${f.matched} (${f.allergen})`);
         print(`Emphasise: ${[...new Set(words)].join(', ')}`);
+      }
+      return 0;
+    }
+    case 'matrix': {
+      const file = a._[1];
+      if (!file) throw new Error('Give a CSV or JSON file with a name and an ingredients column.');
+      const r = allergenMatrix(readProducts(file === '-' ? stdin() : readFileSync(file, 'utf8')), o);
+      if (json) print(JSON.stringify(r, null, 2));
+      else if (a.csv) print(matrixCsv(r));
+      else {
+        const w = Math.min(36, Math.max(...r.rows.map((x) => x.product.length)));
+        for (const x of r.rows) print(`${x.product.padEnd(w)}  ${x.contains.join(', ') || '-'}${x.askTheSupplier.length ? `  ${yellow('ask the supplier')}: ${x.askTheSupplier.join(', ')}` : ''}`);
+        const used = r.allergens.filter((n) => r.counts[n]);
+        print(`${bold(`${r.rows.length} product${r.rows.length === 1 ? '' : 's'}`)}: ${used.map((n) => `${n} ${r.counts[n]}`).join(', ') || 'no allergen found'}.`);
+        print('A dash means no allergen was found in the words. It is not a free-from claim.');
       }
       return 0;
     }

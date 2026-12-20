@@ -3,7 +3,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { CAUTION, MARKETS, allergensFor, checkChange, checkIngredients, checkLabelAgainstRecipe, planLine, proposeContainsLine, type MarketCode } from './core.js';
+import { CAUTION, MARKETS, allergenMatrix, allergensFor, checkChange, checkIngredients, checkLabelAgainstRecipe, planLine, proposeContainsLine, type MarketCode } from './core.js';
 
 const VERSION = '1.0.0';
 const market = z.enum(MARKETS as [MarketCode, ...MarketCode[]]).optional().describe('Market the label is sold in: US (default), EU, UK, CA (Canada) or ANZ (Australia and New Zealand)');
@@ -23,7 +23,7 @@ export function createServer(): McpServer {
   const server = new McpServer(
     { name: 'may-contain', version: VERSION },
     {
-      instructions: `Allergen rules for food labels. Each finding names the words that matched, the rule and its published source. Use check_ingredients for any ingredient list or label panel, check_supplier_change when a supplier changes an ingredient, check_label to compare a printed label with today's recipe, propose_contains_line to write the declaration, and plan_line_run_order for the order of products on a shared line. ${CAUTION} Never suggest "may contain" wording as a fix for an allergen that is in the recipe.`,
+      instructions: `Allergen rules for food labels. Each finding names the words that matched, the rule and its published source. Use check_ingredients for any ingredient list or label panel, check_supplier_change when a supplier changes an ingredient, check_label to compare a printed label with today's recipe, propose_contains_line to write the declaration, plan_line_run_order for the order of products on a shared line, and allergen_matrix for a product × allergen table of a whole range. ${CAUTION} Never suggest "may contain" wording as a fix for an allergen that is in the recipe.`,
     },
   );
 
@@ -96,6 +96,21 @@ export function createServer(): McpServer {
       annotations: { title: 'Plan a run order', ...READ },
     },
     async ({ products, market: m }) => reply(() => planLine(products, { market: m })),
+  );
+
+  server.registerTool(
+    'allergen_matrix',
+    {
+      title: 'Build an allergen matrix',
+      description: 'Product × allergen for a whole range, from each product\'s ingredient list: which allergens each product contains, what to ask the supplier about vague parts, and how many products contain each allergen. A product with no allergen found is not a free-from claim.',
+      inputSchema: {
+        products: z.array(z.object({ name: z.string().min(1).max(200), ingredients: z.string().min(2).max(20000) })).min(1).max(500).describe('The products, each with its ingredient list'),
+        market,
+        declareRefinedOils: refined,
+      },
+      annotations: { title: 'Build an allergen matrix', ...READ },
+    },
+    async ({ products, market: m, declareRefinedOils }) => reply(() => allergenMatrix(products, { market: m, declareRefinedOils })),
   );
 
   server.registerTool(

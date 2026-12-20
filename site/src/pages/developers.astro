@@ -4,6 +4,9 @@ import PageHead from '../components/PageHead.astro';
 import { REPO } from '../lib/site';
 import { run } from '../../../packages/cli/src/cli';
 import { planLine } from '../../../packages/cli/src/core';
+import { writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // Every example below is the package's own output, produced when the site is built. Nothing is typed by hand.
 const term = (args: string[]) => {
@@ -30,6 +33,17 @@ const LINE = [
 ];
 const plan = planLine(LINE);
 
+// The matrix example reads a real CSV file, as a user would give it.
+const RANGE = [
+  ['Shortbread', 'wheat flour, butter, sugar'],
+  ['Tahini bar', 'sesame paste, honey, natural flavour'],
+  ['Prawn crackers', 'tapioca starch, prawns, egg white, salt'],
+  ['Plain rice cake', 'rice, salt'],
+];
+const csvFile = join(mkdtempSync(join(tmpdir(), 'mc-site-')), 'range.csv');
+writeFileSync(csvFile, ['name,ingredients', ...RANGE.map(([n, i]) => `${n},"${i}"`)].join('\n'));
+const matrix = { cmd: 'may-contain matrix range.csv', ...term(['matrix', csvFile]) };
+
 const NPM = import.meta.env.PUBLIC_NPM_PUBLISHED === '1';
 const MCP_CONFIG = JSON.stringify({ mcpServers: { 'may-contain': NPM ? { command: 'npx', args: ['-y', 'may-contain', 'mcp'] } : { command: 'node', args: ['/path/to/may-contain/packages/cli/dist/cli.js', 'mcp'] } } }, null, 2);
 
@@ -39,6 +53,7 @@ const LOCAL_TOOLS = [
   ['check_label', 'A label against today’s recipe: red, amber or green, with each finding'],
   ['propose_contains_line', 'The Contains line the rules would print, or how to declare in the EU and UK'],
   ['plan_line_run_order', 'The order on a shared line with the fewest full allergen cleans'],
+  ['allergen_matrix', 'Product × allergen for a whole range, and what to ask the supplier'],
   ['list_allergens', 'The allergens of a market and their names'],
 ];
 const JIRA_READ = [
@@ -48,6 +63,8 @@ const JIRA_READ = [
   ['mc-check-list', 'The same check as the command line, inside the site'],
   ['mc-recall-check', 'A recall notice matched to your own suppliers and ingredients'],
   ['mc-line-plan', 'Each line’s run order and the allergens new to it'],
+  ['mc-label-check', 'Every label against today’s recipe, red and amber first, with the words, rule and source'],
+  ['mc-statements-due', 'Supplier statements by review date, overdue first'],
 ];
 const JIRA_ACT = [
   ['mc-file-change', 'Files a supplier’s email as a change, word for word. In about a minute every affected label is held with a question, or the request says why it passed'],
@@ -99,6 +116,14 @@ const JIRA_ACT = [
             <p>{plan.fewestCleans} full {plan.fewestCleans === 1 ? 'clean' : 'cleans'} in this order, against {plan.cleansInGivenOrder} in the order given.</p>
           </div>
         </li>
+        <li>
+          <span class="n">05</span>
+          <div>
+            <h3>A whole range</h3>
+            <p>The same CSV gives the allergen matrix a buyer or a customer asks for. Add <code>--csv</code> for a spreadsheet with one column per allergen.</p>
+            <pre class="term" aria-label="Output of the allergen matrix"><code><span class="prompt">$ {matrix.cmd}</span>{'\n'}{matrix.out}</code></pre>
+          </div>
+        </li>
       </ol>
     </div>
   </section>
@@ -115,7 +140,7 @@ const JIRA_ACT = [
       <div>
         <div class="table-scroll">
           <table class="data">
-            <caption>Six tools, all read-only</caption>
+            <caption>Seven tools, all read-only</caption>
             <thead><tr><th>Tool</th><th>What it answers</th></tr></thead>
             <tbody>{LOCAL_TOOLS.map(([n, d]) => <tr><td><code>{n}</code></td><td>{d}</td></tr>)}</tbody>
           </table>

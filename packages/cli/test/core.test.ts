@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkChange, checkIngredients, checkLabelAgainstRecipe, planLine, proposeContainsLine, readProducts } from '../src/core.js';
+import { allergenMatrix, matrixCsv, checkChange, checkIngredients, checkLabelAgainstRecipe, planLine, proposeContainsLine, readProducts } from '../src/core.js';
 
 describe('check_ingredients', () => {
   it('finds hidden names with their rule and source', () => {
@@ -82,5 +82,30 @@ describe('propose and plan', () => {
     ]);
     expect(readProducts('[{"name":"a","ingredients":"b"}]')).toHaveLength(1);
     expect(() => readProducts('product,list\na,b')).toThrow(/name/);
+  });
+});
+
+describe('allergen matrix', () => {
+  const range = [
+    { name: 'Shortbread', ingredients: 'wheat flour, butter, sugar' },
+    { name: 'Tahini bar', ingredients: 'sesame paste, honey, natural flavour' },
+    { name: 'Plain rice cake', ingredients: 'rice, salt' },
+  ];
+  it('marks each allergen per product, in the market order, and counts them', () => {
+    const m = allergenMatrix(range);
+    expect(m.rows[0]!.contains).toEqual(['Milk', 'Wheat']);
+    expect(m.rows[1]).toMatchObject({ contains: ['Sesame'], askTheSupplier: ['natural flavour'] });
+    expect(m.rows[2]!.contains).toEqual([]);
+    expect(m.counts).toMatchObject({ Milk: 1, Wheat: 1, Sesame: 1, Peanut: 0 });
+  });
+  it('writes CSV with one column per allergen and quotes what needs it', () => {
+    const csv = matrixCsv(allergenMatrix([{ name: 'Nuts, mixed', ingredients: 'almonds, cashews' }]));
+    const [head, row] = csv.split('\n');
+    expect(head!.split(',')[0]).toBe('Product');
+    expect(row!.startsWith('"Nuts, mixed"')).toBe(true);
+    expect(row!).toContain('x');
+  });
+  it('uses the EU names and order', () => {
+    expect(allergenMatrix(range, { market: 'EU' }).rows[0]!.contains).toEqual(expect.arrayContaining(['Milk']));
   });
 });

@@ -262,6 +262,38 @@ export function planLine(products: readonly LineProductInput[], o: Options = {})
   };
 }
 
+export interface AllergenMatrix {
+  market: MarketCode;
+  /** The market's allergens, in its own order: the columns. */
+  allergens: string[];
+  rows: { product: string; contains: string[]; askTheSupplier: string[] }[];
+  /** How many products contain each allergen. */
+  counts: Record<string, number>;
+  caution: string;
+}
+
+/** Product × allergen, from each product's ingredient list. A blank cell is "not found in the words", never "free from". */
+export function allergenMatrix(products: readonly LineProductInput[], o: Options = {}): AllergenMatrix {
+  const m = marketOf(o);
+  if (!Array.isArray(products) || products.length < 1) throw new Error('Give at least one product, with a name and its ingredients.');
+  if (products.length > 1000) throw new Error('Give at most 1,000 products.');
+  const allergens = marketAllergens(m).map((id) => nameOf(id, m));
+  const rows = products.map((p, i) => {
+    const product = String(p.name ?? '').trim() || `Product ${i + 1}`;
+    const c = checkIngredients(need(p.ingredients, `the ingredients of ${product}`), o);
+    return { product, contains: allergens.filter((a) => c.allergens.includes(a)), askTheSupplier: [...new Set(c.vague.map((v) => v.words))] };
+  });
+  const counts = Object.fromEntries(allergens.map((a) => [a, rows.filter((r) => r.contains.includes(a)).length]));
+  return { market: m as MarketCode, allergens, rows, counts, caution: CAUTION };
+}
+
+/** The matrix as CSV: one column per allergen ("x" when found), then what to ask the supplier. */
+export function matrixCsv(mx: AllergenMatrix): string {
+  const cell = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  const head = ['Product', ...mx.allergens, 'Ask the supplier'].map(cell).join(',');
+  return [head, ...mx.rows.map((r) => [r.product, ...mx.allergens.map((a) => (r.contains.includes(a) ? 'x' : '')), r.askTheSupplier.join('; ')].map(cell).join(','))].join('\n');
+}
+
 /** Every allergen the rules know for a market, with its printed name. */
 export function allergensFor(o: Options = {}): { market: MarketCode; allergens: { id: string; name: string }[] } {
   const m = marketOf(o);

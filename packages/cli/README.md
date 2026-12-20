@@ -33,6 +33,7 @@ labels and run once on the other half; the method and results are on the
 | `may-contain label --recipe "..." [--contains "..."] [--may "..."] [--claims "..."]` | A printed label against today's recipe: red, amber or green | Red |
 | `may-contain propose "<recipe>"` | The Contains line to print (tree nuts, fish and shellfish named by kind). EU and UK: how to declare instead | |
 | `may-contain plan products.csv` | The run order on a shared line with the fewest full allergen cleans. CSV with `name` and `ingredients` columns, or JSON | |
+| `may-contain matrix products.csv [--csv]` | Product × allergen for a whole range, and what to ask the supplier about vague parts. `--csv` for a spreadsheet. A blank is not a free-from claim | |
 | `may-contain allergens` | The allergens of a market | |
 | `may-contain mcp` | Starts the MCP server on stdio | |
 
@@ -65,6 +66,7 @@ Add it to any MCP client as a stdio server. Most clients take this in their MCP 
 | `check_label` | `recipe`, `containsLine?`, `mayContain?`, `claims?`, `market?` | `status`, `findings[{severity, kind, message, rule, source}]`, `proposedContainsLine` |
 | `propose_contains_line` | `recipe`, `market?` | `line`, `allergens` |
 | `plan_line_run_order` | `products[{name, ingredients}]`, `market?` | `fewestCleans`, `cleansInGivenOrder`, `runOrder[{product, cleanFirst, stillOnTheLine}]` |
+| `allergen_matrix` | `products[{name, ingredients}]`, `market?`, `declareRefinedOils?` | `allergens[]`, `rows[{product, contains[], askTheSupplier[]}]`, `counts` |
 | `list_allergens` | `market?` | `allergens[{id, name}]` |
 
 Every tool is read-only and marked so. The server also offers one prompt, `review_supplier_change`, which walks an

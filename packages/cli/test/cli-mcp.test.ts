@@ -41,7 +41,7 @@ describe('MCP server', () => {
     const client = new Client({ name: 'test', version: '1' });
     await Promise.all([server.connect(a), client.connect(b)]);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['check_ingredients', 'check_label', 'check_supplier_change', 'list_allergens', 'plan_line_run_order', 'propose_contains_line']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['allergen_matrix', 'check_ingredients', 'check_label', 'check_supplier_change', 'list_allergens', 'plan_line_run_order', 'propose_contains_line']);
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
     const r: any = await client.callTool({ name: 'check_supplier_change', arguments: { before: 'roasted soy nuts', after: 'roasted peanuts', containsLine: 'Contains: soy' } });
     expect(r.structuredContent.verdict).toBe('hold');
