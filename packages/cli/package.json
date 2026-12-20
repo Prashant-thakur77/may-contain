@@ -41,6 +41,7 @@
   "homepage": "https://may-contain.prashantthakur.dev/developers",
   "scripts": {
     "build": "node build.mjs",
+    "prepublishOnly": "node build.mjs && vitest run",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
