@@ -1,7 +1,7 @@
 {
  "source": "openFDA food enforcement reports",
  "search": "reason_for_recall:undeclared AND report_date:[20260921 TO 20261220]",
- "fetchedAt": "2026-12-20T16:54:05.730Z",
+ "fetchedAt": "2026-12-20T17:23:54.365Z",
  "windowDays": 90,
  "licence": "US government work, public domain (https://open.fda.gov/license/)",
  "recalls": [
