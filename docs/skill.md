@@ -23,6 +23,14 @@ May Contain is a Jira app for food makers. When a supplier changes an ingredient
 | `mc-recall-check` | `text` (a recall notice; optional) | `allergens_named[]`, `matches[{ingredient, why, matched_words, recall, allergens_in_recall[], not_on_statement_on_file[], products[]}]`. With no text it checks the FDA allergen recalls shipped with the release |
 | `mc-line-plan` | `line` (a production line name; optional) | `lines[{line, fewest_full_cleans, cleans_in_name_order, run_order[{product, clean_first, because_still_on_the_line[]}]}]`, `new_to_a_line[{line, allergen, brought_by, request, neighbours_to_review[]}]`, `note` |
 
+## Without a Jira site
+
+The npm package in `packages/cli` starts a local MCP server over the same rule table, with no Jira and no network: `may-contain mcp`. Its tools are `check_ingredients`, `check_supplier_change` (old list, new list and the printed Contains line give hold, ask the supplier or pass), `check_label`, `propose_contains_line`, `plan_line_run_order` and `list_allergens`. They know nothing about a site's products or holds: pass the texts in. Setup is in [packages/cli/README.md](../packages/cli/README.md).
+
+## In Rovo chat
+
+Inside Jira, the May Contain agent has the tools above plus three that act: `mc-file-change` files a supplier's note word for word, `mc-check-bag` checks a delivered bag against the statement on file and can open a change from it, and `mc-start-drill` starts a practice hold. Rovo shows each one to the person and runs it only after they confirm. They are not MCP tools, and none can answer or release a hold.
+
 ## How to check a supplier change
 
 1. **Find what the change touches.** Take the item code or ingredient name from the notice and call `mc-products-using`. If nothing matches, say so. Don't guess at a similar ingredient.

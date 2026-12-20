@@ -50,7 +50,7 @@ customer, consumer or health data is collected.
 | Link a print job to a product (`linkPrintJob`), see what is loaded (`getInventory`), send a supplier change from the app, save a packet check that is not tied to a print job, save a photo | A coordinator; linking also needs to be able to browse the job |
 | Read settings | Any user (returns backup owner ids and names) |
 | Fix a field, confirm an extraction, retry a change, add text that could not be read, record a check by hand | People who can edit the supplier request in Jira, or a Jira admin; every one is audited |
-| Rovo agent and MCP tools | Anyone who can use the agent or the MCP tools; every action is read-only. Holds are filtered by what the asking person can browse; answers about recipes, supplier switches and recalls need a coordinator. Checking a pasted text uses no site data |
+| Rovo agent and MCP tools | Anyone who can use the agent or the MCP tools. Every MCP tool is read-only. Holds are filtered by what the asking person can browse; answers about recipes, supplier switches and recalls need a coordinator. Checking a pasted text uses no site data. The agent has three actions that write: file a supplier note, check a delivered bag (and open a change from it), start a hold drill. Rovo asks the person to confirm each, it runs as that person, and each needs a coordinator, as the same button in the app does. None can answer or release a hold |
 
 ## What is sent to the model
 
@@ -72,7 +72,11 @@ public ingredient lists to the model. It is removed with the web trigger before 
 
 The Rovo agent is a separate path: when a person asks it a question, the agent's actions return hold data
 (product names, the supplier's quoted words, rule hits, the owner's display name) into that person's Rovo
-conversation.
+conversation. When the person asks it to file a note or check a bag, the text they pasted in chat is stored
+exactly as if they had pasted it into the app.
+
+The command line tool and local MCP server in `packages/cli` run on the user's own machine, read only the
+text and files given to them, keep nothing and make no network calls.
 
 ## Packet check
 

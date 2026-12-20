@@ -29,7 +29,8 @@ vi.mock('../src/registers/drill', () => ({ startDrill: async (accountId: string,
 vi.mock('../src/registers/linePlan', () => ({ getLinePlan: vi.fn() }));
 vi.mock('../src/registers/statements', () => ({ whatIfPreview: vi.fn() }));
 vi.mock('../src/registers/recallWatch', () => ({ getRecallWatch: vi.fn(), checkRecallNotice: vi.fn() }));
-vi.mock('../src/registers/labelCheck', () => ({ canCoordinate: async () => true }));
+const canCoordinate = vi.fn(async () => true);
+vi.mock('../src/registers/labelCheck', () => ({ canCoordinate }));
 vi.mock('../src/db/repo', () => ({}));
 vi.mock('../src/views', () => ({ listHolds: vi.fn(), holdDetail: vi.fn(), OPEN_STATES: [] }));
 vi.mock('../src/pipeline/process', () => ({ siteUrl: vi.fn() }));
@@ -52,6 +53,12 @@ describe('File a supplier change', () => {
     expect(await fileChangeAction({ note: 'peanuts now' }, 'a')).toMatchObject({ done: false });
     st.refuse = 'Only a Jira admin or someone who can see the Label print project can send a supplier change.';
     expect(await fileChangeAction({ note: 'x'.repeat(40) }, 'a')).toMatchObject({ done: false, message: st.refuse });
+  });
+
+  it('files nothing for someone who cannot see the Label print project', async () => {
+    canCoordinate.mockResolvedValueOnce(false);
+    expect(await fileChangeAction({ note: 'x'.repeat(40) }, 'a')).toMatchObject({ done: false, message: expect.stringMatching(/Label print project/) });
+    expect(st.sent).toEqual([]);
   });
 });
 
@@ -82,6 +89,8 @@ describe('Start a hold drill', () => {
     expect(st.drills).toEqual([{ accountId: 'a', ingredientId: 'ing-flour', allergen: 'milk' }]);
     await drillAction({ ingredient: 'pecan', allergen: 'peanuts' }, 'a');
     expect(st.drills[1]).toMatchObject({ ingredientId: 'ing-pecans', allergen: 'peanut' });
+    await drillAction({ ingredient: 'pecan', allergen: 'Sesame seeds' }, 'a');
+    expect(st.drills[2]).toMatchObject({ allergen: 'sesame' });
   });
 
   it('says which allergens it knows', async () => {

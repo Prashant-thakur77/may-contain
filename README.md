@@ -90,7 +90,8 @@ Recall tools start after the food ships. May Contain starts before the label pri
 | **Import** page | Your own ingredients (with statement dates), products, recipes, current labels and print jobs from CSV, with a documented template and a sample for each. Every row is checked first, with the row, column and problem; nothing is written while any row has a problem |
 | **Packet check** | A phone reads the barcode and the printed ingredient panel and draws what is missing over the packet. No phone? Upload a photo or paste the text |
 | **Settings** and **Results** | Market, refined-oil policy, backup owners, escalation time, trusted supplier domains, custom synonyms; the evaluation, with a re-run on your own labels |
-| **Rovo agent, skill and MCP tools** | Read-only: what's on hold and why, who must answer, which products use an ingredient, check an ingredient list, check a recall notice, plan a line's run order. The agent can also preview another supplier's statement (not an MCP tool) |
+| **Rovo agent, skill and MCP tools** | Answers: what's on hold and why, who must answer, which products use an ingredient, check an ingredient list, check a recall notice, plan a line's run order, preview another supplier's statement. Acts, after the person confirms each step in Rovo: files a supplier's email as a change, checks a delivered bag (and opens a change if it adds an allergen), starts a hold drill. It can never answer or release a hold, and the MCP tools stay read-only |
+| **Command line and local MCP server** ([packages/cli](packages/cli)) | The same rules package outside Jira: check an ingredient list, compare a supplier's old and new list, check a label against a recipe, propose a Contains line, plan a line's run order. One command starts a local MCP server with the same six read-only tools, for any MCP client on your own machine |
 
 It is not a recall tool and it does not judge a whole label against a market's labelling law. The line plan works from recipes: it does not check that a clean was done, and it does not replace your cross-contact controls.
 
@@ -113,7 +114,8 @@ It is not a recall tool and it does not judge a whole label against a market's l
 - Recall watch. FDA allergen recalls matched to your own suppliers and ingredients, plus any pasted notice, without any outside call from the app.
 - Your own data. CSV import for ingredients, products, recipes, labels and print jobs, checked row by row before anything is written ([docs/import-formats.md](docs/import-formats.md)).
 - An audit record of every change, quote, rule, hold, answer and release. Answers and pipeline events are insert-only in Forge SQL.
-- Rovo and MCP. Ask "what's on hold?" in Rovo chat, or call the read-only tools from an outside agent ([docs/skill.md](docs/skill.md)).
+- Rovo and MCP. Ask "what's on hold?" in Rovo chat, or call the read-only tools from an outside agent ([docs/skill.md](docs/skill.md)). The agent can also file a supplier's email, check a delivered bag and start a drill, each only after the person confirms it; a hold is still answered only by a person, in the panel.
+- Outside Jira. A command line tool and a local MCP server run the same rule table on your own machine, for a buyer's spreadsheet or an engineer's script ([packages/cli](packages/cli)).
 - Accessibility. Light and dark themes and keyboard paths, with axe checks on every screen, targeting WCAG 2.2 AA ([docs/accessibility.md](docs/accessibility.md)).
 
 ## How it works
@@ -229,7 +231,8 @@ Triggers can arrive late or twice. The idempotency key on intake, a unique key o
 | Jira Assets | The demo's suppliers, ingredients, recipes, products and label versions as browsable objects | Atlassian |
 | Jira issue history and Teamwork Graph | Approvals and edits from the history; comments, teams and activity from the Graph; for choosing the owner | Atlassian |
 | Forge KVS, Object Store, Realtime, queues, scheduled triggers | Settings, saved photos, live hold list, processing, escalation | Atlassian |
-| Rovo agent, actions, skill and MCP | Read-only questions and tools | Atlassian |
+| Rovo agent, actions, skill and MCP | Questions and read-only tools; three actions the person confirms (file a note, check a bag, start a drill) | Atlassian |
+| `packages/cli` (npm package) | Command line tool and local stdio MCP server over the rules package | The user's own machine |
 | tesseract.js + `eng.traineddata` | Reads the ingredient panel | The user's browser |
 | zxing-wasm / BarcodeDetector | Reads the barcode | The user's browser |
 | React (Custom UI), Atlaskit tokens | All app screens | The user's browser |
@@ -346,12 +349,13 @@ The manual tests, with expected results for every step, are in [docs/testing.md]
 │   ├── graph/teamwork.ts        Owner choice from the issue history and Teamwork Graph
 │   ├── db/                      Forge SQL schema, migrations and queries
 │   ├── registers/               Label check, goods in, line plan, hold drill, statements, recall watch, audit, CSV import
-│   ├── rovo/actions.ts          Read-only Rovo and MCP actions
+│   ├── rovo/actions.ts          Rovo and MCP actions (reads, plus three the person confirms)
 │   ├── demo/                    Demo, film data and own-data setup, demo removal
 │   ├── assets/client.ts         Jira Assets client (demo schema and hourly sync)
 │   ├── shared/                  Types and pure logic shared with the UI
 │   ├── generated/recalls.json   FDA recall snapshot shipped with the release
 │   └── answers.ts, jobs.ts, settings.ts, triggers.ts, views.ts, realtime.ts
+├── packages/cli/                Command line tool and local MCP server over the rules (npm package)
 ├── packages/rules/              The allergen rules package (pure TypeScript, own tests, golden test)
 │   ├── data/                    Rule tables, one file per allergen with per-market names, plus _markets.yaml and _sources.yaml
 │   └── src/                     engine, label parsing, ingredient trees, claims, the frozen-rules port

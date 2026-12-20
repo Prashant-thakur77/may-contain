@@ -78,8 +78,12 @@ Around that core:
   packet. No phone? Upload a photo or paste the text.
 - Settings cover the market (US, EU, UK, Canada, Australia and New Zealand), the refined-oil policy, backup
   owners, escalation and custom synonyms. Results shows every evaluation inside the app.
-- A read-only Rovo agent, skill and MCP tools answer what is on hold and why, who must answer, and which
-  products use an ingredient. The agent can also preview a supplier switch.
+- A Rovo agent, skill and MCP tools answer what is on hold and why, who must answer, and which products use an
+  ingredient. Paste a supplier's email into Rovo chat and the agent files it as a change; it can also check a
+  delivered bag or start a hold drill. Rovo asks the person to confirm each action, and no action can answer or
+  release a hold.
+- A command line tool and a local MCP server (`packages/cli`) run the same rule table on a laptop, with no Jira:
+  check a list, compare a supplier's old and new list, plan a line's run order.
 
 The public website has eight free tools that run the same rule table in the browser: a label checker, an
 ingredient checker, a supplier statement compare, an "ask the supplier" message builder, an allergen matrix, a declaration builder for five markets,
@@ -203,7 +207,8 @@ supplier replies as they arrive instead of on a button, and writing imported dat
 12. Optional: on Labels on hold, follow Practise with a hold drill and start the suggested one. Expected: a work item
     marked DRILL assigned to you, and your time and missed labels after you answer.
 13. Optional: in Rovo chat, pick the May Contain agent and ask "What's on hold and why?" or "What run order needs the
-    fewest cleans on Cookies?"
+    fewest cleans on Cookies?" Then paste a supplier's note and say "File this as a change". Expected: Rovo asks you
+    to confirm, then names the new request; a minute later the affected print jobs are held.
 14. Remove demo deletes the two projects and the demo's data. Answers and the audit record are kept. It is refused
     once the site holds imported data.
 
@@ -215,11 +220,14 @@ still active, and who shares a team with them. The chosen owner is shown with th
 "Recent contributor: commented 2 days ago, on the line owner's team". The graph does a visible job: it decides who is asked.
 
 Rovo agents. The May Contain agent answers what is on hold and why, who must answer, which products use an
-ingredient, whether an ingredient list contains an allergen, and which run order needs the fewest cleans. It reads only; a hold can be released only by a
-person through the answer panel.
+ingredient, whether an ingredient list contains an allergen, and which run order needs the fewest cleans. It also
+acts: it files a supplier's email as a change, checks a delivered bag against the statement on file, and starts a
+hold drill. Each of these is a CREATE action, so Rovo shows it and runs it only after the person confirms, with
+their own access. The agent can never answer or release a hold; only the label's owner can, in the answer panel.
 
-Atlassian MCP. The same read-only tools are exposed over MCP, with a skill file describing how an outside agent
-should use them.
+Atlassian MCP. The read tools are exposed over MCP, with a skill file describing how an outside agent should use
+them. The writes stay inside Rovo, where a person confirms them. For agents outside Jira, the npm package starts a
+local MCP server with six read-only tools on the same rule table.
 
 ## Built with
 

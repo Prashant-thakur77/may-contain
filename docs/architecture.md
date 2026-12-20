@@ -64,10 +64,11 @@ flowchart TD
 | `objectStore` | `photos` | Packet photos the user chose to save | `photoUploadUrls` resolver |
 | `jira:entityProperty` | `mc-hold-property` | Indexes `maycontain.hold.open` (`maycontainOpen`) and `.allergens` (`maycontainAllergen`) for JQL | |
 | `jira:customField` | `mc-field-hold`, `mc-field-label-version` | Read-only "Allergen hold" and "Label version" fields, set by the app | `src/jira/fields.ts` |
-| `rovo:agent` | `mc-agent` | Explains holds; prompt in `resource/agent/prompts/agent.md` | actions below |
-| `action` | `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-check-list`, `mc-what-if`, `mc-recall-check` | All `actionVerb: GET`; read Forge SQL and the rules package. `mc-what-if` (agent only, not an MCP tool) previews an alternate supplier statement and creates nothing. `mc-recall-check` matches a pasted recall notice, or the shipped FDA recall snapshot, to the site's suppliers and ingredients and creates nothing | `actListHolds`, `actExplain`, `actUsing`, `actCheck`, `actWhatIf`, `actRecall` → `src/rovo/actions.ts` |
+| `rovo:agent` | `mc-agent` | Explains holds and, when the person confirms, files a note, checks a bag or starts a drill; prompt in `resource/agent/prompts/agent.md` | actions below |
+| `action` | `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-check-list`, `mc-what-if`, `mc-recall-check`, `mc-line-plan` | All `actionVerb: GET`; read Forge SQL and the rules package. `mc-what-if` (agent only, not an MCP tool) previews an alternate supplier statement and creates nothing. `mc-recall-check` matches a pasted recall notice, or the shipped FDA recall snapshot, to the site's suppliers and ingredients and creates nothing. `mc-line-plan` gives each line's run order with the fewest full cleans | `actListHolds`, `actExplain`, `actUsing`, `actCheck`, `actWhatIf`, `actRecall`, `actLinePlan` → `src/rovo/actions.ts` |
+| `action` | `mc-file-change`, `mc-check-bag`, `mc-start-drill` | `actionVerb: CREATE`, so Rovo asks the person to confirm before each runs. They call the same functions as the app's buttons, as the person in chat, with the same coordinator check: `sendSupplierChange`, `checkDeliveredBag` and `openFromBag`, `startDrill`. None can answer, release or change a hold. Agent only, not MCP tools | `actFileChange`, `actBag`, `actDrill` → `src/rovo/actions.ts` |
 | `rovo:skill` | `mc-allergen-check` | Skill directory `skills/allergen-check` that uses `mc-check-list` and `mc-explain-hold` | |
-| `rovo:mcp` | `mc-mcp` | Exposes the first four actions and `mc-recall-check` as MCP tools | |
+| `rovo:mcp` | `mc-mcp` | Exposes `mc-check-list`, `mc-list-holds`, `mc-explain-hold`, `mc-products-using`, `mc-recall-check` and `mc-line-plan` as MCP tools, all read-only | |
 
 All Custom UI surfaces are one React build (`static/ui/build`). The UI picks a surface from
 `view.getContext().moduleKey` (`static/ui/src/env.ts`). Every resolver is defined in

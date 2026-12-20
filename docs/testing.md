@@ -43,17 +43,18 @@ npm install
 
 | ID | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- | --- |
-| A1 | Backend (vitest, Node) | `npm run test:backend` | 258 in 28 files | 17 Dec 2026: all pass |
-| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,379 in 8 files | 17 Dec 2026: all pass |
+| A1 | Backend (vitest, Node) | `npm run test:backend` | 265 in 29 files | 20 Dec 2026: all pass |
+| A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,379 in 8 files | 20 Dec 2026: all pass |
 | A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | 17 Dec 2026: exact match, 0 of 2,645 labels differ |
-| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 135 in 20 files | 17 Dec 2026: all pass |
-| A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 127 | 17 Dec 2026: all pass |
-| A6 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 17 Dec 2026: all pass |
+| A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 135 in 20 files | 20 Dec 2026: all pass |
+| A5 | UI end to end + axe (Playwright) | `npm run test:e2e -w @may-contain/ui` | 127 | 20 Dec 2026: all pass |
+| A6 | Packet check end to end (Playwright) | `npm run test:scan -w @may-contain/ui` | 4 | 20 Dec 2026: all pass |
+| A9 | Command line and local MCP server (vitest) | `npm test -w packages/cli` | 16 in 2 files | 20 Dec 2026: all pass |
 | A7 | Type check | `npm run typecheck` | | |
 | A8 | Published numbers | `node scripts/readme-numbers.mjs --check` | script | 17 Dec 2026: match |
 
 The counts for A1, A2 and A4 were taken from vitest's JSON reporter on 15 December 2026; the A5 and A6
-counts are from the same day's run. All of them were counted again on 17 December.
+counts are from the same day's run. All of them were counted again on 17 and 20 December.
 
 `npm test` runs the three unit suites in order: `vitest run && npm test -w @may-contain/rules && npm test -w
 @may-contain/ui`. Because the steps are joined with `&&`, a backend failure stops the rules and UI suites
@@ -70,7 +71,7 @@ on the sample notes, idempotency, owner scoring, registers, import and the inser
 Config: `vitest.config.ts` (`test/**/*.test.ts`, Node). Forge modules are mocked where imported; nothing
 calls Jira or a model.
 
-**Expected result.** vitest reports 258 tests in 28 files, all passing, and exits 0.
+**Expected result.** vitest reports 265 tests in 29 files, all passing, and exits 0.
 
 **Pass criteria.** Every test passes. A test that is skipped or deleted to make the run green is a
 failure of this plan.
@@ -103,6 +104,7 @@ failure of this plan.
 | `setupResume.test.ts` | 11 | Setting up the Label print project while Jira returns temporary errors at each step: it carries on, can be run again after a failure, leaves an earlier install's schemes alone and never repeats a refused call |
 | `goodsIn.test.ts` | 9 | A delivered bag against the statement on file: the item is found by its code; a new allergen, a vague part, a different list and a match each get their own verdict; a label that was already wrong is reported apart from the bag's news; the words quoted to the pipeline are the bag's own |
 | `linePlan.test.ts` | 8 | Run order: a clean only when something left behind is not in the next product; the fewest cleans equals the best of every possible order on 400 random days; the neighbours an allergen on hold is new to, also after another answer has updated the shared ingredient |
+| `rovoWrite.test.ts` | 7 | The Rovo actions that write: a note is filed word for word as the person in chat, and nothing is filed for someone who cannot see the Label print project; a bag names the allergen nobody announced, asks which item when the text does not say, and opens a change only when asked; a drill finds the ingredient by code or name and the allergen by any market's name |
 | `drill.test.ts` | 10 | Hold drill: which labels a made-up change touches; marking; one drill at a time; only the person asked can answer, once; no print job is touched; the open drill does not give the answer away; labels whose owner has left are listed first |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |
 

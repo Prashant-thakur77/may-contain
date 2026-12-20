@@ -2,6 +2,24 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
+## 2.5.0 (production), 20 Dec 2026
+
+**Rovo agent**
+- The agent can now act, and Rovo asks the person to confirm each step first: file a supplier's email as a change,
+  word for word; check a delivered bag against the statement on file, and open a change when it adds an allergen;
+  start a hold drill for an ingredient and an allergen.
+- Each runs as the person in chat and needs the same access as the button in the app. None can answer, release or
+  change a hold, and the MCP tools stay read-only.
+- New conversation starter: "File this supplier email as a change".
+
+**Command line and local MCP server**
+- `packages/cli`, an npm package named `may-contain`: check an ingredient list, compare a supplier's old and new
+  list against the printed Contains line (hold, ask the supplier or pass), check a label against a recipe, propose a
+  Contains line, and plan a line's run order from a CSV. Exit code 2 means there is something to act on.
+- `may-contain mcp` starts a local MCP server with six read-only tools on the same rule table, for any MCP client.
+  It reads only the texts it is given and makes no network calls.
+- The run-order search moved into the rules package, so the app and the command line give the same plan.
+
 ## 2.4.0 (production), 17 Dec 2026
 
 **Goods in**

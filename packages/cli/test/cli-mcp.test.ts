@@ -22,6 +22,12 @@ describe('command line', () => {
     expect(JSON.parse(r.out).verdict).toBe('hold');
   });
 
+  it('names the words to emphasise in the EU, and prints a Contains line in the US', () => {
+    const eu = cli('propose', '--market', 'EU', 'wheat flour, butter, hazelnuts');
+    expect(eu.out).toMatch(/Emphasise: .*butter \(Milk\)/);
+    expect(cli('propose', 'wheat flour, butter').out).not.toMatch(/Emphasise/);
+  });
+
   it('prints help and refuses an unknown command', () => {
     expect(cli('--help').out).toMatch(/Usage/);
     expect(() => cli('bake')).toThrow(/Unknown command/);

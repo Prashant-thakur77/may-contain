@@ -102,8 +102,13 @@ export function run(argv: string[], print: (s: string) => void = (s) => process.
       return r.status === 'red' ? 2 : 0;
     }
     case 'propose': {
-      const r = proposeContainsLine(text || val(a.recipe), o);
+      const recipe = text || val(a.recipe);
+      const r = proposeContainsLine(recipe, o);
       print(json ? JSON.stringify(r, null, 2) : r.line);
+      if (!json && r.allergens.length && !/^contains/i.test(r.line)) {
+        const words = checkIngredients(recipe, o).findings.map((f) => `${f.matched} (${f.allergen})`);
+        print(`Emphasise: ${[...new Set(words)].join(', ')}`);
+      }
       return 0;
     }
     case 'plan': {

@@ -186,6 +186,7 @@ export async function fileChangeAction(payload: any, accountId?: string) {
   try {
     const text = String(payload?.note ?? payload?.text ?? '').trim();
     if (text.length < 20) return { done: false, message: "Paste the supplier's whole note: what changes, in which item, and from when." };
+    if (!(await canCoordinate(accountId))) return { done: false, message: 'Only a Jira admin or someone who can see the Label print project can file a supplier change.' };
     const r = await sendSupplierChange(accountId ?? '', { text, supplier: String(payload?.supplier ?? '').trim().slice(0, 120) || undefined });
     return {
       done: true,
@@ -238,7 +239,9 @@ export async function drillAction(payload: any, accountId?: string) {
     const ing = data.ingredients.find((i) => i.itemCode.toLowerCase() === q) ?? data.ingredients.find((i) => i.name.toLowerCase() === q) ?? data.ingredients.find((i) => q && i.name.toLowerCase().includes(q));
     if (!ing) return { done: false, message: `No ingredient matches "${payload?.ingredient ?? ''}".` };
     const a = String(payload?.allergen ?? '').trim().toLowerCase().replace(/s$/, '');
-    const allergen = allergenChoices(data.market).find((x) => x.id === a || x.label.toLowerCase().replace(/s$/, '') === a || x.id.replace('_', ' ') === a);
+    const norm = (t: string) => t.toLowerCase().replace(/s$/, '');
+    const names = (id: string) => Object.values(((ALLERGENS as any)[id]?.names ?? {}) as Record<string, string>).map(norm);
+    const allergen = allergenChoices(data.market).find((x) => x.id === a || norm(x.label) === a || x.id.replace('_', ' ') === a || names(x.id).includes(a));
     if (!allergen) return { done: false, message: `"${payload?.allergen ?? ''}" is not an allergen of this market. Use one of: ${allergenChoices(data.market).map((x) => x.label).join(', ')}.` };
     const r = await startDrill(accountId ?? '', { ingredientId: ing.id, allergen: allergen.id });
     return { done: true, issue: r.issueKey, url: r.url, asked: r.owner, message: `Drill started: ${r.owner} has a practice question in ${r.issueKey}. Nothing is held. The time runs until they answer on the Hold drill page.` };
