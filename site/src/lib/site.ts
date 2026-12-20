@@ -7,6 +7,7 @@ export const PAGES: PageInfo[] = [
   { href: '/in-jira', title: 'In Jira', short: 'In Jira', plate: 'var(--plate-m)', line: 'Every screen a label coordinator uses, inside Jira.' },
   { href: '/packet-check', title: 'Packet check', short: 'Packet check', plate: 'var(--plate-y)', line: 'Hold a phone over the packet. It draws what the label is missing.' },
   { href: '/tools', title: 'Free tools', short: 'Tools', plate: 'var(--plate-g)', line: 'Check a label, compare two supplier statements, build a matrix.' },
+  { href: '/developers', title: 'Developers', short: 'Developers', plate: 'var(--plate-g)', line: 'The rules on the command line, as a local MCP server, and the Rovo agent.' },
   { href: '/proof', title: 'Proof', short: 'Proof', plate: 'var(--plate-k)', line: 'Every evaluation, with the method and the results against us.' },
   { href: '/research', title: 'Research', short: 'Research', plate: 'var(--plate-y)', line: 'Why allergen labels go wrong, from every FDA recall record.' },
   { href: '/why', title: 'Why', short: 'Why', plate: 'var(--plate-c)', line: 'Eleven people were told. Nobody was asked.' },

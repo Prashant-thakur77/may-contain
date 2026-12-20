@@ -58,14 +58,18 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
     <div class="wrap ch-grid">
       <div class="ch-copy">
         <p class="label"><span class="dots">{String(CHAPTERS.length + 1).padStart(2, '0')}</span> · Rovo and MCP</p>
-        <h2 id="ch-rovo-t">Ask what is on hold, in plain words</h2>
-        <p class="quiet">A read-only Rovo agent, a skill and MCP tools answer: what is on hold and why, who must answer, which products use an ingredient, and does this ingredient list contain an allergen. The agent can also preview a supplier switch: which labels would change, with nothing created. They read; only a person can release a hold.</p>
+        <h2 id="ch-rovo-t">Ask in plain words. Confirm before it acts.</h2>
+        <p class="quiet">A Rovo agent, a skill and MCP tools answer: what is on hold and why, who must answer, which products use an ingredient, does this list contain an allergen, what a supplier switch would change, and a line’s run order.</p>
+        <p class="quiet">Paste a supplier’s email into the chat and the agent can file it as a change. It can also check a delivered bag or start a hold drill. Rovo shows each action and runs it only when you confirm, with your own access. Only a person can answer or release a hold. <a href="/developers">The tools, and the same rules on the command line</a>.</p>
       </div>
       <div class="chat" aria-label="An example conversation with the agent">
         <p class="q">What’s on hold for Calder Ingredients?</p>
         <p class="a">Two print jobs: <b>LP-1 Harvest Crunch Cookies</b> and <b>LP-2 Honey Oat Bars</b>. Calder replaced roasted soy nuts with roasted peanuts; peanut is not on either label. The label owner must answer.</p>
         <p class="q">Which products use roasted soy nuts?</p>
         <p class="a">Harvest Crunch Cookies and Honey Oat Bars, both from Calder item CAL-441.</p>
+        <p class="q">File this: “From 1 March our Seasoning 44 (item OST-644) includes whey powder.”</p>
+        <p class="a confirm"><span class="small quiet">Rovo asks first</span><b>File supplier change?</b> The note goes in word for word. <span class="pill">Confirm</span></p>
+        <p class="a">Filed as a supplier change. In about a minute, every label it affects is held with a question for its owner, or the request says why it passed.</p>
         <p class="note small quiet">Illustrative exchange on the demo data.</p>
       </div>
     </div>
@@ -99,6 +103,8 @@ const CHAPTERS: { k: string; h: string; p: string[]; shots: Shot[] }[] = [
   .chat .q { justify-self: end; background: var(--ink); color: var(--paper); }
   .chat .a { background: var(--paper-raised); border: 1px solid var(--ink); }
   .chat .note { padding: 0; }
+  .chat .confirm { border-style: dashed; display: grid; gap: 6px; }
+  .chat .confirm .pill { justify-self: start; margin-top: 4px; padding: 4px 12px; background: var(--ink); color: var(--paper); font: 650 13px/1.4 var(--sans); }
   @media (max-width: 960px) {
     .ch-grid, .flip .ch-grid { grid-template-columns: 1fr; }
     .flip .ch-copy { order: 0; }

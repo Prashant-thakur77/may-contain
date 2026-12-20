@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { REPO } from '../lib/site';
+import { run } from '../../../packages/cli/src/cli';
+import { planLine } from '../../../packages/cli/src/core';
+
+// Every example below is the package's own output, produced when the site is built. Nothing is typed by hand.
+const term = (args: string[]) => {
+  const out: string[] = [];
+  const code = run(args, (s) => out.push(s));
+  return { out: out.join('\n'), code };
+};
+const q = (s: string) => (/[\s"',()]/.test(s) ? `"${s}"` : s);
+const CHANGE = ['change', '--before', 'Roasted soy nuts (soybeans, salt)', '--after', 'Roasted peanuts (peanuts, salt)', '--contains', 'CONTAINS: WHEAT, MILK, SOY.'];
+const CHECK = ['check', 'Ingredients: wheat flour, sugar, butter, whey powder, tahini, natural flavour. Contains: wheat, milk.'];
+const EU = ['propose', '--market', 'EU', 'wheat flour, butter, hazelnuts, celery salt'];
+const EXAMPLES = [
+  { h: 'A supplier change', p: 'The old list, the new list and the Contains line on the packet. The answer is hold, ask the supplier, or pass, with the Contains line the change needs.', args: CHANGE },
+  { h: 'A whole panel', p: 'Paste everything printed on the back. Hidden names count, and a vague part is a question for the supplier, not a pass.', args: CHECK },
+  { h: 'Another market', p: 'The EU and UK declare allergens by emphasis in the ingredient list, so the answer is how to declare, not a Contains line.', args: EU },
+].map((e) => ({ ...e, cmd: `may-contain ${e.args.map(q).join(' ')}`, ...term(e.args) }));
+
+const LINE = [
+  { name: 'Sesame snaps', ingredients: 'sesame seeds, sugar' },
+  { name: 'Oat bars', ingredients: 'oats, honey' },
+  { name: 'Tahini cookies', ingredients: 'wheat flour, tahini, butter' },
+  { name: 'Shortbread', ingredients: 'wheat flour, butter, sugar' },
+  { name: 'Plain crackers', ingredients: 'wheat flour, salt' },
+];
+const plan = planLine(LINE);
+
+const NPM = import.meta.env.PUBLIC_NPM_PUBLISHED === '1';
+const MCP_CONFIG = JSON.stringify({ mcpServers: { 'may-contain': NPM ? { command: 'npx', args: ['-y', 'may-contain', 'mcp'] } : { command: 'node', args: ['/path/to/may-contain/packages/cli/dist/cli.js', 'mcp'] } } }, null, 2);
+
+const LOCAL_TOOLS = [
+  ['check_ingredients', 'Allergens in an ingredient list or a whole panel, each with the words, the rule and its source; vague parts; a Contains line that leaves something out'],
+  ['check_supplier_change', 'Old list, new list and the printed Contains line: hold, ask the supplier or pass, and the Contains line after the change'],
+  ['check_label', 'A label against today’s recipe: red, amber or green, with each finding'],
+  ['propose_contains_line', 'The Contains line the rules would print, or how to declare in the EU and UK'],
+  ['plan_line_run_order', 'The order on a shared line with the fewest full allergen cleans'],
+  ['list_allergens', 'The allergens of a market and their names'],
+];
+const JIRA_READ = [
+  ['mc-list-holds', 'What is on hold, who must answer and why that person'],
+  ['mc-explain-hold', 'The question on one print job, the supplier’s words and the rule behind it'],
+  ['mc-products-using', 'Which products and labels use an ingredient'],
+  ['mc-check-list', 'The same check as the command line, inside the site'],
+  ['mc-recall-check', 'A recall notice matched to your own suppliers and ingredients'],
+  ['mc-line-plan', 'Each line’s run order and the allergens new to it'],
+];
+const JIRA_ACT = [
+  ['mc-file-change', 'Files a supplier’s email as a change, word for word. In about a minute every affected label is held with a question, or the request says why it passed'],
+  ['mc-check-bag', 'Checks a delivered bag against the statement on file, and opens a change when the bag adds an allergen'],
+  ['mc-start-drill', 'Starts a practice hold for an ingredient and an allergen, to see who answers and how fast'],
+];
+---
+<Base title="Developers" description="The May Contain allergen rules outside Jira: a command line tool, a local MCP server and a library, plus the Rovo agent and MCP tools inside Jira." plate="var(--plate-g)" job="DEVELOPERS · CLI · MCP">
+  <PageHead look="sheet" motif="loupe" word="Developers." sub="The rule table, outside Jira." small="A command line tool, a local MCP server and a library" label="Developers" />
+
+  <section class="section" aria-labelledby="cli-t">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Command line</p>
+        <h2 id="cli-t">One question, one answer.</h2>
+        <p class="quiet">The same rule table the app uses, on your own machine. No Jira, no account, no network.</p>
+        {NPM ? (
+          <pre class="term small"><code>npm install -g may-contain</code></pre>
+        ) : (
+          <>
+            <p class="quiet">The npm release is on its way. Until then, build it from the source:</p>
+            <pre class="term small"><code>{`git clone ${REPO}\ncd may-contain && npm install\nnpm run build -w packages/cli`}</code></pre>
+          </>
+        )}
+        <p class="quiet">Exit code 2 means there is something to act on, so a script or a CI job can stop on it.</p>
+      </div>
+      <ol class="rows">
+        {EXAMPLES.map((e, i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{e.h}</h3>
+              <p>{e.p}</p>
+              <pre class="term" aria-label={`Output of ${e.h.toLowerCase()}`}><code><span class="prompt">$ {e.cmd}</span>{'\n'}{e.out}{'\n'}<span class="exit">exit {e.code}</span></code></pre>
+            </div>
+          </li>
+        ))}
+        <li>
+          <span class="n">04</span>
+          <div>
+            <h3>A shared line</h3>
+            <p>A CSV with <code>name</code> and <code>ingredients</code> columns gives the order with the fewest full cleans, and what each clean takes off the line. Five products, given in this order: {LINE.map((l) => l.name).join(', ')}. The plan:</p>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>Product</th><th>Clean first</th><th>Cleaned off</th></tr></thead>
+                <tbody>{plan.runOrder.map((r) => <tr><td>{r.product}</td><td>{r.cleanFirst ? 'Yes' : 'No'}</td><td>{r.stillOnTheLine.join(', ') || 'Nothing'}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <p>{plan.fewestCleans} full {plan.fewestCleans === 1 ? 'clean' : 'cleans'} in this order, against {plan.cleansInGivenOrder} in the order given.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mcp-t">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Local MCP server</p>
+        <h2 id="mcp-t">For any agent on your machine.</h2>
+        <p class="quiet"><code>may-contain mcp</code> starts a server on stdio. Add it to your MCP client’s settings:</p>
+        <pre class="term small"><code>{MCP_CONFIG}</code></pre>
+        <p class="quiet">It reads only the texts it is given, keeps nothing and makes no network calls. It knows nothing about your products or holds: pass the texts in.</p>
+      </div>
+      <div>
+        <div class="table-scroll">
+          <table class="data">
+            <caption>Six tools, all read-only</caption>
+            <thead><tr><th>Tool</th><th>What it answers</th></tr></thead>
+            <tbody>{LOCAL_TOOLS.map(([n, d]) => <tr><td><code>{n}</code></td><td>{d}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p class="quiet note">There is also a prompt, <code>review_supplier_change</code>, that walks an agent through a supplier’s email: find what changed, check it, and say who must decide. The agent never says a product is safe for a person with an allergy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="jira-t">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Inside Jira</p>
+        <h2 id="jira-t">Ask Rovo. It asks you before it acts.</h2>
+        <p class="quiet">Installed on a site, May Contain adds a Rovo agent and an MCP server that read the site’s own holds, recipes and suppliers, with the permissions of the person asking.</p>
+        <p class="quiet">Three actions write. Rovo shows each one and runs it only after you confirm. None can answer or release a hold: only the label’s owner can, in the panel on the print job.</p>
+      </div>
+      <div>
+        <div class="table-scroll">
+          <table class="data">
+            <caption>Read: Rovo agent and Atlassian MCP</caption>
+            <thead><tr><th>Action</th><th>What it answers</th></tr></thead>
+            <tbody>{JIRA_READ.map(([n, d]) => <tr><td><code>{n}</code></td><td>{d}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div class="table-scroll act">
+          <table class="data">
+            <caption>Act, after you confirm: Rovo agent only</caption>
+            <thead><tr><th>Action</th><th>What it does</th></tr></thead>
+            <tbody>{JIRA_ACT.map(([n, d]) => <tr><td><code>{n}</code></td><td>{d}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p class="quiet note">Each write needs the same access as the button in the app: a Jira admin, or someone who can see the Label print project. The tools, their inputs and outputs are in <a href={`${REPO}/blob/main/docs/skill.md`}>docs/skill.md</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lib-t">
+    <div class="wrap cols">
+      <div class="side">
+        <p class="label">Library</p>
+        <h2 id="lib-t">In your own code.</h2>
+        <p class="quiet">Typed, with the rules bundled in. Every function takes <code>{'{ market, refinedOils }'}</code>.</p>
+      </div>
+      <div>
+        <pre class="term"><code>{`import { checkChange } from 'may-contain';
+
+const r = checkChange(
+  'Roasted soy nuts (soybeans, salt)',
+  'Roasted peanuts (peanuts, salt)',
+  'CONTAINS: WHEAT, MILK, SOY.',
+);
+r.verdict;               // 'hold' | 'ask_supplier' | 'pass'
+r.added;                 // each allergen, the words, the rule, the source
+r.proposedContainsLine;  // the line the label needs after the change`}</code></pre>
+        <ul class="not-list limits">
+          <li>It reads words. It does not know what happens on a shared line, so “nothing found” is not a free-from claim.</li>
+          <li>It does not judge a whole label against a market’s labelling law.</li>
+          <li>The rules, with a source on every row, are on <a href="/tools/rules">the rule table page</a>.</li>
+        </ul>
+        <div class="btn-row" style="margin-top:28px">
+          <a class="btn" href={`${REPO}/tree/main/packages/cli`}>Source and README <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/tools">Try the checks in the browser</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .term { margin: 14px 0 0; padding: 16px 18px; background: var(--ink); color: var(--paper); overflow-x: auto; font: 500 13.5px/1.55 ui-monospace, 'SFMono-Regular', Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+  .term code { background: none; padding: 0; font: inherit; color: inherit; }
+  .term.small { font-size: 12.5px; }
+  .term .prompt { color: var(--paper); font-weight: 700; white-space: pre-wrap; }
+  .term .exit { opacity: .7; }
+  .note { margin-top: 18px; max-width: 62ch; }
+  .act { margin-top: 28px; }
+  .limits { margin-top: 22px; }
+  .rows > li > div, .cols > * { min-width: 0; }
+</style>
