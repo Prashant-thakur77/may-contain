@@ -227,7 +227,7 @@ their own access. The agent can never answer or release a hold; only the label's
 
 Atlassian MCP. The read tools are exposed over MCP, with a skill file describing how an outside agent should use
 them. The writes stay inside Rovo, where a person confirms them. For agents outside Jira, the npm package starts a
-local MCP server with six read-only tools on the same rule table.
+local MCP server with seven read-only tools on the same rule table.
 
 ## Built with
 

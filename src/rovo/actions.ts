@@ -5,8 +5,8 @@ import { listHolds, holdDetail, OPEN_STATES } from '../views';
 import { siteUrl } from '../pipeline/process';
 import { getSettings, ruleOptions } from '../settings';
 import { filterVisible, canBrowseIssue } from '../jira/access';
-import { canCoordinate } from '../registers/labelCheck';
-import { whatIfPreview } from '../registers/statements';
+import { canCoordinate, getLabelCheck } from '../registers/labelCheck';
+import { whatIfPreview, getStatements } from '../registers/statements';
 import { getLinePlan } from '../registers/linePlan';
 import { checkDeliveredBag, openFromBag } from '../registers/goodsIn';
 import { startDrill } from '../registers/drill';
@@ -132,6 +132,59 @@ export async function linePlanAction(payload: any) {
     new_to_a_line: v.newToLine.filter((n) => lines.some((l) => l.line === n.line)).map((n) => ({ line: n.line, allergen: n.trace.label, brought_by: n.from, request: n.requestKey, neighbours_to_review: n.neighbours.map((x) => ({ product: x.name, warned_already: x.warned })) })),
     note: v.note,
     next: 'To move products or record a plan, open the Line plan page. This action creates nothing.',
+  };
+}
+
+/** Every current label against today's recipe: the red and amber ones first, with what is wrong and why. */
+export async function labelCheckAction(payload: any, accountId?: string) {
+  const v = await getLabelCheck(accountId);
+  if (v.empty) return { message: 'There are no products or labels on file yet. A Jira admin can load the demo or import their own data.' };
+  const q = String(payload?.product ?? '').trim().toLowerCase();
+  const rows = q ? v.rows.filter((r) => r.product.toLowerCase().includes(q) || r.gtin === q) : v.rows;
+  if (!rows.length) return { message: `No product matches "${payload?.product}".` };
+  const order = { red: 0, amber: 1, green: 2 } as const;
+  const shown = rows.filter((r) => r.status !== 'green' || q).sort((a, b) => order[a.status] - order[b.status] || a.product.localeCompare(b.product));
+  return {
+    checked_at: v.checkedAt,
+    market: v.market,
+    counts: q ? { red: rows.filter((r) => r.status === 'red').length, amber: rows.filter((r) => r.status === 'amber').length, green: rows.filter((r) => r.status === 'green').length } : v.counts,
+    labels: shown.slice(0, 25).map((r) => ({
+      product: r.product,
+      label_version: r.labelVersion,
+      status: r.status,
+      printed_contains_line: r.containsLine,
+      contains_line_from_todays_recipe: r.proposedContainsLine,
+      findings: r.findings.filter((f) => f.severity !== 'info').map((f) => ({ severity: f.severity, allergen: f.allergenLabel, problem: f.message, words: f.matched.map((m) => `${m.words} (in ${m.ingredient})`), rule: f.ruleId, source: f.citation.label, source_url: f.citation.url })),
+      open_holds: r.openHolds.map((h) => h.issueKey),
+    })),
+    more: shown.length > 25 ? shown.length - 25 : undefined,
+    next: 'To open a Label update for a red label, use the Label check page. This action creates nothing.',
+  };
+}
+
+/** Supplier statements by review date: overdue and due soon first. */
+export async function statementsAction(payload: any, accountId?: string) {
+  const v = await getStatements(accountId);
+  const q = String(payload?.supplier ?? '').trim().toLowerCase();
+  const rows = q ? v.rows.filter((r) => r.supplier.toLowerCase().includes(q) || r.ingredient.toLowerCase().includes(q) || r.itemCode.toLowerCase() === q) : v.rows;
+  if (!rows.length) return { message: `No supplier or ingredient matches "${payload?.supplier}".` };
+  const order: Record<string, number> = { overdue: 0, no_date: 1, due_soon: 2, requested: 3, current: 4 };
+  const due = rows.filter((r) => r.status !== 'current').sort((a, b) => order[a.status] - order[b.status] || (a.daysLeft ?? -1e9) - (b.daysLeft ?? -1e9));
+  return {
+    today: v.today,
+    counts: v.counts,
+    due_within_days: v.dueWithinDays,
+    needs_attention: due.slice(0, 25).map((r) => ({
+      ingredient: `${r.ingredient} (${r.itemCode})`,
+      supplier: r.supplier,
+      status: r.status.replace('_', ' '),
+      review_by: r.reviewBy,
+      days_left: r.daysLeft,
+      used_in_products: r.usedIn,
+      reconfirmation_request: r.request ? r.request.key : undefined,
+    })),
+    current: rows.length - due.length,
+    next: 'To ask a supplier to reconfirm, use Request reconfirmation on the Supplier statements page. This action creates nothing.',
   };
 }
 

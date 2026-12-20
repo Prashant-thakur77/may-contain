@@ -2,6 +2,17 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
+## 2.6.0 (production), 20 Dec 2026
+
+**Rovo agent and MCP**
+- Two new read-only actions, also MCP tools: "Are any of our labels wrong today?" runs the label check and gives the
+  red and amber labels first, each with the words, the rule and its source, and the Contains line today's recipe
+  needs. "Which supplier statements are due?" lists statements by review date, overdue first.
+
+**Command line**
+- `may-contain matrix products.csv` gives product × allergen for a whole range, with what to ask the supplier about
+  vague parts; `--csv` writes a spreadsheet. The local MCP server has the same as `allergen_matrix`.
+
 ## 2.5.0 (production), 20 Dec 2026
 
 **Rovo agent**
@@ -16,7 +27,7 @@ Versions are the app's Forge production versions. Dates are UTC.
 - `packages/cli`, an npm package named `may-contain`: check an ingredient list, compare a supplier's old and new
   list against the printed Contains line (hold, ask the supplier or pass), check a label against a recipe, propose a
   Contains line, and plan a line's run order from a CSV. Exit code 2 means there is something to act on.
-- `may-contain mcp` starts a local MCP server with six read-only tools on the same rule table, for any MCP client.
+- `may-contain mcp` starts a local MCP server with read-only tools on the same rule table, for any MCP client.
   It reads only the texts it is given and makes no network calls.
 - The run-order search moved into the rules package, so the app and the command line give the same plan.
 

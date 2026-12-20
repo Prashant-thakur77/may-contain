@@ -22,10 +22,12 @@ May Contain is a Jira app for food makers. When a supplier changes an ingredient
 | `mc-products-using` | `ingredient` (name or supplier item code) | `products[{ingredient, product, gtin, line, label_version, contains_line, print_jobs[]}]` |
 | `mc-recall-check` | `text` (a recall notice; optional) | `allergens_named[]`, `matches[{ingredient, why, matched_words, recall, allergens_in_recall[], not_on_statement_on_file[], products[]}]`. With no text it checks the FDA allergen recalls shipped with the release |
 | `mc-line-plan` | `line` (a production line name; optional) | `lines[{line, fewest_full_cleans, cleans_in_name_order, run_order[{product, clean_first, because_still_on_the_line[]}]}]`, `new_to_a_line[{line, allergen, brought_by, request, neighbours_to_review[]}]`, `note` |
+| `mc-label-check` | `product` (name or GTIN; optional) | `checked_at`, `market`, `counts{red, amber, green}`, `labels[{product, label_version, status, printed_contains_line, contains_line_from_todays_recipe, findings[{severity, allergen, problem, words[], rule, source, source_url}], open_holds[]}]`. Without a product, only red and amber labels, red first |
+| `mc-statements-due` | `supplier` (supplier, ingredient or item code; optional) | `today`, `counts`, `due_within_days`, `needs_attention[{ingredient, supplier, status, review_by, days_left, used_in_products, reconfirmation_request}]`, `current` |
 
 ## Without a Jira site
 
-The npm package in `packages/cli` starts a local MCP server over the same rule table, with no Jira and no network: `may-contain mcp`. Its tools are `check_ingredients`, `check_supplier_change` (old list, new list and the printed Contains line give hold, ask the supplier or pass), `check_label`, `propose_contains_line`, `plan_line_run_order` and `list_allergens`. They know nothing about a site's products or holds: pass the texts in. Setup is in [packages/cli/README.md](../packages/cli/README.md).
+The npm package in `packages/cli` starts a local MCP server over the same rule table, with no Jira and no network: `may-contain mcp`. Its tools are `check_ingredients`, `check_supplier_change` (old list, new list and the printed Contains line give hold, ask the supplier or pass), `check_label`, `propose_contains_line`, `plan_line_run_order`, `allergen_matrix` and `list_allergens`. They know nothing about a site's products or holds: pass the texts in. Setup is in [packages/cli/README.md](../packages/cli/README.md).
 
 ## In Rovo chat
 

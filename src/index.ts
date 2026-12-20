@@ -9,7 +9,7 @@ import { buildFilm } from './demo/film';
 import { escalateHolds, flagStuckChanges, checkGate, syncFromAssets } from './jobs';
 import { handleIssueEvent } from './triggers';
 import { adoptPrintJob } from './printJobs';
-import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction, linePlanAction, fileChangeAction, bagAction, drillAction, forCoordinators } from './rovo/actions';
+import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction, linePlanAction, labelCheckAction, statementsAction, fileChangeAction, bagAction, drillAction, forCoordinators } from './rovo/actions';
 export { handler as resolver } from './resolvers';
 export { devTools } from './dev';
 import './devOps';
@@ -86,6 +86,8 @@ export const actUsing = (p: any, c: any) => forCoordinators(usingAction)(p, prin
 export const actCheck = (p: any) => checkAction(p);
 export const actWhatIf = (p: any, c: any) => forCoordinators(whatIfAction)(p, principal(p, c));
 export const actLinePlan = (p: any, c: any) => forCoordinators(linePlanAction)(p, principal(p, c));
+export const actLabelCheck = (p: any, c: any) => forCoordinators(labelCheckAction)(p, principal(p, c));
+export const actStatements = (p: any, c: any) => forCoordinators(statementsAction)(p, principal(p, c));
 export const actFileChange = (p: any, c: any) => fileChangeAction(p, principal(p, c));
 export const actBag = (p: any, c: any) => bagAction(p, principal(p, c));
 export const actDrill = (p: any, c: any) => drillAction(p, principal(p, c));

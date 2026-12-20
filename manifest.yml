@@ -170,6 +170,7 @@ modules:
         - Check this ingredient list for allergens
         - Does this recall notice affect any of our suppliers?
         - What run order needs the fewest cleans on Cookies?
+        - Are any of our labels wrong today?
         - File this supplier email as a change
       actions:
         - mc-list-holds
@@ -179,6 +180,8 @@ modules:
         - mc-what-if
         - mc-recall-check
         - mc-line-plan
+        - mc-label-check
+        - mc-statements-due
         - mc-file-change
         - mc-check-bag
         - mc-start-drill
@@ -277,6 +280,28 @@ modules:
           type: string
           required: false
           description: Production line name, such as Cookies. Leave empty for every line.
+    - key: mc-label-check
+      name: Check every label against today's recipe
+      function: actLabelCheck
+      actionVerb: GET
+      description: Compares each current label with today's recipe. Red and amber labels come first, each with the words that matched, the rule and its source, and the Contains line today's recipe needs. Read-only; creates nothing.
+      inputs:
+        product:
+          title: Product
+          type: string
+          required: false
+          description: Product name or GTIN. Leave empty for every label that needs attention.
+    - key: mc-statements-due
+      name: Supplier statements due for review
+      function: actStatements
+      actionVerb: GET
+      description: Supplier allergen statements by review date, overdue and due soon first, with how many products use each ingredient and any open reconfirmation request. Read-only; creates nothing.
+      inputs:
+        supplier:
+          title: Supplier or ingredient
+          type: string
+          required: false
+          description: Supplier name, ingredient name or item code. Leave empty for all.
     - key: mc-file-change
       name: File a supplier change
       function: actFileChange
@@ -353,6 +378,8 @@ modules:
         - mc-products-using
         - mc-recall-check
         - mc-line-plan
+        - mc-label-check
+        - mc-statements-due
   function:
     - key: resolver
       handler: index.resolver
@@ -397,6 +424,10 @@ modules:
       handler: index.actDrill
     - key: actLinePlan
       handler: index.actLinePlan
+    - key: actLabelCheck
+      handler: index.actLabelCheck
+    - key: actStatements
+      handler: index.actStatements
 
 resources:
   - key: ui
