@@ -44,7 +44,7 @@ const csvFile = join(mkdtempSync(join(tmpdir(), 'mc-site-')), 'range.csv');
 writeFileSync(csvFile, ['name,ingredients', ...RANGE.map(([n, i]) => `${n},"${i}"`)].join('\n'));
 const matrix = { cmd: 'may-contain matrix range.csv', ...term(['matrix', csvFile]) };
 
-const NPM = import.meta.env.PUBLIC_NPM_PUBLISHED === '1';
+const NPM = true;
 const MCP_CONFIG = JSON.stringify({ mcpServers: { 'may-contain': NPM ? { command: 'npx', args: ['-y', 'may-contain', 'mcp'] } : { command: 'node', args: ['/path/to/may-contain/packages/cli/dist/cli.js', 'mcp'] } } }, null, 2);
 
 const LOCAL_TOOLS = [
