@@ -170,6 +170,7 @@ modules:
         - Check this ingredient list for allergens
         - Does this recall notice affect any of our suppliers?
         - What run order needs the fewest cleans on Cookies?
+        - File this supplier email as a change
       actions:
         - mc-list-holds
         - mc-explain-hold
@@ -178,6 +179,9 @@ modules:
         - mc-what-if
         - mc-recall-check
         - mc-line-plan
+        - mc-file-change
+        - mc-check-bag
+        - mc-start-drill
       skills:
         - mc-allergen-check
   action:
@@ -273,6 +277,64 @@ modules:
           type: string
           required: false
           description: Production line name, such as Cookies. Leave empty for every line.
+    - key: mc-file-change
+      name: File a supplier change
+      function: actFileChange
+      actionVerb: CREATE
+      description: File a supplier's email as a Supplier change request. May Contain reads it and holds each print job whose label would miss a new allergen, asking its owner. Use when someone pastes a supplier email. Cannot release a hold.
+      inputs:
+        note:
+          title: Supplier note
+          type: string
+          required: true
+          description: The supplier's whole note, word for word, including the item code and what changes
+        supplier:
+          title: Supplier
+          type: string
+          required: false
+          description: The supplier's name, if the note does not say it
+    - key: mc-check-bag
+      name: Check a delivered bag
+      function: actBag
+      actionVerb: CREATE
+      description: 'Compare the words on a delivered bag with the supplier statement on file and record the check: any allergen nobody announced, and the labels that would miss it. With openChange true, opens the supplier change too.'
+      inputs:
+        bagText:
+          title: Words on the bag
+          type: string
+          required: true
+          description: The label of the delivered bag, word for word, with the item code if it is printed
+        ingredient:
+          title: Item
+          type: string
+          required: false
+          description: The supplier item code or ingredient name, if the bag text does not show it
+        lot:
+          title: Lot
+          type: string
+          required: false
+          description: The lot number printed on the bag
+        openChange:
+          title: Open the change
+          type: boolean
+          required: false
+          description: True to open the supplier change when the bag shows one
+    - key: mc-start-drill
+      name: Start a hold drill
+      function: actDrill
+      actionVerb: CREATE
+      description: 'Practise an allergen change: the person a real one would reach gets a work item marked DRILL with a made-up change. Nothing is held. The app times the answer and marks which labels were missed.'
+      inputs:
+        ingredient:
+          title: Ingredient
+          type: string
+          required: true
+          description: The ingredient name or supplier item code to pretend changes
+        allergen:
+          title: Allergen
+          type: string
+          required: true
+          description: The allergen it would now contain, such as milk or peanut
   rovo:skill:
     - key: mc-allergen-check
       source:
@@ -327,6 +389,12 @@ modules:
       handler: index.actWhatIf
     - key: actRecall
       handler: index.actRecall
+    - key: actFileChange
+      handler: index.actFileChange
+    - key: actBag
+      handler: index.actBag
+    - key: actDrill
+      handler: index.actDrill
     - key: actLinePlan
       handler: index.actLinePlan
 

@@ -99,8 +99,8 @@ registerDevOp('complete', async ({ accountId, holdId }) => completeLabelUpdate(a
 registerDevOp('escalate', async ({ now }) => escalateHolds(now ?? Date.now()));
 registerDevOp('holdsFor', async ({ key }) => repo.holdsForIssue(key));
 
-import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction, linePlanAction, forCoordinators } from './rovo/actions';
-registerDevOp('rovo', async ({ action, payload, accountId }) => ({ list: listHoldsAction, explain: explainAction, using: forCoordinators(usingAction), check: checkAction, whatif: forCoordinators(whatIfAction), recall: forCoordinators(recallAction), line: forCoordinators(linePlanAction) } as Record<string, (p: any, a?: string) => Promise<unknown>>)[action](payload ?? {}, accountId));
+import { listHoldsAction, explainAction, usingAction, checkAction, whatIfAction, recallAction, linePlanAction, fileChangeAction, bagAction, drillAction, forCoordinators } from './rovo/actions';
+registerDevOp('rovo', async ({ action, payload, accountId }) => ({ list: listHoldsAction, explain: explainAction, using: forCoordinators(usingAction), check: checkAction, whatif: forCoordinators(whatIfAction), recall: forCoordinators(recallAction), line: forCoordinators(linePlanAction), file: fileChangeAction, bag: bagAction, drill: drillAction } as Record<string, (p: any, a?: string) => Promise<unknown>>)[action](payload ?? {}, accountId));
 
 import { tinyPdf } from './dev/tinyPdf';
 import { noteFromIssue } from './pipeline/noteText';

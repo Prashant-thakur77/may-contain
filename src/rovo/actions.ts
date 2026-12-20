@@ -8,6 +8,11 @@ import { filterVisible, canBrowseIssue } from '../jira/access';
 import { canCoordinate } from '../registers/labelCheck';
 import { whatIfPreview } from '../registers/statements';
 import { getLinePlan } from '../registers/linePlan';
+import { checkDeliveredBag, openFromBag } from '../registers/goodsIn';
+import { startDrill } from '../registers/drill';
+import { loadSiteData } from '../registers/data';
+import { sendSupplierChange } from '../answers';
+import { allergenChoices } from '../shared/drill';
 import { bestOrder, runPlan } from '../shared/linePlan';
 import { checkRecallNotice, getRecallWatch } from '../registers/recallWatch';
 import type { RecallMatch } from '../shared/recallWatch';
@@ -168,4 +173,76 @@ export async function recallAction(payload: any) {
     message: w.matches.length ? `${w.matches.length} matches between recent FDA allergen recalls and your suppliers or ingredients.` : 'No recent FDA allergen recall matches your suppliers or ingredients.',
     next,
   };
+}
+
+// ---------- actions that change something ----------
+// Rovo asks the person to confirm before each of these runs, and they run as that person: the same checks as the
+// buttons in the app. None of them can answer or release a hold; only the person asked can, in the panel.
+
+const failed = (e: any) => ({ done: false, message: e?.message ?? 'That did not work.' });
+
+/** File a supplier's note as a Supplier change request. The pipeline reads it and holds what it must. */
+export async function fileChangeAction(payload: any, accountId?: string) {
+  try {
+    const text = String(payload?.note ?? payload?.text ?? '').trim();
+    if (text.length < 20) return { done: false, message: "Paste the supplier's whole note: what changes, in which item, and from when." };
+    const r = await sendSupplierChange(accountId ?? '', { text, supplier: String(payload?.supplier ?? '').trim().slice(0, 120) || undefined });
+    return {
+      done: true,
+      request: r.requestKey,
+      url: r.requestUrl,
+      duplicate: r.duplicate,
+      message: r.duplicate
+        ? `This note was filed before as ${r.requestKey}. Nothing new was created.`
+        : `Filed as ${r.requestKey}. May Contain is reading it now: in about a minute, every label it affects is either held with a question for its owner, or the request says why it passed. Ask "what is on hold" to see.`,
+    };
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+/** Check the words on a delivered bag against the statement on file; optionally open the change it shows. */
+export async function bagAction(payload: any, accountId?: string) {
+  try {
+    const text = String(payload?.bagText ?? payload?.text ?? '').trim();
+    const data = await loadSiteData();
+    const q = String(payload?.ingredient ?? '').trim().toLowerCase();
+    const ing = q ? (data.ingredients.find((i) => i.itemCode.toLowerCase() === q) ?? data.ingredients.find((i) => i.name.toLowerCase() === q) ?? data.ingredients.find((i) => i.name.toLowerCase().includes(q))) : undefined;
+    if (q && !ing) return { done: false, message: `No ingredient matches "${payload?.ingredient}". Give the supplier's item code from the bag.` };
+    const r = await checkDeliveredBag(accountId ?? '', { text, ingredientId: ing?.id, lot: payload?.lot });
+    if ('pick' in r) return { done: false, message: r.pick.length ? `The bag names more than one item code (${r.pick.map((id) => data.ingredients.find((i) => i.id === id)?.itemCode).join(', ')}). Say which item this is.` : 'No item code on file appears in that text. Say which ingredient the bag is.' };
+    const c = r.check;
+    const out = {
+      done: true,
+      ingredient: `${c.ingredient.name} (${c.ingredient.itemCode}, ${c.ingredient.supplier})`,
+      verdict: c.verdict,
+      headline: c.headline,
+      new_allergens: c.added.map((a) => ({ allergen: a.label, words_on_bag: a.words })),
+      ask_the_supplier: c.vague,
+      labels: c.products.map((p) => ({ product: p.product, contains_line: p.containsLine, would_miss: p.newAllergens, print_jobs: p.printJobs.map((j) => j.issueKey) })),
+      note: c.note,
+    };
+    if (!payload?.openChange || !c.canOpen) return { ...out, ...(c.canOpen ? { next: 'To act on it, ask me to open the supplier change from this bag.' } : {}) };
+    const opened = await openFromBag(accountId ?? '', r.id);
+    return { ...out, request: opened.requestKey, url: opened.url, message: opened.duplicate ? `This bag was already filed as ${opened.requestKey}.` : `Opened ${opened.requestKey} with the words from the bag. Labels that miss the allergen are being held now.` };
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+/** Start a hold drill: a made-up change, marked as practice, to the person a real one would reach. */
+export async function drillAction(payload: any, accountId?: string) {
+  try {
+    const data = await loadSiteData();
+    const q = String(payload?.ingredient ?? '').trim().toLowerCase();
+    const ing = data.ingredients.find((i) => i.itemCode.toLowerCase() === q) ?? data.ingredients.find((i) => i.name.toLowerCase() === q) ?? data.ingredients.find((i) => q && i.name.toLowerCase().includes(q));
+    if (!ing) return { done: false, message: `No ingredient matches "${payload?.ingredient ?? ''}".` };
+    const a = String(payload?.allergen ?? '').trim().toLowerCase().replace(/s$/, '');
+    const allergen = allergenChoices(data.market).find((x) => x.id === a || x.label.toLowerCase().replace(/s$/, '') === a || x.id.replace('_', ' ') === a);
+    if (!allergen) return { done: false, message: `"${payload?.allergen ?? ''}" is not an allergen of this market. Use one of: ${allergenChoices(data.market).map((x) => x.label).join(', ')}.` };
+    const r = await startDrill(accountId ?? '', { ingredientId: ing.id, allergen: allergen.id });
+    return { done: true, issue: r.issueKey, url: r.url, asked: r.owner, message: `Drill started: ${r.owner} has a practice question in ${r.issueKey}. Nothing is held. The time runs until they answer on the Hold drill page.` };
+  } catch (e) {
+    return failed(e);
+  }
 }
