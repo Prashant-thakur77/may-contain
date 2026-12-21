@@ -3,7 +3,7 @@
 // issue types and the May Contain validator on "Send to print".
 import { getAppContext } from '@forge/api';
 import { jira, jiraStatus, JiraError, enc } from '../jira/client';
-import { starting, type DemoManifest } from './manifest';
+import { starting, saveManifest, type DemoManifest } from './manifest';
 
 // Project key pairs, tried in order. A site may already hold projects called SUP or LP; the demo
 // never reuses a project it did not make (marked by DEMO_MARK in its description), it moves to the next pair.
@@ -85,6 +85,20 @@ export async function ensureServiceProject(m: DemoManifest, leadAccountId: strin
   }
 }
 
+/** The request type notes are filed under, found or made now if an earlier build skipped it. */
+export async function readyRequestType(m: DemoManifest | null): Promise<boolean> {
+  if (!m?.sup) return false;
+  if (m.sup.requestTypeId) return true;
+  try {
+    await ensureRequestType(m);
+  } catch (e) {
+    console.warn('no request type for supplier notes', String(e).slice(0, 300));
+    return false;
+  }
+  await saveManifest(m);
+  return Boolean(m.sup.requestTypeId);
+}
+
 export async function ensureRequestType(m: DemoManifest): Promise<void> {
   if (!m.sup || m.sup.requestTypeId) return;
   const sd = m.sup.serviceDeskId;
@@ -98,17 +112,28 @@ export async function ensureRequestType(m: DemoManifest): Promise<void> {
   }
   const support = (list.values ?? []).find((r: any) => r.name === 'Emailed request') ?? list.values?.[0];
   await starting(m, 'request type');
-  const rt = await jira(
-    'POST',
-    `/rest/servicedeskapi/servicedesk/${sd}/requesttype`,
-    {
-      name: 'Supplier change',
-      description: 'Tell us about a change to an ingredient you supply.', // the same for demo and own data: it stays when the demo data goes
-      helpText: 'Paste the supplier notice: item code, what changes, and from when.',
-      issueTypeId: String(support?.issueTypeId ?? '10011'),
-    },
-    { headers: { 'X-ExperimentalApi': 'opt-in' } },
-  );
+  let rt: any;
+  try {
+    rt = await jira(
+      'POST',
+      `/rest/servicedeskapi/servicedesk/${sd}/requesttype`,
+      {
+        name: 'Supplier change',
+        description: 'Tell us about a change to an ingredient you supply.', // the same for demo and own data: it stays when the demo data goes
+        helpText: 'Paste the supplier notice: item code, what changes, and from when.',
+        issueTypeId: String(support?.issueTypeId ?? '10011'),
+      },
+      { headers: { 'X-ExperimentalApi': 'opt-in' } },
+    );
+  } catch (e) {
+    // A new site may refuse a new request type; every service project already has one to file notes under.
+    if (!support) throw e;
+    console.warn('request type not created, using', support.name, String(e).slice(0, 300));
+    m.sup.requestTypeId = String(support.id);
+    m.sup.issueTypeId = String(support.issueTypeId);
+    m.sup.requestTypeFallback = String(support.name);
+    return;
+  }
   m.sup.requestTypeId = String(rt.id);
   m.sup.issueTypeId = String(rt.issueTypeId);
   m.sup.requestTypeCreated = true;

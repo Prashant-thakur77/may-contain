@@ -10,7 +10,7 @@ export interface DemoManifest {
   ownerAccountId?: string;
   /** The project keys this build uses (see KEY_PAIRS). */
   keys?: { sup: string; lp: string };
-  sup?: { projectId: string; serviceDeskId: string; created: boolean; requestTypeId?: string; issueTypeId?: string; requestTypeCreated?: boolean };
+  sup?: { projectId: string; serviceDeskId: string; created: boolean; requestTypeId?: string; issueTypeId?: string; requestTypeCreated?: boolean; requestTypeFallback?: string };
   lp?: { projectId: string; created: boolean; printJobTypeId: string; labelUpdateTypeId: string };
   workflows?: { print: string; update: string };
   /**

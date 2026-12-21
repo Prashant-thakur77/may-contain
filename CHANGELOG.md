@@ -2,6 +2,14 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
+## 2.7.0 (production), 21 Dec 2026
+
+**Fix found by a clean install on a new site**
+- On a brand-new site, Jira can refuse the app a new "Supplier change" request type. The build skipped the step and
+  every in-app note then failed with "There is no Supplier changes project yet". Notes are now filed under the
+  service project's own "Emailed request" type when that happens, and a site whose build already skipped the step is
+  repaired the first time a note is sent. The fallback type is never deleted by "Remove demo".
+
 ## 2.6.0 (production), 20 Dec 2026
 
 **Rovo agent and MCP**

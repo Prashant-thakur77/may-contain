@@ -9,6 +9,7 @@ import { jira } from '../jira/client';
 import { adf, adfToText } from '../jira/holds';
 import { canBrowseProject } from '../jira/access';
 import { loadManifest, saveManifest } from '../demo/manifest';
+import { readyRequestType } from '../demo/jiraSetup';
 import { intake, siteUrl } from '../pipeline/process';
 import { UserError } from '../answers';
 import { canCoordinate, requireCoordinator } from './labelCheck';
@@ -60,7 +61,7 @@ export async function requestReconfirmation(accountId: string, ingredientId: str
   const ing = data.ingredients.find((i) => i.id === ingredientId);
   if (!ing) throw new UserError('not_found', 'That ingredient is not in May Contain.');
   const m = await loadManifest();
-  if (!m?.sup?.requestTypeId) throw new UserError('no_project', 'Reconfirmation requests go in the Supplier changes project. Build the demo (or create the project) first.');
+  if (!(await readyRequestType(m)) || !m?.sup?.requestTypeId) throw new UserError('no_project', 'Reconfirmation requests go in the Supplier changes project. Build the demo (or create the project) first.');
   const st = data.statements.find((s) => s.ingredientId === ing.id);
   const text = reconfirmationText(ing, { statementDate: st?.statementDate ?? null });
   if (why) text.body.splice(1, 0, why);

@@ -86,8 +86,15 @@ async function jiraSide(p: Progress, m: DemoManifest, ownerAccountId: string, sa
   try {
     await resumed(() => ensureRequestType(m));
     await save();
-    await p.set('requesttype', 'done', 'Add it to a portal group to show it to suppliers (Project settings → Request types).');
-  } catch {
+    await p.set(
+      'requesttype',
+      'done',
+      m.sup?.requestTypeFallback
+        ? `Using "${m.sup.requestTypeFallback}" (a new type needs a service desk admin).`
+        : 'Add it to a portal group to show it to suppliers (Project settings → Request types).',
+    );
+  } catch (e) {
+    console.warn('request type step skipped', String(e).slice(0, 300));
     await p.set('requesttype', 'skipped', 'Not created (needs a service desk admin); emailed notes still reach May Contain.');
   }
 }
