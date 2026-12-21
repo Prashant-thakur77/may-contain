@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { ISSUES, EARLY_ACCESS, REPO } from '../lib/site';
+import { ISSUES, EARLY_ACCESS, REPO, INSTALL } from '../lib/site';
 
 const q = (title: string, body: string) => `${ISSUES}/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 const KINDS = [
@@ -19,16 +19,24 @@ const KINDS = [
     href: q('Question: ', 'What I am trying to do:\n\nWhat I have tried:\n\nThis issue is public: do not post supplier names, recipes, label text or your site address.'),
     cta: 'Ask a question',
   },
-  {
-    h: 'An install request',
-    p: 'The app is not listed for install yet. Ask here and you will be told when the link opens.',
-    include: ['What you make', 'Whether you use Jira Service Management'],
-    href: EARLY_ACCESS,
-    cta: 'Ask for early access',
-  },
+  INSTALL.released
+    ? {
+        h: 'Installing',
+        p: 'A Jira admin installs May Contain from the install link and picks the site. Jira Service Management is needed for the supplier changes project.',
+        include: ['If the link fails, the message you saw', 'Whether you use Jira Service Management'],
+        href: INSTALL.href,
+        cta: 'Install on Jira',
+      }
+    : {
+        h: 'An install request',
+        p: 'The app is not listed for install yet. Ask here and you will be told when the link opens.',
+        include: ['What you make', 'Whether you use Jira Service Management'],
+        href: EARLY_ACCESS,
+        cta: 'Ask for early access',
+      },
 ];
 ---
-<Base title="Support" description="How to get help with May Contain: report a problem, ask a question or ask for early access, through GitHub Issues." plate="var(--plate-k)" job="SUPPORT · GITHUB ISSUES">
+<Base title="Support" description="How to get help with May Contain: report a problem, ask a question or get help installing, through GitHub Issues." plate="var(--plate-k)" job="SUPPORT · GITHUB ISSUES">
   <PageHead look="sheet" motif="envelope" word="Support." sub="Every question goes through GitHub Issues, in the open." label="Support" />
 
   <section class="section" aria-labelledby="kinds-t">
