@@ -62,6 +62,24 @@ export async function jira<T = any>(
   }
 }
 
+/**
+ * A service desk call made as the app, then as the person who clicked when Jira refuses the app (403). On a new site
+ * the app is not an agent of the service project it created, while the person who built it leads that project.
+ * Outside a click there is no person: the app's own refusal is thrown.
+ */
+export async function jiraOrUser<T = any>(method: string, path: string, body?: unknown, opts: { headers?: Record<string, string> } = {}): Promise<T> {
+  try {
+    return await jira<T>(method, path, body, opts);
+  } catch (e) {
+    if (!(e instanceof JiraError) || e.status !== 403) throw e;
+    try {
+      return await jira<T>(method, path, body, { ...opts, as: 'user' });
+    } catch (u) {
+      throw u instanceof JiraError ? u : e;
+    }
+  }
+}
+
 export async function jiraStatus(method: string, path: string, body?: unknown, as: As = 'app', headers: Record<string, string> = {}): Promise<{ status: number; body: any }> {
   const res = await send(requester(as), method, path, {
     headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },

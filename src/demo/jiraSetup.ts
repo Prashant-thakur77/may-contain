@@ -2,7 +2,7 @@
 // request type, and the company-managed Label print project with its own workflow, statuses,
 // issue types and the May Contain validator on "Send to print".
 import { getAppContext } from '@forge/api';
-import { jira, jiraStatus, JiraError, enc } from '../jira/client';
+import { jira, jiraOrUser, jiraStatus, JiraError, enc } from '../jira/client';
 import { starting, saveManifest, type DemoManifest } from './manifest';
 
 // Project key pairs, tried in order. A site may already hold projects called SUP or LP; the demo
@@ -102,7 +102,7 @@ export async function readyRequestType(m: DemoManifest | null): Promise<boolean>
 export async function ensureRequestType(m: DemoManifest): Promise<void> {
   if (!m.sup || m.sup.requestTypeId) return;
   const sd = m.sup.serviceDeskId;
-  const list = await jira('GET', `/rest/servicedeskapi/servicedesk/${sd}/requesttype?limit=100`);
+  const list = await jiraOrUser('GET', `/rest/servicedeskapi/servicedesk/${sd}/requesttype?limit=100`);
   const found = (list.values ?? []).find((r: any) => r.name === 'Supplier change');
   if (found) {
     m.sup.requestTypeId = String(found.id);
@@ -114,7 +114,7 @@ export async function ensureRequestType(m: DemoManifest): Promise<void> {
   await starting(m, 'request type');
   let rt: any;
   try {
-    rt = await jira(
+    rt = await jiraOrUser(
       'POST',
       `/rest/servicedeskapi/servicedesk/${sd}/requesttype`,
       {

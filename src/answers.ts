@@ -4,7 +4,7 @@ import { analyze, checkProposedLabelFix, cleanText, declarationText, declaresByE
 import * as repo from './db/repo';
 import { newId, migrate } from './db/sql';
 import { syncHoldProperty, transitionTo, comment, publicReply, createLabelUpdate, isJiraAdmin, person, adf, isDone } from './jira/holds';
-import { jira } from './jira/client';
+import { jira, jiraOrUser } from './jira/client';
 import { loadManifest, saveManifest } from './demo/manifest';
 import { readyRequestType } from './demo/jiraSetup';
 import { intake, changeQueue, siteUrl, type ChangeResult } from './pipeline/process';
@@ -218,9 +218,9 @@ export async function reopenHold(accountId: string, holdId: string, reason: stri
 export async function openRequest(subject: string, text: string): Promise<string> {
   const m = await loadManifest();
   if (!(await readyRequestType(m)) || !m?.sup?.requestTypeId) throw new UserError('no_project', 'There is no Supplier changes project yet. On the Start page, click "Set up with my own data" (or build the demo) first.');
-  const req = await jira('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: subject.slice(0, 250) } });
+  const req = await jiraOrUser('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: subject.slice(0, 250) } });
   const key = String(req.issueKey);
-  await jira('PUT', `/rest/api/3/issue/${key}`, { fields: { description: adf(...text.split(/\n{2,}/)) } });
+  await jiraOrUser('PUT', `/rest/api/3/issue/${key}`, { fields: { description: adf(...text.split(/\n{2,}/)) } });
   m.requests.push(key);
   await saveManifest(m);
   return key;

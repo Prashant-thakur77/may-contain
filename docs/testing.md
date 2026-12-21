@@ -43,7 +43,7 @@ npm install
 
 | ID | Suite | Command (repo root) | Tests | Last run |
 | --- | --- | --- | --- | --- |
-| A1 | Backend (vitest, Node) | `npm run test:backend` | 274 in 31 files | 21 Dec 2026: all pass |
+| A1 | Backend (vitest, Node) | `npm run test:backend` | 279 in 32 files | 21 Dec 2026: all pass |
 | A2 | Rules package (vitest) | `npm test -w @may-contain/rules` | 1,379 in 8 files | 20 Dec 2026: all pass |
 | A3 | Rules golden parity | `npm run golden -w @may-contain/rules` | script | 17 Dec 2026: exact match, 0 of 2,645 labels differ |
 | A4 | UI unit (vitest, jsdom) | `npm test -w @may-contain/ui` | 135 in 20 files | 20 Dec 2026: all pass |
@@ -71,7 +71,7 @@ on the sample notes, idempotency, owner scoring, registers, import and the inser
 Config: `vitest.config.ts` (`test/**/*.test.ts`, Node). Forge modules are mocked where imported; nothing
 calls Jira or a model.
 
-**Expected result.** vitest reports 274 tests in 31 files, all passing, and exits 0.
+**Expected result.** vitest reports 279 tests in 32 files, all passing, and exits 0.
 
 **Pass criteria.** Every test passes. A test that is skipped or deleted to make the run green is a
 failure of this plan.
@@ -106,6 +106,7 @@ failure of this plan.
 | `linePlan.test.ts` | 8 | Run order: a clean only when something left behind is not in the next product; the fewest cleans equals the best of every possible order on 400 random days; the neighbours an allergen on hold is new to, also after another answer has updated the shared ingredient |
 | `rovoRegisters.test.ts` | 5 | The Rovo label check and statement review on the demo data: counts match the register, red before amber with a rule and source on each finding, one product or item code on request, coordinators only |
 | `requestType.test.ts` | 4 | The supplier-note request type: created and owned when Jira allows, "Emailed request" used and never deleted when Jira refuses, a skipped build repaired on the first send |
+| `jiraOrUser.test.ts` | 5 | Service desk calls: the app first, then the person who clicked only on a 403; a background job keeps the app's refusal; other errors are never retried as the user |
 | `rovoWrite.test.ts` | 7 | The Rovo actions that write: a note is filed word for word as the person in chat, and nothing is filed for someone who cannot see the Label print project; a bag names the allergen nobody announced, asks which item when the text does not say, and opens a change only when asked; a drill finds the ingredient by code or name and the allergen by any market's name |
 | `drill.test.ts` | 10 | Hold drill: which labels a made-up change touches; marking; one drill at a time; only the person asked can answer, once; no print job is touched; the open drill does not give the answer away; labels whose owner has left are listed first |
 | `eval4.test.ts` | 3 | Replays the Eval 4 cassettes with no network: no hallucinated field reaches the panel for any run; harmless notes wrongly held stay at or below the recorded number; three recorded runs of the default model exist |

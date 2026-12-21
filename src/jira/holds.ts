@@ -120,7 +120,8 @@ export async function assign(issueKey: string, accountId: string) {
 export async function publicReply(requestKey: string, text: string): Promise<boolean> {
   const r = await jiraStatus('POST', `/rest/servicedeskapi/request/${enc(requestKey)}/comment`, { body: text, public: true });
   if (r.status < 300) return true;
-  await comment(requestKey, text); // non-JSM project: fall back to an ordinary comment
+  // Non-JSM project: fall back to an ordinary comment. A reply Jira refuses never stops the hold itself.
+  await comment(requestKey, text).catch((e) => console.warn('reply to supplier not posted', requestKey, String(e).slice(0, 200)));
   return false;
 }
 

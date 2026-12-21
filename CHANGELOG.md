@@ -2,13 +2,15 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
-## 2.7.0 (production), 21 Dec 2026
+## 2.8.0 (production), 21 Dec 2026
 
-**Fix found by a clean install on a new site**
-- On a brand-new site, Jira can refuse the app a new "Supplier change" request type. The build skipped the step and
-  every in-app note then failed with "There is no Supplier changes project yet". Notes are now filed under the
-  service project's own "Emailed request" type when that happens, and a site whose build already skipped the step is
-  repaired the first time a note is sent. The fallback type is never deleted by "Remove demo".
+**Fixes found by a clean install on a new site**
+- On a brand-new site the app is not an agent of the Supplier changes project it creates, so Jira refused it the
+  project's request types and every in-app note failed with "There is no Supplier changes project yet". Service desk
+  calls that Jira refuses the app are now made again as the person who clicked; that person leads the project.
+- When Jira refuses a new "Supplier change" request type, notes are filed under the project's own "Emailed request"
+  type, which "Remove demo" never deletes. A site whose build skipped the step is repaired on the first note sent.
+- A reply to the supplier that Jira refuses is logged and no longer stops the answer.
 
 ## 2.6.0 (production), 20 Dec 2026
 

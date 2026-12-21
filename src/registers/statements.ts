@@ -5,7 +5,7 @@ import * as repo from '../db/repo';
 import { loadSiteData } from './data';
 import { reconfirmationText, statementRegister, addDays, whatIf } from '../shared/registers';
 import type { StatementView, WhatIfView } from '../shared/registerTypes';
-import { jira } from '../jira/client';
+import { jira, jiraOrUser } from '../jira/client';
 import { adf, adfToText } from '../jira/holds';
 import { canBrowseProject } from '../jira/access';
 import { loadManifest, saveManifest } from '../demo/manifest';
@@ -65,13 +65,13 @@ export async function requestReconfirmation(accountId: string, ingredientId: str
   const st = data.statements.find((s) => s.ingredientId === ing.id);
   const text = reconfirmationText(ing, { statementDate: st?.statementDate ?? null });
   if (why) text.body.splice(1, 0, why);
-  const req = await jira('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: text.summary.slice(0, 250) } });
+  const req = await jiraOrUser('POST', '/rest/servicedeskapi/request', { serviceDeskId: m.sup.serviceDeskId, requestTypeId: m.sup.requestTypeId, requestFieldValues: { summary: text.summary.slice(0, 250) } });
   const key = String(req.issueKey);
   // Recorded before anything else so the created-issue trigger does not read our own question as a supplier note.
   m.requests.push(key);
   await saveManifest(m);
   await repo.setStatementRequest(ing.id, key, accountId);
-  await jira('PUT', `/rest/api/3/issue/${key}`, { fields: { description: adf(...text.body) } });
+  await jiraOrUser('PUT', `/rest/api/3/issue/${key}`, { fields: { description: adf(...text.body) } });
   await repo.insertAudit('reconfirm_requested', accountId, { requestKey: key, ingredientId: ing.id, ingredient: `${ing.itemCode} ${ing.name}`, supplier: ing.supplierName });
   return { requestKey: key, url: `${await siteUrl()}/browse/${key}` };
 }
