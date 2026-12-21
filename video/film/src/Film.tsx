@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import filmJson from "../film.json";
 import { C, F, PACKET } from "./mc/theme";
 import { INOUT, env, keys, lerp, ramp, settle } from "./mc/anim";
@@ -124,17 +124,39 @@ const Close: React.FC<{ t: number; dur: number; cue: Record<string, number> }> =
       {t > end - 0.1 && (
         <AbsoluteFill style={{ opacity: card }}>
           <Paper t={t} tone="raised" />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 260, display: "flex", justifyContent: "center", transform: `scale(${1 + 0.02 * Math.sin((t - end) * 0.8)})` }}>
-            <Wordmark size={170} k={ramp(t, end, 1.2, (x) => x)} />
+          <div style={{ position: "absolute", left: 60, width: 860, top: 330, display: "flex", justifyContent: "center", transform: `scale(${1 + 0.02 * Math.sin((t - end) * 0.8)})` }}>
+            <Wordmark size={118} k={ramp(t, end, 1.2, (x) => x)} />
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 480, textAlign: "center", ...PACKET, fontSize: 56, color: C.quiet, opacity: ramp(t, end + 0.6, 0.4) }}>for Jira</div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 590, textAlign: "center", fontFamily: F.sans, fontSize: 42, lineHeight: 1.6, color: C.ink, opacity: ramp(t, end + 0.9, 0.4) }}>
+          <div style={{ position: "absolute", left: 60, width: 860, top: 480, textAlign: "center", ...PACKET, fontSize: 46, color: C.quiet, opacity: ramp(t, end + 0.6, 0.4) }}>for Jira</div>
+          <div style={{ position: "absolute", left: 60, width: 860, top: 570, textAlign: "center", fontFamily: F.sans, fontSize: 36, lineHeight: 1.6, color: C.ink, opacity: ramp(t, end + 0.9, 0.4) }}>
             <div>may-contain.prashantthakur.dev</div>
             <div style={{ color: C.quiet }}>github.com/Prashant-thakur77/may-contain</div>
           </div>
+          <SiteRoll t={t} at={end + 0.3} />
         </AbsoluteFill>
       )}
     </AbsoluteFill>
+  );
+};
+
+/** The real website scrolling in a browser frame on the end card: where to install and read the results. */
+const SiteRoll: React.FC<{ t: number; at: number }> = ({ t, at }) => {
+  const k = ramp(t, at, 0.7, INOUT), W = 880, H = Math.round(W * 900 / 1440), X = 980, Y = 190;
+  return (
+    <>
+      <div style={{ position: "absolute", left: X, top: Y, width: W, opacity: k, transform: `translateY(${(1 - k) * 40}px)`, border: `2px solid ${C.ink}`, background: C.raised, boxShadow: "0 18px 40px rgba(29,27,22,.16)" }}>
+        <div style={{ height: 46, display: "flex", alignItems: "center", gap: 10, padding: "0 16px", borderBottom: `2px solid ${C.ink}` }}>
+          {[0, 1, 2].map((i) => <span key={i} style={{ width: 13, height: 13, borderRadius: 99, border: `2px solid ${C.ink}` }} />)}
+          <span style={{ marginLeft: 14, fontFamily: F.sans, fontSize: 24, color: C.quiet }}>may-contain.prashantthakur.dev</span>
+        </div>
+        <div style={{ width: W, height: H, overflow: "hidden" }}>
+          <Sequence from={Math.round(at * film.fps)} layout="none">
+            <OffthreadVideo src={staticFile("site/home_scroll.mp4")} muted style={{ width: W, height: H, display: "block" }} />
+          </Sequence>
+        </div>
+      </div>
+      <Chip text="The website · recorded 21 Dec 2026 · scripted scroll" k={ramp(t, at + 0.5, 0.4)} x={X} y={Y + H + 46 + 26} />
+    </>
   );
 };
 
