@@ -1,0 +1,20 @@
+---
+// A short address for the install link, for forms that limit link length. It forwards to the developer
+// console's install page for the production app.
+import { INSTALL } from '../lib/site';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${INSTALL.href}`} />
+    <title>Install May Contain on Jira</title>
+    <script is:inline define:vars={{ href: INSTALL.href }}>location.replace(href);</script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; background: #f4efe3; color: #1d1b16">
+    <p>Opening the Atlassian install page for May Contain…</p>
+    <p><a href={INSTALL.href}>Continue to install on Jira</a></p>
+  </body>
+</html>
