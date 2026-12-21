@@ -46,6 +46,7 @@ SCENES = [
     ("S04", "study", 1.2, 0, 0.3),
     ("S15", "proof1", 1.4, 0, 0.3),
     ("S16", "proof2", 1.2, 0, 0.3),
+    ("S16W", "site", 0.9, 0, 0.3),
     ("S17", "hood", 1.4, 22, 0.3),
     ("S18", "recap", 0.8, 0, 0.3),
     ("S19", "close", 5.2, 0, 0.3),
@@ -403,6 +404,18 @@ def main() -> None:
                 {"text": "The model copies. The rules decide.", "ev": f"{figs['e4_halluc']} invented fields in {figs['e4_notes']} test notes · packages/rules", "at": cue("model")},
                 {"text": f"{figs['mc_hard_found']} of {figs['hard_declared']} hidden allergens found.", "ev": f"the ones a keyword list misses · {figs['test_labels']} held-out labels · eval/results_test.json", "at": cue(figs["mc_hard_found"]), "accent": True},
             ]
+        elif sid == "S16W":
+            # the real website, one page per phrase of the line that names it
+            s["pages"] = [
+                {"src": "site/home_scroll.mp4", "from": 1.2, "at": 0, "name": "Home", "path": ""},
+                {"src": "site/try-it.mp4", "from": 0, "at": cue("two", default=2.6) - 0.15, "name": "Try it: the two-minute tour", "path": "try-it"},
+                {"src": "site/get-started.mp4", "from": 0, "at": cue("install", default=4) - 0.15, "name": "Get started: the install guide", "path": "get-started"},
+                {"src": "site/proof.mp4", "from": 0.6, "at": cue("every", default=5.4) - 0.15, "name": "Proof: every number, with the misses", "path": "proof"},
+                {"src": "site/research.mp4", "from": 0.6, "at": cue("recall", default=7.4) - 0.15, "name": "Research: the recall study", "path": "research"},
+                {"src": "site/developers.mp4", "from": 0.6, "at": cue("command", default=9) - 0.15, "name": "Developers: command line and MCP server", "path": "developers"},
+            ]
+            for pg in s["pages"]:
+                pg["at"] = round(max(0, pg["at"]), 3)
         elif sid == "S19":
             s["cue"] = {"now": cue("one"), "endAt": round(cue("may", last=True) - 0.35, 3)}
         scenes.append(s)

@@ -34,6 +34,7 @@ const Body: React.FC<{ s: Scene; t: number }> = ({ s, t }) => {
     case "hood": return <Hood t={t} dur={dur} nodes={s.nodes} code={s.code} stackAt={s.stackAt} layers={s.layers} egressAt={s.egressAt} />;
     case "recap": return <Recap t={t} dur={dur} lines={s.lines} />;
     case "close": return <Close t={t} dur={dur} cue={cue} />;
+    case "site": return <SiteScene t={t} dur={dur} pages={s.pages} />;
     case "phone": return <PhoneScene t={t} dur={dur} s={s} />;
     case "screen": return <ScreenScene t={t} dur={dur} s={s} />;
   }
@@ -135,6 +136,56 @@ const Close: React.FC<{ t: number; dur: number; cue: Record<string, number> }> =
           <SiteRoll t={t} at={end + 0.3} />
         </AbsoluteFill>
       )}
+    </AbsoluteFill>
+  );
+};
+
+type SitePage = { src: string; from: number; at: number; name: string; path: string };
+
+/** The real website, one page per phrase: a contents list on the left, the page scrolling in a browser on the right. */
+const SiteScene: React.FC<{ t: number; dur: number; pages: SitePage[] }> = ({ t, dur, pages }) => {
+  const W = 1240, H = Math.round(W * 900 / 1440), X = 600, Y = 84, BAR = 46;
+  const cur = pages.reduce((a, p, i) => (t >= p.at ? i : a), 0);
+  const k = ramp(t, 0, 0.6, INOUT);
+  const drift = keys(t, [[0, 1.0], [dur, 1.025]]);
+  return (
+    <AbsoluteFill>
+      <Paper t={t} />
+      <div style={{ position: "absolute", left: 90, top: 120, width: 460, opacity: k }}>
+        <div style={{ fontFamily: F.sans, fontSize: 26, letterSpacing: "0.1em", textTransform: "uppercase", color: C.quiet, marginBottom: 26 }}>The website</div>
+        {pages.map((p, i) => {
+          const on = i === cur, seen = i <= cur;
+          const a = ramp(t, p.at - 0.1, 0.3);
+          return (
+            <div key={p.src} style={{ position: "relative", padding: "12px 0 12px 26px", borderTop: `1.5px solid ${C.rule}`, opacity: 0.35 + 0.65 * (seen ? 1 : 0) }}>
+              <div style={{ position: "absolute", left: 0, top: 14, bottom: 14, width: 7, background: C.hold, transform: `scaleY(${on ? a : 0})`, transformOrigin: "top" }} />
+              <div style={{ fontFamily: F.serif, fontSize: 36, lineHeight: 1.1, color: on ? C.ink : C.quiet }}>{p.name.split(":")[0]}</div>
+              <div style={{ fontFamily: F.sans, fontSize: 24, lineHeight: 1.3, color: C.quiet, marginTop: 4 }}>{p.name.includes(":") ? p.name.split(":")[1].trim() : "May Contain, for Jira"}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", left: X, top: Y, width: W, opacity: k, transform: `translateY(${(1 - k) * 40}px) scale(${drift})`, transformOrigin: "50% 0%", border: `2px solid ${C.ink}`, background: C.raised, boxShadow: "0 18px 40px rgba(29,27,22,.16)" }}>
+        <div style={{ height: BAR, display: "flex", alignItems: "center", gap: 10, padding: "0 16px", borderBottom: `2px solid ${C.ink}` }}>
+          {[0, 1, 2].map((i) => <span key={i} style={{ width: 13, height: 13, borderRadius: 99, border: `2px solid ${C.ink}` }} />)}
+          <span style={{ marginLeft: 14, fontFamily: F.sans, fontSize: 24, color: C.quiet }}>may-contain.prashantthakur.dev/<span style={{ color: C.ink }}>{pages[cur].path}</span></span>
+        </div>
+        <div style={{ position: "relative", width: W, height: H, overflow: "hidden" }}>
+          {pages.map((p, i) => {
+            const next = pages[i + 1]?.at ?? dur + 1;
+            if (t < p.at - 0.05 || t > next + 0.4) return null;
+            const a = i === 0 ? 1 : ramp(t, p.at, 0.3, INOUT);
+            return (
+              <div key={p.src} style={{ position: "absolute", inset: 0, opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
+                <Sequence from={Math.round(p.at * film.fps)} layout="none">
+                  <OffthreadVideo src={staticFile(p.src)} muted startFrom={Math.round(p.from * film.fps)} style={{ width: W, height: H, display: "block" }} />
+                </Sequence>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <Chip text="The website · recorded 21 Dec 2026 · scripted scroll" k={ramp(t, 0.4, 0.4)} x={X + 20} y={Y + BAR + H - 70} />
     </AbsoluteFill>
   );
 };
