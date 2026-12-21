@@ -5,7 +5,7 @@ import PressStops from '../components/PressStops.astro';
 import HoldTag from '../components/HoldTag.astro';
 import Motif from '../components/Motif.astro';
 import { N } from '../lib/numbers';
-import { INSTALL, TOOLS, EARLY_ACCESS } from '../lib/site';
+import { INSTALL, TOOLS, EARLY_ACCESS, FILM } from '../lib/site';
 
 const FEATURES = [
   { k: 'Hold', h: 'Print jobs wait for an answer', p: 'A new allergen in a recipe puts every affected print job on hold, with the supplier’s own words and the rule that matched.', img: '/screens/holds-busy.webp', w: 1280, hh: 1425 },
@@ -50,6 +50,7 @@ const ALSO = [
         <div class="btn-row">
           <a class="btn primary" href="/try-it#path">See the 2-minute path <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn" href={INSTALL.href}>{INSTALL.label}</a>
+          <a class="btn" href={FILM} rel="noopener">Watch the film</a>
         </div>
         <p class="small quiet fine">The model only copies out what changed. Whether an allergen is new is decided by a fixed, cited rule table you can read.</p>
       </div>

@@ -250,7 +250,7 @@ react, tesseract.js, zxing, astro
 
 ## Video
 
-[YouTube link, added after upload]
+https://youtu.be/GYucFewAaUY
 
 ## Image gallery
 

@@ -22,6 +22,8 @@ export const pageNo = (href: string) => {
 // The repo, its issue tracker and the early-access request. Support goes through GitHub Issues only.
 export const REPO = 'https://github.com/Prashant-thakur77/may-contain';
 export const ISSUES = `${REPO}/issues`;
+// The film: the app working in Jira and on a phone, about four and a half minutes.
+export const FILM = 'https://youtu.be/GYucFewAaUY';
 export const EARLY_ACCESS = `${ISSUES}/new?title=${encodeURIComponent('Install request')}&body=${encodeURIComponent('What you make (bakery, snacks, sauces...):\nDo you use Jira Service Management? (yes / no / not yet)\n\nThis issue is public: do not post your site address or anything private.')}`;
 export const IMPORT_DOC = `${REPO}/blob/main/docs/import-formats.md`;
 
