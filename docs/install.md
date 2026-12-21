@@ -43,7 +43,7 @@ Then the Start page shows a **Getting started** checklist. Each item says what i
 
 If a step shows as skipped:
 
-- **Request type skipped**: creating it needs a service desk admin. Notes emailed to the project still reach May Contain; ask a service desk admin to add a request type that suppliers can use on the portal.
+- **Request type skipped**: creating it needs a service desk admin. Notes sent from May Contain are filed under the project's existing request type (usually "Emailed request"), and notes emailed to the project still reach May Contain. Ask a service desk admin to add a request type that suppliers can use on the portal.
 - **Send to print guard skipped**: holds still happen and are shown on the job, but Jira does not block printing. **Settings → Self-test** checks the guard, and **Add the Send to print validator by hand** explains how to add it to the workflow.
 
 If setup stops with "May Contain needs Jira Service Management", add Jira Service Management to the site (Atlassian Administration → Apps) and click **Try the setup again**.

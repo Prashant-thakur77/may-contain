@@ -392,6 +392,14 @@ a phone). In particular: exactly LP-1 and LP-2 are held after step 2; step 3 is 
 installed; the "may contain" fix in step 4 is refused and the proposed line is accepted; LP-1 ends in
 Ready; step 6 holds nothing. Steps 4b and 7 are optional and do not decide the result.
 
+**Last clean-install run.** 21 December 2026, production 2.8.0 installed from the install link on a new
+free site with Jira Service Management Free and no Assets. Steps 0 to 3 and 6 passed as written; step 4
+passed with the proposed line (LP-8 opened, marked done, LP-1 moved to Ready on label v4). The refused
+"may contain" fix in step 4, step 4b, step 5 and step 7 were not run that day. The build showed the request
+type step as skipped, because the app is not an agent of the service project it creates; the peanut note
+was filed as SUP-1 under the existing request type, and the harmless note passed as SUP-2. The production
+logs for the run held no warnings or errors.
+
 Known differences from the plan's script, as built: the Start page's pass message reads "Passed. Nothing is
 held." without the reason (the page looks for a stage named "Rules", which only the mock backend emits);
 the demo makes seven print jobs, not six; the validator message is the one written by `syncHoldProperty`
