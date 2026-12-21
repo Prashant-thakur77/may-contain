@@ -85,7 +85,7 @@ const PhoneScene: React.FC<{ t: number; dur: number; s: Scene }> = ({ t, dur, s 
       <Phone t={t - p.from} src={p.src} css={p.css} play={p.play} x={250} y={36} h={800} zoom={p.cam} />
       <div style={{ position: "absolute", left: 790, top: 70, width: 300, opacity: ramp(t, 0.3, 0.4), transform: `rotate(${-3 + Math.sin(t * 0.5)}deg)` }}>
         <Img src={staticFile("sample-card.png")} style={{ width: 300, boxShadow: "10px 12px 0 rgba(29,27,22,.16)", border: `2px solid ${C.ink}` }} />
-        <div style={{ fontFamily: F.sans, fontSize: 26, color: C.quiet, marginTop: 10 }}>The printed Hartwell sample card</div>
+        <div style={{ fontFamily: F.sans, fontSize: 26, color: C.quiet, marginTop: 10 }}>{s.cardNote ?? "The printed Hartwell sample card"}</div>
       </div>
       <div style={{ position: "absolute", left: 1150, top: 90, width: 680 }}>
         {steps.map((st, i) => {

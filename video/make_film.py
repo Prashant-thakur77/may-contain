@@ -106,9 +106,30 @@ def plan(ks: list[tuple[float, float, float, float, float]]) -> tuple[list, list
     return [[round(a, 3), round(b, 3)] for a, b, *_ in ks], [[round(a, 3), x, y, z] for a, _, x, y, z in ks]
 
 
-def slot(name: str, harness: str, dur: float, ks: list, rings: list | None = None, phone: bool = False) -> dict:
-    """The owner's recording if it exists, else the harness capture with its planned camera."""
+def jump(t: float, f_from: float, f_to: float, cx: float, cy: float, z: float) -> list:
+    """A cut inside one take: the footage jumps from f_from to f_to at scene time t."""
+    return [(t, f_from, cx, cy, z), (round(t + 0.001, 3), f_to, cx, cy, z)]
+
+
+def edit_label(play: list, phone: bool) -> str:
+    """Says what was done to a real recording: cut where the footage jumps, sped up where it runs faster than real time."""
+    segs = list(zip(play, play[1:]))
+    cut = any(b[0] - a[0] < 0.01 and abs(b[1] - a[1]) > 0.2 for a, b in segs)
+    rates = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in segs if b[0] - a[0] >= 0.01]
+    changes = [w for w, c in (("cut", cut), ("sped up", any(r > 1.15 for r in rates)), ("slowed", any(r < 0.85 for r in rates))) if c]
+    how = " · " + ", ".join(changes) if changes else " · real time"
+    return ("Phone recording, 21 Dec 2026" if phone else "Jira Cloud, recorded 21 Dec 2026") + how
+
+
+def slot(name: str, harness: str, dur: float, ks: list, rings: list | None = None, phone: bool = False, real_edit: dict | None = None) -> dict:
+    """The owner's recording if it exists, else the harness capture with its planned camera.
+    real_edit gives the edit of the recording: ks (scene s, footage s, cx, cy, zoom) measured from the take, and rings."""
     real = CAPS / f"{name}.mp4"
+    if real.exists() and real_edit is not None:
+        w, h, _ = probe(real)
+        play, cam = plan(real_edit["ks"])
+        return {"src": link(real, f"cap/{name}.mp4"), "css": [w, h], "play": play, "cam": cam, "rings": real_edit.get("rings", []),
+                "chip": edit_label(play, phone), "real": True, "slot": name}
     if real.exists():
         w, h, d = probe(real)
         trim = json.loads((CAPS / f"{name}.json").read_text()) if (CAPS / f"{name}.json").exists() else {}
@@ -199,7 +220,12 @@ def main() -> None:
             ks = [(0, 3.0, 960, 560, 1.2), (req - 0.2, 6.5, 960, 540, 1.35), (req + 0.9, 7.5, centre(send)[0] + 300, centre(send)[1], 1.6),
                   (reads - 0.35, 9.4, 960, centre(res)[1], 1.6), (reads - 0.3, 10.9, qx, qy, 1.3), (roasted - 0.1, 11.7, qx, qy, 1.9),
                   (min(dur - 1.4, roasted + 3.4), 12.9, qx, qy + 40, 1.9), (dur, 15.6, 760, 600, 1.45)]
-            s["parts"] = [{**slot("J1_note", "H1_note", dur, ks, rings=[{"at": roasted - 0.1, "dur": 3.0, "box": [quote["x"], quote["y"], quote["w"], quote["h"]]}]), "from": 0, "to": dur}]
+            # J1_note.mp4 (1914x936): Send at 4 s, Queued 5-8 s, page scrolls at 8.5 s, Running 9-21 s, HELD at 22 s
+            real = {"ks": [(0, 2.0, 900, 470, 1.12), (req - 0.2, 3.3, 620, 560, 1.3), (req + 0.6, 4.4, 560, 600, 1.45), (reads - 0.6, 7.6, 560, 600, 1.45),
+                           (reads - 0.1, 9.6, 880, 420, 1.2), (roasted - 0.4, 12.0, 880, 300, 1.6), (roasted + 0.2, 13.0, 880, 290, 1.8),
+                           (dur - 1.3, 19.5, 760, 420, 1.35), (dur, 23.2, 620, 540, 1.5)],
+                    "rings": [{"at": roasted - 0.1, "dur": 1.6, "box": [708, 271, 342, 28]}]}
+            s["parts"] = [{**slot("J1_note", "H1_note", dur, ks, rings=[{"at": roasted - 0.1, "dur": 3.0, "box": [quote["x"], quote["y"], quote["w"], quote["h"]]}], real_edit=real), "from": 0, "to": dur}]
             s["working"] = [{"at": req - 0.2, "until": reads - 0.3, "name": "Jira Service Management", "job": "the request"},
                             {"at": reads, "until": dur, "name": "Forge LLM", "job": "copies quoted fields"}]
         elif sid == "S08":
@@ -211,7 +237,10 @@ def main() -> None:
             own = next(x for x in e if x.get("label") == "owner")["box"]
             ox, oy = own["x"] + 462, centre(own)[1]   # the left edge, where the sentence starts
             ks = [(0, 0.7, 960, 540, 1.15), (0.9, 1.3, 960, 540, 1.25), (named - 0.3, 2.9, ox, oy, 1.65), (dur, 5.4, ox, oy + 40, 1.7)]
-            s["parts"] = [{**slot("J2_hold", "H2_hold", dur, ks, rings=[{"at": named, "dur": dur - named, "box": [own["x"], own["y"], own["w"], own["h"]]}]), "from": 0, "to": dur}]
+            # J2_hold.mp4: Labels on hold with both rows from 4 to 8.5 s; the owner line of Harvest Crunch Cookies at y 740-790
+            real = {"ks": [(0, 4.2, 960, 560, 1.0), (1.6, 5.4, 950, 620, 1.12), (named - 0.3, 6.8, 640, 765, 1.6), (dur, 8.2, 640, 770, 1.7)],
+                    "rings": [{"at": named, "dur": dur - named, "box": [412, 736, 505, 58]}]}
+            s["parts"] = [{**slot("J2_hold", "H2_hold", dur, ks, rings=[{"at": named, "dur": dur - named, "box": [own["x"], own["y"], own["w"], own["h"]]}], real_edit=real), "from": 0, "to": dur}]
             s["holdChip"] = {"text": "May Contain holds the job", "at": 0.3}
             s["working"] = [{"at": cue("owner", default=named + 1) - 0.2, "until": dur, "name": "Teamwork Graph", "job": "finds the owner"}]
         elif sid == "S10":
@@ -220,10 +249,23 @@ def main() -> None:
             ref = next(x for x in e if x.get("label") == "refusal")["box"]
             pal = next(x for x in e if x.get("label") == "pal" or x.get("text") == "MAY CONTAIN PEANUTS.")["box"]
             rx, ry = centre(ref)
-            real3 = (CAPS / "J3_refused.mp4").exists()
+            real3 = (CAPS / "J3_blocked_answer.mp4").exists() and (CAPS / "J3b_refused.mp4").exists()
             ks = [(0, 0.8, 960, 420, 1.15), (they - 0.35, 1.2, 960, 420, 1.15), (they - 0.3, 8.9, 960, centre(pal)[1], 1.6),
                   (refused - 0.5, 12.3, 960, centre(pal)[1] + 40, 1.6), (refused + 0.3, 13.4, rx, ry, 1.6), (dur, 16.6, rx, ry, 1.75)]
             s["parts"] = [{**slot("J3_refused", "H3_answer", dur, ks), "from": 0, "to": dur}]
+            if real3:
+                # J3_blocked_answer.mp4: status menu 2-3 s, Send to print at 4 s, "Transition failed" 5-12 s (bottom left)
+                ta = round(they - 0.25, 3)
+                blocked = {"ks": [(0, 0.8, 960, 400, 1.05), (1.4, 2.0, 1150, 300, 1.25), (2.2, 3.6, 1100, 320, 1.25), (2.6, 5.3, 520, 650, 1.3), (ta, 7.2, 420, 760, 1.55)],
+                           "rings": [{"at": 2.75, "dur": ta - 2.75, "box": [58, 730, 500, 140]}]}
+                # J3b_refused.mp4 (LP-10): the Contains line loses Peanut 9-11 s, MAY CONTAIN PEANUTS typed 13-14 s, refused from 15 s
+                db = round(dur - ta, 3)
+                # the page scrolls up about 150 px at 15.8 s: cut past the scroll and follow the refusal to its new place
+                refusal = {"ks": [(0, 9.4, 620, 430, 1.5), (0.9, 11.6, 600, 400, 1.6), (1.9, 14.2, 600, 470, 1.6), (2.4, 14.9, 620, 560, 1.35),
+                                  (2.75, 15.4, 620, 660, 1.45), *jump(3.4, 15.65, 16.6, 620, 530, 1.45), (db, 21.6, 620, 530, 1.55)],
+                           "rings": [{"at": 2.85, "dur": 0.55, "box": [76, 548, 1096, 262]}, {"at": 3.4, "dur": db - 3.4, "box": [76, 394, 1096, 268]}]}
+                s["parts"] = [{**slot("J3_blocked_answer", "H3_answer", ta, ks, real_edit=blocked), "from": 0, "to": ta},
+                              {**slot("J3b_refused", "H3_answer", db, ks, real_edit=refusal), "from": ta, "to": dur}]
             if not s["parts"][0]["real"]:
                 s["parts"][0]["chip"] = "App screens, demo data · edited for time"
             if not real3:
@@ -239,7 +281,18 @@ def main() -> None:
             gx, gy = centre(rel)
             ks = [(0, 17.0, 960, 600, 1.5), (changes - 1.2, 19.3, 960, 560, 1.7), (changes - 0.1, 21.9, 800, 690, 1.6), (changes + 0.8, 23.0, ux, uy, 1.6),
                   (new + 0.6, 25.4, 900, 680, 1.6), (lifts - 0.3, 26.8, 960, gy + 180, 1.6), (press - 0.2, 28.4, 960, gy + 180, 1.65), (dur, 30.0, 960, gy + 180, 1.65)]
+            # J3_blocked_answer.mp4 after the block: panel 12-17 s, Change the label 18-22 s, Label update LP-16 at 26 s,
+            # status Ready at 38 s, "No open questions" at 40 s
+            real = {"ks": [(0, 11.8, 600, 450, 1.1), (1.6, 13.6, 600, 520, 1.2), (2.4, 16.5, 620, 560, 1.3), (changes - 0.3, 17.6, 600, 620, 1.3),
+                           (changes + 0.5, 19.4, 600, 520, 1.3), (new - 0.2, 20.3, 520, 560, 1.65), (new + 1.3, 21.8, 520, 560, 1.7),
+                           *jump(new + 1.6, 21.9, 26.2, 430, 450, 1.5), (lifts - 0.3, 27.0, 430, 450, 1.55),
+                           *jump(lifts - 0.2, 27.1, 38.3, 760, 360, 1.15), (press - 0.4, 39.6, 760, 360, 1.15), (press - 0.1, 40.1, 720, 380, 1.25),
+                           (dur, 40.8, 720, 390, 1.3)],
+                    "rings": [{"at": new, "dur": 1.4, "box": [76, 534, 600, 34]}, {"at": lifts - 0.1, "dur": 1.2, "box": [1252, 150, 140, 40]},
+                              {"at": press - 0.2, "dur": dur - press + 0.2, "box": [80, 440, 1090, 66]}]}
             s["parts"] = [{**slot("J4_answer", "H3_answer", dur, ks, rings=[{"at": lifts - 0.1, "dur": press - lifts, "box": [rel["x"], rel["y"], rel["w"], rel["h"]]}]), "from": 0, "to": dur}]
+            if (CAPS / "J3_blocked_answer.mp4").exists():
+                s["parts"] = [{**slot("J3_blocked_answer", "H3_answer", dur, ks, real_edit=real), "from": 0, "to": dur}]
             if not s["parts"][0]["real"]:
                 s["parts"][0]["chip"] = "App screens, demo data · edited for time"
             s["resetAt"] = round(press - 0.15, 3)
@@ -257,15 +310,27 @@ def main() -> None:
             ks1 = [(0, 2.1, 515, 700, 1.0), (bar - 0.5, t_bar - 0.05, 515, 700, 1.0), (bar + 0.6, t_bar + 0.5, 515, 760, 1.25),
                    (marks - 0.2, t_ver - 0.1, 515, 820, 1.3), (p1_to, t_ver + 3.6, 515, 1000, 1.3)]
             ks2 = [(0, 0.6, 515, 700, 1.0), (1.2, t_grey - 0.2, 515, 900, 1.2), (dur - p1_to, t_grey + 3.0, 515, 1100, 1.25)]
-            p1 = slot("P1_phone", "P1_scan", p1_to, ks1, phone=True)
+            # P1_phone.mp4 (720x1600). Used only: 45-51 s QR scan, 59-62 s packet check page, 158.6-177 s the second camera
+            # attempt ("PEANUT - not declared" at 172 s). Never 0-30 s (account list), 115-125 s or 154-158 s (notifications).
+            # The zoom keeps the status bar and the browser bar out of frame.
+            Z = 1.15
+            real = {"ks": [(0, 45.2, 360, 1600, Z), (1.1, 50.6, 360, 1600, Z), *jump(1.15, 50.7, 59.3, 360, 1600, Z), (2.2, 61.8, 360, 1600, Z),
+                           *jump(2.3, 62.0, 158.6, 360, 1600, Z), (3.1, 160.4, 360, 1600, Z), (bar, 163.0, 360, 1600, 1.18),
+                           (marks - 0.3, 170.6, 360, 1600, 1.2), (marks + 0.5, 172.2, 360, 1600, 1.22), (marks + 1.3, 173.4, 360, 1600, 1.22),
+                           (p1_to, 176.6, 360, 1600, 1.2)]}
+            p1 = slot("P1_phone", "P1_scan", p1_to, ks1, phone=True, real_edit=real)
             parts = [{**slot("P1_phone", "P1_scan", dur, ks1, phone=True), "from": 0, "to": dur}]
-            if not p1["real"]:
+            if p1["real"]:
+                s["cardNote"] = "The Hartwell sample card, shown on a laptop screen"
+                parts = [{**p1, "from": 0, "to": p1_to}, {**slot("P2_poor", "P2_poor", dur - p1_to, ks2, phone=True), "from": p1_to, "to": dur}]
+                parts[1]["chip"] = "App screens, demo data · a blurred photo"
+            else:
                 p1["chip"] = "App screens, demo data · camera fed the sample card"
                 parts = [{**p1, "from": 0, "to": p1_to}, {**slot("P2_poor", "P2_poor", dur - p1_to, ks2, phone=True), "from": p1_to, "to": dur}]
                 parts[1]["chip"] = "App screens, demo data · a blurred photo"
             s["parts"] = parts
             s["steps"] = [
-                {"at": bar - 0.1, "text": "Reads the barcode: Harvest Crunch Cookies, label v3"},
+                {"at": bar - 0.1, "text": "Knows the packet: Harvest Crunch Cookies, print job LP-9" if p1["real"] else "Reads the barcode: Harvest Crunch Cookies, label v3"},
                 {"at": cue("ingredients") - 0.1, "text": "Reads the printed ingredient panel"},
                 {"at": marks - 0.1, "text": "PEANUT: in the new recipe, not on this packet", "tone": "bad"},
                 {"at": poor - 0.1, "text": "Photo too poor: no verdict, rather than a wrong one", "tone": "grey"},
@@ -281,7 +346,11 @@ def main() -> None:
             d6 = dur - cut
             ks6 = [(0, 5.6, 960, 520, 1.3), (rec - cut - 0.1, 7.8, 960, 520, 1.35), (rec - cut + 0.7, 8.9, *centre(match), 1.6),
                    (click - cut - 0.2, 11.4, centre(ask)[0] - 300, centre(ask)[1], 1.5), (d6, 14.2, centre(ask)[0] - 300, centre(ask)[1], 1.55)]
-            s["parts"] = [{**slot("J5_harmless", "H5_harmless", cut, ks5), "from": 0, "to": cut},
+            # J5_harmless.mp4: Send a harmless change at 5 s, Running 9-17 s, PASSED from 18 s (y 532-568)
+            real5 = {"ks": [(0, 4.0, 560, 600, 1.3), (0.9, 5.0, 560, 620, 1.4), (1.3, 6.6, 560, 520, 1.4), (2.0, 10.0, 560, 520, 1.45),
+                            (passes - 0.2, 17.6, 560, 545, 1.6), (cut, 21.0, 560, 550, 1.75)],
+                     "rings": [{"at": passes, "dur": cut - passes, "box": [280, 524, 540, 50]}]}
+            s["parts"] = [{**slot("J5_harmless", "H5_harmless", cut, ks5, real_edit=real5), "from": 0, "to": cut},
                           {**slot("J7_recall", "H6_recall", d6, ks6, rings=[{"at": click - cut, "dur": d6 - (click - cut), "box": [ask["x"], ask["y"], ask["w"], ask["h"]]}]), "from": cut, "to": dur}]
             s["working"] = [{"at": rec - 0.2, "until": dur, "name": "Recall watch", "job": "FDA recalls shipped with the app"}]
         elif sid == "S15":
