@@ -107,7 +107,13 @@ async function currentDemoState() {
 
 define('buildDemo', async (_p, ctx) => {
   if (!(await isJiraAdmin(ctx.accountId))) throw new UserError('not_admin', 'Building the demo creates projects and a workflow. Ask a Jira admin to click this.');
-  if ((await loadManifest())?.mode === 'own') throw new UserError('own_data', 'This site is set up for your own data, so the demo bakery is not added to it. Try the demo on another site.');
+  const m = await loadManifest();
+  if (m?.mode === 'own') {
+    // An own-data site with nothing imported yet may still try the demo in its two projects.
+    const c = await repo.setupCounts();
+    if (c.ingredients || c.products || c.labels || c.printJobs) throw new UserError('own_data', 'This site holds your own data, so the demo bakery is not added to it. Try the demo on another site.');
+    await saveManifest({ ...m, mode: 'demo' });
+  }
   const state = { status: 'building' as const, steps: STEPS.map((s) => ({ ...s, state: 'todo' as const })), links: [] };
   await saveDemoState(state);
   await new Queue({ key: 'mc-demo' }).push({ body: { action: 'build', accountId: ctx.accountId } });

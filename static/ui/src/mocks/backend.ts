@@ -1012,7 +1012,12 @@ const handlers: Record<string, Handler> = {
   buildDemo: () => {
     const s = S();
     if (params().get('admin') === '0') throw new MockError('forbidden', 'Only a Jira admin can build the demo.');
-    if (s.mode === 'own') throw new MockError('own_data', 'This site is set up for your own data, so the demo bakery is not added to it. Try the demo on another site.');
+    if (s.mode === 'own') {
+      const c = mockCounts(world);
+      if (c.ingredients || c.products || c.labels || c.printJobs) throw new MockError('own_data', 'This site holds your own data, so the demo bakery is not added to it. Try the demo on another site.');
+      s.mode = undefined;
+      s.demoStatus = 'none';
+    }
     if (s.demoStatus === 'none' || s.demoStatus === 'error') {
       s.demoStatus = 'building';
       s.buildStartedAt = Date.now();

@@ -445,6 +445,39 @@ function SupplierChanges({ data, nav }: { data: StartData; nav?: Nav }) {
   );
 }
 
+/** An own-data site with nothing imported can still try the demo in its two projects. */
+function TryDemoHere({ onChange }: { onChange: (d: DemoState) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const build = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      onChange(await api.buildDemo());
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="mc-box mc-stack" aria-labelledby="mc-try-h" data-testid="try-demo-here">
+      <h2 id="mc-try-h" className="mc-h4">
+        Nothing imported yet? Try the demo here
+      </h2>
+      <p className="mc-p mc-subtle">
+        Builds the Hartwell Bakehouse demo in these two projects, so you can send a note and see a hold before you bring in your own data. Remove it again from this page when you are done.
+      </p>
+      {err ? <Banner tone="danger" title="That did not work" role="alert">{err}</Banner> : null}
+      <span>
+        <button type="button" className="mc-btn" onClick={() => void build()} disabled={busy}>
+          Build the Hartwell Bakehouse demo
+        </button>
+      </span>
+    </section>
+  );
+}
+
 /** The getting-started checklist for a site set up with its own data. */
 function GettingStarted({ data, go }: { data: StartData; go: (route: string, url: string) => void }) {
   const c: SetupCounts = data.counts;
@@ -667,6 +700,9 @@ export function StartView({ nav }: { nav?: Nav }) {
       {own && ready ? (
         <>
           <hr className="mc-divider" />
+          {data.canAdmin && !(data.counts.ingredients || data.counts.products || data.counts.labels || data.counts.printJobs) ? (
+            <TryDemoHere onChange={setDemo} />
+          ) : null}
           <GettingStarted data={data} go={go} />
           <hr className="mc-divider" />
           <SupplierChanges data={data} nav={nav} />

@@ -47,6 +47,7 @@ test('set up with my own data, then import every file from the checklist', async
     await page.getByRole('link', { name: 'Start' }).click();
   }
   await expect(checklist).toContainText('Your data is in');
+  await expect(page.getByTestId('try-demo-here')).toHaveCount(0);
   await expect(checklist).toContainText('1 waiting to print');
   await page.screenshot({ path: 'test-results/screens/own-3-done.png', fullPage: true });
 
@@ -78,7 +79,13 @@ test('a demo site keeps its projects and drops the demo data', async ({ page }) 
   await expect(checklist).toBeVisible({ timeout: 10_000 });
   await expect(checklist).toContainText('Ingredients and supplier statements');
   await expect(checklist).toContainText('None yet');
-  await expect(page.getByRole('button', { name: 'Build the Hartwell Bakehouse demo' })).toHaveCount(0);
+  // Nothing imported yet, so the demo can be built again in the same two projects
+  const tryDemo = page.getByTestId('try-demo-here');
+  await expect(tryDemo).toBeVisible();
+  await axeClean(page);
+  await tryDemo.getByRole('button', { name: 'Build the Hartwell Bakehouse demo' }).click();
+  await expect(page.getByRole('group', { name: 'Sample supplier notes' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('getting-started')).toHaveCount(0);
 });
 
 test('settings: lines come from the products, and a backup is chosen by name', async ({ page }) => {

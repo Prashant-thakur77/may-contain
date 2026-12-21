@@ -2,6 +2,13 @@
 
 Versions are the app's Forge production versions. Dates are UTC.
 
+## 2.9.0 (production), 21 Dec 2026
+
+**Try the demo after removing it**
+- "Keep the projects, remove the demo data" switched a site to its own data, and the demo could not be built there
+  again. While nothing has been imported, the Start page now offers "Build the Hartwell Bakehouse demo" in the same
+  two projects. A site holding imported ingredients, products, labels or print jobs is still refused.
+
 ## 2.8.0 (production), 21 Dec 2026
 
 **Fixes found by a clean install on a new site**
